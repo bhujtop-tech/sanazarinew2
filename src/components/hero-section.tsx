@@ -123,16 +123,18 @@ export default function HeroSection() {
               <div
                 key={item.id}
                 className="embla__slide"
-                style={{
-                  ...(tweenValues.length && {
-                    transform: `rotateY(${(1 - tweenValues[index]) * -45}deg)`,
-                    opacity: tweenValues[index] * 0.5 + 0.5,
-                  }),
-                }}
               >
-                <div className="p-4">
-                  <Card className="overflow-hidden rounded-2xl border-none">
-                    <CardContent className="flex aspect-[3/4] items-center justify-center p-0 relative">
+                <div 
+                  className="p-4 h-full"
+                  style={{
+                    ...(tweenValues.length && {
+                      transform: `rotateY(${(1 - tweenValues[index]) * -45}deg)`,
+                      opacity: tweenValues[index] * 0.5 + 0.5,
+                    }),
+                  }}
+                  >
+                  <Card className="overflow-hidden rounded-2xl border-none h-full">
+                    <CardContent className="flex aspect-[3/4] items-center justify-center p-0 relative h-full">
                       <Image
                         src={`https://picsum.photos/seed/${item.seed}/600/800`}
                         alt={item.title}
