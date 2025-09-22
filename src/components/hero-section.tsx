@@ -101,21 +101,16 @@ export default function HeroSection() {
             {cardData.map((item) => (
               <CarouselItem key={item.id} className="basis-1/3">
                 <div className="p-1">
-                  <Card>
-                    <CardContent className="flex flex-col aspect-[9/16] items-center justify-center p-0 relative">
+                  <Card className="overflow-hidden rounded-lg">
+                    <CardContent className="flex aspect-[9/16] items-center justify-center p-0 relative">
                       <Image
                         src={`https://picsum.photos/seed/${item.seed}/400/711`}
                         alt={item.title}
                         fill
-                        className="object-cover rounded-lg"
+                        className="object-cover"
                         data-ai-hint={item.imageHint}
                       />
-                      <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white p-4 rounded-b-lg">
-                        <h3 className="text-lg font-semibold">{item.title}</h3>
-                        <p className="text-sm text-gray-300">
-                          {item.description}
-                        </p>
-                      </div>
+                      <div className="absolute inset-0 bg-black/20 backdrop-blur-sm"></div>
                     </CardContent>
                   </Card>
                 </div>
