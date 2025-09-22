@@ -9,6 +9,7 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 const cardData = [
   {
@@ -98,13 +99,21 @@ export default function HeroSection() {
           className="w-full"
         >
           <CarouselContent>
-            {cardData.map((item) => (
-              <CarouselItem key={item.id} className="basis-1/2">
+            {cardData.map((item, index) => (
+              <CarouselItem
+                key={item.id}
+                className={cn(
+                  'basis-1/2 transition-transform duration-300 ease-in-out',
+                  index % 2 === 0
+                    ? 'rotate-3 hover:rotate-0'
+                    : '-rotate-3 hover:rotate-0'
+                )}
+              >
                 <div className="p-1">
                   <Card className="overflow-hidden rounded-lg border">
-                    <CardContent className="flex aspect-[4/5] items-center justify-center p-0 relative">
+                    <CardContent className="flex aspect-[4/3] items-center justify-center p-0 relative">
                       <Image
-                        src={`https://picsum.photos/seed/${item.seed}/400/500`}
+                        src={`https://picsum.photos/seed/${item.seed}/400/300`}
                         alt={item.title}
                         fill
                         className="object-cover"
