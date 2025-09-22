@@ -92,8 +92,13 @@
     will-change: transform;
   }
   .embla__slide {
-    flex: 0 0 33.3333%;
+    flex: 0 0 50%; /* 2 slides on mobile */
     min-width: 0;
     position: relative;
+  }
+  @screen md {
+    .embla__slide {
+      flex: 0 0 33.3333%; /* 3 slides on desktop */
+    }
   }
 }
