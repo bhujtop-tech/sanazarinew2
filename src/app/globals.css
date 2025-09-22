@@ -92,13 +92,8 @@
     will-change: transform;
   }
   .embla__slide {
-    flex: 0 0 50%;
+    flex: 0 0 33.3333%;
     min-width: 0;
     position: relative;
-  }
-  @media (min-width: 768px) {
-    .embla__slide {
-      flex-basis: 33.3333%;
-    }
   }
 }
