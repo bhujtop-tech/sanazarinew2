@@ -46,6 +46,41 @@ const cardData = [
     description: 'Experience the vastness of the desert.',
     imageHint: 'desert sand',
   },
+  {
+    id: 6,
+    seed: '6',
+    title: 'Ancient Ruins',
+    description: 'Explore historical civilizations.',
+    imageHint: 'ancient ruins',
+  },
+  {
+    id: 7,
+    seed: '7',
+    title: 'Modern Architecture',
+    description: 'Admire contemporary designs.',
+    imageHint: 'modern architecture',
+  },
+  {
+    id: 8,
+    seed: '8',
+    title: 'Tropical Paradise',
+    description: 'Relax on pristine beaches.',
+    imageHint: 'tropical beach',
+  },
+  {
+    id: 9,
+    seed: '9',
+    title: 'Winter Wonderland',
+    description: 'Enjoy the snowy landscapes.',
+    imageHint: 'snowy landscape',
+  },
+  {
+    id: 10,
+    seed: '10',
+    title: 'Night Sky',
+    description: 'Gaze at the stars and galaxies.',
+    imageHint: 'night sky',
+  },
 ];
 
 export default function HeroSection() {
@@ -64,7 +99,7 @@ export default function HeroSection() {
         >
           <CarouselContent>
             {cardData.map((item) => (
-              <CarouselItem key={item.id} className="md:basis-1/2 lg:basis-1/3">
+              <CarouselItem key={item.id} className="basis-1/3">
                 <div className="p-1">
                   <Card>
                     <CardContent className="flex flex-col aspect-[9/16] items-center justify-center p-0 relative">
