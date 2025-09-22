@@ -110,7 +110,6 @@ export default function HeroSection() {
                         className="object-cover"
                         data-ai-hint={item.imageHint}
                       />
-                      <div className="absolute inset-0 bg-black/10 backdrop-blur-sm"></div>
                     </CardContent>
                   </Card>
                 </div>
