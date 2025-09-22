@@ -1,15 +1,11 @@
-import * as React from 'react';
+"use client";
+
+import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Mountain, Plus } from 'lucide-react';
+import useEmblaCarousel from 'embla-carousel-react';
 
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from '@/components/ui/carousel';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
@@ -76,25 +72,66 @@ const cardData = [
   },
 ];
 
+const TWEEN_FACTOR = 1.2;
+
+const numberWithinRange = (number: number, min: number, max: number): number =>
+  Math.min(Math.max(number, min), max);
+
 export default function HeroSection() {
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    loop: true,
+    align: 'center',
+    skipSnaps: false,
+  });
+  const [tweenValues, setTweenValues] = useState<number[]>([]);
+
+  const onScroll = useCallback(() => {
+    if (!emblaApi) return;
+
+    const engine = emblaApi.internalEngine();
+    const scrollProgress = emblaApi.scrollProgress();
+
+    const styles = emblaApi.scrollSnapList().map((scrollSnap, index) => {
+      let diffToTarget = scrollSnap - scrollProgress;
+
+      if (engine.options.loop) {
+        engine.slideLooper.loopPoints.forEach((loopItem) => {
+          const target = loopItem.target();
+          if (index === loopItem.index && target !== 0) {
+            const sign = Math.sign(target);
+            if (sign === -1) diffToTarget = scrollSnap - (1 + scrollProgress);
+            if (sign === 1) diffToTarget = scrollSnap + (1 - scrollProgress);
+          }
+        });
+      }
+      const tweenValue = 1 - Math.abs(diffToTarget * TWEEN_FACTOR);
+      return numberWithinRange(tweenValue, 0, 1);
+    });
+    setTweenValues(styles);
+  }, [emblaApi, setTweenValues]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onScroll();
+    emblaApi.on('scroll', onScroll);
+    emblaApi.on('reInit', onScroll);
+  }, [emblaApi, onScroll]);
+
   return (
-    <section className="w-full py-12 md:py-16">
+    <section className="w-full py-12 md:py-16 overflow-hidden">
       <div className="container mx-auto px-4 md:px-6">
-        <Carousel
-          opts={{
-            align: 'start',
-            loop: true,
-          }}
-          className="w-full"
-        >
-          <CarouselContent className="-ml-4">
+        <div className="embla" ref={emblaRef}>
+          <div className="embla__container" style={{ perspective: '1000px' }}>
             {cardData.map((item, index) => (
-              <CarouselItem
+              <div
                 key={item.id}
-                className={cn(
-                  'basis-1/2 md:basis-1/2 lg:basis-1/3 min-w-0 pl-4 animate-sway',
-                  index % 2 === 0 ? 'animation-delay-0' : 'animation-delay-500'
-                )}
+                className="embla__slide basis-1/2 md:basis-1/2 lg:basis-1/3 min-w-0 pl-4"
+                style={{
+                  ...(tweenValues.length && {
+                    transform: `rotateY(${(1 - tweenValues[index]) * -45}deg)`,
+                    opacity: tweenValues[index] * 0.5 + 0.5,
+                  }),
+                }}
               >
                 <div className="p-1">
                   <Card className="overflow-hidden rounded-2xl border-none">
@@ -109,10 +146,10 @@ export default function HeroSection() {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
                       <div className="relative flex flex-col h-full w-full p-4 text-white">
                         <div className="flex-1">
-                          <h3 className="text-base font-bold">
+                          <h3 className="text-sm font-bold">
                             {item.title.split(' ')[0]}
                           </h3>
-                          <h3 className="text-base font-bold">
+                          <h3 className="text-sm font-bold">
                             {item.title.split(' ')[1]}
                           </h3>
                           <div className="flex items-center gap-2 mt-1">
@@ -134,12 +171,10 @@ export default function HeroSection() {
                     </CardContent>
                   </Card>
                 </div>
-              </CarouselItem>
+              </div>
             ))}
-          </CarouselContent>
-          <CarouselPrevious className="hidden md:flex" />
-          <CarouselNext className="hidden md:flex" />
-        </Carousel>
+          </div>
+        </div>
       </div>
     </section>
   );

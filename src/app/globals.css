@@ -82,3 +82,23 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  .embla {
+    overflow: hidden;
+  }
+  .embla__container {
+    display: flex;
+    will-change: transform;
+  }
+  .embla__slide {
+    flex: 0 0 50%;
+    min-width: 0;
+    position: relative;
+  }
+  @media (min-width: 768px) {
+    .embla__slide {
+      flex-basis: 33.3333%;
+    }
+  }
+}
