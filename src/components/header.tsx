@@ -4,7 +4,7 @@ import { MountainIcon } from 'lucide-react';
 
 export default function Header() {
   return (
-    <header className="flex h-16 w-full items-center justify-between px-4 md:px-6 bg-card text-card-foreground border-b">
+    <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between rounded-b-lg border-b border-border/40 bg-background/80 px-4 backdrop-blur-sm md:px-6">
       <Link href="#" className="flex items-center gap-2">
         <MountainIcon className="h-6 w-6" />
         <span className="font-semibold text-lg">Acme Inc</span>

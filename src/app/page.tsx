@@ -2,10 +2,15 @@ import Header from '@/components/header';
 
 export default function Home() {
   return (
-    <div>
+    <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center p-24">
-        <h1 className="text-4xl font-bold">Welcome to your new app!</h1>
+      <main className="flex-1">
+        <div className="h-[200vh] p-24">
+          <h1 className="text-4xl font-bold">Welcome to your new app!</h1>
+          <p className="text-muted-foreground mt-4">
+            Scroll down to see the sticky header in action.
+          </p>
+        </div>
       </main>
     </div>
   );
