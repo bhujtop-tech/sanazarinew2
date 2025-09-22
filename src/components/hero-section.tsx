@@ -7,7 +7,6 @@ import { Mountain, Plus } from 'lucide-react';
 import useEmblaCarousel from 'embla-carousel-react';
 
 import { Card, CardContent } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
 
 const cardData = [
   {
@@ -80,8 +79,6 @@ const numberWithinRange = (number: number, min: number, max: number): number =>
 export default function HeroSection() {
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
-    align: 'center',
-    skipSnaps: false,
   });
   const [tweenValues, setTweenValues] = useState<number[]>([]);
 
@@ -125,7 +122,7 @@ export default function HeroSection() {
             {cardData.map((item, index) => (
               <div
                 key={item.id}
-                className="embla__slide basis-1/2 md:basis-1/2 lg:basis-1/3 min-w-0 pl-4"
+                className="embla__slide"
                 style={{
                   ...(tweenValues.length && {
                     transform: `rotateY(${(1 - tweenValues[index]) * -45}deg)`,
@@ -133,7 +130,7 @@ export default function HeroSection() {
                   }),
                 }}
               >
-                <div className="p-1">
+                <div className="p-4">
                   <Card className="overflow-hidden rounded-2xl border-none">
                     <CardContent className="flex aspect-[3/4] items-center justify-center p-0 relative">
                       <Image
