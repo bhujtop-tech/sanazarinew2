@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { MountainIcon } from 'lucide-react';
+import { ThemeToggle } from './theme-toggle';
 
 export default function Header() {
   return (
@@ -9,21 +10,24 @@ export default function Header() {
         <MountainIcon className="h-6 w-6" />
         <span className="font-semibold text-lg">Acme Inc</span>
       </Link>
-      <nav className="hidden md:flex items-center gap-4">
-        <Button asChild variant="ghost">
-          <Link href="#">Home</Link>
-        </Button>
-        <Button asChild variant="ghost">
-          <Link href="#">About</Link>
-        </Button>
-        <Button asChild variant="ghost">
-          <Link href="#">Services</Link>
-        </Button>
-        <Button asChild variant="ghost">
-          <Link href="#">Contact</Link>
-        </Button>
-      </nav>
-      <Button>Get Started</Button>
+      <div className="flex items-center gap-2">
+        <nav className="hidden md:flex items-center gap-4">
+          <Button asChild variant="ghost">
+            <Link href="#">Home</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="#">About</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="#">Services</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="#">Contact</Link>
+          </Button>
+        </nav>
+        <ThemeToggle />
+        <Button>Get Started</Button>
+      </div>
     </header>
   );
 }
