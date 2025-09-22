@@ -113,9 +113,10 @@ export default function HeroSection() {
                   <Card className="overflow-hidden rounded-lg border">
                     <CardContent className="flex aspect-[4/3] items-center justify-center p-0 relative">
                       <Image
-                        src={`https://picsum.photos/seed/${item.seed}/400/300`}
+                        src={`https://picsum.photos/seed/${item.seed}/600/400`}
                         alt={item.title}
-                        fill
+                        width={600}
+                        height={400}
                         className="object-cover"
                         data-ai-hint={item.imageHint}
                       />
