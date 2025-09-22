@@ -102,9 +102,9 @@ export default function HeroSection() {
               <CarouselItem key={item.id} className="basis-1/2">
                 <div className="p-1">
                   <Card className="overflow-hidden rounded-lg border">
-                    <CardContent className="flex aspect-[9/16] items-center justify-center p-0 relative">
+                    <CardContent className="flex aspect-[4/5] items-center justify-center p-0 relative">
                       <Image
-                        src={`https://picsum.photos/seed/${item.seed}/400/711`}
+                        src={`https://picsum.photos/seed/${item.seed}/400/500`}
                         alt={item.title}
                         fill
                         className="object-cover"
