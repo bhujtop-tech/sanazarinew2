@@ -88,12 +88,35 @@ export default {
             height: '0',
           },
         },
+        sway: {
+          '0%, 100%': { transform: 'rotate(0deg)' },
+          '25%': { transform: 'rotate(-2deg)' },
+          '75%': { transform: 'rotate(2deg)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        sway: 'sway 4s ease-in-out infinite alternate',
       },
+      animationDelay: {
+        '0': '0s',
+        '500': '0.5s',
+      }
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [
+    require('tailwindcss-animate'),
+    function ({ addUtilities, theme }: { addUtilities: any, theme: any }) {
+      const newUtilities = {
+        '.animation-delay-0': {
+          'animation-delay': theme('animationDelay.0'),
+        },
+        '.animation-delay-500': {
+          'animation-delay': theme('animationDelay.500'),
+        },
+      }
+      addUtilities(newUtilities, ['responsive', 'hover'])
+    }
+  ],
 } satisfies Config;

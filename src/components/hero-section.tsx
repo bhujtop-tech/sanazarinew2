@@ -11,6 +11,7 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 const cardData = [
   {
@@ -87,10 +88,13 @@ export default function HeroSection() {
           className="w-full"
         >
           <CarouselContent className="-ml-4">
-            {cardData.map((item) => (
+            {cardData.map((item, index) => (
               <CarouselItem
                 key={item.id}
-                className="basis-1/2 md:basis-1/2 lg:basis-1/3 min-w-0 pl-4"
+                className={cn(
+                  'basis-1/2 md:basis-1/2 lg:basis-1/3 min-w-0 pl-4 animate-sway',
+                  index % 2 === 0 ? 'animation-delay-0' : 'animation-delay-500'
+                )}
               >
                 <div className="p-1">
                   <Card className="overflow-hidden rounded-2xl border-none">
@@ -105,25 +109,25 @@ export default function HeroSection() {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
                       <div className="relative flex flex-col h-full w-full p-4 text-white">
                         <div className="flex-1">
-                          <h3 className="text-xl font-bold">
+                          <h3 className="text-base font-bold">
                             {item.title.split(' ')[0]}
                           </h3>
-                          <h3 className="text-xl font-bold">
+                          <h3 className="text-base font-bold">
                             {item.title.split(' ')[1]}
                           </h3>
                           <div className="flex items-center gap-2 mt-1">
-                            <Mountain className="w-4 h-4" />
-                            <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                            <span className="text-xs font-medium">
+                            <Mountain className="w-3 h-3" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                            <span className="text-[10px] font-medium">
                               Connected
                             </span>
                           </div>
                         </div>
                         <Button
                           variant="ghost"
-                          className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl w-full text-xs"
+                          className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl w-full text-xs h-8"
                         >
-                          <Plus className="w-4 h-4 mr-2" />
+                          <Plus className="w-3 h-3 mr-1" />
                           Book Tour
                         </Button>
                       </div>
