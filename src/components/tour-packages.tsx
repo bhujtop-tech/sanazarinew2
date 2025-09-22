@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
 const tourPackages = [
@@ -51,29 +51,29 @@ export default function TourPackages() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
           {tourPackages.map((pkg) => (
-            <Card key={pkg.id} className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-              <CardContent className="p-0">
-                <div className="relative">
-                  <Image
-                    src={`https://picsum.photos/seed/${pkg.seed}/600/400`}
-                    alt={pkg.title}
-                    width={600}
-                    height={400}
-                    className="object-cover w-full h-48"
-                    data-ai-hint={pkg.imageHint}
-                  />
-                </div>
-                <div className="p-4">
-                  <CardHeader className="p-0">
-                    <CardTitle className="text-lg mb-1">{pkg.title}</CardTitle>
-                  </CardHeader>
-                  <CardDescription className="text-sm h-10">{pkg.description}</CardDescription>
-                  <div className="flex justify-between items-center mt-4">
+            <Card key={pkg.id} className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col">
+              <div className="relative">
+                <Image
+                  src={`https://picsum.photos/seed/${pkg.seed}/600/400`}
+                  alt={pkg.title}
+                  width={600}
+                  height={400}
+                  className="object-cover w-full h-48"
+                  data-ai-hint={pkg.imageHint}
+                />
+              </div>
+              <div className="p-4 flex flex-col flex-grow">
+                <CardHeader className="p-0">
+                  <CardTitle className="text-lg mb-1">{pkg.title}</CardTitle>
+                </CardHeader>
+                <CardDescription className="text-sm h-10 mt-1">{pkg.description}</CardDescription>
+                <div className="mt-auto pt-4">
+                  <div className="flex justify-between items-center">
                     <p className="text-xl font-bold text-primary">{pkg.price}</p>
                     <Button>Book Now</Button>
                   </div>
                 </div>
-              </CardContent>
+              </div>
             </Card>
           ))}
         </div>
