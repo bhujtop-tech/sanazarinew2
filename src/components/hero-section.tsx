@@ -43,6 +43,36 @@ const cardData = [
     title: 'Rajasthan Forts',
     imageHint: 'rajasthan fort',
   },
+  {
+    id: 6,
+    seed: '6',
+    title: 'Shimla Hills',
+    imageHint: 'shimla hills',
+  },
+  {
+    id: 7,
+    seed: '7',
+    title: 'Mumbai City',
+    imageHint: 'mumbai skyline',
+  },
+  {
+    id: 8,
+    seed: '8',
+    title: 'Agra Taj',
+    imageHint: 'taj mahal',
+  },
+  {
+    id: 9,
+    seed: '9',
+    title: 'Varanasi Ghats',
+    imageHint: 'varanasi ganges',
+  },
+  {
+    id: 10,
+    seed: '10',
+    title: 'Delhi Monuments',
+    imageHint: 'delhi monument',
+  },
 ];
 
 export default function HeroSection() {
@@ -72,26 +102,26 @@ export default function HeroSection() {
                         className="object-cover"
                         data-ai-hint={item.imageHint}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-black/10 to-black/60"></div>
-                      <div className="relative flex flex-col h-full w-full p-6 text-white">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+                      <div className="relative flex flex-col h-full w-full p-4 text-white">
                         <div className="flex-1">
-                          <h3 className="text-3xl font-bold text-shadow-lg">
+                          <h3 className="text-xl font-bold">
                             {item.title.split(' ')[0]}
                           </h3>
-                          <h3 className="text-3xl font-bold text-shadow-lg">
+                          <h3 className="text-xl font-bold">
                             {item.title.split(' ')[1]}
                           </h3>
-                          <div className="flex items-center gap-2 mt-2">
-                            <Mountain className="w-5 h-5" />
+                          <div className="flex items-center gap-2 mt-1">
+                            <Mountain className="w-4 h-4" />
                             <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                            <span className="text-sm font-medium">
+                            <span className="text-xs font-medium">
                               Connected
                             </span>
                           </div>
                         </div>
                         <Button
                           variant="ghost"
-                          className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl w-full"
+                          className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl w-full text-xs"
                         >
                           <Plus className="w-4 h-4 mr-2" />
                           Book Tour
