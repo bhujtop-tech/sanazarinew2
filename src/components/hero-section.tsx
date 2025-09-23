@@ -123,13 +123,13 @@ export default function HeroSection() {
               🥇 ⭐ INDIA&apos;S #1 PREMIUM TOUR OPERATOR ⭐
             </h2>
           </div>
-          <h1 className="text-3xl md:text-6xl font-bold mt-4">
+          <h1 className="text-3xl md:text-6xl font-bold mt-4 drop-shadow-sm">
             Discover Incredible{' '}
-            <span className="bg-gradient-to-r from-orange-500 via-white to-green-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-orange-500 via-white to-green-500 bg-clip-text text-transparent bg-[length:200%_auto] animate-text-gradient">
               India
             </span>
           </h1>
-          <p className="text-xl md:text-4xl font-serif text-muted-foreground italic mt-2">
+          <p className="text-xl md:text-4xl font-serif text-muted-foreground italic mt-2 drop-shadow-sm">
             with{' '}
             <span className="bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent">
               Sanzari

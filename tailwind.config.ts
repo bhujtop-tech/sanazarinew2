@@ -93,11 +93,17 @@ export default {
           '25%': { transform: 'rotate(-2deg)' },
           '75%': { transform: 'rotate(2deg)' },
         },
+        'text-gradient': {
+          to: {
+            'background-position': '200% center',
+          },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         sway: 'sway 4s ease-in-out infinite alternate',
+        'text-gradient': 'text-gradient 3s linear infinite alternate',
       },
       animationDelay: {
         '0': '0s',
