@@ -1,10 +1,13 @@
 
 
+'use client';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Phone, MessageCircle, Mail, Heart, Instagram, Facebook, Youtube, Star, Download } from 'lucide-react';
 import Image from 'next/image';
 import InstallButton from './install-button';
+import { logAnalyticsEvent } from '@/lib/analytics';
 
 export default function Footer() {
   return (
@@ -54,7 +57,8 @@ export default function Footer() {
           </div>
 
           <div className="w-full max-w-sm space-y-4">
-            <Button asChild variant="outline" className="w-full bg-transparent border-white hover:bg-white hover:text-blue-900 text-white font-bold py-6 text-base rounded-xl">
+            <Button asChild variant="outline" className="w-full bg-transparent border-white hover:bg-white hover:text-blue-900 text-white font-bold py-6 text-base rounded-xl"
+              onClick={() => logAnalyticsEvent('contact_whatsapp_footer')}>
               <Link href="https://wa.me/7874635992?text=Hello!%20I'm%20interested%20in%20your%20tour%20packages%20and%20would%20like%20to%20get%20more%20information.%20I%20found%20you%20through%20your%20website." target="_blank">
                 <MessageCircle className="mr-2 h-5 w-5" />
                 WhatsApp Chat
@@ -63,15 +67,17 @@ export default function Footer() {
           </div>
           
           <div className="w-full max-w-sm space-y-4">
-            <div className="bg-blue-800/50 p-4 rounded-xl flex items-center space-x-4">
-              <div className="bg-green-500 p-3 rounded-lg">
-                <Mail className="h-6 w-6 text-white" />
+            <a href="mailto:info@sanzaritourism.com" onClick={() => logAnalyticsEvent('contact_email_footer')}>
+              <div className="bg-blue-800/50 p-4 rounded-xl flex items-center space-x-4">
+                <div className="bg-green-500 p-3 rounded-lg">
+                  <Mail className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-300">Quick Response</p>
+                  <p className="text-base font-bold">info@sanzaritourism.com</p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm text-gray-300">Quick Response</p>
-                <p className="text-base font-bold">info@sanzaritourism.com</p>
-              </div>
-            </div>
+            </a>
           </div>
 
           <div>
@@ -80,13 +86,13 @@ export default function Footer() {
              </div>
             <p className="text-gray-300 mb-4">Follow Our Journey</p>
             <div className="flex justify-center space-x-4">
-              <Link href="https://www.instagram.com/rizvan_khalifa" className="bg-pink-600 p-3 rounded-full">
+              <Link href="https://www.instagram.com/rizvan_khalifa" className="bg-pink-600 p-3 rounded-full" onClick={() => logAnalyticsEvent('social_instagram_footer')}>
                 <Instagram className="h-6 w-6 text-white" />
               </Link>
-              <Link href="#" className="bg-blue-600 p-3 rounded-full">
+              <Link href="#" className="bg-blue-600 p-3 rounded-full" onClick={() => logAnalyticsEvent('social_facebook_footer')}>
                 <Facebook className="h-6 w-6 text-white" />
               </Link>
-              <Link href="https://www.youtube.com/@RizwanKhalifavlog" className="bg-red-600 p-3 rounded-full">
+              <Link href="https://www.youtube.com/@RizwanKhalifavlog" className="bg-red-600 p-3 rounded-full" onClick={() => logAnalyticsEvent('social_youtube_footer')}>
                 <Youtube className="h-6 w-6 text-white" />
               </Link>
             </div>

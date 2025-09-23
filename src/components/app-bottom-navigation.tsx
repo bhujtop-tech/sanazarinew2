@@ -13,13 +13,14 @@ import {
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
+import { logAnalyticsEvent } from '@/lib/analytics';
 
 const navItems = [
-  { label: 'Home', icon: Home, href: '/app' },
-  { label: 'Packages', icon: Package, href: '/app/packages' },
-  { label: 'Booking', icon: BookMarked, href: '#', isWip: true },
-  { label: 'Weather', icon: CloudSun, href: '#', isWip: true },
-  { label: 'FAQ', icon: HelpCircle, href: '/app/faq' },
+  { label: 'Home', icon: Home, href: '/app', eventName: 'navigate_app_home' },
+  { label: 'Packages', icon: Package, href: '/app/packages', eventName: 'navigate_app_packages' },
+  { label: 'Booking', icon: BookMarked, href: '#', isWip: true, eventName: 'navigate_app_booking_wip' },
+  { label: 'Weather', icon: CloudSun, href: '#', isWip: true, eventName: 'navigate_app_weather_wip' },
+  { label: 'FAQ', icon: HelpCircle, href: '/app/faq', eventName: 'navigate_app_faq' },
 ];
 
 const ComingSoonPopup = () => (
@@ -39,18 +40,26 @@ const ComingSoonPopup = () => (
 export default function AppBottomNavigation() {
   const pathname = usePathname();
 
+  const handleNavClick = (eventName: string) => {
+    logAnalyticsEvent(eventName, { from: 'bottom_navigation' });
+  };
+
   return (
     <footer className="fixed bottom-0 z-50 w-full bg-background border-t">
-      <div className="grid grid-cols-5 h-16">
+      <div className="grid h-16 grid-cols-5">
         {navItems.map((item) => {
-          const isActive = pathname === item.href && !item.isWip;
+          const isActive = pathname === item.href;
+
           const NavItemContent = (
             <div
               className={cn(
-                'flex flex-col items-center justify-center text-sm gap-1',
-                isActive ? 'text-foreground font-bold' : 'text-muted-foreground',
-                item.isWip ? 'cursor-pointer' : 'cursor-default'
+                'flex flex-col items-center justify-center gap-1 text-sm',
+                isActive
+                  ? 'text-foreground font-bold'
+                  : 'text-muted-foreground',
+                'cursor-pointer'
               )}
+              onClick={() => handleNavClick(item.eventName)}
             >
               <div
                 className={cn(

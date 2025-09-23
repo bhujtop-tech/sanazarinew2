@@ -27,6 +27,7 @@ import TicketBookingForm from '@/components/ticket-booking-form';
 import React, { useState, useEffect } from 'react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { logAnalyticsEvent } from '@/lib/analytics';
 
 const TrainFlightIcon = ({ className }: { className?: string }) => {
   const [showTrain, setShowTrain] = useState(true);
@@ -48,28 +49,32 @@ const quickActions = [
     icon: <Ticket className="h-8 w-8 text-foreground" />,
     form: <CustomPackageForm />,
     title: 'Create Your Custom Package',
-    description: 'Fill in the details below and we\'ll get back to you with a custom quote via WhatsApp.'
+    description: 'Fill in the details below and we\'ll get back to you with a custom quote via WhatsApp.',
+    eventName: 'quick_action_new_package'
   },
   {
     label: 'Cab Book',
     icon: <Car className="h-8 w-8 text-foreground" />,
     form: <CabBookingForm />,
     title: 'Book a Cab',
-    description: 'Provide your details and we will confirm your booking via WhatsApp.'
+    description: 'Provide your details and we will confirm your booking via WhatsApp.',
+    eventName: 'quick_action_cab_book'
   },
   {
     label: 'Bus Book',
     icon: <Bus className="h-8 w-8 text-foreground" />,
     form: <BusBookingForm />,
     title: 'Book a Bus',
-    description: 'Provide your details and we will confirm your booking via WhatsApp.'
+    description: 'Provide your details and we will confirm your booking via WhatsApp.',
+    eventName: 'quick_action_bus_book'
   },
   {
     label: 'Train/Flight',
     icon: <TrainFlightIcon className="h-8 w-8 text-foreground" />,
     form: <TicketBookingForm />,
     title: 'Book Train/Flight Tickets',
-    description: 'Fill in your travel details and we\'ll get back to you with the best options.'
+    description: 'Fill in your travel details and we\'ll get back to you with the best options.',
+    eventName: 'quick_action_ticket_book'
   },
 ];
 
@@ -154,7 +159,7 @@ const LiveTripCard = ({ trip }: { trip: typeof liveTrips[0] }) => {
         </div>
 
         {/* Action Button */}
-        <Button variant="outline" className="w-full">
+        <Button variant="outline" className="w-full" onClick={() => logAnalyticsEvent('view_live_updates', { trip_title: trip.title })}>
             View Live Updates
         </Button>
 
@@ -177,7 +182,7 @@ export default function AppHomePage() {
             {quickActions.map((action) => (
               <Dialog key={action.label}>
                 <DialogTrigger asChild>
-                  <div className="flex flex-col items-center gap-2 cursor-pointer">
+                  <div className="flex flex-col items-center gap-2 cursor-pointer" onClick={() => logAnalyticsEvent(action.eventName)}>
                     <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-background shadow-sm">
                       {action.icon}
                     </div>
@@ -206,7 +211,7 @@ export default function AppHomePage() {
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-lg font-bold">Live Trip Status</h2>
             <Button variant="ghost" size="sm" asChild>
-              <Link href="/app/packages">View All</Link>
+              <Link href="/app/packages" onClick={() => logAnalyticsEvent('view_all_packages_app_home')}>View All</Link>
             </Button>
           </div>
           <div className="space-y-4">

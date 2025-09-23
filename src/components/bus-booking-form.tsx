@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from './ui/textarea';
+import { logAnalyticsEvent } from '@/lib/analytics';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -69,6 +70,10 @@ export default function BusBookingForm() {
   });
 
   function onSubmit(values: FormData) {
+    logAnalyticsEvent('form_submit_bus_book', {
+        bus_seater: values.busSeater,
+        bus_type: values.busType,
+    });
     const formattedPickupDate = format(values.pickupDate, 'PPP');
     const formattedDropoffDate = format(values.dropoffDate, 'PPP');
     

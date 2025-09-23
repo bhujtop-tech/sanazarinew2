@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Button } from './ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
 import { Separator } from './ui/separator';
+import { logAnalyticsEvent } from '@/lib/analytics';
 
 const notifications = [
   {
@@ -31,7 +32,7 @@ export default function AppHeader() {
         <div className="flex items-center gap-2">
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="relative">
+              <Button variant="ghost" size="icon" className="relative" onClick={() => logAnalyticsEvent('open_notifications')}>
                 <Bell className="h-5 w-5" />
                  <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
                   {notifications.length}

@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from './ui/textarea';
+import { logAnalyticsEvent } from '@/lib/analytics';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -72,6 +73,13 @@ export default function CustomPackageForm() {
   });
 
   function onSubmit(values: FormData) {
+    logAnalyticsEvent('form_submit_custom_package', {
+        destination: values.destination,
+        days: values.days,
+        adults: values.adults,
+        hotel_type: values.hotelType,
+    });
+
     const formattedDate = format(values.travelDate, 'PPP');
     
     const message = `

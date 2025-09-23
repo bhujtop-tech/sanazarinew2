@@ -5,13 +5,19 @@ import { usePwaInstall } from '@/hooks/usePwaInstall';
 import { Button, ButtonProps } from '@/components/ui/button';
 import { Download } from 'lucide-react';
 import React from 'react';
+import { logAnalyticsEvent } from '@/lib/analytics';
 
 interface InstallButtonProps extends Omit<ButtonProps, 'onClick'> {
   variant?: 'header' | 'footer';
 }
 
 const InstallButton: React.FC<InstallButtonProps> = ({ variant = 'header', ...props }) => {
-  const { canInstall, handleInstall } = usePwaInstall();
+  const { canInstall, handleInstall: originalHandleInstall } = usePwaInstall();
+
+  const handleInstall = () => {
+    logAnalyticsEvent('pwa_install_clicked', { variant });
+    originalHandleInstall();
+  };
 
   if (!canInstall) {
     return null;

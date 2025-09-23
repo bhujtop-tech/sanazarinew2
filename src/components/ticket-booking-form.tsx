@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from './ui/textarea';
+import { logAnalyticsEvent } from '@/lib/analytics';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -64,6 +65,11 @@ export default function TicketBookingForm() {
   });
 
   function onSubmit(values: FormData) {
+    logAnalyticsEvent('form_submit_ticket_book', {
+        ticket_type: values.ticketType,
+        from: values.from,
+        to: values.to,
+    });
     const formattedDate = format(values.travelDate, 'PPP');
     
     const message = `

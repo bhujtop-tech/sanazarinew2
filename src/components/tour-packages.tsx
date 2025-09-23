@@ -18,6 +18,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
+import { logAnalyticsEvent } from '@/lib/analytics';
 
 const kashmirItinerary = [
     { day: 1, title: 'Arrival & welcome', details: 'Airport or Railway pickup, Hotel Check in and Welcome Dinner with local cuision\n\n(Night Stay Srinagar)' },
@@ -270,7 +271,8 @@ const PackagePopup = ({
         </div>
 
         <div className="p-4 bg-background/80 backdrop-blur-sm border-t sticky bottom-0">
-           <Button asChild size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl h-12">
+           <Button asChild size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl h-12"
+            onClick={() => logAnalyticsEvent('book_package_whatsapp', { package_name: pkg.name })}>
               <Link href={`https://wa.me/7874635992?text=Hi,%20I'm%20interested%20in%20the%20${pkg.name}%20Package%20and%20would%20like%20to%20get%20more%20details.`} target="_blank">
                 <MessageCircle className="w-5 h-5 mr-2"/> Book Now
               </Link>
@@ -329,7 +331,7 @@ export default function TourPackages() {
                 </div>
                 <Dialog>
                   <DialogTrigger asChild>
-                    <Button variant="outline">View More</Button>
+                    <Button variant="outline" onClick={() => logAnalyticsEvent('view_package_details', { package_name: 'Kashmir Package', from: 'featured_card' })}>View More</Button>
                   </DialogTrigger>
                   <PackagePopup pkg={{
                     name: 'Kashmir Package',
@@ -403,7 +405,7 @@ export default function TourPackages() {
                         </div>
                         <Dialog>
                           <DialogTrigger asChild>
-                            <Button size="sm" variant="outline">More</Button>
+                            <Button size="sm" variant="outline" onClick={() => logAnalyticsEvent('view_package_details', { package_name: pkg.name, from: 'more_packages' })}>More</Button>
                           </DialogTrigger>
                           <PackagePopup pkg={pkg} />
                         </Dialog>

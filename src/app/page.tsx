@@ -1,4 +1,6 @@
 
+'use client';
+
 import Header from '@/components/header';
 import HeroSection from '@/components/hero-section';
 import WhyChooseUs from '@/components/why-choose-us';
@@ -6,6 +8,8 @@ import Footer from '@/components/footer';
 import { Button } from '@/components/ui/button';
 import TourPackages from '@/components/tour-packages';
 import Link from 'next/link';
+import { logAnalyticsEvent } from '@/lib/analytics';
+
 
 // WhatsApp Icon SVG
 const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -35,6 +39,7 @@ export default function Home() {
               asChild
               size="lg"
               className="mt-6 flex items-center gap-3 rounded-xl bg-green-500 px-8 py-3 font-bold text-white shadow-lg transition-transform hover:scale-105 hover:bg-green-600"
+              onClick={() => logAnalyticsEvent('book_tour_whatsapp_home')}
             >
               <Link href="https://wa.me/7874635992?text=Hello!%20I'm%20interested%20in%20your%20tour%20packages%20and%20would%20like%20to%20get%20more%20information.%20I%20found%20you%20through%20your%20website." target="_blank">
                 <WhatsAppIcon className="h-6 w-6" />
