@@ -3,23 +3,55 @@
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Calendar, Clock, Users, MapPin, Phone, Star, TrendingUp } from 'lucide-react';
+import {
+  Calendar,
+  Clock,
+  Users,
+  MapPin,
+  Phone,
+  Star,
+  TrendingUp,
+} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import AppHeader from '@/components/app-header';
 import AppBottomNavigation from '@/components/app-bottom-navigation';
+import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import CustomPackageForm from '@/components/custom-package-form';
 
 const quickActions = [
-    { label: 'New Package', icon: MapPin, color: 'bg-blue-100 dark:bg-blue-900/30', iconColor: 'text-blue-600 dark:text-blue-400' },
-    { label: 'Support', icon: Phone, color: 'bg-green-100 dark:bg-green-900/30', iconColor: 'text-green-600 dark:text-green-400' },
-    { label: 'Reviews', icon: Star, color: 'bg-yellow-100 dark:bg-yellow-900/30', iconColor: 'text-yellow-600 dark:text-yellow-400' },
-    { label: 'Offers', icon: TrendingUp, color: 'bg-purple-100 dark:bg-purple-900/30', iconColor: 'text-purple-600 dark:text-purple-400' },
-]
+  {
+    label: 'New Package',
+    icon: MapPin,
+    color: 'bg-blue-100 dark:bg-blue-900/30',
+    iconColor: 'text-blue-600 dark:text-blue-400',
+    isForm: true,
+  },
+  {
+    label: 'Support',
+    icon: Phone,
+    color: 'bg-green-100 dark:bg-green-900/30',
+    iconColor: 'text-green-600 dark:text-green-400',
+  },
+  {
+    label: 'Reviews',
+    icon: Star,
+    color: 'bg-yellow-100 dark:bg-yellow-900/30',
+    iconColor: 'text-yellow-600 dark:text-yellow-400',
+  },
+  {
+    label: 'Offers',
+    icon: TrendingUp,
+    color: 'bg-purple-100 dark:bg-purple-900/30',
+    iconColor: 'text-purple-600 dark:text-purple-400',
+  },
+];
 
 const upcomingTours = [
   {
     title: 'Kashmir Special Trip',
-    image: 'https://images.pexels.com/photos/1631677/pexels-photo-1631677.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+    image:
+      'https://images.pexels.com/photos/1631677/pexels-photo-1631677.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
     date: 'October 15, 2024',
     duration: '5 Days / 6 Nights',
     seats: '12 Seats Available',
@@ -29,7 +61,8 @@ const upcomingTours = [
   },
   {
     title: 'Gulmarg Snow Experience',
-    image: 'https://images.pexels.com/photos/1583207/pexels-photo-1583207.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+    image:
+      'https://images.pexels.com/photos/1583207/pexels-photo-1583207.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
     date: 'October 22, 2024',
     duration: '3 Days / 4 Nights',
     seats: '8 Seats Available',
@@ -48,16 +81,46 @@ export default function AppHomePage() {
         <div>
           <h2 className="text-lg font-bold mb-3">Quick Actions</h2>
           <div className="grid grid-cols-4 gap-3 text-center">
-            {quickActions.map((action) => (
-              <div key={action.label}>
-                <Link href="#" className="flex flex-col items-center gap-2">
-                   <div className={`w-16 h-16 flex items-center justify-center rounded-2xl ${action.color}`}>
-                     <action.icon className={`w-7 h-7 ${action.iconColor}`} />
-                   </div>
-                   <p className="text-xs font-medium text-muted-foreground">{action.label}</p>
-                </Link>
-              </div>
-            ))}
+            {quickActions.map((action) =>
+              action.isForm ? (
+                <Dialog key={action.label}>
+                  <DialogTrigger asChild>
+                    <div className="flex flex-col items-center gap-2 cursor-pointer">
+                      <div
+                        className={`w-16 h-16 flex items-center justify-center rounded-2xl ${action.color}`}
+                      >
+                        <action.icon className={`w-7 h-7 ${action.iconColor}`} />
+                      </div>
+                      <p className="text-xs font-medium text-muted-foreground">
+                        {action.label}
+                      </p>
+                    </div>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                      <DialogTitle>Create Your Custom Package</DialogTitle>
+                      <DialogDescription>
+                        Fill in the details below and we'll get back to you with a custom quote via WhatsApp.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <CustomPackageForm />
+                  </DialogContent>
+                </Dialog>
+              ) : (
+                <div key={action.label}>
+                  <Link href="#" className="flex flex-col items-center gap-2">
+                    <div
+                      className={`w-16 h-16 flex items-center justify-center rounded-2xl ${action.color}`}
+                    >
+                      <action.icon className={`w-7 h-7 ${action.iconColor}`} />
+                    </div>
+                    <p className="text-xs font-medium text-muted-foreground">
+                      {action.label}
+                    </p>
+                  </Link>
+                </div>
+              )
+            )}
           </div>
         </div>
 
@@ -65,7 +128,7 @@ export default function AppHomePage() {
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-lg font-bold">Upcoming Trips</h2>
             <Button variant="ghost" size="sm" asChild>
-                <Link href="#">View All</Link>
+              <Link href="#">View All</Link>
             </Button>
           </div>
           <div className="space-y-4">
@@ -84,9 +147,11 @@ export default function AppHomePage() {
                       data-ai-hint="tourist destination"
                     />
                     {tour.badge && (
-                        <div className={`absolute top-1 left-1 text-white text-[10px] font-bold px-2 py-0.5 rounded-full ${tour.badgeColor}`}>
-                            {tour.badge}
-                        </div>
+                      <div
+                        className={`absolute top-1 left-1 text-white text-[10px] font-bold px-2 py-0.5 rounded-full ${tour.badgeColor}`}
+                      >
+                        {tour.badge}
+                      </div>
                     )}
                   </div>
                   <div className="flex-1 flex flex-col">
@@ -105,12 +170,17 @@ export default function AppHomePage() {
                         <span>{tour.seats}</span>
                       </div>
                     </div>
-                     <div className="flex justify-between items-center mt-auto pt-2">
-                        <p className="text-lg font-bold text-primary">
-                          {tour.price}
-                        </p>
-                        <Button size="sm" className="rounded-lg h-8 px-4 text-xs">Book Now</Button>
-                      </div>
+                    <div className="flex justify-between items-center mt-auto pt-2">
+                      <p className="text-lg font-bold text-primary">
+                        {tour.price}
+                      </p>
+                      <Button
+                        size="sm"
+                        className="rounded-lg h-8 px-4 text-xs"
+                      >
+                        Book Now
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </Card>

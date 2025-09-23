@@ -1,0 +1,247 @@
+
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { CalendarIcon } from 'lucide-react';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from './ui/textarea';
+
+const formSchema = z.object({
+  destination: z.string().min(3, {
+    message: 'Destination must be at least 3 characters.',
+  }),
+  travelDate: z.date({
+    required_error: 'A date of travel is required.',
+  }),
+  days: z.coerce.number().min(1, { message: 'Must be at least 1 day.' }),
+  nights: z.coerce.number().min(1, { message: 'Must be at least 1 night.' }),
+  adults: z.coerce.number().min(1, { message: 'At least 1 adult is required.' }),
+  children: z.coerce.number().min(0).optional(),
+  hotelType: z.string().optional(),
+  requirements: z.string().optional(),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+export default function CustomPackageForm() {
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      destination: '',
+      days: 1,
+      nights: 1,
+      adults: 1,
+      children: 0,
+      hotelType: '3star',
+      requirements: '',
+    },
+  });
+
+  function onSubmit(values: FormData) {
+    const formattedDate = format(values.travelDate, 'PPP');
+    
+    const message = `
+*Custom Tour Package Request*
+
+*Destination:* ${values.destination}
+*Travel Date:* ${formattedDate}
+*Duration:* ${values.days} Days / ${values.nights} Nights
+*Group Size:*
+  - *Adults:* ${values.adults}
+  - *Children:* ${values.children || 0}
+*Hotel Preference:* ${values.hotelType}
+*Other Requirements:* ${values.requirements || 'None'}
+    `;
+
+    const whatsappUrl = `https://wa.me/7874635992?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+        <FormField
+          control={form.control}
+          name="destination"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Destination</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Kashmir, Goa, Manali" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="travelDate"
+          render={({ field }) => (
+            <FormItem className="flex flex-col">
+              <FormLabel>Travel Date</FormLabel>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <FormControl>
+                    <Button
+                      variant={'outline'}
+                      className={cn(
+                        'w-full pl-3 text-left font-normal',
+                        !field.value && 'text-muted-foreground'
+                      )}
+                    >
+                      {field.value ? (
+                        format(field.value, 'PPP')
+                      ) : (
+                        <span>Pick a date</span>
+                      )}
+                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                    </Button>
+                  </FormControl>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={field.value}
+                    onSelect={field.onChange}
+                    disabled={(date) => date < new Date()}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="days"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Days</FormLabel>
+                <FormControl>
+                  <Input type="number" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="nights"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Nights</FormLabel>
+                <FormControl>
+                  <Input type="number" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="adults"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Adults</FormLabel>
+                <FormControl>
+                  <Input type="number" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="children"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Children</FormLabel>
+                <FormControl>
+                  <Input type="number" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        
+        <FormField
+          control={form.control}
+          name="hotelType"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Hotel Preference</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select hotel type" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="2star">2 Star</SelectItem>
+                  <SelectItem value="3star">3 Star</SelectItem>
+                  <SelectItem value="4star">4 Star</SelectItem>
+                  <SelectItem value="5star">5 Star</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="requirements"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Specific Requirements</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder="e.g., Need a wheelchair accessible hotel, interested in adventure sports, etc."
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+
+        <Button type="submit" className="w-full">Get a Quote</Button>
+      </form>
+    </Form>
+  );
+}
