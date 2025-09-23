@@ -36,7 +36,7 @@ export default function WhyChooseUs() {
         <div className="mx-auto grid max-w-5xl grid-cols-3 items-center gap-4 py-12 md:gap-8">
           {features.map((feature, index) => (
             <Card key={index} className="flex flex-col items-center justify-center p-4 text-center shadow-md transition-transform hover:scale-105 hover:shadow-xl rounded-2xl h-full">
-              <CardContent className="flex flex-col items-center gap-2 p-0">
+              <CardContent className="flex flex-col items-center gap-0 p-0">
                 {feature.icon}
                 <div className='mt-2'>
                   <p className="text-lg md:text-2xl font-bold">{feature.title}</p>
