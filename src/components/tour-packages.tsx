@@ -181,6 +181,13 @@ export default function TourPackages() {
                                         </ul>
                                     </div>
                                 </div>
+                                <div className="mt-4 space-y-2">
+                                    <h4 className="font-semibold">Special Note:</h4>
+                                    <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 pl-2">
+                                        <li>Customisation available: 3★ Hotel, Innova/SUV, Extra Members, Meal Plan Upgrade.</li>
+                                        <li>Rates may vary as per season and availability.</li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                       </div>
