@@ -10,8 +10,9 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Clock, Users, IndianRupee, MapPin, Heart, MessageCircle } from 'lucide-react';
+import { Clock, Users, IndianRupee, MapPin, Heart, MessageCircle, CheckCircle, XCircle } from 'lucide-react';
 import * as React from 'react';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 export default function TourPackages() {
   return (
@@ -129,6 +130,72 @@ export default function TourPackages() {
                                         />
                                     </div>
                                   ))}
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h3 className="font-bold mb-4">Itinerary</h3>
+                                <Accordion type="single" collapsible className="w-full">
+                                  <AccordionItem value="item-1">
+                                    <AccordionTrigger>Day 1: Arrival in Srinagar</AccordionTrigger>
+                                    <AccordionContent>
+                                      Arrive at Srinagar airport, transfer to houseboat. Later, enjoy a Shikara ride on Dal Lake.
+                                    </AccordionContent>
+                                  </AccordionItem>
+                                  <AccordionItem value="item-2">
+                                    <AccordionTrigger>Day 2: Srinagar to Gulmarg</AccordionTrigger>
+                                    <AccordionContent>
+                                      After breakfast, drive to Gulmarg. Enjoy the scenic beauty and take a Gondola ride (at your own cost).
+                                    </AccordionContent>
+                                  </AccordionItem>
+                                  <AccordionItem value="item-3">
+                                    <AccordionTrigger>Day 3: Gulmarg to Pahalgam</AccordionTrigger>
+                                    <AccordionContent>
+                                      Proceed to Pahalgam, the 'Valley of Shepherds'. En route, visit Avantipur ruins.
+                                    </AccordionContent>
+                                  </AccordionItem>
+                                   <AccordionItem value="item-4">
+                                    <AccordionTrigger>Day 4: Pahalgam Sightseeing</AccordionTrigger>
+                                    <AccordionContent>
+                                      Explore Betaab Valley and Aru Valley (at your own cost). Enjoy the serene environment.
+                                    </AccordionContent>
+                                  </AccordionItem>
+                                   <AccordionItem value="item-5">
+                                    <AccordionTrigger>Day 5: Pahalgam to Srinagar</AccordionTrigger>
+                                    <AccordionContent>
+                                      Return to Srinagar. Visit Mughal Gardens: Nishat Bagh, Shalimar Bagh.
+                                    </AccordionContent>
+                                  </AccordionItem>
+                                   <AccordionItem value="item-6">
+                                    <AccordionTrigger>Day 6: Departure</AccordionTrigger>
+                                    <AccordionContent>
+                                     After breakfast, transfer to Srinagar airport for your onward journey.
+                                    </AccordionContent>
+                                  </AccordionItem>
+                                </Accordion>
+                            </div>
+                            
+                             <div>
+                                <h3 className="font-bold mb-4">What's Included & Excluded</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <h4 className="font-semibold flex items-center gap-2"><CheckCircle className="w-5 h-5 text-green-500" /> Inclusions</h4>
+                                        <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 pl-2">
+                                            <li>Accommodation in hotels/houseboat.</li>
+                                            <li>Daily breakfast and dinner.</li>
+                                            <li>All transfers and sightseeing by car.</li>
+                                            <li>Shikara ride on Dal Lake.</li>
+                                        </ul>
+                                    </div>
+                                    <div className="space-y-2">
+                                         <h4 className="font-semibold flex items-center gap-2"><XCircle className="w-5 h-5 text-red-500" /> Exclusions</h4>
+                                        <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 pl-2">
+                                            <li>Airfare/train fare.</li>
+                                            <li>Gondola ride, pony ride charges.</li>
+                                            <li>Lunch and personal expenses.</li>
+                                            <li>Anything not in inclusions.</li>
+                                        </ul>
+                                    </div>
                                 </div>
                             </div>
                         </div>
