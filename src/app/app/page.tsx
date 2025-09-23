@@ -7,13 +7,14 @@ import {
   Calendar,
   Car,
   Bus,
-  Ticket,
+  Plus,
   TrainIcon,
   PlaneIcon,
   MapPin,
   Users,
   Camera,
   Clock,
+  Ticket,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -34,11 +35,17 @@ const TrainFlightIcon = () => {
   const [icon, setIcon] = useState<'train' | 'flight'>('train');
 
   useEffect(() => {
+    // This effect runs only on the client side, after hydration
     const interval = setInterval(() => {
       setIcon(prevIcon => (prevIcon === 'train' ? 'flight' : 'train'));
     }, 2000);
     return () => clearInterval(interval);
-  }, []);
+  }, []); // Empty dependency array ensures this runs once on mount
+
+  // Render a placeholder or null on the server and initial client render
+  if (typeof window === 'undefined') {
+    return <TrainIcon className="h-8 w-8 text-foreground" />;
+  }
 
   return icon === 'train' ? <TrainIcon className="h-8 w-8 text-foreground" /> : <PlaneIcon className="h-8 w-8 text-foreground" />;
 };
@@ -46,7 +53,7 @@ const TrainFlightIcon = () => {
 const quickActions = [
   {
     label: 'New Package',
-    icon: <Ticket className="h-8 w-8 text-foreground" />,
+    icon: <Plus className="h-8 w-8 text-foreground" />,
     form: <CustomPackageForm />,
     title: 'Create Your Custom Package',
     description: 'Fill in the details below and we\'ll get back to you with a custom quote via WhatsApp.',
