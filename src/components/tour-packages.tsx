@@ -15,12 +15,12 @@ import * as React from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const itineraryData = [
-    { day: 1, title: 'Arrival in Srinagar', details: 'Arrive at Srinagar airport, transfer to houseboat. Later, enjoy a Shikara ride on Dal Lake.' },
-    { day: 2, title: 'Srinagar to Gulmarg', details: 'After breakfast, drive to Gulmarg. Enjoy the scenic beauty and take a Gondola ride (at your own cost).' },
-    { day: 3, title: 'Gulmarg to Pahalgam', details: 'Proceed to Pahalgam, the \'Valley of Shepherds\'. En route, visit Avantipur ruins.' },
-    { day: 4, title: 'Pahalgam Sightseeing', details: 'Explore Betaab Valley and Aru Valley (at your own cost). Enjoy the serene environment.' },
-    { day: 5, title: 'Pahalgam to Srinagar', details: 'Return to Srinagar. Visit Mughal Gardens: Nishat Bagh, Shalimar Bagh.' },
-    { day: 6, title: 'Departure', details: 'After breakfast, transfer to Srinagar airport for your onward journey.' },
+    { day: 1, title: 'Arrival & welcome', details: 'Airport or Railway pickup, Hotel Check in and Welcome Dinner with local cuision (Night Stay Srinagar)' },
+    { day: 2, title: 'City Exploration (08:00 am - 06:00 pm)', details: 'Tour With Our Cab & Driver to Dal Lake Shikara, Shankaracharya Temple, Chashme Shahi, Botniqal Garden, Shalimar Mughal Garden Nishant, Hazratbal & Return to Hotel (Night Stay Srinagar)' },
+    { day: 3, title: 'Sonmarg Visit', details: 'After Breakfast Traveling to Beutifull destination Sonmarg wich is Jewel of Kashmir, 9,000 feet height with sindh river, ladakh, amarnath, kargil highway and enjoy snow capped mountains with photography and lifetime memorable moments (Night Srinagar)' },
+    { day: 4, title: 'Gulmarg (Heaven On Earth)', details: 'After Breakfast Traveling to Asia\'a 1st Hill Station who is 8500 feet height with his world famous gondola who is 14500 feet apharwat, golf ground, Gulmarg bollywood, shiv temple, strowberry valley, bota pathri and dhrung (Night Stay Srinagar)' },
+    { day: 5, title: 'Pahalgam (Beaty Of Kashmir)', details: 'After Breakfast Check out and Journey to Pahalgam with On Road Kesar Valley, Apple Valley, Aishmuqam Dargah, River Rafting & Pahalgam. (Night Stay Pahalgam)' },
+    { day: 6, title: 'Airport or Railway', details: 'After Breakfast Check out and pick up your flight or train with beautifull journey of kashmir valley' },
 ];
 
 export default function TourPackages() {
@@ -59,7 +59,7 @@ export default function TourPackages() {
               </div>
             </div>
 
-            <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-3xl">
+            <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-b-3xl">
               <div className="flex justify-between items-center">
                 <div>
                   <p className="font-bold text-lg">Kashmir Package</p>
