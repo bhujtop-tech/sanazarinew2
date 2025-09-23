@@ -10,6 +10,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { CheckCircle2, XCircle, Clock, Users, IndianRupee } from 'lucide-react';
+
 
 export default function TourPackages() {
   return (
@@ -18,10 +22,10 @@ export default function TourPackages() {
         <div className="flex flex-col items-center space-y-4 text-center mb-12">
           <div className="space-y-2">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
-              Featured Hike
+              Featured Tour Package
             </h2>
             <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-              Discover one of the most beautiful trails in the world.
+              Discover one of the most beautiful destinations in the world.
             </p>
           </div>
         </div>
@@ -30,7 +34,7 @@ export default function TourPackages() {
           <div className="relative h-[500px]">
             <Image
               src={`https://preview--sanzariv2-00.lovable.app/lovable-uploads/2c80e0d4-9352-4cd2-9edb-fb3188faa641.png`}
-              alt="Embercrest Ridge"
+              alt="Kashmir Valley"
               fill
               className="object-cover"
               data-ai-hint="kashmir valley"
@@ -39,15 +43,9 @@ export default function TourPackages() {
 
             <div className="absolute inset-0 p-6 flex justify-between items-end text-white">
               <div>
-                <h3 className="text-xl font-bold">Embercrest Ridge</h3>
-                <p className="text-sm text-gray-300">Silverpine Mountains</p>
+                <h3 className="text-xl font-bold">Kashmir Package</h3>
+                <p className="text-sm text-gray-300">Paradise on Earth</p>
               </div>
-              <Button
-                variant="secondary"
-                className="bg-gray-800/80 text-white rounded-xl backdrop-blur-sm border border-gray-600"
-              >
-                Directions
-              </Button>
             </div>
 
             <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-t-3xl">
@@ -62,34 +60,106 @@ export default function TourPackages() {
                   <DialogTrigger asChild>
                     <Button variant="outline">View More</Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-[425px]">
+                  <DialogContent className="sm:max-w-xl max-h-[80vh] overflow-y-auto">
                     <DialogHeader>
-                      <DialogTitle>Embercrest Ridge Details</DialogTitle>
-                      <DialogDescription>
-                        Full details about the beautiful Embercrest Ridge hike.
-                      </DialogDescription>
+                      <DialogTitle className="text-2xl font-bold tracking-tight">Kashmir Package (Paradise on Earth)</DialogTitle>
+                      <div className="flex items-center gap-4 pt-2 text-sm text-muted-foreground">
+                        <div className="flex items-center gap-1.5">
+                           <Clock className="w-4 h-4" />
+                           <span>5 Nights / 6 Days</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                           <Users className="w-4 h-4" />
+                           <span>Min. 4 Pax</span>
+                        </div>
+                      </div>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
-                      <div className="space-y-2">
-                        <h4 className="font-semibold">About the hike</h4>
-                        <p className="text-sm text-muted-foreground">
-                          The Embercrest Ridge is a challenging but rewarding
-                          hike that offers stunning panoramic views of the
-                          Silverpine Mountains. The trail is well-maintained
-                          and takes you through a variety of terrains,
-                          including lush forests and rocky ridges.
-                        </p>
+                      <div className="flex flex-wrap items-center gap-4">
+                        <div className="flex items-baseline gap-2">
+                          <IndianRupee className="w-6 h-6" />
+                          <span className="text-3xl font-bold">13,499</span>
+                          <span className="text-sm text-muted-foreground">/ per person</span>
+                        </div>
+                        <Badge variant="destructive" className="text-sm">33% Off (Valid till 30 Sept 2025)</Badge>
                       </div>
-                      <div className="space-y-2">
-                        <h4 className="font-semibold">What to bring</h4>
-                        <ul className="list-disc list-inside text-sm text-muted-foreground">
-                          <li>Sturdy hiking boots</li>
-                          <li>At least 2 liters of water</li>
-                          <li>Snacks and a packed lunch</li>
-                          <li>Sunscreen and a hat</li>
-                          <li>A camera to capture the views!</li>
-                        </ul>
+
+                      <Separator />
+
+                      <div className="grid md:grid-cols-2 gap-8">
+                        <div>
+                          <h4 className="font-semibold mb-2 text-lg">Inclusions</h4>
+                          <ul className="space-y-2">
+                            <li className="flex items-start gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" /><span>Airport / Railway pick-up & drop</span></li>
+                            <li className="flex items-start gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" /><span>Private cab for sightseeing (Sedan/SUV)</span></li>
+                            <li className="flex items-start gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" /><span>2★ Deluxe Hotel stay (5 Nights)</span></li>
+                            <li className="flex items-start gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" /><span>Daily Breakfast & Dinner (MAP Plan)</span></li>
+                            <li className="flex items-start gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" /><span>Professional driver + guidance</span></li>
+                            <li className="flex items-start gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" /><span>35+ Years of trusted management</span></li>
+                          </ul>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold mb-2 text-lg">Exclusions</h4>
+                           <ul className="space-y-2">
+                            <li className="flex items-start gap-2"><XCircle className="w-5 h-5 text-red-500 mt-0.5 shrink-0" /><span>Flight / Train from home town</span></li>
+                            <li className="flex items-start gap-2"><XCircle className="w-5 h-5 text-red-500 mt-0.5 shrink-0" /><span>Gondola, Shikara, Horse, Union cab charges</span></li>
+                            <li className="flex items-start gap-2"><XCircle className="w-5 h-5 text-red-500 mt-0.5 shrink-0" /><span>Entry tickets & personal expenses</span></li>
+                          </ul>
+                        </div>
                       </div>
+
+                       <div>
+                          <h4 className="font-semibold mb-2 text-lg">Itinerary</h4>
+                          <Accordion type="single" collapsible className="w-full">
+                            <AccordionItem value="day-1">
+                              <AccordionTrigger>Day 1: Arrival & Welcome Dinner</AccordionTrigger>
+                              <AccordionContent>
+                                Airport or Railway pickup, Hotel Check in and Welcome Dinner with local cuision. (Night Stay Srinagar)
+                              </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="day-2">
+                              <AccordionTrigger>Day 2: City Exploration</AccordionTrigger>
+                              <AccordionContent>
+                                Tour With Our Cab & Driver to Dal Lake Shikara, Shankaracharya Temple, Chashme Shahi, Botniqal Garden, Shalimar Mughal Garden Nishant, Hazratbal & Return to Hotel. (Night Stay Srinagar)
+                              </AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="day-3">
+                              <AccordionTrigger>Day 3: Sonmarg Visit</AccordionTrigger>
+                              <AccordionContent>
+                                After Breakfast Traveling to Beutifull destination Sonmarg wich is Jewel of Kashmir, 9,000 feet height with sindh river, ladakh, amarnath, kargil highway and enjoy snow capped mountains with photography and lifetime memorable moments. (Night Srinagar)
+                              </AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="day-4">
+                              <AccordionTrigger>Day 4: Gulmarg (Heaven On Earth)</AccordionTrigger>
+                              <AccordionContent>
+                                After Breakfast Traveling to Asia'a 1st Hill Station who is 8500 feet height with his world famous gondola who is 14500 feet apharwat, golf ground, Gulmarg bollywood, shiv temple, strowberry valley, bota pathri and dhrung. (Night Stay Srinagar)
+                              </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="day-5">
+                              <AccordionTrigger>Day 5: Pahalgam (Beaty Of Kashmir)</AccordionTrigger>
+                              <AccordionContent>
+                                After Breakfast Check out and Journey to Pahalgam with On Road Kesar Valley, Apple Valley, Aishmuqam Dargah, River Rafting & Pahalgam. (Night Stay Pahalgam)
+                              </AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="day-6">
+                              <AccordionTrigger>Day 6: Departure</AccordionTrigger>
+                              <AccordionContent>
+                               After Breakfast Check out and pick up your flight or train with beautifull journey of kashmir valley.
+                              </AccordionContent>
+                            </AccordionItem>
+                          </Accordion>
+                        </div>
+                        
+                        <div className="space-y-2 bg-muted p-4 rounded-lg">
+                          <h4 className="font-semibold">Special Note</h4>
+                          <p className="text-sm text-muted-foreground">
+                           Customisation available: 3★ Hotel, Innova/SUV, Extra Members, Meal Plan Upgrade. Rates may vary as per season and availability.
+                          </p>
+                        </div>
+                      
+                      <Button size="lg" className="w-full mt-4 bg-green-500 hover:bg-green-600 text-white font-bold text-lg">
+                        📲 Book Now on WhatsApp
+                      </Button>
                     </div>
                   </DialogContent>
                 </Dialog>
@@ -99,16 +169,16 @@ export default function TourPackages() {
 
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div>
-                  <p className="text-lg font-bold">12.4km</p>
-                  <p className="text-xs text-muted-foreground">Distance</p>
-                </div>
-                <div>
-                  <p className="text-lg font-bold">870m</p>
-                  <p className="text-xs text-muted-foreground">Elevation</p>
-                </div>
-                <div>
-                  <p className="text-lg font-bold">4h 45m</p>
+                  <p className="text-lg font-bold">5N / 6D</p>
                   <p className="text-xs text-muted-foreground">Duration</p>
+                </div>
+                <div>
+                  <p className="text-lg font-bold">4 Pax</p>
+                  <p className="text-xs text-muted-foreground">Min Group</p>
+                </div>
+                <div>
+                  <p className="text-lg font-bold">₹13,499</p>
+                  <p className="text-xs text-muted-foreground">Per Person</p>
                 </div>
               </div>
             </div>
