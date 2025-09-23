@@ -59,34 +59,34 @@ export default function TourPackages() {
                   <Button variant="secondary" className="bg-gray-800/80 text-white rounded-xl backdrop-blur-sm border border-gray-600">Directions</Button>
                 </div>
             </div>
-            <div className="p-6 bg-card">
-              <div className="grid grid-cols-3">
-                <div className="col-span-2">
-                  <p className="font-bold text-lg">Hard</p>
-                  <p className="text-xs text-muted-foreground">1886 by Helen Rowe & Elias Mendez</p>
-                </div>
-                <div className="col-span-1 flex justify-end">
-                  <Card className="flex items-center justify-center p-2 rounded-2xl bg-muted/50 w-28 h-20">
-                      <TrailMapIcon />
-                  </Card>
-                </div>
+          </div>
+          <div className="p-6 bg-card">
+            <div className="grid grid-cols-3">
+              <div className="col-span-2">
+                <p className="font-bold text-lg">Hard</p>
+                <p className="text-xs text-muted-foreground">1886 by Helen Rowe & Elias Mendez</p>
               </div>
+              <div className="col-span-1 flex justify-end">
+                <Card className="flex items-center justify-center p-2 rounded-2xl bg-muted/50 w-28 h-20">
+                    <TrailMapIcon />
+                </Card>
+              </div>
+            </div>
 
-              <Separator className="my-4" />
+            <Separator className="my-4" />
 
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div>
-                  <p className="text-lg font-bold">12.4km</p>
-                  <p className="text-xs text-muted-foreground">Distance</p>
-                </div>
-                <div>
-                  <p className="text-lg font-bold">870m</p>
-                  <p className="text-xs text-muted-foreground">Elevation</p>
-                </div>
-                <div>
-                  <p className="text-lg font-bold">4h 45m</p>
-                  <p className="text-xs text-muted-foreground">Duration</p>
-                </div>
+            <div className="grid grid-cols-3 gap-4 text-center">
+              <div>
+                <p className="text-lg font-bold">12.4km</p>
+                <p className="text-xs text-muted-foreground">Distance</p>
+              </div>
+              <div>
+                <p className="text-lg font-bold">870m</p>
+                <p className="text-xs text-muted-foreground">Elevation</p>
+              </div>
+              <div>
+                <p className="text-lg font-bold">4h 45m</p>
+                <p className="text-xs text-muted-foreground">Duration</p>
               </div>
             </div>
           </div>
