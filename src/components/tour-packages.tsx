@@ -51,9 +51,9 @@ export default function TourPackages() {
             <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-t-3xl">
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="font-bold text-lg">Kasmir Package</p>
+                  <p className="font-bold text-lg">Kashmir Package</p>
                   <p className="text-xs text-muted-foreground">
-                    Trusted Since 1988
+                    Paradise on Earth
                   </p>
                 </div>
                 <Dialog>
