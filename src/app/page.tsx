@@ -10,9 +10,9 @@ export default function Home() {
       <Header />
       <main className="flex-1">
         <HeroSection />
-        <section className="pt-8 pb-16 md:pb-24 bg-background">
+        <section className="pb-16 md:pb-24 bg-background">
           <div className="container mx-auto px-4 text-center flex flex-col items-center">
-            <p className="mt-4 max-w-3xl text-muted-foreground/90 md:text-lg">
+            <p className="max-w-3xl text-muted-foreground/90 md:text-lg">
               Experience luxury travel with India&apos;s most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime.
             </p>
             <Button
