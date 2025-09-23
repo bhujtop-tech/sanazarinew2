@@ -157,6 +157,8 @@ export default function TourPackages() {
                                         </div>
                                       </DialogTrigger>
                                       <DialogContent className="p-0 max-w-3xl w-full bg-transparent border-none">
+                                        <DialogTitle className="sr-only">{`Gallery image ${i + 1}`}</DialogTitle>
+                                        <DialogDescription className="sr-only">{`Full size view of gallery image ${i + 1}`}</DialogDescription>
                                         <Image
                                           src={src}
                                           alt={`Gallery image ${i + 1}`}
