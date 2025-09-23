@@ -1,4 +1,5 @@
 
+
 import Image from 'next/image';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Clock, Users, IndianRupee, MapPin, Heart, MessageCircle, CheckCircle, XCircle, Info, Sparkles } from 'lucide-react';
 import * as React from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import Link from 'next/link';
 
 const itineraryData = [
     { day: 1, title: 'Arrival & welcome', details: 'Airport or Railway pickup, Hotel Check in and Welcome Dinner with local cuision\n\n(Night Stay Srinagar)' },
@@ -224,8 +226,10 @@ export default function TourPackages() {
                       </div>
 
                       <div className="p-4 bg-background/80 backdrop-blur-sm border-t">
-                         <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl h-12">
-                            <MessageCircle className="w-5 h-5 mr-2"/> Book Now
+                         <Button asChild size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl h-12">
+                            <Link href="https://wa.me/7874635992?text=Hi,%20I'm%20interested%20in%20the%20Kashmir%20Package%20and%20would%20like%20to%20get%20more%20details.%20I%20found%20your%20website." target="_blank">
+                              <MessageCircle className="w-5 h-5 mr-2"/> Book Now
+                            </Link>
                          </Button>
                       </div>
                     </div>
@@ -258,8 +262,6 @@ export default function TourPackages() {
 }
 
 // Helper components for linking, to be used inside the dialog
-const Link = ({ href, children, className }: { href: string, children: React.ReactNode, className?: string }) => (
+const LinkComponent = ({ href, children, className }: { href: string, children: React.ReactNode, className?: string }) => (
   <a href={href} className={className}>{children}</a>
 );
-
-    

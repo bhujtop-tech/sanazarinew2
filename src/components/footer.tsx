@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Phone, MessageCircle, Mail, Heart, Instagram, Facebook, Youtube, Star } from 'lucide-react';
@@ -51,9 +52,11 @@ export default function Footer() {
           </div>
 
           <div className="w-full max-w-sm space-y-4">
-            <Button variant="outline" className="w-full bg-transparent border-white hover:bg-white hover:text-blue-900 text-white font-bold py-6 text-base rounded-xl">
-              <MessageCircle className="mr-2 h-5 w-5" />
-              WhatsApp Chat
+            <Button asChild variant="outline" className="w-full bg-transparent border-white hover:bg-white hover:text-blue-900 text-white font-bold py-6 text-base rounded-xl">
+              <Link href="https://wa.me/7874635992?text=Hello!%20I'm%20interested%20in%20your%20tour%20packages%20and%20would%20like%20to%20get%20more%20information.%20I%20found%20you%20through%20your%20website." target="_blank">
+                <MessageCircle className="mr-2 h-5 w-5" />
+                WhatsApp Chat
+              </Link>
             </Button>
           </div>
           
