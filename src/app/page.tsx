@@ -22,20 +22,17 @@ export default function Home() {
       <Header />
       <main className="flex-1">
         <HeroSection />
-        <section className="pb-16 md:pb-24 bg-background">
-          <div className="container mx-auto px-4 text-center flex flex-col items-center">
+        <section className="bg-background">
+          <div className="container mx-auto px-4 py-8 text-center flex flex-col items-center">
             <p className="max-w-3xl text-muted-foreground/90 md:text-lg">
               Experience luxury travel with India&apos;s most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime.
             </p>
             <Button
               size="lg"
-              className="mt-6 relative inline-flex h-14 items-center justify-center overflow-hidden rounded-xl bg-white/10 px-8 font-medium text-white backdrop-blur-lg transition-all duration-300 hover:scale-105"
+              className="mt-6 flex items-center gap-3 rounded-xl bg-green-500 px-8 py-3 font-bold text-white shadow-lg transition-transform hover:scale-105 hover:bg-green-600"
             >
-              <span className="absolute inset-[-1000%] animate-[shimmer_4s_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#ffffff33_0%,#ffffff33_50%,#fff_100%)]" />
-              <div className="relative z-10 flex items-center gap-3">
-                <WhatsAppIcon className="h-6 w-6" />
-                <span>WhatsApp</span>
-              </div>
+              <WhatsAppIcon className="h-6 w-6" />
+              <span>WhatsApp</span>
             </Button>
           </div>
         </section>
