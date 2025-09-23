@@ -1,5 +1,6 @@
 import Header from '@/components/header';
 import HeroSection from '@/components/hero-section';
+import WhyChooseUs from '@/components/why-choose-us';
 import Footer from '@/components/footer';
 import { Button } from '@/components/ui/button';
 
@@ -22,6 +23,7 @@ export default function Home() {
       <Header />
       <main className="flex-1">
         <HeroSection />
+        <WhyChooseUs />
         <section className="bg-background">
           <div className="container mx-auto px-4 py-8 text-center flex flex-col items-center">
             <p className="max-w-3xl text-muted-foreground/90 md:text-lg">
