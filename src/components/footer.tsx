@@ -9,16 +9,16 @@ export default function Footer() {
       <div className="container mx-auto px-6 py-12">
         <div className="flex flex-col items-center text-center space-y-8">
           
-          <Link href="#" className="flex items-center gap-2">
+          <Link href="#" className="flex items-center gap-2 transition-transform duration-300 hover:scale-110">
             <Image
               src="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png"
               alt="Sanzari Logo"
-              width={140}
-              height={32}
+              width={160}
+              height={36}
               className="object-contain brightness-0 invert"
             />
           </Link>
-
+          
           <div className="text-center space-y-3">
             <div className="flex items-center justify-center gap-2 text-yellow-400">
               <Star className="w-5 h-5 fill-current" />
