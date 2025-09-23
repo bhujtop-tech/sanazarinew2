@@ -1,8 +1,10 @@
 
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Phone, MessageCircle, Mail, Heart, Instagram, Facebook, Youtube, Star } from 'lucide-react';
+import { Phone, MessageCircle, Mail, Heart, Instagram, Facebook, Youtube, Star, Download } from 'lucide-react';
 import Image from 'next/image';
+import InstallButton from './install-button';
 
 export default function Footer() {
   return (
@@ -73,6 +75,9 @@ export default function Footer() {
           </div>
 
           <div>
+             <div className="my-6">
+                <InstallButton variant="footer" />
+             </div>
             <p className="text-gray-300 mb-4">Follow Our Journey</p>
             <div className="flex justify-center space-x-4">
               <Link href="https://www.instagram.com/rizvan_khalifa" className="bg-pink-600 p-3 rounded-full">

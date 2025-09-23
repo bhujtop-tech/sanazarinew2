@@ -1,12 +1,16 @@
+
+'use client';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
 import Image from 'next/image';
+import InstallButton from './install-button';
 
 export default function Header() {
   return (
     <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between rounded-b-2xl bg-gray-50/80 px-4 backdrop-blur-sm shadow-md md:px-6">
-      <Link href="#" className="flex items-center gap-2">
+      <Link href="/" className="flex items-center gap-2">
         <Image
           src="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png"
           alt="Sanzari Logo"
@@ -29,6 +33,7 @@ export default function Header() {
             <Link href="#">Contact</Link>
           </Button>
         </nav>
+        <InstallButton />
         <ThemeToggle />
       </div>
     </header>

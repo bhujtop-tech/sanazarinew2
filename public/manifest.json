@@ -1,7 +1,7 @@
 {
   "name": "Sanzari Tourism",
   "short_name": "Sanzari",
-  "description": "Experience luxury travel with India's most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime.",
+  "description": "Experience luxury travel with India's most trusted tour operator.",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
@@ -16,7 +16,7 @@
   ],
   "theme_color": "#2563eb",
   "background_color": "#ffffff",
-  "start_url": "/",
+  "start_url": "/app",
   "display": "standalone",
   "orientation": "portrait"
 }
