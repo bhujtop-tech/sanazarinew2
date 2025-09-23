@@ -49,20 +49,21 @@ export default function TourPackages() {
         </div>
 
         <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none overflow-hidden">
-          <div className="relative h-[500px]">
-            <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full z-10">
-              33% Off
+          <div className="relative">
+            <div className="relative h-[400px]">
+              <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full z-10">
+                33% Off
+              </div>
+              <Image
+                src={`https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg?auto=compress&cs=tinysrgb&w=600`}
+                alt="Kashmir Valley"
+                fill
+                className="object-cover"
+                data-ai-hint="kashmir valley"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
             </div>
-            <Image
-              src={`https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg?auto=compress&cs=tinysrgb&w=600`}
-              alt="Kashmir Valley"
-              fill
-              className="object-cover"
-              data-ai-hint="kashmir valley"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-          </div>
-          <div className="p-6">
+            <div className="p-6 bg-card rounded-b-3xl">
               <div className="flex justify-between items-center">
                 <div>
                   <p className="font-bold text-lg">Kashmir Package</p>
@@ -247,6 +248,7 @@ export default function TourPackages() {
                 </div>
               </div>
             </div>
+          </div>
         </Card>
       </div>
     </section>
