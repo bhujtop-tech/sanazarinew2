@@ -117,6 +117,11 @@ export default function HeroSection() {
   return (
     <section className="w-full py-12 md:py-16 overflow-hidden">
       <div className="container mx-auto px-4 md:px-6">
+        <div className="text-center mb-8">
+          <h2 className="font-bold text-lg sm:text-xl md:text-2xl tracking-tight">
+            🥇 ⭐ INDIA&apos;S #1 PREMIUM TOUR OPERATOR ⭐
+          </h2>
+        </div>
         <div className="embla" ref={emblaRef}>
           <div className="embla__container" style={{ perspective: '1000px' }}>
             {cardData.map((item, index) => (
