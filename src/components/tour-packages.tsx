@@ -40,7 +40,7 @@ const otherPackages = [
     duration: '5N / 6D',
     groupSize: 'Min. 4',
     price: '₹14,399',
-    image: 'https://images.pexels.com/photos/7846473/pexels-photo-7846473.jpeg?auto=compress&cs=tinysrgb&w=600',
+    image: 'https://images.pexels.com/photos/7846473/pexels-photo-7846473.jpeg',
     imageHint: 'himachal mountains',
     offer: '25% OFF',
     about: 'Adventure in the Himalayas ✨\n\nHighlights of This Tour:\n✔️ Snow adventures in Solang Valley\n✔️ Mall Road shopping in Shimla & Manali\n✔️ Scenic drives through pine forests & rivers\n✔️ Traditional Himachali hospitality',
@@ -67,7 +67,7 @@ const otherPackages = [
     duration: '3N / 4D',
     groupSize: 'Min. 4',
     price: '₹6,999',
-    image: 'https://images.pexels.com/photos/1078983/pexels-photo-1078983.jpeg?auto=compress&cs=tinysrgb&w=600',
+    image: 'https://images.pexels.com/photos/237272/pexels-photo-237272.jpeg',
     imageHint: 'goa beach',
     offer: '30% OFF',
     about: 'The Ultimate Beach Lovers Paradise ✨\n\nHighlights of This Tour:\n✔️ North & South Goa in one trip\n✔️ Famous Beaches, Churches & Forts\n✔️ Mandovi River Cruise experience\n✔️ Perfect mix of leisure & sightseeing',
@@ -78,10 +78,10 @@ const otherPackages = [
         { day: 4, title: 'Departure', details: 'Breakfast at hotel & checkout\n\nDrop to Airport / Railway Station with beautiful memories of Goa' },
     ],
     gallery: [
-        'https://images.pexels.com/photos/1486222/pexels-photo-1486222.jpeg?auto=compress&cs=tinysrgb&w=600',
-        'https://images.pexels.com/photos/668353/pexels-photo-668353.jpeg?auto=compress&cs=tinysrgb&w=600',
-        'https://images.pexels.com/photos/1169116/pexels-photo-1169116.jpeg?auto=compress&cs=tinysrgb&w=600',
-        'https://images.pexels.com/photos/1078981/pexels-photo-1078981.jpeg?auto=compress&cs=tinysrgb&w=600',
+      'https://images.pexels.com/photos/28654127/pexels-photo-28654127.jpeg',
+      'https://images.pexels.com/photos/4430322/pexels-photo-4430322.jpeg',
+      'https://images.pexels.com/photos/1124404/pexels-photo-1124404.jpeg',
+      'https://images.pexels.com/photos/863985/pexels-photo-863985.jpeg',
     ],
     inclusions: ['Pickup & Drop from Airport / Railway Station', 'Private AC Sedan Cab for Sightseeing', 'Comfortable 3-Star Hotel Stay', '3 Nights Stay (2 Deluxe Rooms)', 'Daily Breakfast & Dinner (MAP Plan)', 'Professional Driver with Local Guidance', 'All Sightseeing as per itinerary', 'Our 35+ Years Trusted Experience & Service'],
     exclusions: ['Flights, train tickets', 'Lunch, unless specified', 'Entry fees to monuments & attractions', 'Personal expenses, tips, and optional activities'],
@@ -486,3 +486,5 @@ export default function TourPackages() {
     </section>
   );
 }
+
+    
