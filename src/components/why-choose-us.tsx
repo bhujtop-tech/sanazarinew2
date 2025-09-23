@@ -33,13 +33,13 @@ export default function WhyChooseUs() {
             </p>
           </div>
         </div>
-        <div className="mx-auto grid max-w-5xl grid-cols-3 items-center gap-4 py-12 md:gap-8">
+        <div className="mx-auto grid max-w-5xl grid-cols-3 items-start gap-4 py-12 md:gap-8">
           {features.map((feature, index) => (
-            <Card key={index} className="flex flex-col items-center justify-center p-4 text-center shadow-md transition-transform hover:scale-105 hover:shadow-xl rounded-2xl h-full">
+            <Card key={index} className="flex flex-col items-center justify-start p-4 text-center shadow-md transition-transform hover:scale-105 hover:shadow-xl rounded-2xl h-full">
               <CardContent className="flex flex-col items-center gap-0 p-0">
                 {feature.icon}
                 <div className='mt-2'>
-                  <p className="text-lg md:text-2xl font-bold">{feature.title}</p>
+                  <p className="text-lg md:text-2xl font-bold leading-tight">{feature.title}</p>
                   <p className="text-xs md:text-sm text-muted-foreground">{feature.description}</p>
                 </div>
               </CardContent>
