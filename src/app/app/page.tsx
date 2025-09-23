@@ -7,11 +7,9 @@ import {
   Calendar,
   Car,
   Bus,
-  User,
+  Ticket,
   TrainIcon,
   PlaneIcon,
-  Ticket,
-  Users,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -44,28 +42,28 @@ const TrainFlightIcon = ({ className }: { className?: string }) => {
 const quickActions = [
   {
     label: 'New Package',
-    icon: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEho7U_JpAOZWBwnxT73v_F9J3x-C-aG3Zb6yHw3aQ1a6-T92-vWbB1_fW1R1k-D1w_x9-y3V4lS5bC-P6G2zB3a2F0mY3a9Z6Z9Z7w5B4c3X2V1Y0_A-b1c2d3/s1600/new-package.png',
+    icon: <Ticket className="h-8 w-8 text-primary" />,
     form: <CustomPackageForm />,
     title: 'Create Your Custom Package',
     description: 'Fill in the details below and we\'ll get back to you with a custom quote via WhatsApp.'
   },
   {
     label: 'Cab Book',
-    icon: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8i6v5R8s7t9Y0X_v2M4W5d6H7f8G9j0K_l1M2n3O4p5Q6r7S8t9U-v1W2x3Y4z5_a6B7c8d9e0f/s1600/cab-booking.png',
+    icon: <Car className="h-8 w-8 text-primary" />,
     form: <CabBookingForm />,
     title: 'Book a Cab',
     description: 'Provide your details and we will confirm your booking via WhatsApp.'
   },
   {
     label: 'Bus Book',
-    icon: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg4o3X2p5q7r8s9t0u_v1w2x3y4z5a6b7c8d9e0f1g2h3i4j5k-l1m2n3o4p5q6r7s8t9u0v/s1600/bus-booking.png',
+    icon: <Bus className="h-8 w-8 text-primary" />,
     form: <BusBookingForm />,
     title: 'Book a Bus',
     description: 'Provide your details and we will confirm your booking via WhatsApp.'
   },
   {
     label: 'Train/Flight',
-    icon: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi2j4k6l8m0n2p_q4r6s8t0u2v4w6x8y0z-a2b4c6d8e0f1g3h5i7j9k1l3m5n7o9p0/s1600/ticket-booking.png',
+    icon: <TrainFlightIcon className="h-8 w-8 text-primary" />,
     form: <TicketBookingForm />,
     title: 'Book Train/Flight Tickets',
     description: 'Fill in your travel details and we\'ll get back to you with the best options.'
@@ -165,48 +163,31 @@ export default function AppHomePage() {
         <div>
           <h2 className="text-lg font-bold mb-3">Quick Actions</h2>
           <div className="grid grid-cols-4 gap-3 text-center">
-            {quickActions.map((action) =>
-              action.form ? (
-                <Dialog key={action.label}>
-                  <DialogTrigger asChild>
-                    <div className="flex flex-col items-center gap-2 cursor-pointer">
-                      <div
-                        className={'w-16 h-16 flex items-center justify-center rounded-2xl bg-background shadow-sm'}
-                      >
-                         <Image src={action.icon} alt={action.label} width={32} height={32} />
-                      </div>
-                      <p className="text-xs font-medium text-muted-foreground">
-                        {action.label}
-                      </p>
-                    </div>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
-                     <div className="p-6">
-                        <DialogHeader>
-                          <DialogTitle>{action.title}</DialogTitle>
-                          <DialogDescription>
-                            {action.description}
-                          </DialogDescription>
-                        </DialogHeader>
-                        {action.form}
-                      </div>
-                  </DialogContent>
-                </Dialog>
-              ) : (
-                <div key={action.label}>
-                  <Link href={'#'} className="flex flex-col items-center gap-2">
-                    <div
-                      className={'w-16 h-16 flex items-center justify-center rounded-2xl bg-background shadow-sm'}
-                    >
-                      <Image src={action.icon} alt={action.label} width={32} height={32} />
+            {quickActions.map((action) => (
+              <Dialog key={action.label}>
+                <DialogTrigger asChild>
+                  <div className="flex flex-col items-center gap-2 cursor-pointer">
+                    <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-background shadow-sm">
+                      {action.icon}
                     </div>
                     <p className="text-xs font-medium text-muted-foreground">
                       {action.label}
                     </p>
-                  </Link>
-                </div>
-              )
-            )}
+                  </div>
+                </DialogTrigger>
+                <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
+                   <div className="p-6">
+                      <DialogHeader>
+                        <DialogTitle>{action.title}</DialogTitle>
+                        <DialogDescription>
+                          {action.description}
+                        </DialogDescription>
+                      </DialogHeader>
+                      {action.form}
+                    </div>
+                </DialogContent>
+              </Dialog>
+            ))}
           </div>
         </div>
 
@@ -229,5 +210,3 @@ export default function AppHomePage() {
     </div>
   );
 }
-
-    
