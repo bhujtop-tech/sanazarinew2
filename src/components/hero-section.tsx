@@ -78,7 +78,7 @@ export default function HeroSection() {
   ]);
 
   return (
-    <section className="w-full py-12 md:py-16 overflow-hidden">
+    <section className="w-full py-12 md:py-16">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center mb-8">
           <div className="inline-block rounded-full border px-4 py-2">
