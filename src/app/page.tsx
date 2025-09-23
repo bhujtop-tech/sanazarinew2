@@ -32,7 +32,7 @@ export default function Home() {
               className="mt-6 flex items-center gap-3 rounded-xl bg-green-500 px-8 py-3 font-bold text-white shadow-lg transition-transform hover:scale-105 hover:bg-green-600"
             >
               <WhatsAppIcon className="h-6 w-6" />
-              <span>WhatsApp</span>
+              <span>Book Your Tour now</span>
             </Button>
           </div>
         </section>
