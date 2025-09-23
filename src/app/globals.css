@@ -91,16 +91,12 @@
 }
 
 @layer components {
+  /* Default Embla styles for the "More Packages" slider */
   .embla {
     overflow: hidden;
   }
   .embla__container {
     display: flex;
-    will-change: transform;
-    animation: marquee 60s linear infinite;
-  }
-  .embla:hover .embla__container {
-    animation-play-state: paused;
   }
   .embla__slide {
     flex: 0 0 80%;
@@ -108,22 +104,43 @@
     position: relative;
     padding: 1rem;
   }
+
+  /* Specific styles for the continuous hero slider */
+  .embla-hero {
+    overflow: hidden;
+  }
+  .embla-hero__container {
+    display: flex;
+    will-change: transform;
+    animation: marquee 60s linear infinite;
+  }
+  .embla-hero:hover .embla-hero__container {
+    animation-play-state: paused;
+  }
   .embla__slide-hero {
-    flex: 0 0 20%;
+    flex: 0 0 20%; /* Shows 5 cards on desktop */
     min-width: 0;
     position: relative;
     padding: 0.5rem;
   }
 
   @media (max-width: 768px) {
+    .embla__slide {
+      flex: 0 0 90%; /* Adjust for "More Packages" on tablets */
+    }
     .embla__slide-hero {
-      flex: 0 0 33.3333%;
+      flex: 0 0 33.3333%; /* Shows 3 cards on tablets */
     }
   }
 
   @media (max-width: 480px) {
+     .embla__slide {
+      flex: 0 0 100%; /* Adjust for "More Packages" on mobile */
+    }
     .embla__slide-hero {
-      flex: 0 0 50%;
+      flex: 0 0 50%; /* Shows 2 cards on mobile */
     }
   }
 }
+
+    

@@ -283,7 +283,7 @@ const PackagePopup = ({
 export default function TourPackages() {
   const [emblaRef] = useEmblaCarousel(
     {
-      align: 'center',
+      align: 'start',
       containScroll: 'trimSnaps',
       loop: true,
     },
@@ -437,3 +437,5 @@ export default function TourPackages() {
     </section>
   );
 }
+
+    

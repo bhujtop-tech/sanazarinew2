@@ -69,8 +69,8 @@ export default function HeroSection() {
         </div>
       </div>
       <div className="relative z-10 -mt-4">
-        <div className="embla">
-          <div className="embla__container">
+        <div className="embla-hero">
+          <div className="embla-hero__container">
             {extendedCardData.map((item, index) => (
               <div
                 key={`${item.id}-${index}`}
@@ -105,3 +105,5 @@ export default function HeroSection() {
     </section>
   );
 }
+
+    
