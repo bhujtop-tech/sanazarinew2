@@ -12,7 +12,7 @@ import { Card, CardContent } from '@/components/ui/card';
 const cardData = [
   {
     id: 1,
-    imageUrl: '/1.jpg',
+    imageUrl: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg4NAu7imdhgruZLgJdJ333txU4UBx_sRU1V_N-Y_w9I3S-ul7dmqvPGeRTpk9yx1g5Db3MdAm9Wl99JqPeLbbN5A5Po1bA9R-iCRoEFM9ZeFjc9Q85-HcjU479TLzFVXCATihhEZRiALJ5Cme2SSfET5Rv-VkNUfnbeD2pW7nMdihwFx7yNbHV2FqrEl0/s2352/1.jpg',
     altText: 'Beautiful destination 1',
   },
   {
@@ -57,7 +57,7 @@ export default function HeroSection() {
         <div className="text-center mb-8">
           <div className="inline-block rounded-full border px-4 py-2">
             <h2 className="font-bold tracking-tight text-sm sm:text-base">
-              🥇 ⭐ INDIA&apos;S #1 PREMIUM TOUR OPERATOR ⭐
+              🥇 ⭐ INDIA'S #1 PREMIUM TOUR OPERATOR ⭐
             </h2>
           </div>
           <h1 className="text-3xl md:text-6xl font-bold mt-4 drop-shadow-sm">

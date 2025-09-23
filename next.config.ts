@@ -51,6 +51,12 @@ const nextConfig: NextConfig = {
         hostname: 'sanzariv2-05.lovable.app',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'blogger.googleusercontent.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
