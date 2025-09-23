@@ -37,19 +37,16 @@ export default function RootLayout({
         <meta name="description" content="Experience luxury travel with India's most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime." />
       </head>
       <body>
-        {loading ? (
-          <Preloader />
-        ) : (
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            {children}
-            <Toaster />
-          </ThemeProvider>
-        )}
+        {loading && <Preloader />}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -34,6 +34,13 @@ export default function Preloader() {
         
         <div className="relative h-52 w-52">
           <svg className="h-full w-full" viewBox="0 0 200 200">
+            <defs>
+              <linearGradient id="indiaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style={{ stopColor: '#FF9933' }} /> 
+                <stop offset="50%" style={{ stopColor: '#FFFFFF' }} />
+                <stop offset="100%" style={{ stopColor: '#138808' }} />
+              </linearGradient>
+            </defs>
             <circle
               cx="100"
               cy="100"
@@ -46,7 +53,7 @@ export default function Preloader() {
               cx="100"
               cy="100"
               r={radius}
-              stroke="hsl(var(--primary))"
+              stroke="url(#indiaGradient)"
               strokeWidth="8"
               fill="transparent"
               strokeDasharray={circumference}
