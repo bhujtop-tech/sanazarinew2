@@ -35,6 +35,33 @@ const kashmirGallery = [
 
 const otherPackages = [
   {
+    name: 'Himachal Tour',
+    subtitle: 'Shimla, Kullu & Manali',
+    duration: '5N / 6D',
+    groupSize: 'Min. 4',
+    price: '₹14,399',
+    image: 'https://images.pexels.com/photos/797793/pexels-photo-797793.jpeg?auto=compress&cs=tinysrgb&w=600',
+    imageHint: 'himachal mountains',
+    offer: '25% OFF',
+    about: 'Adventure in the Himalayas ✨. A 6-day tour exploring the best of Shimla, Kullu, and Manali.',
+    itinerary: [
+      { day: 1, title: 'Chandigarh – Shimla (Arrival & Transfer)', details: 'Pickup from Chandigarh Airport / Railway Station\nScenic drive via Kalka–Parwanoo highway, beautiful pine forests & mountain views\nEvening free to explore:\nMall Road\nRidge & Christ Church\nLakkar Bazaar\n\nDinner & overnight stay in Shimla' },
+      { day: 2, title: 'Shimla – Kufri Excursion', details: 'Breakfast at hotel\nExcursion to Kufri (famous for snow & adventure)\nHorse / Yak rides\nAmusement park & adventure activities\n\nReturn to Shimla for local sightseeing:\nJakhoo Temple (highest point of Shimla)\nScandal Point\nKali Bari Temple\n\nDinner & overnight stay in Shimla' },
+      { day: 3, title: 'Shimla – Kullu – Manali', details: 'Breakfast & drive to Manali (approx. 8–9 hrs)\nEn route sightseeing:\nPandoh Dam\nSundernagar Lake\nHanogi Mata Temple\nVaishno Devi Temple (Kullu)\nRiver Rafting (optional, Kullu)\nKullu Shawl Factory\n\nEvening arrival in Manali, hotel check-in\nDinner & overnight stay in Manali' },
+      { day: 4, title: 'Manali Local Sightseeing', details: 'After breakfast, explore:\nHadimba Devi Temple\nManu Temple\nTibetan Monastery\nVashisht Hot Springs & Temple\nVan Vihar Park\n\nEvening free for shopping & leisure at Mall Road, Manali\nDinner & overnight stay in Manali' },
+      { day: 5, title: 'Solang Valley / Atal Tunnel Excursion', details: 'Breakfast & full-day trip to Solang Valley (famous for snow & adventure sports):\nParagliding, Zipline, Skiing (seasonal), Yak Ride, Ropeway\n\nVisit Atal Tunnel (subject to weather & permit availability)\nOptional: Excursion to Rohtang Pass (extra cost & permit basis)\nDinner & overnight stay in Manali' },
+      { day: 6, title: 'Manali – Chandigarh (Departure)', details: 'Breakfast & checkout\nDrive back to Chandigarh with beautiful Himalayan memories\nDrop at Chandigarh Airport / Railway Station' },
+    ],
+    gallery: [
+      'https://images.pexels.com/photos/1603650/pexels-photo-1603650.jpeg?auto=compress&cs=tinysrgb&w=600',
+      'https://images.pexels.com/photos/3585295/pexels-photo-3585295.jpeg?auto=compress&cs=tinysrgb&w=600',
+      'https://images.pexels.com/photos/673803/pexels-photo-673803.jpeg?auto=compress&cs=tinysrgb&w=600',
+      'https://images.pexels.com/photos/797793/pexels-photo-797793.jpeg?auto=compress&cs=tinysrgb&w=600',
+    ],
+    inclusions: ['Pickup & Drop from Chandigarh Airport / Railway Station', 'Private Sedan Cab for entire trip', 'Comfortable 3-Star Hotel Accommodation', '5 Nights Stay (2 Deluxe Rooms)', 'Daily Breakfast & Dinner (MAP Plan)', 'Professional Driver + Local Guidance', 'Complete Sightseeing as per itinerary', 'Our 35+ Years of Trusted Experience & Service'],
+    exclusions: ['Flights, train tickets', 'Lunch, unless specified', 'Entry fees to monuments & attractions', 'Personal expenses, tips, and optional activities'],
+  },
+  {
     name: 'Dubai Adventure',
     subtitle: 'City of Gold',
     duration: '4N / 5D',
@@ -308,7 +335,7 @@ export default function TourPackages() {
                 33% Off
               </div>
               <Image
-                src={`https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg?auto=compress&cs=tinysrgb&w=800`}
+                src="https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg?auto=compress&cs=tinysrgb&w=800&fit=crop&h=500"
                 alt="Kashmir Valley"
                 fill
                 className="object-cover"
