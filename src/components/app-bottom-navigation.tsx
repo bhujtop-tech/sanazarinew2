@@ -23,7 +23,7 @@ const navItems = [
 ];
 
 const ComingSoonPopup = () => (
-  <DialogContent className="sm:max-w-[425px]">
+  <DialogContent className="sm:max-w-[425px] rounded-2xl">
     <DialogHeader className="items-center text-center">
       <div className="bg-foreground text-background rounded-full p-3 w-fit">
         <Construction className="h-8 w-8" />
