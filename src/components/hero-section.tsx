@@ -118,9 +118,11 @@ export default function HeroSection() {
     <section className="w-full py-12 md:py-16 overflow-hidden">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center mb-8">
-          <h2 className="font-bold tracking-tight text-sm sm:text-base">
-            🥇 ⭐ INDIA&apos;S #1 PREMIUM TOUR OPERATOR ⭐
-          </h2>
+          <div className="inline-block rounded-full border px-4 py-2">
+            <h2 className="font-bold tracking-tight text-sm sm:text-base">
+              🥇 ⭐ INDIA&apos;S #1 PREMIUM TOUR OPERATOR ⭐
+            </h2>
+          </div>
         </div>
         <div className="embla" ref={emblaRef}>
           <div className="embla__container" style={{ perspective: '1000px' }}>
