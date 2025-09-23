@@ -50,7 +50,7 @@ export default function TourPackages() {
               </div>
             </div>
 
-            <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-t-3xl">
+            <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-3xl">
               <div className="flex justify-between items-center">
                 <div>
                   <p className="font-bold text-lg">Kashmir Package</p>
