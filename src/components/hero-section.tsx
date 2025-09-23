@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Plus } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
 const cardData = [
@@ -91,8 +91,8 @@ export default function HeroSection() {
                         variant="ghost"
                         className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl w-full text-xs h-8"
                       >
-                        <Plus className="w-3 h-3 mr-1" />
-                        Book Tour
+                        <Heart className="w-3 h-3 mr-1" />
+                        Memories
                       </Button>
                     </div>
                   </CardContent>
