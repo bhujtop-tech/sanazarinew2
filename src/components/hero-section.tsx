@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
@@ -71,48 +71,10 @@ const cardData = [
   },
 ];
 
-const TWEEN_FACTOR = 4.2;
-
-const numberWithinRange = (number: number, min: number, max: number): number =>
-  Math.min(Math.max(number, min), max);
-
 export default function HeroSection() {
-  const [emblaRef, emblaApi] = useEmblaCarousel({
+  const [emblaRef] = useEmblaCarousel({
     loop: true,
   });
-  const [tweenValues, setTweenValues] = useState<number[]>([]);
-
-  const onScroll = useCallback(() => {
-    if (!emblaApi) return;
-
-    const engine = emblaApi.internalEngine();
-    const scrollProgress = emblaApi.scrollProgress();
-
-    const styles = emblaApi.scrollSnapList().map((scrollSnap, index) => {
-      let diffToTarget = scrollSnap - scrollProgress;
-
-      if (engine.options.loop) {
-        engine.slideLooper.loopPoints.forEach((loopItem) => {
-          const target = loopItem.target();
-          if (index === loopItem.index && target !== 0) {
-            const sign = Math.sign(target);
-            if (sign === -1) diffToTarget = scrollSnap - (1 + scrollProgress);
-            if (sign === 1) diffToTarget = scrollSnap + (1 - scrollProgress);
-          }
-        });
-      }
-      const tweenValue = 1 - Math.abs(diffToTarget * TWEEN_FACTOR);
-      return numberWithinRange(tweenValue, 0, 1);
-    });
-    setTweenValues(styles);
-  }, [emblaApi, setTweenValues]);
-
-  useEffect(() => {
-    if (!emblaApi) return;
-    onScroll();
-    emblaApi.on('scroll', onScroll);
-    emblaApi.on('reInit', onScroll);
-  }, [emblaApi, onScroll]);
 
   return (
     <section className="w-full py-12 md:py-16 overflow-hidden">
@@ -139,20 +101,14 @@ export default function HeroSection() {
         </div>
       </div>
       <div className="embla" ref={emblaRef}>
-        <div className="embla__container" style={{ perspective: '1000px' }}>
-          {cardData.map((item, index) => (
+        <div className="embla__container">
+          {cardData.map((item) => (
             <div
               key={item.id}
               className="embla__slide"
             >
               <div 
                 className="p-2 h-full"
-                style={{
-                  ...(tweenValues.length && {
-                    transform: `rotateY(${(1 - tweenValues[index]) * -45}deg)`,
-                    opacity: tweenValues[index] * 0.5 + 0.5,
-                  }),
-                }}
                 >
                 <Card className="overflow-hidden rounded-2xl border-none h-full">
                   <CardContent className="flex aspect-[3/4] items-end justify-center p-0 relative h-full">
@@ -166,9 +122,6 @@ export default function HeroSection() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
                     <div className="relative flex flex-col h-full w-full p-4 text-white">
                       <div className="flex-1">
-                          <h3 className="text-lg font-bold">
-                          {item.title}
-                        </h3>
                       </div>
                       <Button
                         variant="ghost"
