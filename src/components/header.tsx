@@ -5,13 +5,13 @@ import Image from 'next/image';
 
 export default function Header() {
   return (
-    <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between rounded-b-2xl bg-background/80 px-4 backdrop-blur-sm shadow-md md:px-6">
+    <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between rounded-b-2xl bg-gray-50/80 px-4 backdrop-blur-sm shadow-md dark:bg-gray-900/80 md:px-6">
       <Link href="#" className="flex items-center gap-2">
         <Image
           src="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png"
           alt="Sanzari Logo"
-          width={140}
-          height={32}
+          width={98}
+          height={22}
         />
       </Link>
       <div className="flex items-center gap-2">
