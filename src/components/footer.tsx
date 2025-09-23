@@ -55,15 +55,6 @@ export default function Footer() {
           <div className="w-full max-w-sm space-y-4">
             <div className="bg-blue-800/50 p-4 rounded-xl flex items-center space-x-4">
               <div className="bg-green-500 p-3 rounded-lg">
-                <Phone className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-300">24/7 Support</p>
-                <p className="text-base font-bold">+91 98765 43210</p>
-              </div>
-            </div>
-            <div className="bg-blue-800/50 p-4 rounded-xl flex items-center space-x-4">
-              <div className="bg-green-500 p-3 rounded-lg">
                 <Mail className="h-6 w-6 text-white" />
               </div>
               <div>
