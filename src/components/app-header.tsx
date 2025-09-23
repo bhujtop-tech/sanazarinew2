@@ -13,16 +13,6 @@ const notifications = [
     description: 'The Himachal Tour package has a 25% discount. Book now!',
     time: '15m ago',
   },
-  {
-    title: 'Booking Confirmed',
-    description: 'Your booking for the Kashmir Special Trip is confirmed.',
-    time: '1h ago',
-  },
-   {
-    title: 'Payment Reminder',
-    description: 'Your payment for the Goa Tour is due tomorrow.',
-    time: '1d ago',
-  }
 ];
 
 export default function AppHeader() {
