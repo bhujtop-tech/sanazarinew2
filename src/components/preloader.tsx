@@ -16,7 +16,7 @@ export default function Preloader() {
         }
         return prev + 1;
       });
-    }, 28); // This controls the speed of the loading bar
+    }, 25); // This controls the speed of the loading bar
 
     return () => clearInterval(interval);
   }, []);

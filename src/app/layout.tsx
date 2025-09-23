@@ -25,7 +25,7 @@ export default function RootLayout({
     // In a real app, you might wait for data to be fetched.
     const timer = setTimeout(() => {
       setLoading(false);
-    }, 3000); // 3 seconds
+    }, 2800); // 2.8 seconds
 
     return () => clearTimeout(timer);
   }, []);
