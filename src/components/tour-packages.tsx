@@ -48,7 +48,7 @@ export default function TourPackages() {
           </div>
         </div>
 
-        <Card className="max-w-lg mx-auto shadow-xl rounded-t-3xl bg-card border-none">
+        <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none">
           <div className="relative h-[500px]">
             <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full z-10">
               33% Off
@@ -61,13 +61,6 @@ export default function TourPackages() {
               data-ai-hint="kashmir valley"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent rounded-t-3xl"></div>
-
-            <div className="absolute inset-0 p-6 flex justify-between items-end text-white">
-              <div>
-                <h3 className="text-xl font-bold">Kashmir Package</h3>
-                <p className="text-sm text-gray-300">Paradise on Earth</p>
-              </div>
-            </div>
 
             <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-b-3xl">
               <div className="flex justify-between items-center">
