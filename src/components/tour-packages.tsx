@@ -10,16 +10,16 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Clock, Users, IndianRupee, MapPin, Heart, MessageCircle, CheckCircle, XCircle } from 'lucide-react';
+import { Clock, Users, IndianRupee, MapPin, Heart, MessageCircle, CheckCircle, XCircle, Info, Sparkles } from 'lucide-react';
 import * as React from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const itineraryData = [
-    { day: 1, title: 'Arrival & welcome', details: 'Airport or Railway pickup, Hotel Check in and Welcome Dinner with local cuision (Night Stay Srinagar)' },
-    { day: 2, title: 'City Exploration (08:00 am - 06:00 pm)', details: 'Tour With Our Cab & Driver to Dal Lake Shikara, Shankaracharya Temple, Chashme Shahi, Botniqal Garden, Shalimar Mughal Garden Nishant, Hazratbal & Return to Hotel (Night Stay Srinagar)' },
-    { day: 3, title: 'Sonmarg Visit', details: 'After Breakfast Traveling to Beutifull destination Sonmarg wich is Jewel of Kashmir, 9,000 feet height with sindh river, ladakh, amarnath, kargil highway and enjoy snow capped mountains with photography and lifetime memorable moments (Night Srinagar)' },
-    { day: 4, title: 'Gulmarg (Heaven On Earth)', details: 'After Breakfast Traveling to Asia\'a 1st Hill Station who is 8500 feet height with his world famous gondola who is 14500 feet apharwat, golf ground, Gulmarg bollywood, shiv temple, strowberry valley, bota pathri and dhrung (Night Stay Srinagar)' },
-    { day: 5, title: 'Pahalgam (Beaty Of Kashmir)', details: 'After Breakfast Check out and Journey to Pahalgam with On Road Kesar Valley, Apple Valley, Aishmuqam Dargah, River Rafting & Pahalgam. (Night Stay Pahalgam)' },
+    { day: 1, title: 'Arrival & welcome', details: 'Airport or Railway pickup, Hotel Check in and Welcome Dinner with local cuision\n(Night Stay Srinagar)' },
+    { day: 2, title: 'City Exploration (08:00 am - 06:00 pm)', details: 'Tour With Our Cab & Driver to Dal Lake Shikara, Shankaracharya Temple, Chashme Shahi, Botniqal Garden, Shalimar Mughal Garden Nishant, Hazratbal & Return to Hotel\n(Night Stay Srinagar)' },
+    { day: 3, title: 'Sonmarg Visit', details: "After Breakfast Traveling to Beutifull destination Sonmarg wich is Jewel of Kashmir, 9,000 feet height with sindh river, ladakh, amarnath, kargil highway and enjoy snow capped mountains with photography and lifetime memorable moments\n(Night Srinagar)" },
+    { day: 4, title: 'Gulmarg (Heaven On Earth)', details: "After Breakfast Traveling to Asia'a 1st Hill Station who is 8500 feet height with his world famous gondola who is 14500 feet apharwat, golf ground, Gulmarg bollywood, shiv temple, strowberry valley, bota pathri and dhrung\n(Night Stay Srinagar)" },
+    { day: 5, title: 'Pahalgam (Beaty Of Kashmir)', details: 'After Breakfast Check out and Journey to Pahalgam with On Road Kesar Valley, Apple Valley, Aishmuqam Dargah, River Rafting & Pahalgam.\n(Night Stay Pahalgam)' },
     { day: 6, title: 'Airport or Railway', details: 'After Breakfast Check out and pick up your flight or train with beautifull journey of kashmir valley' },
 ];
 
@@ -38,19 +38,19 @@ export default function TourPackages() {
           </div>
         </div>
 
-        <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none">
+        <Card className="max-w-lg mx-auto shadow-xl rounded-t-3xl bg-card border-none">
           <div className="relative h-[500px]">
             <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full z-10">
               33% Off
             </div>
             <Image
-              src={`https://preview--sanzariv2-00.lovable.app/lovable-uploads/2c80e0d4-9352-4cd2-9edb-fb3188faa641.png`}
+              src={`https://images.pexels.com/photos/10975803/pexels-photo-10975803.jpeg`}
               alt="Kashmir Valley"
               fill
               className="object-cover rounded-t-3xl"
               data-ai-hint="kashmir valley"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent rounded-3xl"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent rounded-t-3xl"></div>
 
             <div className="absolute inset-0 p-6 flex justify-between items-end text-white">
               <div>
@@ -78,7 +78,7 @@ export default function TourPackages() {
                     <div className="bg-background flex-1 flex flex-col rounded-t-3xl overflow-hidden">
                       <div className="relative h-[300px] w-full shrink-0">
                          <Image
-                            src={`https://preview--sanzariv2-00.lovable.app/lovable-uploads/2c80e0d4-9352-4cd2-9edb-fb3188faa641.png`}
+                            src={`https://images.pexels.com/photos/10975803/pexels-photo-10975803.jpeg`}
                             alt="Kashmir Package"
                             fill
                             className="object-cover"
@@ -111,8 +111,15 @@ export default function TourPackages() {
                                 </div>
                                 <div>
                                     <p className="text-xs text-muted-foreground">Price</p>
-                                    <p className="font-bold text-lg">₹13,500</p>
+                                    <p className="font-bold text-lg">₹13,499</p>
                                 </div>
+                            </div>
+                            
+                            <div className="bg-yellow-100/50 dark:bg-yellow-500/10 border-l-4 border-yellow-500 text-yellow-800 dark:text-yellow-300 p-4 rounded-r-lg" role="alert">
+                              <div className="flex items-center">
+                                <Sparkles className="h-5 w-5 mr-3" />
+                                <p className="text-sm font-semibold">Special Offer: Valid until 31st of this month!</p>
+                              </div>
                             </div>
                             
                             <div>
@@ -149,8 +156,8 @@ export default function TourPackages() {
                                   {itineraryData.map((item) => (
                                     <div key={item.day} className="relative pl-8">
                                       <div className="absolute left-3 top-1 w-2.5 h-2.5 bg-primary rounded-full -translate-x-1/2"></div>
-                                      <p className="font-bold">Day {item.day}: {item.title}</p>
-                                      <p className="text-sm text-muted-foreground">{item.details}</p>
+                                      <p className="font-bold whitespace-pre-line">Day {item.day}: {item.title}</p>
+                                      <p className="text-sm text-muted-foreground whitespace-pre-line">{item.details}</p>
                                     </div>
                                   ))}
                                 </div>
@@ -181,12 +188,11 @@ export default function TourPackages() {
                                         </ul>
                                     </div>
                                 </div>
-                                <div className="mt-4 space-y-2">
-                                    <h4 className="font-bold">Special Note:</h4>
-                                    <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 pl-2">
-                                        <li>Customisation available: 3★ Hotel, Innova/SUV, Extra Members, Meal Plan Upgrade.</li>
-                                        <li>Rates may vary as per season and availability.</li>
-                                    </ul>
+                                <div className="mt-6 bg-blue-100/50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                                    <h4 className="font-bold flex items-center gap-2 mb-2"><Info className="w-5 h-5 text-blue-600 dark:text-blue-400" /> Special Note:</h4>
+                                    <p className="text-sm text-muted-foreground pl-1">
+                                        Customisation available: 3★ Hotel, Innova/SUV, Extra Members, Meal Plan Upgrade. Rates may vary as per season and availability.
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -214,7 +220,7 @@ export default function TourPackages() {
                   <p className="text-xs text-muted-foreground">Min Group</p>
                 </div>
                 <div>
-                  <p className="text-lg font-bold">₹13,500</p>
+                  <p className="text-lg font-bold">₹13,499</p>
                   <p className="text-xs text-muted-foreground">Per Person</p>
                 </div>
               </div>

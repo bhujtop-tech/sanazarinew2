@@ -39,6 +39,12 @@ const nextConfig: NextConfig = {
         hostname: 'preview--sanzariv2-00.lovable.app',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.pexels.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
