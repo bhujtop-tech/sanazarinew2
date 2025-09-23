@@ -42,28 +42,28 @@ const TrainFlightIcon = ({ className }: { className?: string }) => {
 const quickActions = [
   {
     label: 'New Package',
-    icon: <Ticket className="h-8 w-8 text-primary" />,
+    icon: <Ticket className="h-8 w-8 text-foreground" />,
     form: <CustomPackageForm />,
     title: 'Create Your Custom Package',
     description: 'Fill in the details below and we\'ll get back to you with a custom quote via WhatsApp.'
   },
   {
     label: 'Cab Book',
-    icon: <Car className="h-8 w-8 text-primary" />,
+    icon: <Car className="h-8 w-8 text-foreground" />,
     form: <CabBookingForm />,
     title: 'Book a Cab',
     description: 'Provide your details and we will confirm your booking via WhatsApp.'
   },
   {
     label: 'Bus Book',
-    icon: <Bus className="h-8 w-8 text-primary" />,
+    icon: <Bus className="h-8 w-8 text-foreground" />,
     form: <BusBookingForm />,
     title: 'Book a Bus',
     description: 'Provide your details and we will confirm your booking via WhatsApp.'
   },
   {
     label: 'Train/Flight',
-    icon: <TrainFlightIcon className="h-8 w-8 text-primary" />,
+    icon: <TrainFlightIcon className="h-8 w-8 text-foreground" />,
     form: <TicketBookingForm />,
     title: 'Book Train/Flight Tickets',
     description: 'Fill in your travel details and we\'ll get back to you with the best options.'
@@ -119,9 +119,9 @@ const UpcomingTourCard = ({ tour }: { tour: typeof upcomingTours[0] }) => {
         <div className="flex items-center gap-3 my-4">
           <Progress value={progress} className="h-2 flex-1" />
           <div className="relative flex-shrink-0">
-             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                 <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                     <span className="text-primary font-bold text-sm">{daysLeft}</span>
+             <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+                 <div className="w-10 h-10 rounded-full bg-background/70 flex items-center justify-center">
+                     <span className="text-foreground font-bold text-sm">{daysLeft}</span>
                  </div>
              </div>
              <p className="text-[10px] text-muted-foreground absolute -bottom-3 left-1/2 -translate-x-1/2 w-full text-center">Days Left</p>
