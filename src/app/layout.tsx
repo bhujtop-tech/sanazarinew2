@@ -34,10 +34,23 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <title>Sanzari Tourism - Premium Tour Operator</title>
-        <meta name="description" content="Experience luxury travel with India's most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime." />
+        <meta name="description" content="Experience luxury travel with Sanzari Tourism, India's most trusted tour operator since 1988. We offer premium tour packages for Kashmir, Goa, Himachal, and more. Premium accommodations, expert guides, and memories that last a lifetime." />
+        <meta name="keywords" content="Sanzari Tourism, Kashmir tour package, Goa tour, Himachal tour, Manali tour, India travel, premium tour operator, luxury travel India, trusted travel agency" />
+        <meta name="author" content="Sanzari Tourism" />
+        <meta property="og:title" content="Sanzari Tourism - Premium Indian Tour Packages" />
+        <meta property="og:description" content="Discover India's beauty with our expertly crafted tour packages. Trusted by families for over 35 years." />
+        <meta property="og:image" content="https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg" />
+        <meta property="og:url" content="https://www.sanzaritourism.com" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Sanzari Tourism - Premium Indian Tour Packages" />
+        <meta name="twitter:description" content="Discover India's beauty with our expertly crafted tour packages. Trusted by families for over 35 years." />
+        <meta name="twitter:image" content="https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg" />
+        
+        <link rel="icon" href="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png" type="image/png" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#2563eb" />
-        <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+        <link rel="apple-touch-icon" href="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png" />
       </head>
       <body>
         {loading && <Preloader />}
