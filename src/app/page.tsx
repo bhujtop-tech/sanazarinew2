@@ -18,9 +18,8 @@ export default function Home() {
             <p className="mt-2 text-lg md:text-xl text-muted-foreground font-serif italic">
               with India&apos;s Most Trusted Tour Operator
             </p>
-            <p className="mt-4 max-w-2xl text-sm md:text-base text-muted-foreground/80">
-              Premium accommodations, expert guides, and memories that last a
-              lifetime. Let us craft your perfect journey.
+            <p className="mt-4 max-w-3xl text-muted-foreground/90 md:text-lg">
+              Experience luxury travel with India&apos;s most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime.
             </p>
             <Button
               size="lg"
