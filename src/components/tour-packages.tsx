@@ -14,6 +14,15 @@ import { Clock, Users, IndianRupee, MapPin, Heart, MessageCircle, CheckCircle, X
 import * as React from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
+const itineraryData = [
+    { day: 1, title: 'Arrival in Srinagar', details: 'Arrive at Srinagar airport, transfer to houseboat. Later, enjoy a Shikara ride on Dal Lake.' },
+    { day: 2, title: 'Srinagar to Gulmarg', details: 'After breakfast, drive to Gulmarg. Enjoy the scenic beauty and take a Gondola ride (at your own cost).' },
+    { day: 3, title: 'Gulmarg to Pahalgam', details: 'Proceed to Pahalgam, the \'Valley of Shepherds\'. En route, visit Avantipur ruins.' },
+    { day: 4, title: 'Pahalgam Sightseeing', details: 'Explore Betaab Valley and Aru Valley (at your own cost). Enjoy the serene environment.' },
+    { day: 5, title: 'Pahalgam to Srinagar', details: 'Return to Srinagar. Visit Mughal Gardens: Nishat Bagh, Shalimar Bagh.' },
+    { day: 6, title: 'Departure', details: 'After breakfast, transfer to Srinagar airport for your onward journey.' },
+];
+
 export default function TourPackages() {
   return (
     <section className="w-full py-12 md:py-16 lg:py-20 bg-background">
@@ -50,7 +59,7 @@ export default function TourPackages() {
               </div>
             </div>
 
-            <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-b-3xl">
+            <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-3xl">
               <div className="flex justify-between items-center">
                 <div>
                   <p className="font-bold text-lg">Kashmir Package</p>
@@ -76,8 +85,8 @@ export default function TourPackages() {
                           />
                       </div>
                       
-                      <div className="flex-1 overflow-y-auto -mt-20 space-y-6">
-                        <div className="bg-background/80 backdrop-blur-sm p-6 rounded-3xl shadow-lg space-y-4">
+                      <div className="flex-1 overflow-y-auto -mt-20">
+                        <div className="bg-background/80 backdrop-blur-sm p-6 rounded-3xl shadow-lg space-y-6">
                             <div className="flex justify-between items-start">
                                 <div>
                                     <h2 className="text-2xl font-bold">Kashmir Package</h2>
@@ -135,44 +144,16 @@ export default function TourPackages() {
                             
                             <div>
                                 <h3 className="font-bold mb-4">Itinerary</h3>
-                                <Accordion type="single" collapsible className="w-full">
-                                  <AccordionItem value="item-1">
-                                    <AccordionTrigger>Day 1: Arrival in Srinagar</AccordionTrigger>
-                                    <AccordionContent>
-                                      Arrive at Srinagar airport, transfer to houseboat. Later, enjoy a Shikara ride on Dal Lake.
-                                    </AccordionContent>
-                                  </AccordionItem>
-                                  <AccordionItem value="item-2">
-                                    <AccordionTrigger>Day 2: Srinagar to Gulmarg</AccordionTrigger>
-                                    <AccordionContent>
-                                      After breakfast, drive to Gulmarg. Enjoy the scenic beauty and take a Gondola ride (at your own cost).
-                                    </AccordionContent>
-                                  </AccordionItem>
-                                  <AccordionItem value="item-3">
-                                    <AccordionTrigger>Day 3: Gulmarg to Pahalgam</AccordionTrigger>
-                                    <AccordionContent>
-                                      Proceed to Pahalgam, the 'Valley of Shepherds'. En route, visit Avantipur ruins.
-                                    </AccordionContent>
-                                  </AccordionItem>
-                                   <AccordionItem value="item-4">
-                                    <AccordionTrigger>Day 4: Pahalgam Sightseeing</AccordionTrigger>
-                                    <AccordionContent>
-                                      Explore Betaab Valley and Aru Valley (at your own cost). Enjoy the serene environment.
-                                    </AccordionContent>
-                                  </AccordionItem>
-                                   <AccordionItem value="item-5">
-                                    <AccordionTrigger>Day 5: Pahalgam to Srinagar</AccordionTrigger>
-                                    <AccordionContent>
-                                      Return to Srinagar. Visit Mughal Gardens: Nishat Bagh, Shalimar Bagh.
-                                    </AccordionContent>
-                                  </AccordionItem>
-                                   <AccordionItem value="item-6">
-                                    <AccordionTrigger>Day 6: Departure</AccordionTrigger>
-                                    <AccordionContent>
-                                     After breakfast, transfer to Srinagar airport for your onward journey.
-                                    </AccordionContent>
-                                  </AccordionItem>
-                                </Accordion>
+                                <div className="relative flex flex-col gap-y-4">
+                                  <div className="absolute left-3 top-2 bottom-2 w-0.5 bg-border"></div>
+                                  {itineraryData.map((item) => (
+                                    <div key={item.day} className="relative pl-8">
+                                      <div className="absolute left-3 top-1 w-2.5 h-2.5 bg-primary rounded-full -translate-x-1/2"></div>
+                                      <p className="font-bold">Day {item.day}: {item.title}</p>
+                                      <p className="text-sm text-muted-foreground">{item.details}</p>
+                                    </div>
+                                  ))}
+                                </div>
                             </div>
                             
                              <div>
