@@ -53,7 +53,7 @@ export default function TourPackages() {
                 <div>
                   <p className="font-bold text-lg">Kasmir Package</p>
                   <p className="text-xs text-muted-foreground">
-                    1886 by Helen Rowe & Elias Mendez
+                    Trusted Since 1988
                   </p>
                 </div>
                 <Dialog>
