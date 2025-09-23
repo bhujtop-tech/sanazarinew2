@@ -8,7 +8,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between rounded-b-lg border-b border-border/40 bg-background/80 px-4 backdrop-blur-sm md:px-6">
       <Link href="#" className="flex items-center gap-2">
         <MountainIcon className="h-6 w-6" />
-        <span className="font-semibold text-lg">Acme Inc</span>
+        <span className="font-semibold">Acme Inc</span>
       </Link>
       <div className="flex items-center gap-2">
         <nav className="hidden md:flex items-center gap-4">
