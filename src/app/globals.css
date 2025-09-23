@@ -99,7 +99,7 @@
     padding: 1rem;
   }
   .embla__slide-hero {
-    flex: 0 0 40%;
+    flex: 0 0 50%;
     min-width: 0;
     position: relative;
     padding: 1rem;
@@ -107,13 +107,13 @@
 
   @media (max-width: 768px) {
     .embla__slide-hero {
-      flex: 0 0 50%;
+      flex: 0 0 60%;
     }
   }
 
   @media (max-width: 480px) {
     .embla__slide-hero {
-      flex: 0 0 60%;
+      flex: 0 0 80%;
     }
   }
 }

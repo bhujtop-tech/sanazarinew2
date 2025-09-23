@@ -12,32 +12,32 @@ import { Card, CardContent } from '@/components/ui/card';
 const cardData = [
   {
     id: 1,
-    imageUrl: '/card-image-1.jpg',
+    imageUrl: '/1.jpg',
     altText: 'Beautiful destination 1',
   },
   {
     id: 2,
-    imageUrl: '/card-image-2.jpg',
+    imageUrl: '/2.jpg',
     altText: 'Beautiful destination 2',
   },
   {
     id: 3,
-    imageUrl: '/card-image-3.jpg',
+    imageUrl: '/3.jpg',
     altText: 'Beautiful destination 3',
   },
   {
     id: 4,
-    imageUrl: '/card-image-4.jpg',
+    imageUrl: '/4.jpg',
     altText: 'Beautiful destination 4',
   },
   {
     id: 5,
-    imageUrl: '/card-image-5.jpg',
+    imageUrl: '/5.jpg',
     altText: 'Beautiful destination 5',
   },
   {
     id: 6,
-    imageUrl: '/card-image-6.jpg',
+    imageUrl: '/6.jpg',
     altText: 'Beautiful destination 6',
   },
 ];
