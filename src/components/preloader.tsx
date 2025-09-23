@@ -32,7 +32,7 @@ export default function Preloader() {
     >
       <div className="flex flex-col items-center gap-4 text-center">
         
-        <div className="relative h-52 w-52">
+        <div className="relative h-48 w-48">
           <svg className="h-full w-full" viewBox="0 0 200 200">
             <defs>
               <linearGradient id="indiaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -66,19 +66,12 @@ export default function Preloader() {
             <Image
               src="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png"
               alt="Sanzari Logo"
-              width={120}
-              height={27}
+              width={110}
+              height={25}
               className="animate-pulse"
             />
           </div>
         </div>
-
-        <p className="text-5xl font-bold text-primary tabular-nums mt-4">
-          {Math.round(progress)}%
-        </p>
-        <p className="text-lg font-semibold text-muted-foreground tracking-wider">
-          Discovering your next adventure...
-        </p>
       </div>
     </div>
   );
