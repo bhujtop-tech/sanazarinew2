@@ -5,6 +5,8 @@ import { Separator } from '@/components/ui/separator';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -61,6 +63,10 @@ export default function TourPackages() {
                     <Button variant="outline">View More</Button>
                   </DialogTrigger>
                   <DialogContent className="p-0 w-full h-full max-h-full sm:h-auto sm:max-h-[95vh] max-w-full sm:max-w-4xl rounded-t-3xl sm:rounded-2xl flex flex-col">
+                    <DialogTitle className="sr-only">Kashmir Tour Package Details</DialogTitle>
+                    <DialogDescription className="sr-only">
+                      Detailed information about the Kashmir tour package including itinerary, inclusions, and pricing.
+                    </DialogDescription>
                     <div className="relative h-64 md:h-80 w-full shrink-0">
                        <Image
                           src={`https://preview--sanzariv2-00.lovable.app/lovable-uploads/2c80e0d4-9352-4cd2-9edb-fb3188faa641.png`}
