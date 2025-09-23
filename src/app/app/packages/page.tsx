@@ -292,9 +292,6 @@ export default function TourPackagesPage() {
                 <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
                   Featured Tour Package
                 </h2>
-                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Discover one of the most beautiful destinations in the world.
-                </p>
               </div>
             </div>
 
@@ -430,4 +427,3 @@ export default function TourPackagesPage() {
     </div>
   );
 }
-
