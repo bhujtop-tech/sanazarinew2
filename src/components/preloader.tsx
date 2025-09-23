@@ -3,7 +3,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Progress } from '@/components/ui/progress';
 
 export default function Preloader() {
   const [progress, setProgress] = useState(0);
@@ -21,6 +20,10 @@ export default function Preloader() {
 
     return () => clearInterval(interval);
   }, []);
+  
+  const radius = 90;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (progress / 100) * circumference;
 
   return (
     <div
@@ -28,22 +31,47 @@ export default function Preloader() {
       style={{ animation: 'preloader-fade-out 3s forwards' }}
     >
       <div className="flex flex-col items-center gap-4 text-center">
-        <Image
-          src="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png"
-          alt="Sanzari Logo"
-          width={200}
-          height={45}
-          className="animate-pulse"
-        />
+        
+        <div className="relative h-52 w-52">
+          <svg className="h-full w-full" viewBox="0 0 200 200">
+            <circle
+              cx="100"
+              cy="100"
+              r={radius}
+              stroke="hsl(var(--border))"
+              strokeWidth="8"
+              fill="transparent"
+            />
+            <circle
+              cx="100"
+              cy="100"
+              r={radius}
+              stroke="hsl(var(--primary))"
+              strokeWidth="8"
+              fill="transparent"
+              strokeDasharray={circumference}
+              strokeDashoffset={offset}
+              strokeLinecap="round"
+              className="transform -rotate-90 origin-center transition-all duration-300"
+            />
+          </svg>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Image
+              src="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png"
+              alt="Sanzari Logo"
+              width={120}
+              height={27}
+              className="animate-pulse"
+            />
+          </div>
+        </div>
+
+        <p className="text-5xl font-bold text-primary tabular-nums mt-4">
+          {Math.round(progress)}%
+        </p>
         <p className="text-lg font-semibold text-muted-foreground tracking-wider">
           Discovering your next adventure...
         </p>
-        <p className="text-5xl font-bold text-primary tabular-nums">
-          {Math.round(progress)}%
-        </p>
-      </div>
-      <div className="absolute bottom-0 left-0 w-full">
-        <Progress value={progress} className="h-2 rounded-none" />
       </div>
     </div>
   );
