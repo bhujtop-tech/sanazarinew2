@@ -23,7 +23,6 @@ export default function Home() {
       <Header />
       <main className="flex-1">
         <HeroSection />
-        <WhyChooseUs />
         <section className="bg-background">
           <div className="container mx-auto px-4 py-8 text-center flex flex-col items-center">
             <p className="max-w-3xl text-muted-foreground/90 md:text-lg">
@@ -38,6 +37,7 @@ export default function Home() {
             </Button>
           </div>
         </section>
+        <WhyChooseUs />
       </main>
       <Footer />
     </div>
