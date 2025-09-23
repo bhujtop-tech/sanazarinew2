@@ -12,32 +12,32 @@ import { Card, CardContent } from '@/components/ui/card';
 const cardData = [
   {
     id: 1,
-    imageUrl: 'https://picsum.photos/seed/1/450/800',
+    imageUrl: '/card-image-1.jpg',
     altText: 'Beautiful destination 1',
   },
   {
     id: 2,
-    imageUrl: 'https://picsum.photos/seed/2/450/800',
+    imageUrl: '/card-image-2.jpg',
     altText: 'Beautiful destination 2',
   },
   {
     id: 3,
-    imageUrl: 'https://picsum.photos/seed/3/450/800',
+    imageUrl: '/card-image-3.jpg',
     altText: 'Beautiful destination 3',
   },
   {
     id: 4,
-    imageUrl: 'https://picsum.photos/seed/4/450/800',
+    imageUrl: '/card-image-4.jpg',
     altText: 'Beautiful destination 4',
   },
   {
     id: 5,
-    imageUrl: 'https://picsum.photos/seed/5/450/800',
+    imageUrl: '/card-image-5.jpg',
     altText: 'Beautiful destination 5',
   },
   {
     id: 6,
-    imageUrl: 'https://picsum.photos/seed/6/450/800',
+    imageUrl: '/card-image-6.jpg',
     altText: 'Beautiful destination 6',
   },
 ];
