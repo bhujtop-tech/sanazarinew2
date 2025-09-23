@@ -72,6 +72,10 @@ export default function TourPackages() {
                           fill
                           className="object-cover rounded-t-lg"
                         />
+                        <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full overflow-hidden relative">
+                            33% Off
+                            <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
+                        </div>
                     </div>
                     <div className="p-6 grid gap-4">
                       <DialogHeader className="text-left">
@@ -93,9 +97,16 @@ export default function TourPackages() {
                           <span className="text-3xl font-bold">13,499</span>
                           <span className="text-sm text-muted-foreground">/ per person</span>
                         </div>
-
-                        <Badge variant="destructive" className="text-sm">33% Off (Valid till 30 Sept 2025)</Badge>
                       </div>
+
+                      <Accordion type="single" collapsible defaultValue="offer" className="w-full">
+                         <AccordionItem value="offer">
+                            <AccordionTrigger className='text-base font-semibold text-green-600'>Offer Details</AccordionTrigger>
+                            <AccordionContent>
+                                33% Off on package price. This offer is valid for bookings made until 30th September 2025.
+                            </AccordionContent>
+                         </AccordionItem>
+                      </Accordion>
 
                       <Separator />
 
