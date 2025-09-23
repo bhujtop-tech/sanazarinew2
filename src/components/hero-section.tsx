@@ -118,7 +118,7 @@ export default function HeroSection() {
     <section className="w-full py-12 md:py-16 overflow-hidden">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center mb-8">
-          <h2 className="font-bold text-lg sm:text-xl md:text-2xl tracking-tight">
+          <h2 className="font-bold tracking-tight text-sm sm:text-base">
             🥇 ⭐ INDIA&apos;S #1 PREMIUM TOUR OPERATOR ⭐
           </h2>
         </div>
