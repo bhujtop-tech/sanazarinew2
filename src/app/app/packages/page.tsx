@@ -62,53 +62,52 @@ export default function PackagesPage() {
           {tourPackages.map((trip) => (
             <Card
               key={trip.title || trip.name}
-              className="overflow-hidden shadow-sm rounded-2xl"
+              className="overflow-hidden shadow-lg rounded-2xl w-full"
             >
-              <div className="flex">
-                <div className="relative w-1/3">
-                  <Image
-                    src={trip.image}
-                    alt={trip.title || trip.name}
-                    fill
-                    className="object-cover"
-                    data-ai-hint="tourist destination"
-                  />
-                  {trip.badge && (
-                    <div
-                      className={`absolute top-2 left-2 text-white text-xs font-bold px-2 py-1 rounded-full ${trip.badgeColor}`}
-                    >
-                      {trip.badge}
+              <div className="relative">
+                <Image
+                  src={trip.image}
+                  alt={trip.title || trip.name}
+                  width={600}
+                  height={400}
+                  className="object-cover w-full h-48"
+                  data-ai-hint="tourist destination"
+                />
+                {trip.badge && (
+                  <div
+                    className={`absolute top-2 left-2 text-white text-xs font-bold px-3 py-1.5 rounded-full ${trip.badgeColor}`}
+                  >
+                    {trip.badge}
+                  </div>
+                )}
+              </div>
+              <div className="p-4 bg-card">
+                <h3 className="font-bold text-lg mb-2">
+                  {trip.title || trip.name}
+                </h3>
+                 <div className="space-y-2 text-sm text-muted-foreground">
+                    <div className="flex items-center">
+                      <Clock className="w-4 h-4 mr-2" />
+                      <span>{trip.duration}</span>
                     </div>
-                  )}
-                </div>
-                <div className="w-2/3 p-4">
-                  <h3 className="font-bold text-md mb-2">
-                    {trip.title || trip.name}
-                  </h3>
-                   <div className="space-y-1 text-sm text-muted-foreground">
+                    {trip.date && (
+                       <div className="flex items-center">
+                          <Calendar className="w-4 h-4 mr-2" />
+                          <span>{trip.date}</span>
+                       </div>
+                    )}
+                    {trip.seats && (
                       <div className="flex items-center">
-                        <Clock className="w-4 h-4 mr-2" />
-                        <span>{trip.duration}</span>
+                          <Users className="w-4 h-4 mr-2" />
+                          <span>{trip.seats}</span>
                       </div>
-                      {trip.date && (
-                         <div className="flex items-center">
-                            <Calendar className="w-4 h-4 mr-2" />
-                            <span>{trip.date}</span>
-                         </div>
-                      )}
-                      {trip.seats && (
-                        <div className="flex items-center">
-                            <Users className="w-4 h-4 mr-2" />
-                            <span>{trip.seats}</span>
-                        </div>
-                      )}
-                  </div>
-                  <div className="flex justify-between items-center mt-3">
-                    <p className="text-lg font-bold text-primary">
-                      {trip.price}
-                    </p>
-                    <Button size="sm">Details</Button>
-                  </div>
+                    )}
+                </div>
+                <div className="flex justify-between items-center mt-4">
+                  <p className="text-xl font-bold text-primary">
+                    {trip.price}
+                  </p>
+                  <Button size="default" className="rounded-lg">Details</Button>
                 </div>
               </div>
             </Card>

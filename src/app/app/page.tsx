@@ -48,40 +48,39 @@ export default function AppHomePage() {
             {upcomingTours.map((tour) => (
               <Card
                 key={tour.title}
-                className="overflow-hidden shadow-sm rounded-2xl"
+                className="overflow-hidden shadow-lg rounded-2xl w-full"
               >
-                <div className="flex">
-                  <div className="relative w-1/3">
-                    <Image
-                      src={tour.image}
-                      alt={tour.title}
-                      fill
-                      className="object-cover"
-                      data-ai-hint="tourist destination"
-                    />
+                <div className="relative">
+                  <Image
+                    src={tour.image}
+                    alt={tour.title}
+                    width={600}
+                    height={400}
+                    className="object-cover w-full h-48"
+                    data-ai-hint="tourist destination"
+                  />
+                </div>
+                <div className="p-4 bg-card">
+                  <h3 className="font-bold text-lg mb-2">{tour.title}</h3>
+                  <div className="space-y-2 text-sm text-muted-foreground">
+                    <div className="flex items-center">
+                      <Calendar className="w-4 h-4 mr-2" />
+                      <span>{tour.date}</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Clock className="w-4 h-4 mr-2" />
+                      <span>{tour.duration}</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Users className="w-4 h-4 mr-2" />
+                      <span>{tour.seats}</span>
+                    </div>
                   </div>
-                  <div className="w-2/3 p-4">
-                    <h3 className="font-bold text-md mb-2">{tour.title}</h3>
-                    <div className="space-y-1 text-sm text-muted-foreground">
-                      <div className="flex items-center">
-                        <Calendar className="w-4 h-4 mr-2" />
-                        <span>{tour.date}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Clock className="w-4 h-4 mr-2" />
-                        <span>{tour.duration}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Users className="w-4 h-4 mr-2" />
-                        <span>{tour.seats}</span>
-                      </div>
-                    </div>
-                    <div className="flex justify-between items-center mt-3">
-                      <p className="text-lg font-bold text-primary">
-                        {tour.price}
-                      </p>
-                      <Button size="sm">Details</Button>
-                    </div>
+                  <div className="flex justify-between items-center mt-4">
+                    <p className="text-xl font-bold text-primary">
+                      {tour.price}
+                    </p>
+                    <Button size="default" className="rounded-lg">Details</Button>
                   </div>
                 </div>
               </Card>
