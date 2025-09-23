@@ -63,7 +63,7 @@ export default function TourPackages() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
             </div>
-            <div className="p-6 bg-card rounded-b-3xl">
+            <div className="p-6 bg-card rounded-t-3xl relative -mt-8">
               <div className="flex justify-between items-center">
                 <div>
                   <p className="font-bold text-lg">Kashmir Package</p>
