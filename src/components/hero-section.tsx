@@ -44,8 +44,8 @@ const extendedCardData = cardData.concat(cardData);
 export default function HeroSection() {
 
   return (
-    <section className="w-full py-12 md:py-16 overflow-hidden">
-      <div className="container mx-auto px-4 md:px-6">
+    <section className="w-full overflow-hidden">
+      <div className="container mx-auto px-4 md:px-6 pt-12 md:pt-16">
         <div className="text-center mb-8">
           <div className="inline-block rounded-full border px-4 py-2">
             <h2 className="font-bold tracking-tight text-xs sm:text-base">
