@@ -85,7 +85,7 @@
 
 @layer components {
   .embla {
-    overflow: hidden;
+    /* overflow: hidden; */ /* This was causing the clipping */
   }
   .embla__container {
     display: flex;

@@ -13,61 +13,51 @@ const cardData = [
   {
     id: 1,
     seed: '1',
-    title: 'Kashmir Tour',
     imageHint: 'kashmir valley',
   },
   {
     id: 2,
     seed: '2',
-    title: 'Ladakh Adventure',
     imageHint: 'ladakh mountains',
   },
   {
     id: 3,
     seed: '3',
-    title: 'Goa Beaches',
     imageHint: 'goa beach',
   },
   {
     id: 4,
     seed: '4',
-    title: 'Kerala Backwaters',
     imageHint: 'kerala backwaters',
   },
   {
     id: 5,
     seed: '5',
-    title: 'Rajasthan Forts',
     imageHint: 'rajasthan fort',
   },
   {
     id: 6,
     seed: '6',
-    title: 'Shimla Hills',
     imageHint: 'shimla hills',
   },
   {
     id: 7,
     seed: '7',
-    title: 'Mumbai City',
     imageHint: 'mumbai skyline',
   },
   {
     id: 8,
     seed: '8',
-    title: 'Agra Taj',
     imageHint: 'taj mahal',
   },
   {
     id: 9,
     seed: '9',
-    title: 'Varanasi Ghats',
     imageHint: 'varanasi ganges',
   },
   {
     id: 10,
     seed: '10',
-    title: 'Delhi Monuments',
     imageHint: 'delhi monument',
   },
 ];
@@ -102,7 +92,7 @@ export default function HeroSection() {
         </div>
       </div>
       <div className="embla relative z-10" ref={emblaRef}>
-        <div className="embla__container">
+        <div className="embla__container -mt-4">
           {cardData.map((item, index) => (
             <div
               key={item.id}
@@ -116,7 +106,7 @@ export default function HeroSection() {
                   <CardContent className="flex aspect-[3/4] items-end justify-center p-0 relative h-full">
                     <Image
                       src={`https://picsum.photos/seed/${item.seed}/600/800`}
-                      alt={item.title}
+                      alt={item.imageHint}
                       fill
                       className="object-cover"
                       data-ai-hint={item.imageHint}
