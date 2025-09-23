@@ -1,10 +1,11 @@
 "use client";
 
-import React, from 'react';
+import React from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import useEmblaCarousel from 'embla-carousel-react';
+import Autoplay from 'embla-carousel-autoplay';
 
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -72,9 +73,9 @@ const cardData = [
 ];
 
 export default function HeroSection() {
-  const [emblaRef] = useEmblaCarousel({
-    loop: true,
-  });
+  const [emblaRef] = useEmblaCarousel({ loop: true }, [
+    Autoplay({ playOnInit: true, delay: 3000 }),
+  ]);
 
   return (
     <section className="w-full py-12 md:py-16 overflow-hidden">
@@ -102,13 +103,13 @@ export default function HeroSection() {
       </div>
       <div className="embla" ref={emblaRef}>
         <div className="embla__container">
-          {cardData.map((item) => (
+          {cardData.map((item, index) => (
             <div
               key={item.id}
               className="embla__slide"
             >
               <div 
-                className="p-2 h-full"
+                className={`p-2 h-full animate-sway ${index % 2 === 0 ? 'animation-delay-0' : 'animation-delay-500'}`}
                 >
                 <Card className="overflow-hidden rounded-2xl border-none h-full">
                   <CardContent className="flex aspect-[3/4] items-end justify-center p-0 relative h-full">
