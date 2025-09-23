@@ -182,7 +182,7 @@ export default function TourPackages() {
                                     </div>
                                 </div>
                                 <div className="mt-4 space-y-2">
-                                    <h4 className="font-semibold">Special Note:</h4>
+                                    <h4 className="font-bold">Special Note:</h4>
                                     <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 pl-2">
                                         <li>Customisation available: 3★ Hotel, Innova/SUV, Extra Members, Meal Plan Upgrade.</li>
                                         <li>Rates may vary as per season and availability.</li>
@@ -193,8 +193,8 @@ export default function TourPackages() {
                       </div>
 
                       <div className="p-4 bg-background/80 backdrop-blur-sm border-t">
-                         <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg rounded-xl h-14">
-                            <MessageCircle className="w-6 h-6 mr-2"/> Book Now
+                         <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl h-12">
+                            <MessageCircle className="w-5 h-5 mr-2"/> Book Now
                          </Button>
                       </div>
                     </div>
