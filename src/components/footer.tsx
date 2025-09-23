@@ -19,6 +19,17 @@ export default function Footer() {
             />
           </Link>
 
+          <div className="text-center space-y-3">
+            <div className="flex items-center justify-center gap-2 text-yellow-400">
+              <Star className="w-5 h-5 fill-current" />
+              <p className="font-bold text-lg">5.0 Rating</p>
+            </div>
+            <h3 className="text-2xl font-bold tracking-tight">Ready for Your Dream Trip?</h3>
+            <p className="text-gray-300 max-w-xs mx-auto">
+              Join 50,000+ happy travelers. Get instant quotes!
+            </p>
+          </div>
+
           <div className="grid grid-cols-3 gap-8 text-center w-full max-w-md">
             <div>
               <p className="text-2xl font-bold text-green-400">35+</p>
@@ -34,17 +45,6 @@ export default function Footer() {
             </div>
           </div>
           
-          <div className="text-center space-y-3">
-            <div className="flex items-center justify-center gap-2 text-yellow-400">
-              <Star className="w-5 h-5 fill-current" />
-              <p className="font-bold text-lg">5.0 Rating</p>
-            </div>
-            <h3 className="text-2xl font-bold tracking-tight">Ready for Your Dream Trip?</h3>
-            <p className="text-gray-300 max-w-xs mx-auto">
-              Join 50,000+ happy travelers. Get instant quotes!
-            </p>
-          </div>
-
           <div className="w-full max-w-sm space-y-4">
             <Button variant="outline" className="w-full bg-transparent border-white hover:bg-white hover:text-blue-900 text-white font-bold py-6 text-base rounded-xl">
               <MessageCircle className="mr-2 h-5 w-5" />
