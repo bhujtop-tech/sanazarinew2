@@ -43,7 +43,7 @@ const otherPackages = [
     image: 'https://images.pexels.com/photos/797793/pexels-photo-797793.jpeg?auto=compress&cs=tinysrgb&w=600',
     imageHint: 'himachal mountains',
     offer: '25% OFF',
-    about: 'Adventure in the Himalayas ✨. A 6-day tour exploring the best of Shimla, Kullu, and Manali.',
+    about: 'Adventure in the Himalayas ✨. A 6-day tour exploring the best of Shimla, Kullu, and Manali. Highlights include snow adventures in Solang Valley, Mall Road shopping, scenic drives, and traditional Himachali hospitality.',
     itinerary: [
       { day: 1, title: 'Chandigarh – Shimla (Arrival & Transfer)', details: 'Pickup from Chandigarh Airport / Railway Station\nScenic drive via Kalka–Parwanoo highway, beautiful pine forests & mountain views\nEvening free to explore:\nMall Road\nRidge & Christ Church\nLakkar Bazaar\n\nDinner & overnight stay in Shimla' },
       { day: 2, title: 'Shimla – Kufri Excursion', details: 'Breakfast at hotel\nExcursion to Kufri (famous for snow & adventure)\nHorse / Yak rides\nAmusement park & adventure activities\n\nReturn to Shimla for local sightseeing:\nJakhoo Temple (highest point of Shimla)\nScandal Point\nKali Bari Temple\n\nDinner & overnight stay in Shimla' },
