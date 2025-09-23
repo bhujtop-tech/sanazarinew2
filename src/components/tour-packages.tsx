@@ -5,13 +5,11 @@ import { Separator } from '@/components/ui/separator';
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { CheckCircle2, XCircle, Clock, Users, IndianRupee } from 'lucide-react';
+import { Check, CheckCircle2, X, XCircle, Clock, Users, IndianRupee, Star, Hotel, Car, UtensilsCross, Ticket, Mountain, Ship } from 'lucide-react';
 
 
 export default function TourPackages() {
@@ -31,7 +29,7 @@ export default function TourPackages() {
 
         <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none overflow-hidden">
           <div className="relative h-[500px]">
-            <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full">
+            <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full z-10">
               33% Off
             </div>
             <Image
@@ -62,168 +60,129 @@ export default function TourPackages() {
                   <DialogTrigger asChild>
                     <Button variant="outline">View More</Button>
                   </DialogTrigger>
-                  <DialogContent className="p-0 w-full h-full max-h-full sm:h-auto sm:max-h-[90vh] max-w-full sm:max-w-3xl rounded-t-3xl sm:rounded-2xl overflow-y-auto">
-                    <div className="relative h-64 w-full">
+                  <DialogContent className="p-0 w-full h-full max-h-full sm:h-auto sm:max-h-[95vh] max-w-full sm:max-w-4xl rounded-t-3xl sm:rounded-2xl flex flex-col">
+                    <div className="relative h-64 md:h-80 w-full shrink-0">
                        <Image
                           src={`https://preview--sanzariv2-00.lovable.app/lovable-uploads/2c80e0d4-9352-4cd2-9edb-fb3188faa641.png`}
                           alt="Kashmir Package"
                           fill
                           className="object-cover rounded-t-lg sm:rounded-t-2xl"
                         />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent rounded-t-lg sm:rounded-t-2xl"></div>
+                        <div className="absolute inset-0 p-6 flex flex-col justify-end text-white">
+                           <h2 className="text-3xl md:text-4xl font-bold">Kashmir Tour</h2>
+                           <div className='flex items-center gap-4 mt-2'>
+                              <div className="flex items-center gap-1 text-yellow-400">
+                                <Star className="w-5 h-5 fill-current" />
+                                <span className="font-bold text-base text-white">5.0</span>
+                              </div>
+                              <span className="text-sm text-gray-200">|</span>
+                              <div className='flex items-baseline gap-2'>
+                                <span className="text-2xl font-bold">₹13,499</span>
+                                <span className="text-gray-200 text-sm">/ person</span>
+                              </div>
+                           </div>
+                           <Button size="lg" className="w-full sm:w-auto bg-green-500 hover:bg-green-600 text-white font-bold text-lg mt-4">
+                              📲 Book Now
+                           </Button>
+                        </div>
                     </div>
-                    <div className="p-6 grid gap-6">
-                      <DialogHeader className="text-left space-y-3">
-                        <DialogTitle className="text-3xl font-bold tracking-tight">Kashmir Package (Paradise on Earth)</DialogTitle>
-                        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-muted-foreground">
-                          <div className="flex items-center gap-2">
-                            <Clock className="w-5 h-5" />
-                            <span className="font-medium">5 Nights / 6 Days</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Users className="w-5 h-5" />
-                            <span className="font-medium">Min. 4 Pax</span>
-                          </div>
-                        </div>
-                      </DialogHeader>
-                      
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <div className="flex items-baseline gap-2">
-                          <IndianRupee className="w-7 h-7" />
-                          <span className="text-4xl font-bold">13,499</span>
-                          <span className="text-muted-foreground">/ per person</span>
-                        </div>
-                        <Button size="lg" className="w-full sm:w-auto bg-green-500 hover:bg-green-600 text-white font-bold text-lg">
-                          📲 Book Now on WhatsApp
-                        </Button>
-                      </div>
-
-                      <Accordion type="single" collapsible defaultValue="offer" className="w-full rounded-lg bg-muted/50 px-4">
-                         <AccordionItem value="offer" className="border-b-0">
-                            <AccordionTrigger className='text-base font-semibold text-green-600 hover:no-underline py-4'>Special Offer: 33% OFF!</AccordionTrigger>
-                            <AccordionContent>
-                                This offer is valid for bookings made until 30th September 2025. Don&apos;t miss out on this incredible deal to experience paradise.
-                            </AccordionContent>
-                         </AccordionItem>
-                      </Accordion>
-
-                      <Separator />
-
-                      <div className="grid md:grid-cols-2 gap-8">
-                        <div>
-                          <h4 className="font-bold mb-4 text-xl tracking-tight">Inclusions</h4>
-                          <ul className="space-y-3">
-                            <li className="flex items-start gap-3"><CheckCircle2 className="w-5 h-5 text-green-500 mt-1 shrink-0" /><span>Airport / Railway pick-up & drop</span></li>
-                            <li className="flex items-start gap-3"><CheckCircle2 className="w-5 h-5 text-green-500 mt-1 shrink-0" /><span>Private cab for sightseeing</span></li>
-                            <li className="flex items-start gap-3"><CheckCircle2 className="w-5 h-5 text-green-500 mt-1 shrink-0" /><span>2★ Deluxe Hotel stay (5 Nights)</span></li>
-                            <li className="flex items-start gap-3"><CheckCircle2 className="w-5 h-5 text-green-500 mt-1 shrink-0" /><span>Daily Breakfast & Dinner (MAP Plan)</span></li>
-                            <li className="flex items-start gap-3"><CheckCircle2 className="w-5 h-5 text-green-500 mt-1 shrink-0" /><span>Professional driver + guidance</span></li>
-                            <li className="flex items-start gap-3"><CheckCircle2 className="w-5 h-5 text-green-500 mt-1 shrink-0" /><span>35+ Years of trusted management</span></li>
-                          </ul>
-                        </div>
-                        <div>
-                          <h4 className="font-bold mb-4 text-xl tracking-tight">Exclusions</h4>
-                           <ul className="space-y-3">
-                            <li className="flex items-start gap-3"><XCircle className="w-5 h-5 text-red-500 mt-1 shrink-0" /><span>Flight / Train from home town</span></li>
-                            <li className="flex items-start gap-3"><XCircle className="w-5 h-5 text-red-500 mt-1 shrink-0" /><span>Gondola, Shikara, Horse, Union cab charges</span></li>
-                            <li className="flex items-start gap-3"><XCircle className="w-5 h-5 text-red-500 mt-1 shrink-0" /><span>Entry tickets & personal expenses</span></li>
-                          </ul>
-                        </div>
-                      </div>
-
-                       <div>
-                          <h4 className="font-bold mb-4 text-xl tracking-tight">Itinerary</h4>
-                          <div className="relative">
-                            <div className="absolute left-4 top-4 bottom-4 w-0.5 bg-border -ml-[1px]"></div>
-                            <Accordion type="single" collapsible className="w-full space-y-4">
-                              <AccordionItem value="day-1" className="border-b-0">
-                                <Card className="overflow-hidden">
-                                  <AccordionTrigger className="p-4 hover:no-underline text-left">
-                                      <div className="flex items-center gap-4">
-                                        <div className="bg-primary text-primary-foreground rounded-full h-8 w-8 flex items-center justify-center font-bold">1</div>
-                                        <h5 className="font-semibold text-base">Arrival & Welcome Dinner</h5>
-                                      </div>
-                                  </AccordionTrigger>
-                                  <AccordionContent className="px-4 pb-4">
-                                    <p className="pl-12 text-muted-foreground">Airport or Railway pickup, Hotel Check in and Welcome Dinner with local cuision. (Night Stay Srinagar)</p>
-                                  </AccordionContent>
-                                </Card>
-                              </AccordionItem>
-                              <AccordionItem value="day-2" className="border-b-0">
-                                <Card className="overflow-hidden">
-                                  <AccordionTrigger className="p-4 hover:no-underline text-left">
-                                      <div className="flex items-center gap-4">
-                                        <div className="bg-primary text-primary-foreground rounded-full h-8 w-8 flex items-center justify-center font-bold">2</div>
-                                        <h5 className="font-semibold text-base">City Exploration</h5>
-                                      </div>
-                                  </AccordionTrigger>
-                                  <AccordionContent className="px-4 pb-4">
-                                    <p className="pl-12 text-muted-foreground">Tour With Our Cab & Driver to Dal Lake Shikara, Shankaracharya Temple, Chashme Shahi, Botniqal Garden, Shalimar Mughal Garden Nishant, Hazratbal & Return to Hotel. (Night Stay Srinagar)</p>
-                                  </AccordionContent>
-                                </Card>
-                              </AccordionItem>
-                              <AccordionItem value="day-3" className="border-b-0">
-                                <Card className="overflow-hidden">
-                                  <AccordionTrigger className="p-4 hover:no-underline text-left">
-                                      <div className="flex items-center gap-4">
-                                        <div className="bg-primary text-primary-foreground rounded-full h-8 w-8 flex items-center justify-center font-bold">3</div>
-                                        <h5 className="font-semibold text-base">Sonmarg Visit</h5>
-                                      </div>
-                                  </AccordionTrigger>
-                                  <AccordionContent className="px-4 pb-4">
-                                    <p className="pl-12 text-muted-foreground">After Breakfast Traveling to Beutifull destination Sonmarg wich is Jewel of Kashmir, 9,000 feet height with sindh river, ladakh, amarnath, kargil highway and enjoy snow capped mountains with photography and lifetime memorable moments. (Night Srinagar)</p>
-                                  </AccordionContent>
-                                </Card>
-                              </AccordionItem>
-                              <AccordionItem value="day-4" className="border-b-0">
-                                <Card className="overflow-hidden">
-                                  <AccordionTrigger className="p-4 hover:no-underline text-left">
-                                      <div className="flex items-center gap-4">
-                                        <div className="bg-primary text-primary-foreground rounded-full h-8 w-8 flex items-center justify-center font-bold">4</div>
-                                        <h5 className="font-semibold text-base">Gulmarg (Heaven On Earth)</h5>
-                                      </div>
-                                  </AccordionTrigger>
-                                  <AccordionContent className="px-4 pb-4">
-                                    <p className="pl-12 text-muted-foreground">After Breakfast Traveling to Asia'a 1st Hill Station who is 8500 feet height with his world famous gondola who is 14500 feet apharwat, golf ground, Gulmarg bollywood, shiv temple, strowberry valley, bota pathri and dhrung. (Night Stay Srinagar)</p>
-                                  </AccordionContent>
-                                </Card>
-                              </AccordionItem>
-                              <AccordionItem value="day-5" className="border-b-0">
-                                <Card className="overflow-hidden">
-                                  <AccordionTrigger className="p-4 hover:no-underline text-left">
-                                      <div className="flex items-center gap-4">
-                                        <div className="bg-primary text-primary-foreground rounded-full h-8 w-8 flex items-center justify-center font-bold">5</div>
-                                        <h5 className="font-semibold text-base">Pahalgam (Beaty Of Kashmir)</h5>
-                                      </div>
-                                  </AccordionTrigger>
-                                  <AccordionContent className="px-4 pb-4">
-                                    <p className="pl-12 text-muted-foreground">After Breakfast Check out and Journey to Pahalgam with On Road Kesar Valley, Apple Valley, Aishmuqam Dargah, River Rafting & Pahalgam. (Night Stay Pahalgam)</p>
-                                  </AccordionContent>
-                                </Card>
-                              </AccordionItem>
-                              <AccordionItem value="day-6" className="border-b-0">
-                                <Card className="overflow-hidden">
-                                  <AccordionTrigger className="p-4 hover:no-underline text-left">
-                                      <div className="flex items-center gap-4">
-                                        <div className="bg-primary text-primary-foreground rounded-full h-8 w-8 flex items-center justify-center font-bold">6</div>
-                                        <h5 className="font-semibold text-base">Departure</h5>
-                                      </div>
-                                  </AccordionTrigger>
-                                  <AccordionContent className="px-4 pb-4">
-                                    <p className="pl-12 text-muted-foreground">After Breakfast Check out and pick up your flight or train with beautifull journey of kashmir valley.</p>
-                                  </AccordionContent>
-                                </Card>
-                              </AccordionItem>
-                            </Accordion>
-                          </div>
-                        </div>
+                    
+                    <div className="flex-1 overflow-y-auto">
+                      <Tabs defaultValue="details" className="w-full">
+                        <TabsList className="grid w-full grid-cols-3 sticky top-0 z-10 bg-background/95 backdrop-blur-sm rounded-none">
+                          <TabsTrigger value="details">Details</TabsTrigger>
+                          <TabsTrigger value="itinerary">Itinerary</TabsTrigger>
+                          <TabsTrigger value="inclusions">What's Included?</TabsTrigger>
+                        </TabsList>
                         
-                        <div className="space-y-2 bg-muted p-4 rounded-lg mt-4">
-                          <h4 className="font-semibold">Special Note</h4>
-                          <p className="text-sm text-muted-foreground">
-                           Customisation available: 3★ Hotel, Innova/SUV, Extra Members, Meal Plan Upgrade. Rates may vary as per season and availability.
-                          </p>
-                        </div>
-                      
+                        <TabsContent value="details" className="p-6">
+                            <div className='space-y-6'>
+                               <div>
+                                  <h3 className="font-bold text-xl mb-2">Package Overview</h3>
+                                  <p className="text-muted-foreground">Embark on a breathtaking 6-day journey through Kashmir, the "Paradise on Earth". This package is designed for a minimum of 4 people and offers an unforgettable experience of the stunning valleys, serene lakes, and majestic mountains of this incredible region.</p>
+                               </div>
+                                <div className="grid grid-cols-2 gap-4 text-center">
+                                  <div className='bg-muted/50 p-4 rounded-lg'>
+                                    <Clock className="w-6 h-6 mx-auto text-primary mb-1"/>
+                                    <p className="font-bold">5N / 6D</p>
+                                    <p className="text-xs text-muted-foreground">Duration</p>
+                                  </div>
+                                  <div className='bg-muted/50 p-4 rounded-lg'>
+                                    <Users className="w-6 h-6 mx-auto text-primary mb-1"/>
+                                    <p className="font-bold">Min. 4 Pax</p>
+                                    <p className="text-xs text-muted-foreground">Group Size</p>
+                                  </div>
+                                </div>
+                                <div className="space-y-2 bg-green-500/10 p-4 rounded-lg border border-dashed border-green-500/50">
+                                  <h4 className="font-semibold text-green-700 dark:text-green-400">Special Offer: 33% OFF!</h4>
+                                  <p className="text-sm text-muted-foreground">
+                                   This offer is valid for bookings made until 30th September 2025. Don't miss out on this incredible deal to experience paradise.
+                                  </p>
+                                </div>
+                            </div>
+                        </TabsContent>
+                        
+                        <TabsContent value="itinerary" className="p-6">
+                          <div className="relative">
+                            <div className="absolute left-5 top-0 bottom-0 w-0.5 bg-border -ml-px"></div>
+                            <div className="space-y-8">
+
+                              {[
+                                { day: 1, title: 'Arrival & Welcome Dinner', description: 'Airport or Railway pickup, Hotel Check in and Welcome Dinner with local cuisine.', icon: <Hotel/> },
+                                { day: 2, title: 'City Exploration', description: 'Tour With Our Cab to Dal Lake, Shankaracharya Temple, Mughal Gardens (Chashme Shahi, Shalimar, Nishant), and Hazratbal Shrine.', icon: <Car/> },
+                                { day: 3, title: 'Sonmarg Visit', description: 'Travel to the "Jewel of Kashmir", Sonmarg. Enjoy views of the Sindh river and snow-capped mountains on the way to Ladakh.', icon: <Mountain/> },
+                                { day: 4, title: 'Gulmarg (Heaven on Earth)', description: 'Visit Asia\'s premier hill station. Enjoy the world-famous Gondola ride up to Apharwat peak, the golf course, and Strawberry Valley.', icon: <Ship/> },
+                                { day: 5, title: 'Pahalgam (Beauty Of Kashmir)', description: 'Journey to Pahalgam, visiting Kesar Valley, Apple Valley, and Aishmuqam Dargah en route. (Night Stay in Pahalgam)', icon: <Hotel/> },
+                                { day: 6, title: 'Departure', description: 'After breakfast, check out and proceed to the airport or railway station for your journey home.', icon: <Car/> },
+                              ].map(item => (
+                                <div key={item.day} className="flex items-start gap-4">
+                                  <div className="bg-primary text-primary-foreground rounded-full h-10 w-10 flex items-center justify-center font-bold z-10 shrink-0">{item.day}</div>
+                                  <div className="flex-1 pt-1.5">
+                                    <h4 className="font-semibold">{item.title}</h4>
+                                    <div className="flex items-center gap-2 text-muted-foreground mt-1 mb-2">
+                                      {item.icon}
+                                      <p className="text-sm">{item.day === 1 || item.day === 5 ? "Night Stay" : "Day Trip"}</p>
+                                    </div>
+                                    <p className="text-sm text-muted-foreground">{item.description}</p>
+                                  </div>
+                                </div>
+                              ))}
+                              
+                            </div>
+                          </div>
+                        </TabsContent>
+                        
+                        <TabsContent value="inclusions" className="p-6">
+                            <div className="grid md:grid-cols-2 gap-8">
+                              <div>
+                                <h4 className="font-bold mb-4 text-xl tracking-tight text-green-600">What's Included</h4>
+                                <ul className="space-y-3">
+                                  <li className="flex items-start gap-3"><Check className="w-5 h-5 text-green-500 mt-1 shrink-0" /><span>Airport / Railway pick-up & drop</span></li>
+                                  <li className="flex items-start gap-3"><Check className="w-5 h-5 text-green-500 mt-1 shrink-0" /><span>Private cab for sightseeing</span></li>
+                                  <li className="flex items-start gap-3"><Check className="w-5 h-5 text-green-500 mt-1 shrink-0" /><span>2★ Deluxe Hotel stay (5 Nights)</span></li>
+                                  <li className="flex items-start gap-3"><Check className="w-5 h-5 text-green-500 mt-1 shrink-0" /><span>Daily Breakfast & Dinner (MAP Plan)</span></li>
+                                  <li className="flex items-start gap-3"><Check className="w-5 h-5 text-green-500 mt-1 shrink-0" /><span>Professional driver + guidance</span></li>
+                                  <li className="flex items-start gap-3"><Check className="w-5 h-5 text-green-500 mt-1 shrink-0" /><span>35+ Years of trusted management</span></li>
+                                </ul>
+                              </div>
+                              <div>
+                                <h4 className="font-bold mb-4 text-xl tracking-tight text-red-600">What's Not Included</h4>
+                                 <ul className="space-y-3">
+                                  <li className="flex items-start gap-3"><X className="w-5 h-5 text-red-500 mt-1 shrink-0" /><span>Flight / Train from home town</span></li>
+                                  <li className="flex items-start gap-3"><X className="w-5 h-5 text-red-500 mt-1 shrink-0" /><span>Gondola, Shikara, Horse, or Union cab charges</span></li>
+                                  <li className="flex items-start gap-3"><X className="w-5 h-5 text-red-500 mt-1 shrink-0" /><span>Entry tickets & personal expenses</span></li>
+                                </ul>
+                              </div>
+                            </div>
+                             <div className="space-y-2 bg-muted p-4 rounded-lg mt-8">
+                                <h4 className="font-semibold">Special Note</h4>
+                                <p className="text-sm text-muted-foreground">
+                                 Customisation available: 3★ Hotel, Innova/SUV, Extra Members, Meal Plan Upgrade. Rates may vary as per season and availability.
+                                </p>
+                              </div>
+                        </TabsContent>
+                      </Tabs>
                     </div>
                   </DialogContent>
                 </Dialog>
