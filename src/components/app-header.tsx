@@ -1,9 +1,29 @@
+
 'use client';
 
-import { Bell, User } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Button } from './ui/button';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
+import { Separator } from './ui/separator';
+
+const notifications = [
+  {
+    title: 'New Package Alert!',
+    description: 'The Himachal Tour package has a 25% discount. Book now!',
+    time: '15m ago',
+  },
+  {
+    title: 'Booking Confirmed',
+    description: 'Your booking for the Kashmir Special Trip is confirmed.',
+    time: '1h ago',
+  },
+   {
+    title: 'Payment Reminder',
+    description: 'Your payment for the Goa Tour is due tomorrow.',
+    time: '1d ago',
+  }
+];
 
 export default function AppHeader() {
   return (
@@ -13,28 +33,45 @@ export default function AppHeader() {
           <Image
             src="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png"
             alt="Sanzari Logo"
-            width={32}
-            height={32}
-            className="rounded-full"
+            width={98}
+            height={22}
           />
-          <div>
-            <h1 className="text-lg font-bold">Sanzari Tourism</h1>
-            <p className="text-xs text-muted-foreground">Kashmir Specialist</p>
-          </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="relative">
-            <Bell className="h-5 w-5" />
-            <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-xs text-white">
-              2
-            </span>
-            <span className="sr-only">Notifications</span>
-          </Button>
-           <Button variant="ghost" size="icon">
-            <User className="h-5 w-5" />
-            <span className="sr-only">Profile</span>
-          </Button>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="relative">
+                <Bell className="h-5 w-5" />
+                 <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
+                  {notifications.length}
+                </span>
+                <span className="sr-only">Notifications</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent>
+              <SheetHeader>
+                <SheetTitle>Notifications</SheetTitle>
+              </SheetHeader>
+              <div className="mt-4">
+                <div className="flex flex-col gap-4">
+                  {notifications.map((notification, index) => (
+                    <div key={index}>
+                      <div className="flex items-start gap-3">
+                         <div className="mt-1 flex h-2 w-2 translate-y-1 rounded-full bg-sky-500" />
+                          <div className="grid gap-1">
+                            <p className="font-semibold">{notification.title}</p>
+                            <p className="text-sm text-muted-foreground">{notification.description}</p>
+                            <p className="text-xs text-muted-foreground">{notification.time}</p>
+                          </div>
+                      </div>
+                       {index < notifications.length - 1 && <Separator className="my-4" />}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </header>
