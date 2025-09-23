@@ -93,9 +93,6 @@
 @layer components {
   .embla {
     overflow: hidden;
-    margin: 0 -1rem;
-    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   }
   .embla__container {
     display: flex;
@@ -120,7 +117,7 @@
 
   @media (max-width: 768px) {
     .embla__slide-hero {
-      flex: 0 0 30%;
+      flex: 0 0 33.3333%;
     }
   }
 
