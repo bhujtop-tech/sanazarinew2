@@ -5,15 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
   Calendar,
-  Clock,
-  Users,
-  MapPin,
   Car,
   Bus,
-  Ticket,
   User,
   TrainIcon,
   PlaneIcon,
+  Ticket,
+  Users,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -25,6 +23,9 @@ import CabBookingForm from '@/components/cab-booking-form';
 import BusBookingForm from '@/components/bus-booking-form';
 import TicketBookingForm from '@/components/ticket-booking-form';
 import React, { useState, useEffect } from 'react';
+import { differenceInDays, parse, format } from 'date-fns';
+import { Progress } from '@/components/ui/progress';
+import JoinTourForm from '@/components/join-tour-form';
 
 const TrainFlightIcon = ({ className }: { className?: string }) => {
   const [showTrain, setShowTrain] = useState(true);
@@ -32,7 +33,7 @@ const TrainFlightIcon = ({ className }: { className?: string }) => {
   useEffect(() => {
     const interval = setInterval(() => {
       setShowTrain((prev) => !prev);
-    }, 2000); // Toggles every 2 seconds
+    }, 2000); 
 
     return () => clearInterval(interval);
   }, []);
@@ -40,70 +41,119 @@ const TrainFlightIcon = ({ className }: { className?: string }) => {
   return showTrain ? <TrainIcon className={className} /> : <PlaneIcon className={className} />;
 };
 
-
 const quickActions = [
   {
     label: 'New Package',
-    icon: MapPin,
-    color: 'bg-blue-100 dark:bg-blue-900/30',
-    iconColor: 'text-blue-600 dark:text-blue-400',
+    icon: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEho7U_JpAOZWBwnxT73v_F9J3x-C-aG3Zb6yHw3aQ1a6-T92-vWbB1_fW1R1k-D1w_x9-y3V4lS5bC-P6G2zB3a2F0mY3a9Z6Z9Z7w5B4c3X2V1Y0_A-b1c2d3/s1600/new-package.png',
     form: <CustomPackageForm />,
     title: 'Create Your Custom Package',
     description: 'Fill in the details below and we\'ll get back to you with a custom quote via WhatsApp.'
   },
   {
     label: 'Cab Book',
-    icon: Car,
-    color: 'bg-green-100 dark:bg-green-900/30',
-    iconColor: 'text-green-600 dark:text-green-400',
+    icon: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8i6v5R8s7t9Y0X_v2M4W5d6H7f8G9j0K_l1M2n3O4p5Q6r7S8t9U-v1W2x3Y4z5_a6B7c8d9e0f/s1600/cab-booking.png',
     form: <CabBookingForm />,
     title: 'Book a Cab',
     description: 'Provide your details and we will confirm your booking via WhatsApp.'
   },
   {
     label: 'Bus Book',
-    icon: Bus,
-    color: 'bg-yellow-100 dark:bg-yellow-900/30',
-    iconColor: 'text-yellow-600 dark:text-yellow-400',
+    icon: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg4o3X2p5q7r8s9t0u_v1w2x3y4z5a6b7c8d9e0f1g2h3i4j5k-l1m2n3o4p5q6r7s8t9u0v/s1600/bus-booking.png',
     form: <BusBookingForm />,
     title: 'Book a Bus',
     description: 'Provide your details and we will confirm your booking via WhatsApp.'
   },
   {
     label: 'Train/Flight',
-    icon: TrainFlightIcon,
-    color: 'bg-purple-100 dark:bg-purple-900/30',
-    iconColor: 'text-purple-600 dark:text-purple-400',
+    icon: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi2j4k6l8m0n2p_q4r6s8t0u2v4w6x8y0z-a2b4c6d8e0f1g3h5i7j9k1l3m5n7o9p0/s1600/ticket-booking.png',
     form: <TicketBookingForm />,
     title: 'Book Train/Flight Tickets',
     description: 'Fill in your travel details and we\'ll get back to you with the best options.'
   },
 ];
 
+
 const upcomingTours = [
   {
     title: 'Kashmir Special Trip',
-    image:
-      'https://images.pexels.com/photos/1631677/pexels-photo-1631677.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
     date: 'October 15, 2024',
-    duration: '5 Days / 6 Nights',
-    seats: '12 Seats Available',
-    price: '₹13,499',
-    badge: 'Filling Fast',
-    badgeColor: 'bg-red-500',
+    totalDays: 30, 
   },
   {
     title: 'Gulmarg Snow Experience',
-    image:
-      'https://images.pexels.com/photos/1583207/pexels-photo-1583207.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
-    date: 'October 22, 2024',
-    duration: '3 Days / 4 Nights',
-    seats: '8 Seats Available',
-    price: '₹9,999',
-    badge: 'New',
-    badgeColor: 'bg-blue-500',
+    date: 'November 22, 2024',
+    totalDays: 45, 
   },
 ];
+
+
+const UpcomingTourCard = ({ tour }: { tour: typeof upcomingTours[0] }) => {
+  const [daysLeft, setDaysLeft] = useState(0);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const today = new Date();
+    const tourDate = parse(tour.date, 'MMMM dd, yyyy', new Date());
+    const remainingDays = differenceInDays(tourDate, today);
+    
+    if (remainingDays >= 0) {
+      setDaysLeft(remainingDays);
+      const initialDays = tour.totalDays;
+      const calculatedProgress = ((initialDays - remainingDays) / initialDays) * 100;
+      setProgress(calculatedProgress > 100 ? 100 : calculatedProgress);
+    } else {
+      setDaysLeft(0);
+      setProgress(100);
+    }
+  }, [tour.date, tour.totalDays]);
+
+  return (
+    <Card className="overflow-hidden shadow-lg rounded-2xl w-full bg-card p-4">
+      <div className="flex flex-col">
+        <div>
+          <h3 className="font-bold text-base">{tour.title}</h3>
+          <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1">
+            <Calendar className="w-3 h-3" />
+            Going Date: {tour.date}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 my-4">
+          <Progress value={progress} className="h-2 flex-1" />
+          <div className="relative flex-shrink-0">
+             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                 <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                     <span className="text-primary font-bold text-sm">{daysLeft}</span>
+                 </div>
+             </div>
+             <p className="text-[10px] text-muted-foreground absolute -bottom-3 left-1/2 -translate-x-1/2 w-full text-center">Days Left</p>
+          </div>
+        </div>
+        
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button className="w-full mt-2">
+                    Join Tour
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
+                <div className="p-6">
+                    <DialogHeader>
+                        <DialogTitle>Join: {tour.title}</DialogTitle>
+                        <DialogDescription>
+                            Please fill in your details to join this tour. We'll contact you on WhatsApp.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <JoinTourForm tourName={tour.title} />
+                </div>
+            </DialogContent>
+        </Dialog>
+
+      </div>
+    </Card>
+  );
+};
+
 
 export default function AppHomePage() {
   return (
@@ -111,6 +161,7 @@ export default function AppHomePage() {
       <AppHeader />
 
       <main className="flex-1 p-4 md:p-6 space-y-6">
+        
         <div>
           <h2 className="text-lg font-bold mb-3">Quick Actions</h2>
           <div className="grid grid-cols-4 gap-3 text-center">
@@ -120,9 +171,9 @@ export default function AppHomePage() {
                   <DialogTrigger asChild>
                     <div className="flex flex-col items-center gap-2 cursor-pointer">
                       <div
-                        className={`w-16 h-16 flex items-center justify-center rounded-2xl ${action.color}`}
+                        className={'w-16 h-16 flex items-center justify-center rounded-2xl bg-background shadow-sm'}
                       >
-                        <action.icon className={`w-7 h-7 ${action.iconColor}`} />
+                         <Image src={action.icon} alt={action.label} width={32} height={32} />
                       </div>
                       <p className="text-xs font-medium text-muted-foreground">
                         {action.label}
@@ -145,9 +196,9 @@ export default function AppHomePage() {
                 <div key={action.label}>
                   <Link href={'#'} className="flex flex-col items-center gap-2">
                     <div
-                      className={`w-16 h-16 flex items-center justify-center rounded-2xl ${action.color}`}
+                      className={'w-16 h-16 flex items-center justify-center rounded-2xl bg-background shadow-sm'}
                     >
-                      <action.icon className={`w-7 h-7 ${action.iconColor}`} />
+                      <Image src={action.icon} alt={action.label} width={32} height={32} />
                     </div>
                     <p className="text-xs font-medium text-muted-foreground">
                       {action.label}
@@ -167,58 +218,8 @@ export default function AppHomePage() {
             </Button>
           </div>
           <div className="space-y-4">
-            {upcomingTours.map((tour) => (
-              <Card
-                key={tour.title}
-                className="overflow-hidden shadow-lg rounded-2xl w-full bg-card p-4"
-              >
-                <div className="flex gap-4">
-                  <div className="relative w-24 h-24 shrink-0">
-                    <Image
-                      src={tour.image}
-                      alt={tour.title}
-                      fill
-                      className="object-cover rounded-xl"
-                      data-ai-hint="tourist destination"
-                    />
-                    {tour.badge && (
-                      <div
-                        className={`absolute top-1 left-1 text-white text-[10px] font-bold px-2 py-0.5 rounded-full ${tour.badgeColor}`}
-                      >
-                        {tour.badge}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1 flex flex-col">
-                    <h3 className="font-bold text-base mb-2">{tour.title}</h3>
-                    <div className="space-y-1.5 text-xs text-muted-foreground">
-                      <div className="flex items-center">
-                        <Calendar className="w-3.5 h-3.5 mr-2" />
-                        <span>{tour.date}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Clock className="w-3.5 h-3.5 mr-2" />
-                        <span>{tour.duration}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Users className="w-3.5 h-3.5 mr-2" />
-                        <span>{tour.seats}</span>
-                      </div>
-                    </div>
-                    <div className="flex justify-between items-center mt-auto pt-2">
-                      <p className="text-lg font-bold text-primary">
-                        {tour.price}
-                      </p>
-                      <Button
-                        size="sm"
-                        className="rounded-lg h-8 px-4 text-xs"
-                      >
-                        Book Now
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </Card>
+            {upcomingTours.map((tour, index) => (
+              <UpcomingTourCard key={index} tour={tour} />
             ))}
           </div>
         </div>
@@ -228,3 +229,5 @@ export default function AppHomePage() {
     </div>
   );
 }
+
+    

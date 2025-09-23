@@ -133,7 +133,7 @@ const PackagePopup = ({
     exclusions: string[];
   }
 }) => (
-    <DialogContent className="max-w-md w-full max-h-[90vh] overflow-y-auto p-0 border-none rounded-2xl">
+    <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0 border-none">
       <DialogTitle className="sr-only">{pkg.name}</DialogTitle>
       <DialogDescription className="sr-only">Detailed information about the {pkg.name} tour package.</DialogDescription>
       
@@ -427,3 +427,5 @@ export default function TourPackagesPage() {
     </div>
   );
 }
+
+    
