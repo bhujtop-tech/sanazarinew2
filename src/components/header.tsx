@@ -30,7 +30,6 @@ export default function Header() {
           </Button>
         </nav>
         <ThemeToggle />
-        <Button className="shadow-md hover:shadow-lg transition-shadow">Get Started</Button>
       </div>
     </header>
   );
