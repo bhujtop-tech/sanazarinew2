@@ -360,7 +360,7 @@ const PackagePopup = ({
 
 export default function TourPackages() {
   const [emblaRef] = useEmblaCarousel({
-    align: 'start',
+    align: 'center',
     containScroll: 'trimSnaps',
   });
 
