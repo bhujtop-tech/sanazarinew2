@@ -89,9 +89,9 @@ export default {
           },
         },
         sway: {
-          '0%, 100%': { transform: 'rotate(0deg)' },
-          '25%': { transform: 'rotate(-2deg)' },
-          '75%': { transform: 'rotate(2deg)' },
+          '0%': { transform: 'rotate(-1.5deg) translate(2px, -2px)' },
+          '50%': { transform: 'rotate(1.5deg) translate(-2px, 2px)' },
+          '100%': { transform: 'rotate(-1.5deg) translate(2px, -2px)' },
         },
         'text-gradient': {
           to: {
@@ -102,7 +102,7 @@ export default {
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        sway: 'sway 4s ease-in-out infinite alternate',
+        sway: 'sway 5s ease-in-out infinite',
         'text-gradient': 'text-gradient 3s linear infinite alternate',
       },
       animationDelay: {
