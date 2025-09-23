@@ -8,8 +8,8 @@ import {
   Clock,
   Users,
   MapPin,
-  Phone,
-  Star,
+  Car,
+  Bus,
   TrendingUp,
   User,
 } from 'lucide-react';
@@ -19,6 +19,8 @@ import AppHeader from '@/components/app-header';
 import AppBottomNavigation from '@/components/app-bottom-navigation';
 import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import CustomPackageForm from '@/components/custom-package-form';
+import CabBookingForm from '@/components/cab-booking-form';
+import BusBookingForm from '@/components/bus-booking-form';
 
 const quickActions = [
   {
@@ -26,25 +28,34 @@ const quickActions = [
     icon: MapPin,
     color: 'bg-blue-100 dark:bg-blue-900/30',
     iconColor: 'text-blue-600 dark:text-blue-400',
-    isForm: true,
+    form: <CustomPackageForm />,
+    title: 'Create Your Custom Package',
+    description: 'Fill in the details below and we\'ll get back to you with a custom quote via WhatsApp.'
   },
   {
-    label: 'Support',
-    icon: Phone,
+    label: 'Cab Book',
+    icon: Car,
     color: 'bg-green-100 dark:bg-green-900/30',
     iconColor: 'text-green-600 dark:text-green-400',
+    form: <CabBookingForm />,
+    title: 'Book a Cab',
+    description: 'Provide your details and we will confirm your booking via WhatsApp.'
   },
   {
-    label: 'Reviews',
-    icon: Star,
+    label: 'Bus Book',
+    icon: Bus,
     color: 'bg-yellow-100 dark:bg-yellow-900/30',
     iconColor: 'text-yellow-600 dark:text-yellow-400',
+    form: <BusBookingForm />,
+    title: 'Book a Bus',
+    description: 'Provide your details and we will confirm your booking via WhatsApp.'
   },
   {
     label: 'Offers',
     icon: TrendingUp,
     color: 'bg-purple-100 dark:bg-purple-900/30',
     iconColor: 'text-purple-600 dark:text-purple-400',
+    href: '/app/packages',
   },
 ];
 
@@ -83,7 +94,7 @@ export default function AppHomePage() {
           <h2 className="text-lg font-bold mb-3">Quick Actions</h2>
           <div className="grid grid-cols-4 gap-3 text-center">
             {quickActions.map((action) =>
-              action.isForm ? (
+              action.form ? (
                 <Dialog key={action.label}>
                   <DialogTrigger asChild>
                     <div className="flex flex-col items-center gap-2 cursor-pointer">
@@ -100,18 +111,18 @@ export default function AppHomePage() {
                   <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
                      <div className="p-6">
                         <DialogHeader>
-                          <DialogTitle>Create Your Custom Package</DialogTitle>
+                          <DialogTitle>{action.title}</DialogTitle>
                           <DialogDescription>
-                            Fill in the details below and we'll get back to you with a custom quote via WhatsApp.
+                            {action.description}
                           </DialogDescription>
                         </DialogHeader>
-                        <CustomPackageForm />
+                        {action.form}
                       </div>
                   </DialogContent>
                 </Dialog>
               ) : (
                 <div key={action.label}>
-                  <Link href="#" className="flex flex-col items-center gap-2">
+                  <Link href={action.href || '#'} className="flex flex-col items-center gap-2">
                     <div
                       className={`w-16 h-16 flex items-center justify-center rounded-2xl ${action.color}`}
                     >
@@ -131,7 +142,7 @@ export default function AppHomePage() {
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-lg font-bold">Upcoming Trips</h2>
             <Button variant="ghost" size="sm" asChild>
-              <Link href="#">View All</Link>
+              <Link href="/app/packages">View All</Link>
             </Button>
           </div>
           <div className="space-y-4">
