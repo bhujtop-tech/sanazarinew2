@@ -38,7 +38,7 @@ export default function TourPackages() {
               src={`https://preview--sanzariv2-00.lovable.app/lovable-uploads/2c80e0d4-9352-4cd2-9edb-fb3188faa641.png`}
               alt="Kashmir Valley"
               fill
-              className="object-cover rounded-3xl"
+              className="object-cover rounded-t-3xl"
               data-ai-hint="kashmir valley"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent rounded-3xl"></div>
@@ -50,7 +50,7 @@ export default function TourPackages() {
               </div>
             </div>
 
-            <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-3xl">
+            <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-b-3xl">
               <div className="flex justify-between items-center">
                 <div>
                   <p className="font-bold text-lg">Kashmir Package</p>
@@ -76,7 +76,7 @@ export default function TourPackages() {
                           />
                       </div>
                       
-                      <div className="flex-1 overflow-y-auto p-6 -mt-20 space-y-6">
+                      <div className="flex-1 overflow-y-auto -mt-20 space-y-6">
                         <div className="bg-background/80 backdrop-blur-sm p-6 rounded-3xl shadow-lg space-y-4">
                             <div className="flex justify-between items-start">
                                 <div>
@@ -102,7 +102,7 @@ export default function TourPackages() {
                                 </div>
                                 <div>
                                     <p className="text-xs text-muted-foreground">Price</p>
-                                    <p className="font-bold text-lg">₹13.5k</p>
+                                    <p className="font-bold text-lg">₹13,500</p>
                                 </div>
                             </div>
                             
@@ -223,7 +223,7 @@ export default function TourPackages() {
                   <p className="text-xs text-muted-foreground">Min Group</p>
                 </div>
                 <div>
-                  <p className="text-lg font-bold">₹13,499</p>
+                  <p className="text-lg font-bold">₹13,500</p>
                   <p className="text-xs text-muted-foreground">Per Person</p>
                 </div>
               </div>
