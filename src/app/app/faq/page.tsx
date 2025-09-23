@@ -9,6 +9,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 const faqData = [
   {
@@ -53,29 +54,30 @@ export default function FaqPage() {
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
       <AppHeader />
       <main className="flex-1 p-4 md:p-6">
-        <div className="container mx-auto">
-          <div className="flex flex-col items-center space-y-4 text-center mb-8">
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
+        <Card className="w-full max-w-3xl mx-auto shadow-lg rounded-2xl">
+          <CardHeader className="text-center">
+            <CardTitle className="text-3xl font-bold tracking-tighter sm:text-4xl">
               Frequently Asked Questions
-            </h2>
-            <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+            </CardTitle>
+            <CardDescription className="max-w-[900px] mx-auto text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
               Find answers to common questions about our services and packages.
-            </p>
-          </div>
-
-          <Accordion type="single" collapsible className="w-full max-w-2xl mx-auto">
-            {faqData.map((faq, index) => (
-              <AccordionItem value={`item-${index}`} key={index}>
-                <AccordionTrigger className="text-left font-semibold hover:no-underline">
-                  {faq.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  {faq.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Accordion type="single" collapsible className="w-full">
+              {faqData.map((faq, index) => (
+                <AccordionItem value={`item-${index}`} key={index} className="px-1">
+                  <AccordionTrigger className="text-left text-base font-semibold hover:no-underline">
+                    {faq.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground pt-1 pb-4">
+                    {faq.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </CardContent>
+        </Card>
       </main>
       <AppBottomNavigation />
     </div>
