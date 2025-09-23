@@ -16,6 +16,7 @@ import { Clock, Users, IndianRupee, MapPin, Heart, MessageCircle, CheckCircle, X
 import * as React from 'react';
 import Link from 'next/link';
 import useEmblaCarousel from 'embla-carousel-react';
+import Autoplay from 'embla-carousel-autoplay';
 
 const kashmirItinerary = [
     { day: 1, title: 'Arrival & welcome', details: 'Airport or Railway pickup, Hotel Check in and Welcome Dinner with local cuision\n\n(Night Stay Srinagar)' },
@@ -359,10 +360,14 @@ const PackagePopup = ({
 
 
 export default function TourPackages() {
-  const [emblaRef] = useEmblaCarousel({
-    align: 'center',
-    containScroll: 'trimSnaps',
-  });
+  const [emblaRef] = useEmblaCarousel(
+    {
+      align: 'center',
+      containScroll: 'trimSnaps',
+      loop: true,
+    },
+    [Autoplay({ playOnInit: true, delay: 3000 })]
+  );
 
   return (
     <section className="w-full py-12 md:py-16 lg:py-20 bg-background">

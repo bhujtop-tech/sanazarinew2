@@ -93,7 +93,7 @@
     will-change: transform;
   }
   .embla__slide {
-    flex: 0 0 100%;
+    flex: 0 0 80%;
     min-width: 0;
     position: relative;
     padding: 1rem;
