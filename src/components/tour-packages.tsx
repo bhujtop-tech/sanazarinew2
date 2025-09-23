@@ -48,7 +48,7 @@ export default function TourPackages() {
           </div>
         </div>
 
-        <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none">
+        <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none overflow-hidden">
           <div className="relative h-[500px]">
             <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full z-10">
               33% Off
@@ -57,16 +57,16 @@ export default function TourPackages() {
               src={`https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg?auto=compress&cs=tinysrgb&w=600`}
               alt="Kashmir Valley"
               fill
-              className="object-cover rounded-t-3xl"
+              className="object-cover"
               data-ai-hint="kashmir valley"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent rounded-t-3xl"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
 
-            <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-b-3xl">
+            <div className="absolute bottom-0 left-0 right-0 p-6">
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="font-bold text-lg">Kashmir Package</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="font-bold text-lg text-white">Kashmir Package</p>
+                  <p className="text-xs text-white/80">
                     Paradise on Earth
                   </p>
                 </div>
