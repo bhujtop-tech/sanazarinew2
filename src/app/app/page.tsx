@@ -19,11 +19,6 @@ import Link from 'next/link';
 import AppHeader from '@/components/app-header';
 import AppBottomNavigation from '@/components/app-bottom-navigation';
 
-const stats = [
-  { value: '1,247', label: 'Happy Customers' },
-  { value: '35+', label: 'Years Experience' },
-];
-
 const quickActions = [
   { label: 'New Package', icon: MapPin, color: 'bg-blue-500', href: '#' },
   { label: 'Support', icon: PhoneCall, color: 'bg-green-500', href: '#' },
@@ -62,26 +57,6 @@ export default function AppHomePage() {
       <AppHeader />
 
       <main className="flex-1 p-4 md:p-6">
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 gap-4 mb-6">
-          <Card className="shadow-sm">
-            <CardContent className="p-4 flex flex-col items-center justify-center">
-              <p className="text-3xl font-bold text-primary">1,247</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                Happy Customers
-              </p>
-            </CardContent>
-          </Card>
-          <Card className="shadow-sm">
-            <CardContent className="p-4 flex flex-col items-center justify-center">
-              <p className="text-3xl font-bold text-green-500">35+</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                Years Experience
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-
         {/* Quick Actions */}
         <div className="mb-8">
           <h2 className="text-lg font-semibold mb-3">Quick Actions</h2>
