@@ -47,8 +47,9 @@ export default function HeroSection() {
     {
       loop: true,
       align: 'start',
+      slidesToScroll: 'auto',
     },
-    [Autoplay({ playOnInit: true, delay: 3000 })]
+    [Autoplay({ playOnInit: true, delay: 0, stopOnInteraction: false, stopOnMouseEnter: false })]
   );
 
   return (
@@ -84,7 +85,6 @@ export default function HeroSection() {
                 className="embla__slide-hero animate-sway relative"
                 style={{ animationDelay: `${index * 150}ms`, animationDuration: '6s' }}
               >
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 h-4 w-0.5 bg-gray-300"></div>
                 <Card className="overflow-hidden rounded-2xl border-none h-full mt-4 shadow-lg hover:shadow-2xl transition-shadow duration-300">
                   <CardContent className="flex aspect-square items-end justify-center p-0 relative h-full">
                     <Image
