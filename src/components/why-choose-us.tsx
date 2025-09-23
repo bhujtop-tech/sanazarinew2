@@ -3,17 +3,17 @@ import { Award, Heart, Map } from 'lucide-react';
 
 const features = [
   {
-    icon: <Award className="w-10 h-10 text-primary" />,
+    icon: <Award className="h-8 w-8 text-primary" />,
     title: '35+ Years',
     description: 'Of Experience',
   },
   {
-    icon: <Heart className="w-10 h-10 text-primary fill-primary" />,
+    icon: <Heart className="h-8 w-8 text-primary fill-primary" />,
     title: '50K+ Happy',
     description: 'Travelers',
   },
   {
-    icon: <Map className="w-10 h-10 text-primary" />,
+    icon: <Map className="h-8 w-8 text-primary" />,
     title: '500+',
     description: 'Destinations',
   },
@@ -33,14 +33,14 @@ export default function WhyChooseUs() {
             </p>
           </div>
         </div>
-        <div className="mx-auto flex max-w-2xl flex-col items-center gap-6 py-12">
+        <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-12">
           {features.map((feature, index) => (
             <Card key={index} className="w-full shadow-md transition-transform hover:scale-105 hover:shadow-xl rounded-2xl">
-              <CardContent className="flex flex-row items-center gap-6 p-6">
+              <CardContent className="flex flex-row items-center gap-4 p-4">
                 {feature.icon}
                 <div className="text-left">
-                  <p className="text-2xl font-bold">{feature.title}</p>
-                  <p className="text-muted-foreground">{feature.description}</p>
+                  <p className="text-xl font-bold">{feature.title}</p>
+                  <p className="text-sm text-muted-foreground">{feature.description}</p>
                 </div>
               </CardContent>
             </Card>
