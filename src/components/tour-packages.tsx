@@ -41,7 +41,7 @@ export default function TourPackages() {
         </div>
         
         <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none overflow-hidden">
-          <div className="relative h-[450px]">
+          <div className="relative h-[500px]">
             <Image
               src={`https://picsum.photos/seed/hike/800/600`}
               alt="Embercrest Ridge"
@@ -51,7 +51,7 @@ export default function TourPackages() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
             
-            <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-start text-white">
+            <div className="absolute inset-0 p-6 flex justify-between items-end text-white">
               <div>
                 <h3 className="text-xl font-bold">Embercrest Ridge</h3>
                 <p className="text-sm text-gray-300">Silverpine Mountains</p>
