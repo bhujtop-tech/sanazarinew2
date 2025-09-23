@@ -84,8 +84,8 @@ export default function HeroSection() {
                       fill
                       className="object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
-                    <div className="relative flex flex-col h-full w-full p-4 text-white">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10"></div>
+                    <div className="relative z-20 flex flex-col items-center h-full w-full p-4 text-white">
                       <div className="flex-1"></div>
                       <Button
                         variant="ghost"
