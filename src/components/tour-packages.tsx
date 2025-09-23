@@ -39,7 +39,7 @@ export default function TourPackages() {
               className="object-cover"
               data-ai-hint="kashmir valley"
             />
-            <div className="absolute top-4 right-4 bg-black/30 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full">
+            <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full">
               33% Off
             </div>
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
