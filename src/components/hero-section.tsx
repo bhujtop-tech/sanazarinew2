@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Mountain, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import useEmblaCarousel from 'embla-carousel-react';
 
 import { Card, CardContent } from '@/components/ui/card';
@@ -145,7 +145,7 @@ export default function HeroSection() {
                 className="embla__slide"
               >
                 <div 
-                  className="p-4 h-full"
+                  className="p-2 h-full"
                   style={{
                     ...(tweenValues.length && {
                       transform: `rotateY(${(1 - tweenValues[index]) * -45}deg)`,
@@ -154,7 +154,7 @@ export default function HeroSection() {
                   }}
                   >
                   <Card className="overflow-hidden rounded-2xl border-none h-full">
-                    <CardContent className="flex aspect-[3/4] items-center justify-center p-0 relative h-full">
+                    <CardContent className="flex aspect-[3/4] items-end justify-center p-0 relative h-full">
                       <Image
                         src={`https://picsum.photos/seed/${item.seed}/600/800`}
                         alt={item.title}
@@ -165,19 +165,9 @@ export default function HeroSection() {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
                       <div className="relative flex flex-col h-full w-full p-4 text-white">
                         <div className="flex-1">
-                          <h3 className="text-sm font-bold">
-                            {item.title.split(' ')[0]}
+                           <h3 className="text-lg font-bold">
+                            {item.title}
                           </h3>
-                          <h3 className="text-sm font-bold">
-                            {item.title.split(' ')[1]}
-                          </h3>
-                          <div className="flex items-center gap-2 mt-1">
-                            <Mountain className="w-3 h-3" />
-                            <div className="w-1.5 h-1.5 rounded-full bg-green-500"></div>
-                            <span className="text-[10px] font-medium">
-                              Connected
-                            </span>
-                          </div>
                         </div>
                         <Button
                           variant="ghost"
