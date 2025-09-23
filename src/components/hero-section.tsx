@@ -47,9 +47,8 @@ export default function HeroSection() {
     {
       loop: true,
       align: 'start',
-      slidesToScroll: 'auto',
     },
-    [Autoplay({ playOnInit: true, delay: 0, stopOnInteraction: false, stopOnMouseEnter: false })]
+    [Autoplay({ playOnInit: true, delay: 4000 })]
   );
 
   return (
