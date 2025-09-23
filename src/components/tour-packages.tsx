@@ -39,8 +39,9 @@ export default function TourPackages() {
               className="object-cover"
               data-ai-hint="kashmir valley"
             />
-            <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full">
+            <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full overflow-hidden relative">
               33% Off
+              <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
             </div>
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
 
@@ -63,21 +64,29 @@ export default function TourPackages() {
                   <DialogTrigger asChild>
                     <Button variant="outline">View More</Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-xl max-h-[80vh] overflow-y-auto">
-                    <DialogHeader>
-                      <DialogTitle className="text-2xl font-bold tracking-tight">Kashmir Package (Paradise on Earth)</DialogTitle>
-                      <div className="flex items-center gap-4 pt-2 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-1.5">
-                           <Clock className="w-4 h-4" />
-                           <span>5 Nights / 6 Days</span>
+                  <DialogContent className="sm:max-w-xl max-h-[80vh] overflow-y-auto p-0">
+                    <div className="relative h-56 w-full">
+                       <Image
+                          src={`https://preview--sanzariv2-00.lovable.app/lovable-uploads/2c80e0d4-9352-4cd2-9edb-fb3188faa641.png`}
+                          alt="Kashmir Package"
+                          fill
+                          className="object-cover rounded-t-lg"
+                        />
+                    </div>
+                    <div className="p-6 grid gap-4">
+                      <DialogHeader className="text-left">
+                        <DialogTitle className="text-2xl font-bold tracking-tight">Kashmir Package (Paradise on Earth)</DialogTitle>
+                        <div className="flex items-center gap-4 pt-2 text-sm text-muted-foreground">
+                          <div className="flex items-center gap-1.5">
+                            <Clock className="w-4 h-4" />
+                            <span>5 Nights / 6 Days</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <Users className="w-4 h-4" />
+                            <span>Min. 4 Pax</span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                           <Users className="w-4 h-4" />
-                           <span>Min. 4 Pax</span>
-                        </div>
-                      </div>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
+                      </DialogHeader>
                       <div className="flex flex-wrap items-center gap-4">
                         <div className="flex items-baseline gap-2">
                           <IndianRupee className="w-6 h-6" />
@@ -95,7 +104,7 @@ export default function TourPackages() {
                           <h4 className="font-semibold mb-2 text-lg">Inclusions</h4>
                           <ul className="space-y-2">
                             <li className="flex items-start gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" /><span>Airport / Railway pick-up & drop</span></li>
-                            <li className="flex items-start gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" /><span>Private cab for sightseeing (Sedan/SUV)</span></li>
+                            <li className="flex items-start gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" /><span>Private cab for sightseeing</span></li>
                             <li className="flex items-start gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" /><span>2★ Deluxe Hotel stay (5 Nights)</span></li>
                             <li className="flex items-start gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" /><span>Daily Breakfast & Dinner (MAP Plan)</span></li>
                             <li className="flex items-start gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" /><span>Professional driver + guidance</span></li>
