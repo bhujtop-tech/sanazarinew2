@@ -29,6 +29,20 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { logAnalyticsEvent } from '@/lib/analytics';
 
+
+const TrainFlightIcon = () => {
+  const [icon, setIcon] = useState<'train' | 'flight'>('train');
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIcon(prevIcon => (prevIcon === 'train' ? 'flight' : 'train'));
+    }, 2000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return icon === 'train' ? <TrainIcon className="h-8 w-8 text-foreground" /> : <PlaneIcon className="h-8 w-8 text-foreground" />;
+};
+
 const quickActions = [
   {
     label: 'New Package',
@@ -55,8 +69,8 @@ const quickActions = [
     eventName: 'quick_action_bus_book'
   },
   {
-    label: 'Ticket Book',
-    icon: <Ticket className="h-8 w-8 text-foreground" />,
+    label: 'Train/Flight',
+    icon: <TrainFlightIcon />,
     form: <TicketBookingForm />,
     title: 'Book Train/Flight Tickets',
     description: 'Fill in your travel details and we\'ll get back to you with the best options.',
