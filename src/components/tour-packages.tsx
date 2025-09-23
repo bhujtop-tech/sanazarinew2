@@ -61,12 +61,12 @@ export default function TourPackages() {
               data-ai-hint="kashmir valley"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-
-            <div className="absolute bottom-0 left-0 right-0 p-6">
+          </div>
+          <div className="p-6">
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="font-bold text-lg text-white">Kashmir Package</p>
-                  <p className="text-xs text-white/80">
+                  <p className="font-bold text-lg">Kashmir Package</p>
+                  <p className="text-xs text-muted-foreground">
                     Paradise on Earth
                   </p>
                 </div>
@@ -247,7 +247,6 @@ export default function TourPackages() {
                 </div>
               </div>
             </div>
-          </div>
         </Card>
       </div>
     </section>
