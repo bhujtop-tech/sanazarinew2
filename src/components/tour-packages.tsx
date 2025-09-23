@@ -52,7 +52,7 @@ export default function TourPackages() {
               33% Off
             </div>
             <Image
-              src={`https://images.pexels.com/photos/10975803/pexels-photo-10975803.jpeg`}
+              src={`https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg`}
               alt="Kashmir Valley"
               fill
               className="object-cover rounded-t-3xl"
@@ -86,7 +86,7 @@ export default function TourPackages() {
                     <div className="bg-background flex-1 flex flex-col rounded-t-3xl overflow-hidden">
                       <div className="relative h-[300px] w-full shrink-0">
                          <Image
-                            src={`https://images.pexels.com/photos/10975803/pexels-photo-10975803.jpeg`}
+                            src={`https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg`}
                             alt="Kashmir Package"
                             fill
                             className="object-cover"
