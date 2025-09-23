@@ -72,13 +72,13 @@ export default function Footer() {
           <div>
             <p className="text-gray-300 mb-4">Follow Our Journey</p>
             <div className="flex justify-center space-x-4">
-              <Link href="#" className="bg-pink-600 p-3 rounded-full">
+              <Link href="https://www.instagram.com/rizvan_khalifa" className="bg-pink-600 p-3 rounded-full">
                 <Instagram className="h-6 w-6 text-white" />
               </Link>
               <Link href="#" className="bg-blue-600 p-3 rounded-full">
                 <Facebook className="h-6 w-6 text-white" />
               </Link>
-              <Link href="#" className="bg-red-600 p-3 rounded-full">
+              <Link href="https://www.youtube.com/@RizwanKhalifavlog" className="bg-red-600 p-3 rounded-full">
                 <Youtube className="h-6 w-6 text-white" />
               </Link>
             </div>
