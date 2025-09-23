@@ -452,7 +452,7 @@ export default function TourPackages() {
         <div className="embla" ref={emblaRef}>
           <div className="embla__container">
             {otherPackages.map((pkg, index) => (
-              <div key={index} className="embla__slide p-2">
+              <div key={index} className="embla__slide">
                 <Card className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
                   <div className="relative">
                     <div className="relative h-[250px]">
