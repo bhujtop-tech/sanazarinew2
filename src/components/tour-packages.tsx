@@ -29,11 +29,11 @@ export default function TourPackages() {
         <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none overflow-hidden">
           <div className="relative h-[500px]">
             <Image
-              src={`https://picsum.photos/seed/hike/800/600`}
+              src={`https://preview--sanzariv2-00.lovable.app/lovable-uploads/2c80e0d4-9352-4cd2-9edb-fb3188faa641.png`}
               alt="Embercrest Ridge"
               fill
               className="object-cover"
-              data-ai-hint="mountain ridge skyscraper"
+              data-ai-hint="kashmir valley"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
 
@@ -53,7 +53,7 @@ export default function TourPackages() {
             <div className="absolute bottom-0 left-0 right-0 p-6 bg-card rounded-t-3xl">
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="font-bold text-lg">Hard</p>
+                  <p className="font-bold text-lg">Kasmir Package</p>
                   <p className="text-xs text-muted-foreground">
                     1886 by Helen Rowe & Elias Mendez
                   </p>

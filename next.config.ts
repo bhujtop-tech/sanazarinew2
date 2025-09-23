@@ -33,6 +33,12 @@ const nextConfig: NextConfig = {
         hostname: 'preview--sanzariv2-56.lovable.app',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'preview--sanzariv2-00.lovable.app',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
