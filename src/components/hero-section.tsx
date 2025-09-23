@@ -137,52 +137,52 @@ export default function HeroSection() {
             Tourism
           </p>
         </div>
-        <div className="embla" ref={emblaRef}>
-          <div className="embla__container" style={{ perspective: '1000px' }}>
-            {cardData.map((item, index) => (
-              <div
-                key={item.id}
-                className="embla__slide"
-              >
-                <div 
-                  className="p-2 h-full"
-                  style={{
-                    ...(tweenValues.length && {
-                      transform: `rotateY(${(1 - tweenValues[index]) * -45}deg)`,
-                      opacity: tweenValues[index] * 0.5 + 0.5,
-                    }),
-                  }}
-                  >
-                  <Card className="overflow-hidden rounded-2xl border-none h-full">
-                    <CardContent className="flex aspect-[3/4] items-end justify-center p-0 relative h-full">
-                      <Image
-                        src={`https://picsum.photos/seed/${item.seed}/600/800`}
-                        alt={item.title}
-                        fill
-                        className="object-cover"
-                        data-ai-hint={item.imageHint}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
-                      <div className="relative flex flex-col h-full w-full p-4 text-white">
-                        <div className="flex-1">
-                           <h3 className="text-lg font-bold">
-                            {item.title}
-                          </h3>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl w-full text-xs h-8"
-                        >
-                          <Plus className="w-3 h-3 mr-1" />
-                          Book Tour
-                        </Button>
+      </div>
+      <div className="embla" ref={emblaRef}>
+        <div className="embla__container" style={{ perspective: '1000px' }}>
+          {cardData.map((item, index) => (
+            <div
+              key={item.id}
+              className="embla__slide"
+            >
+              <div 
+                className="p-2 h-full"
+                style={{
+                  ...(tweenValues.length && {
+                    transform: `rotateY(${(1 - tweenValues[index]) * -45}deg)`,
+                    opacity: tweenValues[index] * 0.5 + 0.5,
+                  }),
+                }}
+                >
+                <Card className="overflow-hidden rounded-2xl border-none h-full">
+                  <CardContent className="flex aspect-[3/4] items-end justify-center p-0 relative h-full">
+                    <Image
+                      src={`https://picsum.photos/seed/${item.seed}/600/800`}
+                      alt={item.title}
+                      fill
+                      className="object-cover"
+                      data-ai-hint={item.imageHint}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+                    <div className="relative flex flex-col h-full w-full p-4 text-white">
+                      <div className="flex-1">
+                          <h3 className="text-lg font-bold">
+                          {item.title}
+                        </h3>
                       </div>
-                    </CardContent>
-                  </Card>
-                </div>
+                      <Button
+                        variant="ghost"
+                        className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl w-full text-xs h-8"
+                      >
+                        <Plus className="w-3 h-3 mr-1" />
+                        Book Tour
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
