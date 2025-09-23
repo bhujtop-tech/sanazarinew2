@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from 'next/image';
@@ -317,7 +318,6 @@ export default function TourPackages() {
                 className="object-cover"
                 data-ai-hint="kashmir valley"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
             </div>
             <div className="p-6 bg-card rounded-t-3xl relative -mt-8">
               <div className="flex justify-between items-center">
@@ -392,7 +392,6 @@ export default function TourPackages() {
                         className="object-cover"
                         data-ai-hint={pkg.imageHint}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                     </div>
                     <div className="p-4 bg-card rounded-t-xl relative -mt-6">
                       <div className="flex justify-between items-center">
