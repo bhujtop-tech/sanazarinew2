@@ -40,9 +40,8 @@ export default function TourPackages() {
           </div>
         </div>
         
-        <Card className="max-w-lg mx-auto overflow-hidden shadow-xl rounded-3xl bg-card">
-          {/* Top section with Image */}
-          <div className="relative h-64">
+        <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none">
+          <div className="relative h-64 overflow-hidden rounded-t-3xl">
             <Image
               src={`https://picsum.photos/seed/hike/800/400`}
               alt="Embercrest Ridge"
@@ -60,8 +59,7 @@ export default function TourPackages() {
             </div>
           </div>
           
-          {/* Bottom section with Details */}
-          <div className="p-6">
+          <div className="p-6 rounded-b-3xl bg-card">
             <div className="grid grid-cols-3">
               <div className="col-span-2">
                 <p className="font-bold text-lg">Hard</p>
