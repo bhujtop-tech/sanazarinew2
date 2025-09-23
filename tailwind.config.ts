@@ -98,12 +98,21 @@ export default {
             'background-position': '200% center',
           },
         },
+        shimmer: {
+          from: {
+            transform: 'rotate(0deg)',
+          },
+          to: {
+            transform: 'rotate(360deg)',
+          },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         sway: 'sway 5s ease-in-out infinite',
         'text-gradient': 'text-gradient 3s linear infinite alternate',
+        shimmer: 'shimmer 4s linear infinite',
       },
       animationDelay: {
         '0': '0s',

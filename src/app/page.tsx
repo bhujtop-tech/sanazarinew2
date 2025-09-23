@@ -2,7 +2,19 @@ import Header from '@/components/header';
 import HeroSection from '@/components/hero-section';
 import Footer from '@/components/footer';
 import { Button } from '@/components/ui/button';
-import { MessageCircle } from 'lucide-react';
+
+// WhatsApp Icon SVG
+const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 448 512"
+    fill="currentColor"
+  >
+    <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 .4c101.2 0 183.3 82.1 183.3 183.3 0 33.2-8.9 65.7-25.3 95.2L416 431.2l-96.8-25.4c-28.9 15.6-61.9 24.8-95.8 24.8-101.2 0-183.3-82.1-183.3-183.3 0-101.2 82.1-183.3 183.3-183.3zm85.4 113.8c-3.3-1.6-19.8-9.8-22.8-10.9-3.1-1.1-5.4-1.6-7.7 1.6-2.3 3.3-8.6 10.9-10.6 13.1-1.9 2.2-3.9 2.5-7.2 1.1-3.3-1.3-13.9-5.1-26.5-16.3-9.8-8.7-16.4-19.4-18.4-22.8-1.9-3.3-.2-5.1 1.1-6.7 1.1-1.4 2.5-3.6 3.7-5.4 1.3-1.8 1.7-3.1 2.5-5.1s.4-3.6-.2-5.1c-.6-1.6-7.7-18.5-10.6-25.4-2.8-6.8-5.6-5.9-7.7-5.9-2.1 0-4.5-.3-6.8-.3-2.3 0-6.1.9-9.2 4.4-3.1 3.6-11.8 11.5-11.8 28.1 0 16.6 12.1 32.6 13.8 34.8 1.7 2.2 23.5 35.8 57.4 50.4 8.4 3.6 15 5.6 19.9 7.2 11.6 3.6 22.3 3.1 30.6 1.9 9.1-1.3 28.1-11.5 32.1-22.5 3.9-11 3.9-20.4 2.7-22.5-1.1-2.1-4.5-3.3-7.7-4.9z" />
+  </svg>
+);
+
 
 export default function Home() {
   return (
@@ -17,10 +29,13 @@ export default function Home() {
             </p>
             <Button
               size="lg"
-              className="mt-6 bg-green-500 hover:bg-green-600 text-white rounded-xl py-6 px-8 text-base font-bold shadow-lg transition-transform hover:scale-105"
+              className="mt-6 relative inline-flex h-14 items-center justify-center overflow-hidden rounded-xl bg-white/10 px-8 font-medium text-white backdrop-blur-lg transition-all duration-300 hover:scale-105"
             >
-              <MessageCircle className="mr-2 h-5 w-5" />
-              Contact us on WhatsApp
+              <span className="absolute inset-[-1000%] animate-[shimmer_4s_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#ffffff33_0%,#ffffff33_50%,#fff_100%)]" />
+              <div className="relative z-10 flex items-center gap-3">
+                <WhatsAppIcon className="h-6 w-6" />
+                <span>WhatsApp</span>
+              </div>
             </Button>
           </div>
         </section>
