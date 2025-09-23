@@ -32,6 +32,10 @@ export default function TourPackages() {
 
         <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none overflow-hidden">
           <div className="relative h-[500px]">
+            <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full overflow-hidden relative">
+              33% Off
+              <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
+            </div>
             <Image
               src={`https://preview--sanzariv2-00.lovable.app/lovable-uploads/2c80e0d4-9352-4cd2-9edb-fb3188faa641.png`}
               alt="Kashmir Valley"
@@ -39,10 +43,6 @@ export default function TourPackages() {
               className="object-cover"
               data-ai-hint="kashmir valley"
             />
-            <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full overflow-hidden relative">
-              33% Off
-              <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
-            </div>
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
 
             <div className="absolute inset-0 p-6 flex justify-between items-end text-white">
