@@ -99,11 +99,11 @@ export default {
           },
         },
         shimmer: {
-          from: {
-            transform: 'rotate(0deg)',
+          '0%': {
+            transform: 'translateX(-100%)',
           },
-          to: {
-            transform: 'rotate(360deg)',
+          '100%': {
+            transform: 'translateX(100%)',
           },
         },
       },
@@ -112,7 +112,7 @@ export default {
         'accordion-up': 'accordion-up 0.2s ease-out',
         sway: 'sway 5s ease-in-out infinite',
         'text-gradient': 'text-gradient 3s linear infinite alternate',
-        shimmer: 'shimmer 4s linear infinite',
+        shimmer: 'shimmer 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
       },
       animationDelay: {
         '0': '0s',
