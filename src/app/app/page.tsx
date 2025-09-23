@@ -10,7 +10,7 @@ import {
   MapPin,
   Car,
   Bus,
-  TrendingUp,
+  Ticket,
   User,
 } from 'lucide-react';
 import Image from 'next/image';
@@ -21,6 +21,7 @@ import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, Dialog
 import CustomPackageForm from '@/components/custom-package-form';
 import CabBookingForm from '@/components/cab-booking-form';
 import BusBookingForm from '@/components/bus-booking-form';
+import TicketBookingForm from '@/components/ticket-booking-form';
 
 const quickActions = [
   {
@@ -51,11 +52,13 @@ const quickActions = [
     description: 'Provide your details and we will confirm your booking via WhatsApp.'
   },
   {
-    label: 'Offers',
-    icon: TrendingUp,
+    label: 'Book Tickets',
+    icon: Ticket,
     color: 'bg-purple-100 dark:bg-purple-900/30',
     iconColor: 'text-purple-600 dark:text-purple-400',
-    href: '/app/packages',
+    form: <TicketBookingForm />,
+    title: 'Book Train/Flight Tickets',
+    description: 'Fill in your travel details and we\'ll get back to you with the best options.'
   },
 ];
 
