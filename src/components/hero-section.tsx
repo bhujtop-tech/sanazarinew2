@@ -81,12 +81,12 @@ export default function HeroSection() {
             {cardData.map((item, index) => (
               <div
                 key={item.id}
-                className="embla__slide-hero h-full animate-sway relative"
+                className="embla__slide-hero animate-sway relative"
                 style={{ animationDelay: `${index * 150}ms`, animationDuration: '6s' }}
               >
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 h-4 w-0.5 bg-gray-300"></div>
                 <Card className="overflow-hidden rounded-2xl border-none h-full mt-4 shadow-lg hover:shadow-2xl transition-shadow duration-300">
-                  <CardContent className="flex aspect-[3/4] items-end justify-center p-0 relative h-full">
+                  <CardContent className="flex aspect-square items-end justify-center p-0 relative h-full">
                     <Image
                       src={item.imageUrl}
                       alt={item.altText}
