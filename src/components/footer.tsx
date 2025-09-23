@@ -4,7 +4,7 @@ import { MountainIcon, Phone, MessageCircle, Mail, Heart, Instagram, Facebook, T
 
 export default function Footer() {
   return (
-    <footer className="bg-gradient-to-b from-blue-900 to-blue-950 text-white">
+    <footer className="bg-gradient-to-b from-blue-900 to-blue-950 text-white rounded-t-2xl">
       <div className="container mx-auto px-6 py-12">
         <div className="flex flex-col items-center text-center space-y-8">
           
