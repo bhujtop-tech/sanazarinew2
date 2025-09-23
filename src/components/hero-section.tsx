@@ -12,33 +12,33 @@ import { Card, CardContent } from '@/components/ui/card';
 const cardData = [
   {
     id: 1,
-    seed: '1',
-    imageHint: 'kashmir valley',
+    imageUrl: 'https://picsum.photos/seed/1/450/800',
+    altText: 'Beautiful destination 1',
   },
   {
     id: 2,
-    seed: '2',
-    imageHint: 'ladakh mountains',
+    imageUrl: 'https://picsum.photos/seed/2/450/800',
+    altText: 'Beautiful destination 2',
   },
   {
     id: 3,
-    seed: '3',
-    imageHint: 'goa beach',
+    imageUrl: 'https://picsum.photos/seed/3/450/800',
+    altText: 'Beautiful destination 3',
   },
   {
     id: 4,
-    seed: '4',
-    imageHint: 'kerala backwaters',
+    imageUrl: 'https://picsum.photos/seed/4/450/800',
+    altText: 'Beautiful destination 4',
   },
   {
     id: 5,
-    seed: '5',
-    imageHint: 'rajasthan fort',
+    imageUrl: 'https://picsum.photos/seed/5/450/800',
+    altText: 'Beautiful destination 5',
   },
   {
     id: 6,
-    seed: '6',
-    imageHint: 'shimla hills',
+    imageUrl: 'https://picsum.photos/seed/6/450/800',
+    altText: 'Beautiful destination 6',
   },
 ];
 
@@ -88,11 +88,10 @@ export default function HeroSection() {
                 <Card className="overflow-hidden rounded-2xl border-none h-full mt-4 shadow-lg hover:shadow-2xl transition-shadow duration-300">
                   <CardContent className="flex aspect-[9/16] items-end justify-center p-0 relative h-full">
                     <Image
-                      src={`https://picsum.photos/seed/${item.seed}/450/800`}
-                      alt={item.imageHint}
+                      src={item.imageUrl}
+                      alt={item.altText}
                       fill
                       className="object-cover"
-                      data-ai-hint={item.imageHint}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
                     <div className="relative flex flex-col h-full w-full p-4 text-white">
