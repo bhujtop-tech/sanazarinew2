@@ -83,14 +83,27 @@
   }
 }
 
+@layer utilities {
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+}
+
 @layer components {
   .embla {
     overflow: hidden;
     margin: 0 -1rem;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   }
   .embla__container {
     display: flex;
     will-change: transform;
+    animation: marquee 60s linear infinite;
+  }
+  .embla:hover .embla__container {
+    animation-play-state: paused;
   }
   .embla__slide {
     flex: 0 0 80%;

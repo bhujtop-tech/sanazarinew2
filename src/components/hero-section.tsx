@@ -4,9 +4,6 @@ import React from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
-import useEmblaCarousel from 'embla-carousel-react';
-import Autoplay from 'embla-carousel-autoplay';
-
 import { Card, CardContent } from '@/components/ui/card';
 
 const cardData = [
@@ -42,14 +39,10 @@ const cardData = [
   },
 ];
 
+// Duplicate the data for a seamless loop
+const extendedCardData = cardData.concat(cardData);
+
 export default function HeroSection() {
-  const [emblaRef] = useEmblaCarousel(
-    {
-      loop: true,
-      align: 'start',
-    },
-    [Autoplay({ playOnInit: true, delay: 4000 })]
-  );
 
   return (
     <section className="w-full py-12 md:py-16 overflow-hidden">
@@ -76,13 +69,12 @@ export default function HeroSection() {
         </div>
       </div>
       <div className="relative z-10 -mt-4">
-        <div className="embla" ref={emblaRef}>
+        <div className="embla">
           <div className="embla__container">
-            {cardData.map((item, index) => (
+            {extendedCardData.map((item, index) => (
               <div
-                key={item.id}
-                className="embla__slide-hero animate-sway relative"
-                style={{ animationDelay: `${index * 150}ms`, animationDuration: '6s' }}
+                key={`${item.id}-${index}`}
+                className="embla__slide-hero"
               >
                 <Card className="overflow-hidden rounded-2xl border-none h-full mt-4 shadow-lg hover:shadow-2xl transition-shadow duration-300">
                   <CardContent className="flex aspect-square items-end justify-center p-0 relative h-full">
