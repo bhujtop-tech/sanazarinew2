@@ -39,6 +39,9 @@ export default function TourPackages() {
               className="object-cover"
               data-ai-hint="kashmir valley"
             />
+            <div className="absolute top-4 right-4 bg-black/30 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full">
+              33% Off
+            </div>
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
 
             <div className="absolute inset-0 p-6 flex justify-between items-end text-white">
@@ -81,6 +84,7 @@ export default function TourPackages() {
                           <span className="text-3xl font-bold">13,499</span>
                           <span className="text-sm text-muted-foreground">/ per person</span>
                         </div>
+
                         <Badge variant="destructive" className="text-sm">33% Off (Valid till 30 Sept 2025)</Badge>
                       </div>
 
