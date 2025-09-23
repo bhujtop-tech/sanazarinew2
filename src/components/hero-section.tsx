@@ -77,7 +77,7 @@ export default function HeroSection() {
                 className="embla__slide-hero"
               >
                 <Card className="overflow-hidden rounded-2xl border-none h-full mt-4 shadow-lg hover:shadow-2xl transition-shadow duration-300">
-                  <CardContent className="flex aspect-square items-end justify-center p-0 relative h-full">
+                  <CardContent className="flex flex-col aspect-square justify-end p-4 relative h-full">
                     <Image
                       src={item.imageUrl}
                       alt={item.altText}
@@ -85,8 +85,7 @@ export default function HeroSection() {
                       className="object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10"></div>
-                    <div className="relative z-20 flex flex-col items-center h-full w-full p-4 text-white">
-                      <div className="flex-1"></div>
+                    <div className="relative z-20 flex flex-col items-center w-full text-white">
                       <Button
                         variant="ghost"
                         className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl text-xs h-8"
