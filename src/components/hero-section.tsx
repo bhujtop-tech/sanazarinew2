@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 const cardData = [
   {
     id: 1,
-    imageUrl: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg4NAu7imdhgruZLgJdJ333txU4UBx_sRU1V_N-Y_w9I3S-ul7dmqvPGeRTpk9yx1g5Db3MdAm9Wl99JqPeLbbN5A5Po1bA9R-iCRoEFM9ZeFjc9Q85-HcjU479TLzFVXCATihhEZRiALJ5Cme2SSfET5Rv-VkNUfnbeD2pW7nMdihwFx7yNbHV2FqrEl0/s2352/1.jpg',
+    imageUrl: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiPs4afb8fpgP_fiUKrCmD5Rzk1P5ohCne4Z5M2314amQthyLWepuHQgfKg6CQL0IjsBKfowm-crT_jRPgtYd6JtT5CFj7Hop5wfuk1Z1kZGC5e6WSSMpj1I2G1w1tmOwzTA6qB5E49ZkiciOPSbEHt0w0H580ZyZMx8AehbQGvQTPKV1tgKE1fYXeRLy4/s320/10.jpg',
     altText: 'Beautiful destination 1',
   },
   {
@@ -39,7 +39,6 @@ const cardData = [
   },
 ];
 
-// Duplicate the data for a seamless loop
 const extendedCardData = cardData.concat(cardData);
 
 export default function HeroSection() {
@@ -77,7 +76,7 @@ export default function HeroSection() {
                 className="embla__slide-hero"
               >
                 <Card className="overflow-hidden rounded-2xl border-none h-full mt-4 shadow-lg hover:shadow-2xl transition-shadow duration-300">
-                  <CardContent className="flex flex-col aspect-square justify-end p-4 relative h-full">
+                  <CardContent className="flex flex-col aspect-square justify-end p-0 relative h-full">
                     <Image
                       src={item.imageUrl}
                       alt={item.altText}
@@ -85,7 +84,7 @@ export default function HeroSection() {
                       className="object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10"></div>
-                    <div className="relative z-20 flex flex-col items-center w-full text-white">
+                    <div className="relative z-20 flex flex-col items-center w-full p-4">
                       <Button
                         variant="ghost"
                         className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl text-xs h-8"
