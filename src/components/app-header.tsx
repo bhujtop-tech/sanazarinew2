@@ -31,6 +31,10 @@ export default function AppHeader() {
             </span>
             <span className="sr-only">Notifications</span>
           </Button>
+           <Button variant="ghost" size="icon">
+            <User className="h-5 w-5" />
+            <span className="sr-only">Profile</span>
+          </Button>
         </div>
       </div>
     </header>
