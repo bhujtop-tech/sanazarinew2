@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { MountainIcon, Phone, MessageCircle, Mail, Heart, Instagram, Facebook, Twitter } from 'lucide-react';
+import { MountainIcon, Phone, MessageCircle, Mail, Heart, Instagram, Facebook, Youtube } from 'lucide-react';
 import Image from 'next/image';
 
 export default function Footer() {
@@ -75,8 +75,8 @@ export default function Footer() {
               <Link href="#" className="bg-blue-600 p-3 rounded-full">
                 <Facebook className="h-6 w-6 text-white" />
               </Link>
-              <Link href="#" className="bg-sky-500 p-3 rounded-full">
-                <Twitter className="h-6 w-6 text-white" />
+              <Link href="#" className="bg-red-600 p-3 rounded-full">
+                <Youtube className="h-6 w-6 text-white" />
               </Link>
             </div>
           </div>
