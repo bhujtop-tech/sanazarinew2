@@ -48,11 +48,11 @@ export default function HeroSection() {
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center mb-8">
           <div className="inline-block rounded-full border px-4 py-2">
-            <h2 className="font-bold tracking-tight text-sm sm:text-base">
+            <h2 className="font-bold tracking-tight text-xs sm:text-base">
               🥇 ⭐ INDIA'S #1 PREMIUM TOUR OPERATOR ⭐
             </h2>
           </div>
-          <h1 className="text-3xl md:text-6xl font-bold mt-4 drop-shadow-sm">
+          <h1 className="text-2xl md:text-6xl font-bold mt-4 drop-shadow-sm">
             Discover Incredible{' '}
             <span className="bg-gradient-to-r from-orange-500 via-white to-green-500 bg-clip-text text-transparent bg-[length:200%_auto] animate-text-gradient">
               India
