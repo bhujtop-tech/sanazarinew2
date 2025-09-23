@@ -87,6 +87,31 @@ const otherPackages = [
     exclusions: ['Flights, train tickets', 'Lunch, unless specified', 'Entry fees to monuments & attractions', 'Personal expenses, tips, and optional activities'],
   },
   {
+    name: 'Lonavala + Matheran Package',
+    subtitle: 'Misty Hills & Green Valleys of Maharashtra',
+    duration: '3N / 4D',
+    groupSize: 'Min. 4',
+    price: '₹10,999',
+    image: 'https://images.pexels.com/photos/1603657/pexels-photo-1603657.jpeg?auto=compress&cs=tinysrgb&w=600',
+    imageHint: 'lonavala hills',
+    offer: '25% Off',
+    about: 'This package can be customized to add Mumbai City Tour or Mahabaleshwar Extension.\n\nPerfect for families, friends, or weekend getaways.',
+    itinerary: [
+        { day: 1, title: 'Arrival & Transfer to Lonavala', details: 'Pickup from Mumbai Airport / Railway, drive to Lonavala. En-route enjoy beautiful ghats & waterfalls. Hotel check-in and evening leisure at Lonavala Lake & local market.\n(Dinner & Night Stay Lonavala)' },
+        { day: 2, title: 'Lonavala & Khandala Sightseeing', details: 'After breakfast, explore the highlights: Tiger’s Point, Bhushi Dam, Karla & Bhaja Caves, Duke’s Nose, Wax Museum, Rajmachi Fort view. Evening visit Khandala Sunset Point.\n(Dinner & Night Stay Lonavala)' },
+        { day: 3, title: 'Matheran Excursion', details: 'Post breakfast, proceed to Matheran (Asia’s only vehicle-free hill station). Experience Toy Train (if operational), Charlotte Lake, Louisa Point, Panorama Point, Echo Point. Enjoy horse rides / trekking trails. Return to hotel.\n(Dinner & Night Stay Lonavala)' },
+        { day: 4, title: 'Return to Mumbai', details: 'After breakfast, checkout and drive back to Mumbai with sweet memories of the Sahyadri hills.\n(Tour Ends)' },
+    ],
+    gallery: [
+        'https://images.pexels.com/photos/1231365/pexels-photo-1231365.jpeg?auto=compress&cs=tinysrgb&w=600',
+        'https://images.pexels.com/photos/2325301/pexels-photo-2325301.jpeg?auto=compress&cs=tinysrgb&w=600',
+        'https://images.pexels.com/photos/789379/pexels-photo-789379.jpeg?auto=compress&cs=tinysrgb&w=600',
+        'https://images.pexels.com/photos/1007427/pexels-photo-1007427.jpeg?auto=compress&cs=tinysrgb&w=600',
+    ],
+    inclusions: ['Pickup & Drop from Mumbai Airport / Railway', 'Private AC Sedan Cab for Sightseeing', 'Accommodation in 3★ Hotel', '3 Nights Stay with 2 Deluxe Rooms', 'Daily Breakfast & Dinner (MAP Plan)', 'All Sightseeing as per Itinerary', '35+ Years Experience & Trusted Services'],
+    exclusions: ['Imagica Theme Park entry tickets & adventure activities are extra.', 'Local activities like horse rides, trekking, or boating are not included.'],
+  },
+  {
     name: 'Dubai Adventure',
     subtitle: 'City of Gold',
     duration: '4N / 5D',
@@ -486,5 +511,3 @@ export default function TourPackages() {
     </section>
   );
 }
-
-    
