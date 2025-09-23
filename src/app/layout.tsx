@@ -35,6 +35,9 @@ export default function RootLayout({
       <head>
         <title>Sanzari Tourism - Premium Tour Operator</title>
         <meta name="description" content="Experience luxury travel with India's most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime." />
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#2563eb" />
+        <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
       </head>
       <body>
         {loading && <Preloader />}
