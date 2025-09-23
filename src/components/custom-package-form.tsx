@@ -33,6 +33,12 @@ import {
 import { Textarea } from './ui/textarea';
 
 const formSchema = z.object({
+  name: z.string().min(3, {
+    message: 'Name must be at least 3 characters.',
+  }),
+  whatsappNumber: z.string().min(10, {
+    message: 'Please enter a valid WhatsApp number.',
+  }),
   destination: z.string().min(3, {
     message: 'Destination must be at least 3 characters.',
   }),
@@ -53,6 +59,8 @@ export default function CustomPackageForm() {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: '',
+      whatsappNumber: '',
       destination: '',
       days: 1,
       nights: 1,
@@ -69,6 +77,9 @@ export default function CustomPackageForm() {
     const message = `
 *Custom Tour Package Request*
 
+*Name:* ${values.name}
+*WhatsApp Number:* ${values.whatsappNumber}
+
 *Destination:* ${values.destination}
 *Travel Date:* ${formattedDate}
 *Duration:* ${values.days} Days / ${values.nights} Nights
@@ -79,13 +90,41 @@ export default function CustomPackageForm() {
 *Other Requirements:* ${values.requirements || 'None'}
     `;
 
-    const whatsappUrl = `https://wa.me/7874635992?text=${encodeURIComponent(message)}`;
+    const whatsappUrl = `https://wa.me/7874635992?text=${encodeURIComponent(message.trim())}`;
     window.open(whatsappUrl, '_blank');
   }
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Full Name</FormLabel>
+              <FormControl>
+                <Input placeholder="Enter your name" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="whatsappNumber"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>WhatsApp Number</FormLabel>
+              <FormControl>
+                <Input type="tel" placeholder="Enter your WhatsApp number" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <FormField
           control={form.control}
           name="destination"

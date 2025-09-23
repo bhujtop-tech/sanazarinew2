@@ -11,6 +11,7 @@ import {
   Phone,
   Star,
   TrendingUp,
+  User,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -96,7 +97,7 @@ export default function AppHomePage() {
                       </p>
                     </div>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-[425px]">
+                  <DialogContent className="sm:max-w-[425px] rounded-2xl">
                     <DialogHeader>
                       <DialogTitle>Create Your Custom Package</DialogTitle>
                       <DialogDescription>
