@@ -162,19 +162,22 @@ export default function TourPackages() {
                                     <div className="space-y-2">
                                         <h4 className="font-semibold flex items-center gap-2"><CheckCircle className="w-5 h-5 text-green-500" /> Inclusions</h4>
                                         <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 pl-2">
-                                            <li>Accommodation in hotels/houseboat.</li>
-                                            <li>Daily breakfast and dinner.</li>
-                                            <li>All transfers and sightseeing by car.</li>
-                                            <li>Shikara ride on Dal Lake.</li>
+                                            <li>Airport / Railway pick-up & drop</li>
+                                            <li>Private cab for sightseeing</li>
+                                            <li>Sedan for 4 Pax / SUV for 5–6 Pax</li>
+                                            <li>2★ Deluxe Hotel stay (5 Nights, 2/3 rooms as per group)</li>
+                                            <li>Daily Breakfast & Dinner (MAP Plan)</li>
+                                            <li>Professional driver + guidance</li>
+                                            <li>Complete sightseeing as per itinerary</li>
+                                            <li>35+ Years of trusted management & services</li>
                                         </ul>
                                     </div>
                                     <div className="space-y-2">
                                          <h4 className="font-semibold flex items-center gap-2"><XCircle className="w-5 h-5 text-red-500" /> Exclusions</h4>
                                         <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 pl-2">
-                                            <li>Airfare/train fare.</li>
-                                            <li>Gondola ride, pony ride charges.</li>
-                                            <li>Lunch and personal expenses.</li>
-                                            <li>Anything not in inclusions.</li>
+                                            <li>Flight / Train from home town</li>
+                                            <li>Gondola, Shikara, Horse, Union cab charges, adventure activities</li>
+                                            <li>Entry tickets, personal expenses, anything not mentioned in inclusions</li>
                                         </ul>
                                     </div>
                                 </div>
