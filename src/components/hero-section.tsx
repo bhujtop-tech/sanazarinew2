@@ -17,27 +17,27 @@ const cardData = [
   },
   {
     id: 2,
-    imageUrl: '/2.jpg',
+    imageUrl: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhXzOrPZHY7rVhBOcg5lZO_SpLC2LpViZPDUgnA7Pu4lNH22DP6YxOLbKWlNVqIf5M8SuCtCrDisMKrndTsO657ho81J0SrQd0SDxYtS1dAnd4M70uKi16-pEBmJPGWnNjOn4oZIaj12SXpIY1gZWrCMXmgjsxdJn_XBpQwbFy1A86ZT__Wz3H5rHf7zqE/s320/2.jpg',
     altText: 'Beautiful destination 2',
   },
   {
     id: 3,
-    imageUrl: '/3.jpg',
+    imageUrl: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEibn4JVCQYngES8WuOorpTqhk4s6ZgkBov-Cz5MFA9u7QjkA14BsQDVmUvtOWUAVW9cZGOA3mBPA0Luw_FN1PNxpCV42pDzMv1Vfz3Ks4ACMjqs_XH4b9Ztr_REtxvuBkcHLzz5K-GTBa7j9yugMTbozsVShmHkfRLCl8fMzKp-LmKJ4VyZv9ItdXg0EDg/s320/3.jpg',
     altText: 'Beautiful destination 3',
   },
   {
     id: 4,
-    imageUrl: '/4.jpg',
+    imageUrl: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgk4hIl7LCLc8gM1rW0URiega0u2DFGXZlpw2IyTo6ZjZyXwKdntpXuphvfiZL-oFLHJx0DvALhUVAoBWOAypVvGV3eDTABhPEqP0dv1JHqDuKhLQNZRFFvj7-7Cq22-CKc1gepBre6DMJ4oerxONqY-2r3t3wAIwkzk_agh4vdNHSbKFlrxAdHLY62k5I/s320/4.jpg',
     altText: 'Beautiful destination 4',
   },
   {
     id: 5,
-    imageUrl: '/5.jpg',
+    imageUrl: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgnBBwNyrTwjVK198bfCX9wrLxXjgTYEOMCfumbCyKZJGb9UzbpdDHKwXn9s4G4aFzcO7RpW7kYaP_OrZ3NNFnlbC7RZPOxgOCR3-dH0WmG89JTHtAvfurBJjqXY48UochQsml37eCgH20raFlnLsMRUdtIJlyi_8dNkMNAL8HIyzr-_wo7UpvXt5rrceo/s320/5.jpg',
     altText: 'Beautiful destination 5',
   },
   {
     id: 6,
-    imageUrl: '/6.jpg',
+    imageUrl: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgeZ4DdBI1tBZwzHZd83pX9ZlMKXV3Ivrv7rZPdWz0IZ4VDSnu9HtBtBi7_wdiA4OLuo6gEbu11Uh0qfNiJJ-767tutZmDaESENkuAlbnUK2Hj-SjdDGUylzFTgC5gK0c_fyW6RjPU3QpbFRif3oVuS4LnWn0RSje2XGaLdH19cSrtJ_IjHQbgcNSTZWEQ/s320/6.jpg',
     altText: 'Beautiful destination 6',
   },
 ];
