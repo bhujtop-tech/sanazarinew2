@@ -88,7 +88,7 @@ const otherPackages = [
     exclusions: ['Flights, train tickets', 'Lunch, unless specified', 'Entry fees to monuments & attractions', 'Personal expenses, tips, and optional activities'],
   },
   {
-    name: 'Lonavala + Matheran Package',
+    name: 'Lonavala + Matheran',
     subtitle: 'Misty Hills & Green Valleys of Maharashtra',
     duration: '3N / 4D',
     groupSize: 'Min. 4',
