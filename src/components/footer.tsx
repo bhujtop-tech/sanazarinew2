@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { MountainIcon, Phone, MessageCircle, Mail, Heart, Instagram, Facebook, Youtube } from 'lucide-react';
+import { Phone, MessageCircle, Mail, Heart, Instagram, Facebook, Youtube, Star } from 'lucide-react';
 import Image from 'next/image';
 
 export default function Footer() {
@@ -32,6 +32,17 @@ export default function Footer() {
               <p className="text-2xl font-bold text-green-400">500+</p>
               <p className="text-gray-300 text-sm">Destinations</p>
             </div>
+          </div>
+          
+          <div className="text-center space-y-3">
+            <div className="flex items-center justify-center gap-2 text-yellow-400">
+              <Star className="w-5 h-5 fill-current" />
+              <p className="font-bold text-lg">5.0 Rating</p>
+            </div>
+            <h3 className="text-2xl font-bold tracking-tight">Ready for Your Dream Trip?</h3>
+            <p className="text-gray-300 max-w-xs mx-auto">
+              Join 50,000+ happy travelers. Get instant quotes!
+            </p>
           </div>
 
           <div className="w-full max-w-sm space-y-4">
