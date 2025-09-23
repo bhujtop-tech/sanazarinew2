@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { MountainIcon, Phone, MessageCircle, Mail, Heart, Instagram, Facebook, Twitter } from 'lucide-react';
+import Image from 'next/image';
 
 export default function Footer() {
   return (
@@ -9,13 +10,13 @@ export default function Footer() {
         <div className="flex flex-col items-center text-center space-y-8">
           
           <Link href="#" className="flex items-center gap-2">
-            <div className="bg-orange-400 p-2 rounded-md">
-              <MountainIcon className="h-6 w-6 text-white" />
-            </div>
-            <div>
-              <span className="font-bold text-lg block">SANZARI</span>
-              <span className="text-xs text-gray-300 tracking-widest">TOURISM - SINCE 1990</span>
-            </div>
+            <Image
+              src="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png"
+              alt="Sanzari Logo"
+              width={140}
+              height={32}
+              className="object-contain"
+            />
           </Link>
 
           <div className="w-full max-w-sm space-y-4">
