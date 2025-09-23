@@ -89,7 +89,7 @@ export default function HeroSection() {
                       <div className="flex-1"></div>
                       <Button
                         variant="ghost"
-                        className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl w-full text-xs h-8"
+                        className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl text-xs h-8"
                       >
                         <Heart className="w-3 h-3 mr-1" />
                         Memories
@@ -105,5 +105,3 @@ export default function HeroSection() {
     </section>
   );
 }
-
-    
