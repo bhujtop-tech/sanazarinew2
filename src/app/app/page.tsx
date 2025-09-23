@@ -97,14 +97,16 @@ export default function AppHomePage() {
                       </p>
                     </div>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-[425px] rounded-2xl">
-                    <DialogHeader>
-                      <DialogTitle>Create Your Custom Package</DialogTitle>
-                      <DialogDescription>
-                        Fill in the details below and we'll get back to you with a custom quote via WhatsApp.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <CustomPackageForm />
+                  <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
+                     <div className="p-6">
+                        <DialogHeader>
+                          <DialogTitle>Create Your Custom Package</DialogTitle>
+                          <DialogDescription>
+                            Fill in the details below and we'll get back to you with a custom quote via WhatsApp.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <CustomPackageForm />
+                      </div>
                   </DialogContent>
                 </Dialog>
               ) : (

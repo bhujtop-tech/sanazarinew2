@@ -134,12 +134,12 @@ const PackagePopup = ({
     exclusions: string[];
   }
 }) => (
-    <DialogContent className="p-0 w-full h-full max-h-full sm:h-auto sm:max-h-[95vh] max-w-full sm:max-w-md flex flex-col bg-transparent border-none shadow-none">
+    <DialogContent className="max-w-md w-full max-h-[90vh] overflow-y-auto p-0 border-none rounded-2xl">
       <DialogTitle className="sr-only">{pkg.name}</DialogTitle>
       <DialogDescription className="sr-only">Detailed information about the {pkg.name} tour package.</DialogDescription>
       
-      <div className="bg-background flex-1 flex flex-col rounded-t-3xl overflow-hidden">
-        <div className="relative h-[300px] w-full shrink-0">
+      <div className="bg-background flex-1 flex flex-col rounded-2xl overflow-hidden">
+        <div className="relative h-[250px] w-full shrink-0">
            <Image
               src={pkg.image}
               alt={pkg.name}
@@ -148,8 +148,8 @@ const PackagePopup = ({
             />
         </div>
         
-        <div className="flex-1 overflow-y-auto -mt-20">
-          <div className="bg-background/80 backdrop-blur-sm p-6 rounded-3xl shadow-lg space-y-6">
+        <div className="flex-1 overflow-y-auto">
+          <div className="p-6 space-y-6">
               <div className="flex justify-between items-start">
                   <div>
                       <h2 className="text-2xl font-bold">{pkg.name}</h2>
@@ -269,7 +269,7 @@ const PackagePopup = ({
           </div>
         </div>
 
-        <div className="p-4 bg-background/80 backdrop-blur-sm border-t">
+        <div className="p-4 bg-background/80 backdrop-blur-sm border-t sticky bottom-0">
            <Button asChild size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl h-12">
               <Link href={`https://wa.me/7874635992?text=Hi,%20I'm%20interested%20in%20the%20${pkg.name}%20Package%20and%20would%20like%20to%20get%20more%20details.`} target="_blank">
                 <MessageCircle className="w-5 h-5 mr-2"/> Book Now
@@ -436,5 +436,3 @@ export default function TourPackages() {
     </section>
   );
 }
-
-    
