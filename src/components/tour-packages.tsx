@@ -69,7 +69,7 @@ export default function TourPackages() {
                           src={`https://preview--sanzariv2-00.lovable.app/lovable-uploads/2c80e0d4-9352-4cd2-9edb-fb3188faa641.png`}
                           alt="Kashmir Package"
                           fill
-                          className="object-cover rounded-t-lg"
+                          className="object-cover rounded-t-lg sm:rounded-t-2xl"
                         />
                     </div>
                     <div className="p-6 grid gap-6">
