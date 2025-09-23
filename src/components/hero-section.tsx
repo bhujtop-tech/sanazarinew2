@@ -123,8 +123,8 @@ export default function HeroSection() {
               🥇 ⭐ INDIA&apos;S #1 PREMIUM TOUR OPERATOR ⭐
             </h2>
           </div>
-          <h1 className="text-4xl md:text-6xl font-bold mt-4">Discover Incredible India</h1>
-          <p className="text-2xl md:text-4xl font-serif text-muted-foreground italic mt-2">with Sanzari Tourism</p>
+          <h1 className="text-3xl md:text-6xl font-bold mt-4">Discover Incredible India</h1>
+          <p className="text-xl md:text-4xl font-serif text-muted-foreground italic mt-2">with Sanzari Tourism</p>
         </div>
         <div className="embla" ref={emblaRef}>
           <div className="embla__container" style={{ perspective: '1000px' }}>
