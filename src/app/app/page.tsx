@@ -12,6 +12,8 @@ import {
   Bus,
   Ticket,
   User,
+  TrainIcon,
+  PlaneIcon,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -22,6 +24,22 @@ import CustomPackageForm from '@/components/custom-package-form';
 import CabBookingForm from '@/components/cab-booking-form';
 import BusBookingForm from '@/components/bus-booking-form';
 import TicketBookingForm from '@/components/ticket-booking-form';
+import React, { useState, useEffect } from 'react';
+
+const TrainFlightIcon = ({ className }: { className?: string }) => {
+  const [showTrain, setShowTrain] = useState(true);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setShowTrain((prev) => !prev);
+    }, 2000); // Toggles every 2 seconds
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return showTrain ? <TrainIcon className={className} /> : <PlaneIcon className={className} />;
+};
+
 
 const quickActions = [
   {
@@ -52,8 +70,8 @@ const quickActions = [
     description: 'Provide your details and we will confirm your booking via WhatsApp.'
   },
   {
-    label: 'Book Tickets',
-    icon: Ticket,
+    label: 'Train/Flight',
+    icon: TrainFlightIcon,
     color: 'bg-purple-100 dark:bg-purple-900/30',
     iconColor: 'text-purple-600 dark:text-purple-400',
     form: <TicketBookingForm />,
@@ -125,7 +143,7 @@ export default function AppHomePage() {
                 </Dialog>
               ) : (
                 <div key={action.label}>
-                  <Link href={action.href || '#'} className="flex flex-col items-center gap-2">
+                  <Link href={'#'} className="flex flex-col items-center gap-2">
                     <div
                       className={`w-16 h-16 flex items-center justify-center rounded-2xl ${action.color}`}
                     >
