@@ -1,38 +1,46 @@
 
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Calendar, Clock, Users } from 'lucide-react';
+import { Calendar, Clock, Users, MapPin, Phone, Star, TrendingUp } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import AppHeader from '@/components/app-header';
 import AppBottomNavigation from '@/components/app-bottom-navigation';
+
+const stats = [
+  { value: '1,247', label: 'Happy Customers' },
+  { value: '35+', label: 'Years Experience' },
+];
+
+const quickActions = [
+    { label: 'New Package', icon: MapPin, color: 'bg-blue-100 dark:bg-blue-900/30', iconColor: 'text-blue-600 dark:text-blue-400' },
+    { label: 'Support', icon: Phone, color: 'bg-green-100 dark:bg-green-900/30', iconColor: 'text-green-600 dark:text-green-400' },
+    { label: 'Reviews', icon: Star, color: 'bg-yellow-100 dark:bg-yellow-900/30', iconColor: 'text-yellow-600 dark:text-yellow-400' },
+    { label: 'Offers', icon: TrendingUp, color: 'bg-purple-100 dark:bg-purple-900/30', iconColor: 'text-purple-600 dark:text-purple-400' },
+]
 
 const upcomingTours = [
   {
     title: 'Kashmir Special Trip',
-    image:
-      'https://images.pexels.com/photos/1631677/pexels-photo-1631677.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+    image: 'https://images.pexels.com/photos/1631677/pexels-photo-1631677.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
     date: 'October 15, 2024',
     duration: '5 Days / 6 Nights',
     seats: '12 Seats Available',
     price: '₹13,499',
+    badge: 'Filling Fast',
+    badgeColor: 'bg-red-500',
   },
   {
     title: 'Gulmarg Snow Experience',
-    image:
-      'https://images.pexels.com/photos/1583207/pexels-photo-1583207.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+    image: 'https://images.pexels.com/photos/1583207/pexels-photo-1583207.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
     date: 'October 22, 2024',
     duration: '3 Days / 4 Nights',
     seats: '8 Seats Available',
     price: '₹9,999',
-  },
-  {
-    title: 'Leh-Ladakh Adventure',
-    image:
-      'https://images.pexels.com/photos/1660995/pexels-photo-1660995.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
-    date: 'November 5, 2024',
-    duration: '7 Days / 8 Nights',
-    seats: '10 Seats Available',
-    price: '₹19,999',
+    badge: 'New',
+    badgeColor: 'bg-blue-500',
   },
 ];
 
@@ -42,45 +50,81 @@ export default function AppHomePage() {
       <AppHeader />
 
       <main className="flex-1 p-4 md:p-6 space-y-6">
+        <div className="grid grid-cols-2 gap-4">
+          {stats.map((stat) => (
+            <Card key={stat.label} className="p-4 flex flex-col items-center justify-center text-center shadow-sm rounded-2xl">
+              <p className="text-2xl font-bold text-primary">{stat.value}</p>
+              <p className="text-sm text-muted-foreground">{stat.label}</p>
+            </Card>
+          ))}
+        </div>
+
         <div>
-          <h2 className="text-xl font-bold mb-4">Upcoming Tours</h2>
+          <h2 className="text-lg font-bold mb-3">Quick Actions</h2>
+          <div className="grid grid-cols-4 gap-3 text-center">
+            {quickActions.map((action) => (
+              <div key={action.label}>
+                <Link href="#" className="flex flex-col items-center gap-2">
+                   <div className={`w-16 h-16 flex items-center justify-center rounded-2xl ${action.color}`}>
+                     <action.icon className={`w-7 h-7 ${action.iconColor}`} />
+                   </div>
+                   <p className="text-xs font-medium text-muted-foreground">{action.label}</p>
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-lg font-bold">Upcoming Trips</h2>
+            <Button variant="ghost" size="sm" asChild>
+                <Link href="#">View All</Link>
+            </Button>
+          </div>
           <div className="space-y-4">
             {upcomingTours.map((tour) => (
               <Card
                 key={tour.title}
-                className="overflow-hidden shadow-lg rounded-2xl w-full"
+                className="overflow-hidden shadow-lg rounded-2xl w-full bg-card p-4"
               >
-                <div className="relative">
-                  <Image
-                    src={tour.image}
-                    alt={tour.title}
-                    width={600}
-                    height={400}
-                    className="object-cover w-full h-48"
-                    data-ai-hint="tourist destination"
-                  />
-                </div>
-                <div className="p-4 bg-card">
-                  <h3 className="font-bold text-lg mb-2">{tour.title}</h3>
-                  <div className="space-y-2 text-sm text-muted-foreground">
-                    <div className="flex items-center">
-                      <Calendar className="w-4 h-4 mr-2" />
-                      <span>{tour.date}</span>
-                    </div>
-                    <div className="flex items-center">
-                      <Clock className="w-4 h-4 mr-2" />
-                      <span>{tour.duration}</span>
-                    </div>
-                    <div className="flex items-center">
-                      <Users className="w-4 h-4 mr-2" />
-                      <span>{tour.seats}</span>
-                    </div>
+                <div className="flex gap-4">
+                  <div className="relative w-24 h-24 shrink-0">
+                    <Image
+                      src={tour.image}
+                      alt={tour.title}
+                      fill
+                      className="object-cover rounded-xl"
+                      data-ai-hint="tourist destination"
+                    />
+                    {tour.badge && (
+                        <div className={`absolute top-1 left-1 text-white text-[10px] font-bold px-2 py-0.5 rounded-full ${tour.badgeColor}`}>
+                            {tour.badge}
+                        </div>
+                    )}
                   </div>
-                  <div className="flex justify-between items-center mt-4">
-                    <p className="text-xl font-bold text-primary">
-                      {tour.price}
-                    </p>
-                    <Button size="default" className="rounded-lg">Details</Button>
+                  <div className="flex-1 flex flex-col">
+                    <h3 className="font-bold text-base mb-2">{tour.title}</h3>
+                    <div className="space-y-1.5 text-xs text-muted-foreground">
+                      <div className="flex items-center">
+                        <Calendar className="w-3.5 h-3.5 mr-2" />
+                        <span>{tour.date}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Clock className="w-3.5 h-3.5 mr-2" />
+                        <span>{tour.duration}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Users className="w-3.5 h-3.5 mr-2" />
+                        <span>{tour.seats}</span>
+                      </div>
+                    </div>
+                     <div className="flex justify-between items-center mt-auto pt-2">
+                        <p className="text-lg font-bold text-primary">
+                          {tour.price}
+                        </p>
+                        <Button size="sm" className="rounded-lg h-8 px-4 text-xs">Book Now</Button>
+                      </div>
                   </div>
                 </div>
               </Card>
