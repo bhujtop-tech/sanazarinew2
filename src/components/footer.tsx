@@ -15,7 +15,7 @@ export default function Footer() {
               alt="Sanzari Logo"
               width={140}
               height={32}
-              className="object-contain"
+              className="object-contain brightness-0 invert"
             />
           </Link>
 
