@@ -1,6 +1,7 @@
 import Header from '@/components/header';
 import HeroSection from '@/components/hero-section';
 import TourPackages from '@/components/tour-packages';
+import Footer from '@/components/footer';
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
           </p>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }
