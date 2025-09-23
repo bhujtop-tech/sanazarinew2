@@ -321,7 +321,7 @@ export default function TourPackagesPage() {
                       <DialogTrigger asChild>
                         <Button variant="outline">View More</Button>
                       </DialogTrigger>
-                       <PackagePopup pkg={{
+                      <PackagePopup pkg={{
                         name: 'Kashmir Package',
                         subtitle: 'Paradise on Earth',
                         duration: '5N / 6D',
@@ -394,7 +394,7 @@ export default function TourPackagesPage() {
                             <DialogTrigger asChild>
                               <Button size="sm" variant="outline">More</Button>
                             </DialogTrigger>
-                            <PackagePopup pkg={pkg} />
+                             <PackagePopup pkg={pkg} />
                           </Dialog>
                         </div>
 
@@ -411,8 +411,7 @@ export default function TourPackagesPage() {
                           </div>
                           <div>
                             <p className="text-sm font-bold">{pkg.price}</p>
-                            <p className="text-xs text-muted-foreground">Price</p>
-                          </div>
+                            <p className="text-xs text-muted-foreground">Price</p>                          </div>
                         </div>
                       </div>
                     </div>
@@ -427,5 +426,3 @@ export default function TourPackagesPage() {
     </div>
   );
 }
-
-    

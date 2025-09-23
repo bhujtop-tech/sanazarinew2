@@ -35,13 +35,13 @@ export default function AppBottomNavigation() {
               key={item.label}
               className={cn(
                 'flex flex-col items-center justify-center text-sm gap-1',
-                isActive ? 'text-primary' : 'text-muted-foreground'
+                isActive ? 'text-primary font-bold' : 'text-muted-foreground'
               )}
             >
               <div
                 className={cn(
-                  'flex items-center justify-center rounded-full p-3',
-                  isActive && 'bg-primary/10'
+                  'flex items-center justify-center rounded-full p-3 transition-colors',
+                  isActive && 'bg-primary text-primary-foreground'
                 )}
               >
                 <item.icon className="h-5 w-5" />
