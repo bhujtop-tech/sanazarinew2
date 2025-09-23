@@ -7,7 +7,7 @@ import {
   Package,
   Book,
   Phone,
-  Settings,
+  HelpCircle,
   BookMarked,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -18,7 +18,7 @@ const navItems = [
   { label: 'Packages', icon: Package, href: '/app/packages' },
   { label: 'Booking', icon: BookMarked, href: '#' },
   { label: 'Contact', icon: Phone, href: '#' },
-  { label: 'Settings', icon: Settings, href: '#' },
+  { label: 'FAQ', icon: HelpCircle, href: '/app/faq' },
 ];
 
 export default function AppBottomNavigation() {
