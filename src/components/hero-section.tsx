@@ -94,7 +94,7 @@ export default function HeroSection() {
           </h1>
           <p className="text-xl md:text-4xl font-serif text-muted-foreground italic mt-2 drop-shadow-sm">
             with{' '}
-            <span className="bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent bg-[length:200%_auto] animate-text-gradient">
               Sanzari
             </span>{' '}
             Tourism
