@@ -5,7 +5,7 @@ import Image from 'next/image';
 
 export default function Header() {
   return (
-    <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between rounded-b-2xl border-b border-border/40 bg-background/80 px-4 backdrop-blur-sm md:px-6">
+    <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between rounded-b-2xl bg-background/80 px-4 backdrop-blur-sm shadow-md md:px-6">
       <Link href="#" className="flex items-center gap-2">
         <Image
           src="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png"
