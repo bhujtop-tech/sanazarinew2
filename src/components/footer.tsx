@@ -35,10 +35,6 @@ export default function Footer() {
           </div>
 
           <div className="w-full max-w-sm space-y-4">
-            <Button className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-6 text-base rounded-xl">
-              <Phone className="mr-2 h-5 w-5" />
-              Call Now - Get Instant Quote
-            </Button>
             <Button variant="outline" className="w-full bg-transparent border-white hover:bg-white hover:text-blue-900 text-white font-bold py-6 text-base rounded-xl">
               <MessageCircle className="mr-2 h-5 w-5" />
               WhatsApp Chat
