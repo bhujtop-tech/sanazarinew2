@@ -12,12 +12,6 @@ export default function Home() {
         <HeroSection />
         <section className="py-16 md:py-24 bg-background">
           <div className="container mx-auto px-4 text-center flex flex-col items-center">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tighter">
-              Discover Your Dream Destination
-            </h2>
-            <p className="mt-2 text-lg md:text-xl text-muted-foreground font-serif italic">
-              with India&apos;s Most Trusted Tour Operator
-            </p>
             <p className="mt-4 max-w-3xl text-muted-foreground/90 md:text-lg">
               Experience luxury travel with India&apos;s most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime.
             </p>
