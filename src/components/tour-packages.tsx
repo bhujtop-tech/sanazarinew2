@@ -51,27 +51,29 @@ export default function TourPackages() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
           {tourPackages.map((pkg) => (
-            <Card key={pkg.id} className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col">
+            <Card key={pkg.id} className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col rounded-2xl">
               <div className="relative">
                 <Image
                   src={`https://picsum.photos/seed/${pkg.seed}/600/400`}
                   alt={pkg.title}
                   width={600}
                   height={400}
-                  className="object-cover w-full h-48"
+                  className="object-cover w-full h-48 rounded-t-2xl"
                   data-ai-hint={pkg.imageHint}
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent rounded-t-2xl"></div>
+                 <div className="absolute bottom-4 left-4 text-white">
+                  <h3 className="font-bold text-lg">{pkg.title}</h3>
+                </div>
+                <div className="absolute bottom-4 right-4">
+                  <Button variant="secondary" className="rounded-lg">Book Now</Button>
+                </div>
               </div>
-              <div className="p-4 flex flex-col flex-grow">
-                <CardHeader className="p-0">
-                  <CardTitle className="text-lg mb-1">{pkg.title}</CardTitle>
-                </CardHeader>
-                <CardDescription className="text-sm h-10 mt-1">{pkg.description}</CardDescription>
-                <div className="mt-auto pt-4">
-                  <div className="flex justify-between items-center">
-                    <p className="text-xl font-bold text-primary">{pkg.price}</p>
-                    <Button>Book Now</Button>
-                  </div>
+              <div className="p-4 bg-card flex flex-col flex-grow">
+                <p className="text-sm text-muted-foreground flex-grow">{pkg.description}</p>
+                <div className="mt-4 flex justify-between items-center">
+                  <p className="text-xl font-bold text-primary">{pkg.price}</p>
+                  <span className="text-sm text-muted-foreground">per person</span>
                 </div>
               </div>
             </Card>

@@ -3,6 +3,7 @@ import HeroSection from '@/components/hero-section';
 import WhyChooseUs from '@/components/why-choose-us';
 import Footer from '@/components/footer';
 import { Button } from '@/components/ui/button';
+import TourPackages from '@/components/tour-packages';
 
 // WhatsApp Icon SVG
 const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -37,6 +38,7 @@ export default function Home() {
             </Button>
           </div>
         </section>
+        <TourPackages />
         <WhyChooseUs />
       </main>
       <Footer />
