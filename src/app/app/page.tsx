@@ -29,20 +29,6 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { logAnalyticsEvent } from '@/lib/analytics';
 
-const TrainFlightIcon = ({ className }: { className?: string }) => {
-  const [showTrain, setShowTrain] = useState(true);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setShowTrain((prev) => !prev);
-    }, 2000); 
-
-    return () => clearInterval(interval);
-  }, []);
-
-  return showTrain ? <TrainIcon className={className} /> : <PlaneIcon className={className} />;
-};
-
 const quickActions = [
   {
     label: 'New Package',
@@ -69,8 +55,8 @@ const quickActions = [
     eventName: 'quick_action_bus_book'
   },
   {
-    label: 'Train/Flight',
-    icon: <TrainFlightIcon className="h-8 w-8 text-foreground" />,
+    label: 'Ticket Book',
+    icon: <Ticket className="h-8 w-8 text-foreground" />,
     form: <TicketBookingForm />,
     title: 'Book Train/Flight Tickets',
     description: 'Fill in your travel details and we\'ll get back to you with the best options.',
@@ -179,8 +165,8 @@ export default function AppHomePage() {
         <div>
           <h2 className="text-lg font-bold mb-3">Quick Actions</h2>
           <div className="grid grid-cols-4 gap-3 text-center">
-            {quickActions.map((action) => (
-              <Dialog key={action.label}>
+            {quickActions.map((action, index) => (
+              <Dialog key={index}>
                 <DialogTrigger asChild>
                   <div className="flex flex-col items-center gap-2 cursor-pointer" onClick={() => logAnalyticsEvent(action.eventName)}>
                     <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-background shadow-sm">
