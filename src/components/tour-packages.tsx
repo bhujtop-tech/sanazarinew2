@@ -23,6 +23,13 @@ const itineraryData = [
     { day: 6, title: 'Airport or Railway', details: 'After Breakfast Check out and pick up your flight or train with beautifull journey of kashmir valley' },
 ];
 
+const galleryImages = [
+  'https://sanzariv2-05.lovable.app/lovable-uploads/4067a464-f781-4ee0-a40c-cb2b76ce67c1.png',
+  'https://sanzariv2-05.lovable.app/lovable-uploads/39f1a0f3-b87a-4564-9685-8b74a5e2902c.png',
+  'https://sanzariv2-05.lovable.app/lovable-uploads/3583b50c-a974-40de-92fc-4c398d777f94.png',
+  'https://sanzariv2-05.lovable.app/lovable-uploads/2c80e0d4-9352-4cd2-9edb-fb3188faa641.png',
+];
+
 export default function TourPackages() {
   return (
     <section className="w-full py-12 md:py-16 lg:py-20 bg-background">
@@ -135,11 +142,11 @@ export default function TourPackages() {
                                     <Link href="#" className="text-sm font-medium text-primary">See all &gt;</Link>
                                 </div>
                                 <div className="grid grid-cols-4 gap-2">
-                                  {[1, 2, 3, 4].map(i => (
+                                  {galleryImages.map((src, i) => (
                                     <div key={i} className="aspect-square relative rounded-xl overflow-hidden">
                                        <Image
-                                          src={`https://picsum.photos/seed/${10+i}/200/200`}
-                                          alt={`Gallery image ${i}`}
+                                          src={src}
+                                          alt={`Gallery image ${i + 1}`}
                                           fill
                                           className="object-cover"
                                           data-ai-hint="kashmir scenery"
@@ -236,3 +243,5 @@ export default function TourPackages() {
 const Link = ({ href, children, className }: { href: string, children: React.ReactNode, className?: string }) => (
   <a href={href} className={className}>{children}</a>
 );
+
+    
