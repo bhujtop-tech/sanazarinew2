@@ -101,7 +101,7 @@ export default function HeroSection() {
           </p>
         </div>
       </div>
-      <div className="embla" ref={emblaRef}>
+      <div className="embla relative z-10" ref={emblaRef}>
         <div className="embla__container">
           {cardData.map((item, index) => (
             <div
