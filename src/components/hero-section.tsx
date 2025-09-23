@@ -75,25 +75,24 @@ export default function HeroSection() {
                 key={`${item.id}-${index}`}
                 className="embla__slide-hero"
               >
-                <Card className="overflow-hidden rounded-2xl border-none h-full mt-4 shadow-lg hover:shadow-2xl transition-shadow duration-300">
-                  <CardContent className="flex flex-col aspect-square justify-end p-0 relative h-full">
+                <Card className="overflow-hidden rounded-2xl border-none mt-4 shadow-lg hover:shadow-2xl transition-shadow duration-300 bg-card flex flex-col">
+                  <div className="relative w-full aspect-square">
                     <Image
                       src={item.imageUrl}
                       alt={item.altText}
                       fill
                       className="object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10"></div>
-                    <div className="relative z-20 flex flex-col items-center w-full p-4">
-                      <Button
-                        variant="ghost"
-                        className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl text-xs h-8"
-                      >
-                        <Heart className="w-3 h-3 mr-1" />
-                        Memories
-                      </Button>
-                    </div>
-                  </CardContent>
+                  </div>
+                  <div className="p-4 flex justify-center items-center">
+                    <Button
+                      variant="ghost"
+                      className="bg-white/30 backdrop-blur-sm hover:bg-white/40 text-white rounded-xl text-xs h-8"
+                    >
+                      <Heart className="w-3 h-3 mr-1" />
+                      Memories
+                    </Button>
+                  </div>
                 </Card>
               </div>
             ))}
