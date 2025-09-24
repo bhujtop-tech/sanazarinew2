@@ -29,6 +29,7 @@ import React, { useState, useEffect } from 'react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { logAnalyticsEvent } from '@/lib/analytics';
+import { useSound } from '@/context/SoundProvider';
 
 
 const TrainFlightIcon = () => {
@@ -177,6 +178,13 @@ const LiveTripCard = ({ trip }: { trip: typeof liveTrips[0] }) => {
 
 
 export default function AppHomePage() {
+  const { playClickSound } = useSound();
+
+  const handleQuickActionClick = (eventName: string) => {
+    playClickSound();
+    logAnalyticsEvent(eventName);
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
       <AppHeader />
@@ -189,7 +197,7 @@ export default function AppHomePage() {
             {quickActions.map((action, index) => (
               <Dialog key={index}>
                 <DialogTrigger asChild>
-                  <div className="flex flex-col items-center gap-2 cursor-pointer" onClick={() => logAnalyticsEvent(action.eventName)}>
+                  <div className="flex flex-col items-center gap-2 cursor-pointer" onClick={() => handleQuickActionClick(action.eventName)}>
                     <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-background shadow-sm">
                       {action.icon}
                     </div>

@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { logAnalyticsEvent } from '@/lib/analytics';
+import { useSound } from '@/context/SoundProvider';
 
 const navItems = [
   { label: 'Home', icon: Home, href: '/app', eventName: 'navigate_app_home' },
@@ -39,8 +40,10 @@ const ComingSoonPopup = () => (
 
 export default function AppBottomNavigation() {
   const pathname = usePathname();
+  const { playClickSound } = useSound();
 
   const handleNavClick = (eventName: string) => {
+    playClickSound();
     logAnalyticsEvent(eventName, { from: 'bottom_navigation' });
   };
 

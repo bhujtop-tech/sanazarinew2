@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { createContext, useContext, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useRef, useCallback, useEffect } from 'react';
 
 type SoundContextType = {
   playClickSound: () => void;
@@ -13,9 +13,11 @@ export const SoundProvider = ({ children }: { children: React.ReactNode }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // Initialize audio only on the client side
-  if (typeof window !== 'undefined' && !audioRef.current) {
-    audioRef.current = new Audio('/universalclick.mp3');
-  }
+  useEffect(() => {
+    if (typeof window !== 'undefined' && !audioRef.current) {
+      audioRef.current = new Audio('/universalclick.mp3');
+    }
+  }, []);
 
   const playClickSound = useCallback(() => {
     if (audioRef.current) {
@@ -35,7 +37,7 @@ export const useSound = () => {
   const context = useContext(SoundContext);
   if (context === undefined) {
     // Provide a dummy function if the context is not available
-    // This prevents errors if a button is somehow used outside the provider
+    // This prevents errors if used outside the provider (e.g. during server rendering)
     return { playClickSound: () => {} };
   }
   return context;
