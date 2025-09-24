@@ -32,7 +32,7 @@ const InstallButton: React.FC<InstallButtonProps> = ({ variant = 'header', ...pr
   }
 
   return (
-    <Button onClick={handleInstall} variant="ghost" size="sm" className="inline-flex bg-background/50 backdrop-blur-sm rounded-xl" {...props}>
+    <Button onClick={handleInstall} variant="ghost" size="sm" className="inline-flex bg-green-500/50 backdrop-blur-sm rounded-xl text-white hover:bg-green-500/60" {...props}>
       <Download className="h-4 w-4 mr-2" />
       Install App
     </Button>
