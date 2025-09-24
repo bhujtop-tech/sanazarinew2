@@ -5,19 +5,13 @@ import { usePwaInstall } from '@/hooks/usePwaInstall';
 import { Button, ButtonProps } from '@/components/ui/button';
 import { Download } from 'lucide-react';
 import React from 'react';
-import { logAnalyticsEvent } from '@/lib/analytics';
 
 interface InstallButtonProps extends Omit<ButtonProps, 'onClick'> {
   variant?: 'header' | 'footer';
 }
 
 const InstallButton: React.FC<InstallButtonProps> = ({ variant = 'header', ...props }) => {
-  const { canInstall, handleInstall: originalHandleInstall } = usePwaInstall();
-
-  const handleInstall = () => {
-    logAnalyticsEvent('pwa_install_clicked', { variant });
-    originalHandleInstall();
-  };
+  const { canInstall, handleInstall } = usePwaInstall();
 
   if (!canInstall) {
     return null;
@@ -38,9 +32,9 @@ const InstallButton: React.FC<InstallButtonProps> = ({ variant = 'header', ...pr
   }
 
   return (
-    <Button onClick={handleInstall} variant="ghost" size="icon" {...props}>
-      <Download className="h-5 w-5" />
-      <span className="sr-only">Install App</span>
+    <Button onClick={handleInstall} variant="ghost" size="sm" className="hidden md:inline-flex bg-background/50 backdrop-blur-sm rounded-xl" {...props}>
+      <Download className="h-4 w-4 mr-2" />
+      Install App
     </Button>
   );
 };

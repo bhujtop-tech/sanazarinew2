@@ -6,12 +6,11 @@ import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
 import Image from 'next/image';
 import InstallButton from './install-button';
-import { logAnalyticsEvent } from '@/lib/analytics';
 
 export default function Header() {
   return (
     <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between rounded-b-2xl bg-gray-50/80 px-4 backdrop-blur-sm shadow-md md:px-6">
-      <Link href="/" className="flex items-center gap-2" onClick={() => logAnalyticsEvent('navigate_home_logo')}>
+      <Link href="/" className="flex items-center gap-2">
         <Image
           src="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png"
           alt="Sanzari Logo"
@@ -19,23 +18,25 @@ export default function Header() {
           height={22}
         />
       </Link>
-      <div className="flex items-center gap-2">
-        <nav className="hidden md:flex items-center gap-4">
-          <Button asChild variant="ghost" onClick={() => logAnalyticsEvent('navigate_home_header')}>
+      <div className="flex items-center gap-4">
+        <nav className="hidden items-center gap-1 md:flex">
+          <Button asChild variant="ghost">
             <Link href="#">Home</Link>
           </Button>
-          <Button asChild variant="ghost" onClick={() => logAnalyticsEvent('navigate_about_header')}>
+          <Button asChild variant="ghost">
             <Link href="#">About</Link>
           </Button>
-          <Button asChild variant="ghost" onClick={() => logAnalyticsEvent('navigate_services_header')}>
+          <Button asChild variant="ghost">
             <Link href="#">Services</Link>
           </Button>
-          <Button asChild variant="ghost" onClick={() => logAnalyticsEvent('navigate_contact_header')}>
+          <Button asChild variant="ghost">
             <Link href="#">Contact</Link>
           </Button>
         </nav>
-        <InstallButton />
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <InstallButton />
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );
