@@ -1,23 +1,22 @@
+
 {
-  "name": "Sanzari Tourism App",
-  "short_name": "Sanzari App",
-  "description": "Book and manage your tours with Sanzari Tourism. Premium tour packages for Kashmir, Goa, Himachal, and more.",
+  "name": "Sanzari Tourism",
+  "short_name": "Sanzari",
+  "description": "Premium Tour Operator for unforgettable travel experiences in India.",
   "start_url": "/app",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2563eb",
   "icons": [
     {
-      "src": "https://preview--sanzariv2-56.lovable.app/sanzari-logo.png",
+      "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgDC1nNIzU_aozAf6mY3wTyUHYyMKIgty65qsr4ctQjOdtHjbNmqp9UejazDqgChsD9_tYEybLuVx14pSjh7X-DCThfmXYolDFcdNnp4Thbf2-3l0svUkvN0IQjKWUSRYjqv5FCQzzhwi_g1pft-XYwL3-w_l7p7CQMJ5kj-Aq9BK1Xj9pemt-l_Vt1vNc/s565/1000294289.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
-      "src": "https://preview--sanzariv2-56.lovable.app/sanzari-logo.png",
+      "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgDC1nNIzU_aozAf6mY3wTyUHYyMKIgty65qsr4ctQjOdtHjbNmqp9UejazDqgChsD9_tYEybLuVx14pSjh7X-DCThfmXYolDFcdNnp4Thbf2-3l0svUkvN0IQjKWUSRYjqv5FCQzzhwi_g1pft-XYwL3-w_l7p7CQMJ5kj-Aq9BK1Xj9pemt-l_Vt1vNc/s565/1000294289.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }

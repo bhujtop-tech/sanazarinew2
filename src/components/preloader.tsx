@@ -64,7 +64,7 @@ export default function Preloader() {
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
             <Image
-              src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgb2hsMMGFAbVujgXcuCG5g_d_Wq59OlGyYEJp3FrfG0_6nonogUTn5IplpkCW6rv3r402TTO_Vu7HkH2n-B945vBb9YWT87FS4zVWJLwL06JOWjz2HKwkDUbfX6QnTsPxynQh5UzpNpxRWp4ULFV13OkD8RrNxJWdSWkMwzMLag4oI1GK7Fxr3oCd6lSU/s615/1000294286.png"
+              src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgDC1nNIzU_aozAf6mY3wTyUHYyMKIgty65qsr4ctQjOdtHjbNmqp9UejazDqgChsD9_tYEybLuVx14pSjh7X-DCThfmXYolDFcdNnp4Thbf2-3l0svUkvN0IQjKWUSRYjqv5FCQzzhwi_g1pft-XYwL3-w_l7p7CQMJ5kj-Aq9BK1Xj9pemt-l_Vt1vNc/s565/1000294289.png"
               alt="Sanzari Logo"
               width={110}
               height={25}
