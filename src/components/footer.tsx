@@ -106,7 +106,7 @@ export default function Footer() {
           <div className="border-t border-gray-700 w-full my-8"></div>
 
           <p className="text-xs text-gray-400">
-            © 2025 - 2026 Sanzari Tourism. Making Dreams Come True.
+            © 1990 Sanzari Tourism. Making Dreams Come True.
           </p>
         </div>
       </div>
