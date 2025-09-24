@@ -18,6 +18,14 @@ import * as React from 'react';
 import Link from 'next/link';
 import AppHeader from '@/components/app-header';
 import AppBottomNavigation from '@/components/app-bottom-navigation';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
+import Autoplay from 'embla-carousel-autoplay';
 
 const kashmirItinerary = [
     { day: 1, title: 'Arrival & welcome', details: 'Airport or Railway pickup, Hotel Check in and Welcome Dinner with local cuision\n\n(Night Stay Srinagar)' },
@@ -281,6 +289,10 @@ const PackagePopup = ({
 
 
 export default function TourPackagesPage() {
+  const autoplayPlugin = React.useRef(
+    Autoplay({ playOnInit: true, delay: 3000, stopOnInteraction: true })
+  );
+
   return (
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
       <AppHeader />
@@ -365,60 +377,75 @@ export default function TourPackagesPage() {
                   More Packages
                 </h2>
             </div>
-            <div className="space-y-8">
-              {otherPackages.map((pkg, index) => (
-                <div key={index}>
-                  <Card className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
-                    <div className="relative">
-                      <div className="relative h-[250px]">
-                        {pkg.offer && <div className="absolute top-3 right-3 bg-green-500/50 backdrop-blur-sm text-white text-xs font-bold px-2 py-0.5 rounded-full z-10">
-                          {pkg.offer}
-                        </div>}
-                        <Image
-                          src={pkg.image}
-                          alt={pkg.name}
-                          fill
-                          className="object-cover"
-                          data-ai-hint={pkg.imageHint}
-                        />
-                      </div>
-                      <div className="p-4 bg-card rounded-t-xl relative -mt-6">
-                        <div className="flex justify-between items-center">
-                          <div>
-                            <p className="font-bold">{pkg.name}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {pkg.subtitle}
-                            </p>
+            <Carousel
+              className="w-full"
+              opts={{
+                align: 'start',
+                loop: true,
+              }}
+              plugins={[autoplayPlugin.current]}
+              onMouseEnter={autoplayPlugin.current.stop}
+              onMouseLeave={autoplayPlugin.current.reset}
+            >
+              <CarouselContent className="-ml-4">
+                {otherPackages.map((pkg, index) => (
+                  <CarouselItem key={index} className="pl-4 md:basis-1/2 lg:basis-1/3">
+                    <div className="p-1">
+                      <Card className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
+                        <div className="relative">
+                          <div className="relative h-[250px]">
+                            {pkg.offer && <div className="absolute top-3 right-3 bg-green-500/50 backdrop-blur-sm text-white text-xs font-bold px-2 py-0.5 rounded-full z-10">
+                              {pkg.offer}
+                            </div>}
+                            <Image
+                              src={pkg.image}
+                              alt={pkg.name}
+                              fill
+                              className="object-cover"
+                              data-ai-hint={pkg.imageHint}
+                            />
                           </div>
-                          <Dialog>
-                            <DialogTrigger asChild>
-                              <Button size="sm" variant="outline">More</Button>
-                            </DialogTrigger>
-                             <PackagePopup pkg={pkg} />
-                          </Dialog>
-                        </div>
+                          <div className="p-4 bg-card rounded-t-xl relative -mt-6">
+                            <div className="flex justify-between items-center">
+                              <div>
+                                <p className="font-bold">{pkg.name}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {pkg.subtitle}
+                                </p>
+                              </div>
+                              <Dialog>
+                                <DialogTrigger asChild>
+                                  <Button size="sm" variant="outline">More</Button>
+                                </DialogTrigger>
+                                <PackagePopup pkg={pkg} />
+                              </Dialog>
+                            </div>
 
-                        <Separator className="my-3" />
+                            <Separator className="my-3" />
 
-                        <div className="grid grid-cols-3 gap-2 text-center">
-                          <div>
-                            <p className="text-sm font-bold">{pkg.duration}</p>
-                            <p className="text-xs text-muted-foreground">Duration</p>
+                            <div className="grid grid-cols-3 gap-2 text-center">
+                              <div>
+                                <p className="text-sm font-bold">{pkg.duration}</p>
+                                <p className="text-xs text-muted-foreground">Duration</p>
+                              </div>
+                              <div>
+                                <p className="text-sm font-bold">{pkg.groupSize}</p>
+                                <p className="text-xs text-muted-foreground">Group</p>
+                              </div>
+                              <div>
+                                <p className="text-sm font-bold">{pkg.price}</p>
+                                <p className="text-xs text-muted-foreground">Price</p>                          </div>
+                            </div>
                           </div>
-                          <div>
-                            <p className="text-sm font-bold">{pkg.groupSize}</p>
-                            <p className="text-xs text-muted-foreground">Group</p>
-                          </div>
-                          <div>
-                            <p className="text-sm font-bold">{pkg.price}</p>
-                            <p className="text-xs text-muted-foreground">Price</p>                          </div>
                         </div>
-                      </div>
+                      </Card>
                     </div>
-                  </Card>
-                </div>
-              ))}
-            </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 translate-x-4 bg-background/50 hover:bg-background/80" />
+              <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 -translate-x-4 bg-background/50 hover:bg-background/80" />
+            </Carousel>
           </div>
         </section>
       </main>
