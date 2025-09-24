@@ -47,10 +47,10 @@ export default function RootLayout({
         <meta name="twitter:description" content="Discover India's beauty with our expertly crafted tour packages. Trusted by families for over 35 years." />
         <meta name="twitter:image" content="https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg" />
         
-        <link rel="icon" href="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png" type="image/png" />
+        <link rel="icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgb2hsMMGFAbVujgXcuCG5g_d_Wq59OlGyYEJp3FrfG0_6nonogUTn5IplpkCW6rv3r402TTO_Vu7HkH2n-B945vBb9YWT87FS4zVWJLwL06JOWjz2HKwkDUbfX6QnTsPxynQh5UzpNpxRWp4ULFV13OkD8RrNxJWdSWkMwzMLag4oI1GK7Fxr3oCd6lSU/s615/1000294286.png" type="image/png" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#2563eb" />
-        <link rel="apple-touch-icon" href="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png" />
+        <link rel="apple-touch-icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgb2hsMMGFAbVujgXcuCG5g_d_Wq59OlGyYEJp3FrfG0_6nonogUTn5IplpkCW6rv3r402TTO_Vu7HkH2n-B945vBb9YWT87FS4zVWJLwL06JOWjz2HKwkDUbfX6QnTsPxynQh5UzpNpxRWp4ULFV13OkD8RrNxJWdSWkMwzMLag4oI1GK7Fxr3oCd6lSU/s615/1000294286.png" />
       </head>
       <body>
         {loading && <Preloader />}

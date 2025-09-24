@@ -18,7 +18,7 @@ export default function Footer() {
           <div className="relative overflow-hidden rounded-lg">
             <Link href="#" className="flex items-center gap-2 transition-transform duration-300 hover:scale-110">
               <Image
-                src="https://preview--sanzariv2-56.lovable.app/sanzari-logo.png"
+                src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgb2hsMMGFAbVujgXcuCG5g_d_Wq59OlGyYEJp3FrfG0_6nonogUTn5IplpkCW6rv3r402TTO_Vu7HkH2n-B945vBb9YWT87FS4zVWJLwL06JOWjz2HKwkDUbfX6QnTsPxynQh5UzpNpxRWp4ULFV13OkD8RrNxJWdSWkMwzMLag4oI1GK7Fxr3oCd6lSU/s615/1000294286.png"
                 alt="Sanzari Logo"
                 width={160}
                 height={36}
