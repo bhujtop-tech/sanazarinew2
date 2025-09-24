@@ -18,8 +18,8 @@ import { useSound } from '@/context/SoundProvider';
 
 const navItems = [
   { label: 'Home', icon: Home, href: '/app', eventName: 'navigate_app_home' },
-  { label: 'Packages', icon: Package, href: '/app/packages', eventName: 'navigate_app_packages' },
   { label: 'Booking', icon: BookMarked, href: '#', isWip: true, eventName: 'navigate_app_booking_wip' },
+  { label: 'Packages', icon: Package, href: '/app/packages', eventName: 'navigate_app_packages' },
   { label: 'Weather', icon: CloudSun, href: '#', isWip: true, eventName: 'navigate_app_weather_wip' },
   { label: 'FAQ', icon: HelpCircle, href: '/app/faq', eventName: 'navigate_app_faq' },
 ];
@@ -52,14 +52,16 @@ export default function AppBottomNavigation() {
       <div className="grid h-16 grid-cols-5">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
+          const isPackages = item.label === 'Packages';
 
           const NavItemContent = (
             <div
               className={cn(
                 'flex flex-col items-center justify-center gap-1 text-sm',
                 isActive
-                  ? 'text-foreground font-bold'
+                  ? isPackages ? 'text-red-500 font-bold' : 'text-foreground font-bold'
                   : 'text-muted-foreground',
+                isPackages && !isActive && 'text-red-500',
                 'cursor-pointer'
               )}
               onClick={() => handleNavClick(item.eventName)}
@@ -67,7 +69,7 @@ export default function AppBottomNavigation() {
               <div
                 className={cn(
                   'flex items-center justify-center rounded-full p-3 transition-colors',
-                  isActive && 'bg-foreground text-background'
+                  isActive && (isPackages ? 'bg-red-500 text-white' : 'bg-foreground text-background')
                 )}
               >
                 <item.icon className="h-5 w-5" />
