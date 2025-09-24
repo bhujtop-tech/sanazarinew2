@@ -100,7 +100,7 @@ export default function Footer() {
 
           <div className="bg-blue-800/60 inline-flex items-center px-4 py-2 rounded-full">
             <Heart className="h-5 w-5 mr-2 text-pink-500" />
-            <span className="text-sm">Trusted by Families Since 1988</span>
+            <span className="text-sm">Trusted by Families Since 1990</span>
           </div>
           
           <div className="border-t border-gray-700 w-full my-8"></div>
