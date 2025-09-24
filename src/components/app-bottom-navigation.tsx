@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
   Home,
   Package,
-  BookMarked,
+  Rss,
   CloudSun,
   HelpCircle,
   Construction,
@@ -18,7 +18,7 @@ import { useSound } from '@/context/SoundProvider';
 
 const navItems = [
   { label: 'Home', icon: Home, href: '/app', eventName: 'navigate_app_home' },
-  { label: 'Booking', icon: BookMarked, href: '#', isWip: true, eventName: 'navigate_app_booking_wip' },
+  { label: 'Updates', icon: Rss, href: '#', isWip: true, eventName: 'navigate_app_updates_wip' },
   { label: 'Packages', icon: Package, href: '/app/packages', eventName: 'navigate_app_packages' },
   { label: 'Weather', icon: CloudSun, href: '#', isWip: true, eventName: 'navigate_app_weather_wip' },
   { label: 'FAQ', icon: HelpCircle, href: '/app/faq', eventName: 'navigate_app_faq' },
