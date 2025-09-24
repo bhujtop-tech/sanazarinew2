@@ -332,7 +332,11 @@ export default function TourPackages() {
                 </div>
                 <Dialog>
                   <DialogTrigger asChild>
-                    <Button variant="outline" onClick={() => logAnalyticsEvent('view_package_details', { package_name: 'Kashmir Package', from: 'featured_card' })}>View More</Button>
+                    <Button
+                      onClick={() => logAnalyticsEvent('view_package_details', { package_name: 'Kashmir Package', from: 'featured_card' })}
+                      className="bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500/20 backdrop-blur-sm font-semibold">
+                      View More
+                    </Button>
                   </DialogTrigger>
                   <PackagePopup pkg={{
                     name: 'Kashmir Package',
@@ -416,7 +420,7 @@ export default function TourPackages() {
                           </div>
                           <Dialog>
                             <DialogTrigger asChild>
-                              <Button size="sm" variant="outline" onClick={() => logAnalyticsEvent('view_package_details', { package_name: pkg.name, from: 'more_packages' })}>More</Button>
+                              <Button size="sm" onClick={() => logAnalyticsEvent('view_package_details', { package_name: pkg.name, from: 'more_packages' })} className="bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500/20 backdrop-blur-sm font-semibold">More</Button>
                             </DialogTrigger>
                             <PackagePopup pkg={pkg} />
                           </Dialog>

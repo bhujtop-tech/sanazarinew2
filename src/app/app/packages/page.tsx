@@ -331,7 +331,7 @@ export default function TourPackagesPage() {
                     </div>
                     <Dialog>
                       <DialogTrigger asChild>
-                        <Button variant="outline">View More</Button>
+                        <Button className="bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500/20 backdrop-blur-sm font-semibold">View More</Button>
                       </DialogTrigger>
                       <PackagePopup pkg={{
                         name: 'Kashmir Package',
@@ -415,7 +415,7 @@ export default function TourPackagesPage() {
                               </div>
                               <Dialog>
                                 <DialogTrigger asChild>
-                                  <Button size="sm" variant="outline">More</Button>
+                                  <Button size="sm" className="bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500/20 backdrop-blur-sm font-semibold">More</Button>
                                 </DialogTrigger>
                                 <PackagePopup pkg={pkg} />
                               </Dialog>
