@@ -39,7 +39,9 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
-import { getTrips, Trip } from '@/lib/firebase/trips';
+import { Trip } from '@/lib/firebase/trips';
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 
 const TrainFlightIcon = () => {
@@ -165,21 +167,31 @@ const LiveTripCard = ({ trip }: { trip: Trip }) => {
 
 export default function AppHomePage() {
   const { playClickSound } = useSound();
-  const [liveTrips, setLiveTrips] = useState<Trip[]>([]);
-  const [upcomingTours, setUpcomingTours] = useState<Trip[]>([]);
+  const [trips, setTrips] = useState<Trip[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchPageData = async () => {
-      setIsLoading(true);
-      const allTrips = await getTrips();
-      setLiveTrips(allTrips.filter(t => t.status === 'live'));
-      setUpcomingTours(allTrips.filter(t => t.status === 'upcoming'));
+    setIsLoading(true);
+    const tripsCollection = collection(db, 'trips');
+    const q = query(tripsCollection, orderBy('startDate', 'desc'));
+    
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const allTrips = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as Trip));
+      setTrips(allTrips);
       setIsLoading(false);
-    };
-    fetchPageData();
+    }, (error) => {
+        console.error("Error fetching trips in real-time: ", error);
+        setIsLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
+  const liveTrips = trips.filter(t => t.status === 'live');
+  const upcomingTours = trips.filter(t => t.status === 'upcoming');
 
   const handleQuickActionClick = (eventName: string) => {
     playClickSound();

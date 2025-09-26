@@ -37,7 +37,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import TripForm from '@/components/admin/trip-form';
 import { Progress } from '@/components/ui/progress';
-import { getTrips, deleteTrip, Trip } from '@/lib/firebase/trips';
+import { Trip, deleteTrip } from '@/lib/firebase/trips';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -50,6 +50,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 
 const TripCard = ({ trip, onTripDeleted }: { trip: Trip, onTripDeleted: () => void }) => {
@@ -65,7 +67,7 @@ const TripCard = ({ trip, onTripDeleted }: { trip: Trip, onTripDeleted: () => vo
         title: 'Trip Deleted',
         description: `"${trip.title}" has been successfully deleted.`,
       });
-      onTripDeleted();
+      onTripDeleted(); // This might not be needed with onSnapshot but can stay for immediate UI feedback
     } catch (error) {
       toast({
         title: 'Error Deleting Trip',
@@ -90,7 +92,7 @@ const TripCard = ({ trip, onTripDeleted }: { trip: Trip, onTripDeleted: () => vo
           <div>
             <CardTitle>{trip.title}</CardTitle>
             <CardDescription>
-              {trip.participants} participants
+              {trip.status === 'live' ? `${trip.participants} participants` : `Starts: ${trip.startDate}`}
             </CardDescription>
           </div>
         </div>
@@ -138,24 +140,26 @@ const TripCard = ({ trip, onTripDeleted }: { trip: Trip, onTripDeleted: () => vo
                     Update the details for the "{trip.title}" trip.
                   </DialogDescription>
                 </DialogHeader>
-                <TripForm initialData={trip} onTripSaved={() => { onTripDeleted(); setIsEditDialogOpen(false); }} />
+                <TripForm initialData={trip} onTripSaved={() => setIsEditDialogOpen(false)} />
               </div>
           </DialogContent>
         </Dialog>
       </div>
     </CardHeader>
     <CardContent className="space-y-4">
-        <div>
-          <div className="flex justify-between items-center mb-1 text-sm text-muted-foreground">
-            <p>Trip Progress</p>
-            <p className="font-bold">{Math.round(progress)}%</p>
+        {trip.status === 'live' && (
+          <div>
+            <div className="flex justify-between items-center mb-1 text-sm text-muted-foreground">
+              <p>Trip Progress</p>
+              <p className="font-bold">{Math.round(progress)}%</p>
+            </div>
+            <Progress value={progress} className="h-2" />
+            <div className="flex justify-between items-center mt-1 text-xs text-muted-foreground">
+              <span>Day {trip.currentDay}</span>
+              <span>Day {trip.totalDays}</span>
+            </div>
           </div>
-          <Progress value={progress} className="h-2" />
-          <div className="flex justify-between items-center mt-1 text-xs text-muted-foreground">
-            <span>Day {trip.currentDay}</span>
-            <span>Day {trip.totalDays}</span>
-          </div>
-        </div>
+        )}
 
         <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground">
             <div className="flex items-start gap-2">
@@ -182,27 +186,37 @@ const TripCard = ({ trip, onTripDeleted }: { trip: Trip, onTripDeleted: () => vo
 )};
 
 export default function AdminTripsPage() {
-  const [liveTrips, setLiveTrips] = React.useState<Trip[]>([]);
-  const [upcomingTrips, setUpcomingTrips] = React.useState<Trip[]>([]);
+  const [trips, setTrips] = React.useState<Trip[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
 
-  const fetchTrips = React.useCallback(async () => {
+  React.useEffect(() => {
     setIsLoading(true);
-    const allTrips = await getTrips();
-    setLiveTrips(allTrips.filter(trip => trip.status === 'live'));
-    setUpcomingTrips(allTrips.filter(trip => trip.status === 'upcoming'));
-    setIsLoading(false);
+    const tripsCollection = collection(db, 'trips');
+    const q = query(tripsCollection, orderBy('startDate', 'desc'));
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const allTrips = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as Trip));
+      setTrips(allTrips);
+      setIsLoading(false);
+    }, (error) => {
+      console.error("Error fetching trips in real-time: ", error);
+      setIsLoading(false);
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
   }, []);
 
-  React.useEffect(() => {
-    fetchTrips();
-  }, [fetchTrips]);
-
   const handleTripSaved = () => {
-    fetchTrips();
     setIsAddDialogOpen(false);
   };
+  
+  const liveTrips = trips.filter(trip => trip.status === 'live');
+  const upcomingTrips = trips.filter(trip => trip.status === 'upcoming');
 
   const renderTripList = (trips: Trip[], type: 'live' | 'upcoming') => {
     if (isLoading) {
@@ -213,7 +227,7 @@ export default function AdminTripsPage() {
       );
     }
     if (trips.length > 0) {
-      return trips.map(trip => <TripCard key={trip.id} trip={trip} onTripDeleted={fetchTrips}/>)
+      return trips.map(trip => <TripCard key={trip.id} trip={trip} onTripDeleted={() => {}}/>)
     }
     return <p className="text-muted-foreground text-center py-8">No {type} trips currently.</p>
   };

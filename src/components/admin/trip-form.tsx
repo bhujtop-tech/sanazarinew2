@@ -25,7 +25,7 @@ import { useToast } from '@/hooks/use-toast';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { addTrip, updateTrip, Trip } from '@/lib/firebase/trips';
 import { Loader2 } from 'lucide-react';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 const formSchema = z.object({
   title: z.string().min(5, {
@@ -39,16 +39,18 @@ const formSchema = z.object({
   nextLocation: z.string().min(3, {
     message: 'Next location must be at least 3 characters.',
   }),
-  currentDay: z.coerce.number().min(0, { message: 'Must be 0 or more.' }),
-  totalDays: z.coerce.number().min(1, { message: 'Must be at least 1 day.' }),
-  participants: z.coerce.number().min(1, { message: 'At least 1 participant is required.' }),
   status: z.enum(['live', 'upcoming', 'completed'], {
     required_error: 'You need to select a trip status.',
   }),
-   totalSeats: z.coerce.number().min(0).optional(),
-   bookedSeats: z.coerce.number().min(0).optional(),
-   startDate: z.string().optional(),
-   subtitle: z.string().optional(),
+  // Live trip fields
+  currentDay: z.coerce.number().min(0, { message: 'Must be 0 or more.' }).optional(),
+  totalDays: z.coerce.number().min(1, { message: 'Must be at least 1 day.' }).optional(),
+  participants: z.coerce.number().min(1, { message: 'At least 1 participant is required.' }).optional(),
+  // Upcoming trip fields
+  totalSeats: z.coerce.number().min(0).optional(),
+  bookedSeats: z.coerce.number().min(0).optional(),
+  startDate: z.string().optional(),
+  subtitle: z.string().optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -61,38 +63,61 @@ interface TripFormProps {
 export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-
-  const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
+  
+  const defaultValues = {
       title: initialData?.title || '',
       image: initialData?.image || '',
       instagramReelUrl: initialData?.instagramReelUrl || '',
       currentLocation: initialData?.currentLocation || '',
       nextLocation: initialData?.nextLocation || '',
+      status: initialData?.status || 'upcoming',
       currentDay: initialData?.currentDay || 0,
       totalDays: initialData?.totalDays || 1,
       participants: initialData?.participants || 1,
-      status: initialData?.status || 'upcoming',
       totalSeats: initialData?.totalSeats || 20,
       bookedSeats: initialData?.bookedSeats || 0,
       startDate: initialData?.startDate || '',
       subtitle: initialData?.subtitle || '',
-    },
+    };
+  
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues,
   });
+  
+  const watchedStatus = form.watch('status');
 
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
+
+    const dataToSave = {
+        ...defaultValues, // Ensure all fields have a default
+        ...values, // Overwrite with form values
+    };
+
+    // Set optional fields to a default if they aren't relevant for the status
+    if (values.status !== 'live') {
+      dataToSave.currentDay = dataToSave.currentDay || 0;
+      dataToSave.totalDays = dataToSave.totalDays || 1;
+      dataToSave.participants = dataToSave.participants || 0;
+    }
+     if (values.status !== 'upcoming') {
+      dataToSave.totalSeats = dataToSave.totalSeats || 0;
+      dataToSave.bookedSeats = dataToSave.bookedSeats || 0;
+      dataToSave.startDate = dataToSave.startDate || '';
+      dataToSave.subtitle = dataToSave.subtitle || '';
+    }
+
     try {
       if (initialData?.id) {
-        await updateTrip(initialData.id, values);
+        await updateTrip(initialData.id, dataToSave);
         toast({
           title: 'Trip Updated!',
           description: `The trip "${values.title}" has been successfully updated.`,
         });
         logAnalyticsEvent('admin_trip_updated', { trip_title: values.title });
       } else {
-        await addTrip(values);
+        await addTrip(dataToSave);
         toast({
           title: 'Trip Added!',
           description: `The trip "${values.title}" has been successfully created.`,
@@ -115,6 +140,28 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+        <FormField
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Trip Status</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                    <SelectItem value="upcoming">Upcoming</SelectItem>
+                    <SelectItem value="live">Live</SelectItem>
+                    <SelectItem value="completed">Completed</SelectItem>
+                    </SelectContent>
+                </Select>
+                <FormMessage />
+                </FormItem>
+            )}
+        />
         <FormField
           control={form.control}
           name="title"
@@ -143,19 +190,21 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="instagramReelUrl"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Instagram Reel URL</FormLabel>
-              <FormControl>
-                <Input type="url" placeholder="https://www.instagram.com/reel/..." {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {watchedStatus === 'live' && (
+             <FormField
+                control={form.control}
+                name="instagramReelUrl"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Instagram Reel URL</FormLabel>
+                    <FormControl>
+                        <Input type="url" placeholder="https://www.instagram.com/reel/..." {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+        )}
 
         <div className="grid grid-cols-2 gap-4">
           <FormField
@@ -185,29 +234,78 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
             )}
           />
         </div>
-         <FormField
-            control={form.control}
-            name="subtitle"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Subtitle (for upcoming tours)</FormLabel>
-                <FormControl>
-                  <Input placeholder="e.g., Sun, Sand & Fun" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
 
-        <div className="grid grid-cols-2 gap-4">
+        {watchedStatus === 'upcoming' && (
+            <>
+                <FormField
+                    control={form.control}
+                    name="subtitle"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Subtitle (for upcoming tours)</FormLabel>
+                        <FormControl>
+                        <Input placeholder="e.g., Sun, Sand & Fun" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={form.control}
+                    name="startDate"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Start Date (YYYY-MM-DD)</FormLabel>
+                        <FormControl>
+                        <Input placeholder="e.g., 2024-09-15" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                        control={form.control}
+                        name="totalSeats"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Total Seats</FormLabel>
+                            <FormControl>
+                            <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="bookedSeats"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Booked Seats</FormLabel>
+                            <FormControl>
+                            <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                </div>
+            </>
+        )}
+
+        {watchedStatus === 'live' && (
+            <div className="grid grid-cols-3 gap-4">
             <FormField
                 control={form.control}
-                name="startDate"
+                name="currentDay"
                 render={({ field }) => (
                 <FormItem>
-                    <FormLabel>Start Date (YYYY-MM-DD)</FormLabel>
+                    <FormLabel>Current Day</FormLabel>
                     <FormControl>
-                    <Input placeholder="e.g., 2024-09-15" {...field} />
+                    <Input type="number" {...field} />
                     </FormControl>
                     <FormMessage />
                 </FormItem>
@@ -215,99 +313,32 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
             />
             <FormField
                 control={form.control}
-                name="status"
+                name="totalDays"
                 render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Trip Status</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select status" />
-                        </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                        <SelectItem value="upcoming">Upcoming</SelectItem>
-                        <SelectItem value="live">Live</SelectItem>
-                         <SelectItem value="completed">Completed</SelectItem>
-                        </SelectContent>
-                    </Select>
+                <FormItem>
+                    <FormLabel>Total Days</FormLabel>
+                    <FormControl>
+                    <Input type="number" {...field} />
+                    </FormControl>
                     <FormMessage />
-                    </FormItem>
+                </FormItem>
                 )}
-                />
-        </div>
-
-
-        <div className="grid grid-cols-2 gap-4">
-           <FormField
-            control={form.control}
-            name="totalSeats"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Total Seats</FormLabel>
-                <FormControl>
-                  <Input type="number" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-           <FormField
-            control={form.control}
-            name="bookedSeats"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Booked Seats</FormLabel>
-                <FormControl>
-                  <Input type="number" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <div className="grid grid-cols-3 gap-4">
-          <FormField
-            control={form.control}
-            name="currentDay"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Current Day</FormLabel>
-                <FormControl>
-                  <Input type="number" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="totalDays"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Total Days</FormLabel>
-                <FormControl>
-                  <Input type="number" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="participants"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Participants</FormLabel>
-                <FormControl>
-                  <Input type="number" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+            />
+            <FormField
+                control={form.control}
+                name="participants"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Participants</FormLabel>
+                    <FormControl>
+                    <Input type="number" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+            </div>
+        )}
 
         <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
             {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (initialData?.id ? 'Save Changes' : 'Create Trip')}
