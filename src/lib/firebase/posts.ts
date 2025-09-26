@@ -14,6 +14,7 @@ export interface Post {
   imageUrl?: string;
   imageHint?: string;
   timestamp: Date;
+  isPinned?: boolean;
   poll?: {
     question: string;
     options: { text: string; votes: number }[];
@@ -40,6 +41,7 @@ export async function addPost(postData: Omit<NewPostData, 'timestamp' | 'likes' 
       loves: 0,
       dislikes: 0,
       comments: 0,
+      isPinned: false,
       timestamp: serverTimestamp(),
     };
     const docRef = await addDoc(postsCollection, dataToSave);

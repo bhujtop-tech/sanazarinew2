@@ -17,7 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { PlusCircle, Loader2, Trash2, X, Edit, MoreVertical } from 'lucide-react';
+import { PlusCircle, Loader2, Trash2, X, Edit, MoreVertical, Pin, PinOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -279,11 +279,29 @@ const AdminPostCard = ({ post }: { post: Post }) => {
         }
     };
     
+    const handlePinToggle = async () => {
+        try {
+            const newPinStatus = !post.isPinned;
+            await updatePost(post.id, { isPinned: newPinStatus });
+            toast({
+                title: `Post ${newPinStatus ? 'Pinned' : 'Unpinned'}`,
+                description: `The post has been successfully ${newPinStatus ? 'pinned' : 'unpinned'}.`,
+            });
+        } catch (error) {
+             toast({
+                title: 'Error',
+                description: 'Failed to update pin status.',
+                variant: 'destructive',
+            });
+        }
+    };
+
     return (
         <Card>
             <CardContent className="p-4">
                 <div className="flex items-start justify-between">
                     <div className="flex-1">
+                        {post.isPinned && <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2 pl-4"><Pin className="w-4 h-4" /> Pinned Post</div>}
                         <PostCard post={post} isadmin/>
                         <p className="text-xs text-muted-foreground mt-2 pl-4">
                            Posted {post.timestamp ? formatDistanceToNow(post.timestamp, { addSuffix: true }) : 'just now'}
@@ -297,6 +315,10 @@ const AdminPostCard = ({ post }: { post: Post }) => {
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
+                                <DropdownMenuItem onSelect={handlePinToggle}>
+                                    {post.isPinned ? <PinOff className="mr-2 h-4 w-4" /> : <Pin className="mr-2 h-4 w-4" />}
+                                    <span>{post.isPinned ? 'Unpin' : 'Pin'}</span>
+                                </DropdownMenuItem>
                                 <DialogTrigger asChild>
                                     <DropdownMenuItem>
                                         <Edit className="mr-2 h-4 w-4" />
@@ -353,10 +375,11 @@ export default function AdminFeedPage() {
   React.useEffect(() => {
     setIsLoading(true);
     const postsCollection = collection(db, 'posts');
-    const q = query(postsCollection, orderBy('timestamp', 'desc'));
+    // We fetch without sorting here, because we'll sort client-side
+    const q = query(postsCollection);
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const allPosts = querySnapshot.docs.map(doc => {
+      let allPosts = querySnapshot.docs.map(doc => {
           const data = doc.data();
           return {
             id: doc.id,
@@ -364,6 +387,14 @@ export default function AdminFeedPage() {
             timestamp: data.timestamp?.toDate(),
           } as Post;
       });
+
+      // Sort posts: pinned first, then by date
+      allPosts.sort((a, b) => {
+        if (a.isPinned && !b.isPinned) return -1;
+        if (!a.isPinned && b.isPinned) return 1;
+        return (b.timestamp?.getTime() || 0) - (a.timestamp?.getTime() || 0);
+      });
+      
       setPosts(allPosts);
       setIsLoading(false);
     }, (error) => {

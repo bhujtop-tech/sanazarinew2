@@ -6,13 +6,19 @@ import Image from 'next/image';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Heart, MessageCircle, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Heart, MessageCircle, Send, ThumbsDown, ThumbsUp, Pin } from 'lucide-react';
 import { useSound } from '@/context/SoundProvider';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 import { Post } from '@/lib/firebase/posts';
 import { formatDistanceToNow } from 'date-fns';
 import { Progress } from './ui/progress';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export type ReactionType = 'likes' | 'loves' | 'dislikes';
 
@@ -32,7 +38,7 @@ const Poll = ({ post, onVote, isadmin }: { post: Post; onVote?: (postId: string,
                     const percentage = totalVotes > 0 ? ((option.votes || 0) / totalVotes) * 100 : 0;
                     return (
                         <div key={index}>
-                           {hasVoted ? (
+                           {hasVoted || isadmin ? (
                                 <div className="relative w-full">
                                     <Progress value={percentage} className="h-8" />
                                     <div className="absolute inset-0 flex items-center justify-between px-3 text-sm">
@@ -95,11 +101,14 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
               <p className="text-xs text-muted-foreground">{post.location}</p>
             </div>
           </div>
-          {!isadmin && (
-             <p className="text-xs text-muted-foreground">
-                {post.timestamp ? formatDistanceToNow(post.timestamp, { addSuffix: true }) : 'just now'}
-             </p>
-          )}
+          <div className="flex items-center gap-2">
+            {post.isPinned && !isadmin && <Pin className="w-4 h-4 text-muted-foreground" />}
+            {!isadmin && (
+              <p className="text-xs text-muted-foreground">
+                  {post.timestamp ? formatDistanceToNow(post.timestamp, { addSuffix: true }) : 'just now'}
+              </p>
+            )}
+          </div>
         </div>
         
          {post.caption && <p className="text-sm">{post.caption}</p>}
@@ -119,6 +128,7 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
       
       <div className="p-4 pt-0">
         <Separator />
+        <TooltipProvider>
         <div className="flex justify-between items-center mt-3">
             <div className="flex items-center gap-2">
                 <Button
@@ -151,15 +161,30 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
             </div>
             
             <div className="flex items-center gap-4">
-                 <div className={cn("flex items-center gap-1.5 text-muted-foreground", isadmin && 'pointer-events-none')}>
-                    <MessageCircle className="w-4 h-4"/>
-                    <span className="text-xs font-medium">{post.comments || 0}</span>
-                </div>
-                 <Button variant="ghost" size="icon" className={cn("rounded-full", isadmin && 'pointer-events-none')}>
-                    <Send className="w-4 h-4" />
-                </Button>
+                 <Tooltip>
+                    <TooltipTrigger asChild>
+                         <div className={cn("flex items-center gap-1.5 text-muted-foreground", isadmin && 'pointer-events-none')}>
+                            <MessageCircle className="w-4 h-4"/>
+                            <span className="text-xs font-medium">{post.comments || 0}</span>
+                        </div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Coming Soon</p>
+                    </TooltipContent>
+                </Tooltip>
+                 <Tooltip>
+                    <TooltipTrigger asChild>
+                         <Button variant="ghost" size="icon" className={cn("rounded-full", isadmin && 'pointer-events-none')}>
+                            <Send className="w-4 h-4" />
+                        </Button>
+                    </TooltipTrigger>
+                     <TooltipContent>
+                        <p>Coming Soon</p>
+                    </TooltipContent>
+                </Tooltip>
             </div>
         </div>
+        </TooltipProvider>
       </div>
     </Card>
   );

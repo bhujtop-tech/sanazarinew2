@@ -23,10 +23,11 @@ export default function UpdatesPage() {
   React.useEffect(() => {
     setIsLoading(true);
     const postsCollection = collection(db, 'posts');
-    const q = query(postsCollection, orderBy('timestamp', 'desc'));
+    // We fetch without sorting by a single field because we'll sort client-side
+    const q = query(postsCollection);
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const allPosts = querySnapshot.docs.map(doc => {
+      let allPosts = querySnapshot.docs.map(doc => {
           const data = doc.data();
           return {
             id: doc.id,
@@ -34,8 +35,16 @@ export default function UpdatesPage() {
             timestamp: data.timestamp?.toDate(),
           } as Post;
       });
+
+      // Sort posts: pinned first, then by date
+      allPosts.sort((a, b) => {
+        if (a.isPinned && !b.isPinned) return -1;
+        if (!a.isPinned && b.isPinned) return 1;
+        return (b.timestamp?.getTime() || 0) - (a.timestamp?.getTime() || 0);
+      });
+      
       setPosts(allPosts);
-setIsLoading(false);
+      setIsLoading(false);
     }, (error) => {
       console.error("Error fetching posts in real-time: ", error);
       setIsLoading(false);
