@@ -138,7 +138,7 @@ export default function CabBookingForm() {
                 <FormItem>
                   <FormLabel>From Location</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Mumbai" {...field} />
+                    <Input placeholder="e.g., Bhuj" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -151,7 +151,7 @@ export default function CabBookingForm() {
                 <FormItem>
                   <FormLabel>To Location</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Manali" {...field} />
+                    <Input placeholder="e.g., Ahmedabad" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
