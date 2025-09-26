@@ -83,6 +83,7 @@ export default function AppHeader() {
             alt="Sanzari Logo"
             width={98}
             height={22}
+            className="dark:invert"
           />
         </div>
 
