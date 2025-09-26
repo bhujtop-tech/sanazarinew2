@@ -17,7 +17,7 @@ const demoPosts = [
   {
     id: 1,
     username: 'Rizvan Khalifa',
-    userHandle: 'rizvan_khalifa',
+    location: 'Dal Lake, Kashmir',
     userAvatar: 'https://github.com/shadcn.png',
     postedAt: '2h ago',
     caption: 'Enjoying the serene beauty of Dal Lake in Kashmir. An unforgettable experience! 🛶 #Kashmir #Travel #IncredibleIndia',
@@ -32,9 +32,9 @@ const demoPosts = [
   },
   {
     id: 2,
-    username: 'Goa Adventures',
-    userHandle: 'goa_diaries',
-    userAvatar: 'https://i.pravatar.cc/150?u=goa',
+    username: 'Rizvan Khalifa',
+    location: 'Goa, India',
+    userAvatar: 'https://github.com/shadcn.png',
     postedAt: '1d ago',
     caption: 'Sun, sand, and good vibes. Nothing beats a Goa sunset. ☀️🌴 #Goa #BeachLife #Sunset',
     imageUrl: 'https://images.pexels.com/photos/1007427/pexels-photo-1007427.jpeg',
@@ -48,9 +48,9 @@ const demoPosts = [
   },
   {
     id: 3,
-    username: 'Himalayan Trekker',
-    userHandle: 'himalayan_soul',
-    userAvatar: 'https://i.pravatar.cc/150?u=himalayas',
+    username: 'Rizvan Khalifa',
+    location: 'Manali, Himachal',
+    userAvatar: 'https://github.com/shadcn.png',
     postedAt: '3d ago',
     caption: 'Conquered another peak in Himachal! The view from the top is always worth the climb. 🏔️ #Himachal #Trekking #Mountains',
     imageUrl: 'https://images.pexels.com/photos/3889856/pexels-photo-3889856.jpeg',
@@ -107,7 +107,7 @@ const PostCard = ({ post }: { post: (typeof demoPosts)[0] }) => {
             </Avatar>
             <div>
               <p className="font-bold">{post.username}</p>
-              <p className="text-xs text-muted-foreground">@{post.userHandle}</p>
+              <p className="text-xs text-muted-foreground">{post.location}</p>
             </div>
           </div>
           <p className="text-xs text-muted-foreground">{post.postedAt}</p>
