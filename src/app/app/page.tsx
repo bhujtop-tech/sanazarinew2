@@ -83,7 +83,7 @@ const CabBusIcon = () => {
 
 const quickActions = [
   {
-    label: 'Custom Package',
+    label: 'Custom\u00A0Package',
     icon: <Plus className="h-8 w-8 text-foreground" />,
     form: <CustomPackageForm />,
     title: 'Create Your Custom Package',
@@ -91,7 +91,7 @@ const quickActions = [
     eventName: 'quick_action_new_package'
   },
   {
-    label: 'Cab/Bus Book',
+    label: 'Cab/Bus',
     icon: <CabBusIcon />,
     form: <CabBusBookingForm />,
     title: 'Book a Cab or Bus',
@@ -314,3 +314,5 @@ export default function AppHomePage() {
     </div>
   );
 }
+
+    
