@@ -34,7 +34,7 @@ const formSchema = z.object({
   whatsappNumber: z.string().min(10, {
     message: 'Please enter a valid WhatsApp number.',
   }),
-  ticketType: z.enum(['flight', 'train'], {
+  ticketType: z.enum(['flight', 'train', 'bus'], {
     required_error: 'You need to select a ticket type.',
   }),
   from: z.string().min(3, { message: 'Please enter a departure location.' }),
@@ -49,13 +49,17 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
-export default function TicketBookingForm() {
+interface TicketBookingFormProps {
+  ticketType?: 'flight' | 'train' | 'bus';
+}
+
+export default function TicketBookingForm({ ticketType = 'flight' }: TicketBookingFormProps) {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
       whatsappNumber: '',
-      ticketType: 'flight',
+      ticketType: ticketType,
       from: '',
       to: '',
       adults: 1,
@@ -72,13 +76,18 @@ export default function TicketBookingForm() {
     });
     const formattedDate = format(values.travelDate, 'PPP');
     
+    let ticketTypeName = 'Ticket';
+    if (values.ticketType === 'flight') ticketTypeName = 'Flight';
+    if (values.ticketType === 'train') ticketTypeName = 'Train';
+    if (values.ticketType === 'bus') ticketTypeName = 'Bus Ticket';
+
+
     const message = `
-*Ticket Booking Request*
+*${ticketTypeName} Booking Request*
 
 *Name:* ${values.name}
 *WhatsApp Number:* ${values.whatsappNumber}
 
-*Ticket Type:* ${values.ticketType === 'flight' ? 'Flight' : 'Train'}
 *From:* ${values.from}
 *To:* ${values.to}
 *Travel Date:* ${formattedDate}
@@ -123,36 +132,39 @@ export default function TicketBookingForm() {
           )}
         />
         
-        <FormField
-          control={form.control}
-          name="ticketType"
-          render={({ field }) => (
-            <FormItem className="space-y-3">
-              <FormLabel>Ticket Type</FormLabel>
-              <FormControl>
-                <RadioGroup
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                  className="flex space-x-4"
-                >
-                  <FormItem className="flex items-center space-x-2 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="flight" />
-                    </FormControl>
-                    <FormLabel className="font-normal">Flight</FormLabel>
-                  </FormItem>
-                  <FormItem className="flex items-center space-x-2 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="train" />
-                    </FormControl>
-                    <FormLabel className="font-normal">Train</FormLabel>
-                  </FormItem>
-                </RadioGroup>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {ticketType !== 'bus' && (
+            <FormField
+            control={form.control}
+            name="ticketType"
+            render={({ field }) => (
+                <FormItem className="space-y-3">
+                <FormLabel>Ticket Type</FormLabel>
+                <FormControl>
+                    <RadioGroup
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    className="flex space-x-4"
+                    >
+                    <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                        <RadioGroupItem value="flight" />
+                        </FormControl>
+                        <FormLabel className="font-normal">Flight</FormLabel>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                        <RadioGroupItem value="train" />
+                        </FormControl>
+                        <FormLabel className="font-normal">Train</FormLabel>
+                    </FormItem>
+                    </RadioGroup>
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+        )}
+
 
         <div className="grid grid-cols-2 gap-4">
           <FormField

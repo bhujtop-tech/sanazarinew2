@@ -78,7 +78,7 @@ export default function BusBookingForm() {
     const formattedDropoffDate = format(values.dropoffDate, 'PPP');
     
     const message = `
-*Bus Booking Request*
+*Bus Rental Request*
 
 *Name:* ${values.name}
 *WhatsApp Number:* ${values.whatsappNumber}
@@ -271,7 +271,7 @@ export default function BusBookingForm() {
           )}
         />
 
-        <Button type="submit" className="w-full">Book Bus</Button>
+        <Button type="submit" className="w-full">Request to Rent Bus</Button>
       </form>
     </Form>
   );

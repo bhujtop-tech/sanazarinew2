@@ -17,14 +17,16 @@ import {
   Ticket,
   Loader2,
   BedDouble,
+  BusFront,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import AppHeader from '@/components/app-header';
 import AppBottomNavigation from '@/components/app-bottom-navigation';
-import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import CustomPackageForm from '@/components/custom-package-form';
-import CabBusBookingForm from '@/components/cab-bus-booking-form';
+import CabBookingForm from '@/components/cab-booking-form';
+import BusBookingForm from '@/components/bus-booking-form';
 import HotelBookingForm from '@/components/hotel-booking-form';
 import TicketBookingForm from '@/components/ticket-booking-form';
 import React, { useState, useEffect } from 'react';
@@ -85,33 +87,55 @@ const quickActions = [
   {
     label: 'Custom\u00A0Package',
     icon: <Plus className="h-8 w-8 text-foreground" />,
-    form: <CustomPackageForm />,
-    title: 'Create Your Custom Package',
-    description: 'Fill in the details below and we\'ll get back to you with a custom quote via WhatsApp.',
+    dialogContent: (
+        <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
+            <div className="p-6">
+                <DialogHeader>
+                    <DialogTitle>Create Your Custom Package</DialogTitle>
+                    <DialogDescription>Fill in the details below and we'll get back to you with a custom quote via WhatsApp.</DialogDescription>
+                </DialogHeader>
+                <CustomPackageForm />
+            </div>
+        </DialogContent>
+    ),
     eventName: 'quick_action_new_package'
   },
   {
     label: 'Cab/Bus',
     icon: <CabBusIcon />,
-    form: <CabBusBookingForm />,
-    title: 'Book a Cab or Bus',
-    description: 'Provide your details and we will confirm your booking via WhatsApp.',
-    eventName: 'quick_action_cab_bus_book'
+    isNested: true,
+    eventName: 'quick_action_cab_bus_open'
   },
   {
     label: 'Hotel Book',
     icon: <BedDouble className="h-8 w-8 text-foreground" />,
-    form: <HotelBookingForm />,
-    title: 'Book a Hotel',
-    description: 'Provide your details and we will find the best hotels for you.',
+    dialogContent: (
+        <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
+           <div className="p-6">
+              <DialogHeader>
+                <DialogTitle>Book a Hotel</DialogTitle>
+                <DialogDescription>Provide your details and we will find the best hotels for you.</DialogDescription>
+              </DialogHeader>
+              <HotelBookingForm />
+            </div>
+        </DialogContent>
+    ),
     eventName: 'quick_action_hotel_book'
   },
   {
     label: 'Train/Flight',
     icon: <TrainFlightIcon />,
-    form: <TicketBookingForm />,
-    title: 'Book Train/Flight Tickets',
-    description: 'Fill in your travel details and we\'ll get back to you with the best options.',
+    dialogContent: (
+        <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
+           <div className="p-6">
+              <DialogHeader>
+                <DialogTitle>Book Train/Flight Tickets</DialogTitle>
+                <DialogDescription>Fill in your travel details and we'll get back to you with the best options.</DialogDescription>
+              </DialogHeader>
+              <TicketBookingForm />
+            </div>
+        </DialogContent>
+    ),
     eventName: 'quick_action_ticket_book'
   },
 ];
@@ -215,6 +239,33 @@ export default function AppHomePage() {
     playClickSound();
     logAnalyticsEvent(eventName);
   };
+  
+  const cabBusOptions = [
+    { 
+        label: 'Book Cab', 
+        icon: <Car className="h-8 w-8 text-foreground" />,
+        form: <CabBookingForm />,
+        title: 'Book a Cab',
+        description: 'Provide your trip details to book a cab.',
+        eventName: 'quick_action_cab_book_option'
+    },
+    { 
+        label: 'Bus Ticket', 
+        icon: <Ticket className="h-8 w-8 text-foreground" />,
+        form: <TicketBookingForm ticketType="bus" />,
+        title: 'Book a Bus Ticket',
+        description: 'Fill in your journey details to book bus tickets.',
+        eventName: 'quick_action_bus_ticket_option'
+    },
+    { 
+        label: 'Rent Full Bus', 
+        icon: <BusFront className="h-8 w-8 text-foreground" />,
+        form: <BusBookingForm />,
+        title: 'Rent a Full Bus',
+        description: 'Provide details for renting a complete bus for your group.',
+        eventName: 'quick_action_rent_bus_option'
+    },
+  ];
 
   return (
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
@@ -237,17 +288,42 @@ export default function AppHomePage() {
                     </p>
                   </div>
                 </DialogTrigger>
-                <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
-                   <div className="p-6">
-                      <DialogHeader>
-                        <DialogTitle>{action.title}</DialogTitle>
-                        <DialogDescription>
-                          {action.description}
-                        </DialogDescription>
-                      </DialogHeader>
-                      {action.form}
-                    </div>
-                </DialogContent>
+                {action.isNested ? (
+                    <DialogContent className="max-w-md w-[90%] rounded-2xl p-0">
+                        <div className="p-6">
+                            <DialogHeader>
+                                <DialogTitle>Cab & Bus Booking</DialogTitle>
+                                <DialogDescription>Please select a booking option below.</DialogDescription>
+                            </DialogHeader>
+                            <div className="grid grid-cols-3 gap-4 py-4 text-center">
+                                {cabBusOptions.map(option => (
+                                    <Dialog key={option.label}>
+                                        <DialogTrigger asChild>
+                                            <div className="flex flex-col items-center gap-2 cursor-pointer" onClick={() => handleQuickActionClick(option.eventName)}>
+                                                <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-muted shadow-sm">
+                                                    {option.icon}
+                                                </div>
+                                                <p className="text-xs font-medium text-muted-foreground">{option.label}</p>
+                                            </div>
+                                        </DialogTrigger>
+                                        <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
+                                            <div className="p-6">
+                                                <DialogHeader>
+                                                    <DialogTitle>{option.title}</DialogTitle>
+                                                    <DialogDescription>{option.description}</DialogDescription>
+                                                </DialogHeader>
+                                                {option.form}
+                                            </div>
+                                        </DialogContent>
+                                    </Dialog>
+                                ))}
+                            </div>
+                            <DialogClose className="hidden"/>
+                        </div>
+                    </DialogContent>
+                ) : (
+                    action.dialogContent
+                )}
               </Dialog>
             ))}
           </div>
@@ -314,5 +390,3 @@ export default function AppHomePage() {
     </div>
   );
 }
-
-    
