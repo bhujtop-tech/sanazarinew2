@@ -217,25 +217,47 @@ export default function AppHomePage() {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [openDialogs, setOpenDialogs] = useState<Record<string, boolean>>({});
-  const [activeUsers, setActiveUsers] = useState<number | null>(null);
+  
+  // State for the active user counter
+  const initialUsers = Math.floor(Math.random() * (262 - 10 + 1)) + 10;
+  const [activeUsers, setActiveUsers] = useState<number>(initialUsers);
+  const [targetUsers, setTargetUsers] = useState<number>(initialUsers);
 
+  // Effect to set a new target for the counter every 5 seconds
   useEffect(() => {
-    const generateRandomUsers = () => {
+    const targetInterval = setInterval(() => {
       const probability = Math.random();
-      let random;
-      if (probability < 0.8) { // 80% chance
-        // Number between 20 and 350
-        random = Math.floor(Math.random() * (350 - 20 + 1)) + 20;
-      } else { // 20% chance
-        // Number between 351 and 1000
-        random = Math.floor(Math.random() * (1000 - 351 + 1)) + 351;
+      let newTarget;
+      if (probability < 0.8) { // 80% chance for 11-137
+        newTarget = Math.floor(Math.random() * (137 - 11 + 1)) + 11;
+      } else { // 20% chance for 137-262
+        newTarget = Math.floor(Math.random() * (262 - 137 + 1)) + 137;
       }
-      setActiveUsers(random);
-    };
-    generateRandomUsers();
-    const interval = setInterval(generateRandomUsers, 5000);
-    return () => clearInterval(interval);
+      setTargetUsers(newTarget);
+    }, 5000); // Set a new target every 5 seconds
+
+    return () => clearInterval(targetInterval);
   }, []);
+  
+  // Effect to smoothly animate towards the target number
+  useEffect(() => {
+    const animationInterval = setInterval(() => {
+      setActiveUsers(currentUsers => {
+        if (currentUsers < targetUsers) {
+          const increment = Math.floor(Math.random() * 5) + 1;
+          return Math.min(currentUsers + increment, targetUsers);
+        }
+        if (currentUsers > targetUsers) {
+          const decrement = Math.floor(Math.random() * 5) + 1;
+          return Math.max(currentUsers - decrement, targetUsers);
+        }
+        return currentUsers; // Already at target
+      });
+    }, 150); // Update display every 150ms
+
+    return () => clearInterval(animationInterval);
+  }, [targetUsers]);
+
 
   const handleDialogOpenChange = (dialogId: string, open: boolean) => {
     setOpenDialogs(prev => ({ ...prev, [dialogId]: open }));
@@ -309,8 +331,8 @@ export default function AppHomePage() {
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-lg font-bold">Quick Actions</h2>
             {activeUsers !== null && (
-              <div className="flex items-center gap-1.5 text-xs bg-green-100/80 text-green-800 dark:bg-green-900/50 dark:text-green-300 font-medium px-2.5 py-1 rounded-full">
-                <Zap className="w-3.5 h-3.5 fill-current" />
+              <div className="flex items-center gap-1.5 text-xs bg-green-100/80 text-green-800 dark:bg-green-900/50 dark:text-green-300 font-medium px-2 py-1 rounded-full">
+                <Zap className="w-3 h-3 fill-current" />
                 Active Now ({activeUsers})
               </div>
             )}
@@ -432,6 +454,3 @@ export default function AppHomePage() {
     </div>
   );
 }
-
-    
-    
