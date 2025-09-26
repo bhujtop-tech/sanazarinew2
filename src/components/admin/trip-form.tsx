@@ -23,6 +23,9 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { logAnalyticsEvent } from '@/lib/analytics';
+import { addTrip, updateTrip, Trip } from '@/lib/firebase/trips';
+import { Loader2 } from 'lucide-react';
+import React from 'react';
 
 const formSchema = z.object({
   title: z.string().min(5, {
@@ -39,19 +42,26 @@ const formSchema = z.object({
   currentDay: z.coerce.number().min(0, { message: 'Must be 0 or more.' }),
   totalDays: z.coerce.number().min(1, { message: 'Must be at least 1 day.' }),
   participants: z.coerce.number().min(1, { message: 'At least 1 participant is required.' }),
-  status: z.enum(['live', 'upcoming'], {
+  status: z.enum(['live', 'upcoming', 'completed'], {
     required_error: 'You need to select a trip status.',
   }),
+   totalSeats: z.coerce.number().min(0).optional(),
+   bookedSeats: z.coerce.number().min(0).optional(),
+   startDate: z.string().optional(),
+   subtitle: z.string().optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
 
 interface TripFormProps {
-    initialData?: Partial<FormData> & { id?: string };
+    initialData?: Partial<Trip>;
+    onTripSaved: () => void;
 }
 
-export default function TripForm({ initialData }: TripFormProps) {
+export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -64,23 +74,42 @@ export default function TripForm({ initialData }: TripFormProps) {
       totalDays: initialData?.totalDays || 1,
       participants: initialData?.participants || 1,
       status: initialData?.status || 'upcoming',
+      totalSeats: initialData?.totalSeats || 20,
+      bookedSeats: initialData?.bookedSeats || 0,
+      startDate: initialData?.startDate || '',
+      subtitle: initialData?.subtitle || '',
     },
   });
 
-  function onSubmit(values: FormData) {
-    // In a real app, you'd handle form submission here (e.g., call an API)
-    console.log(values);
-
-    const eventName = initialData?.id ? 'admin_trip_updated' : 'admin_trip_added';
-    logAnalyticsEvent(eventName, { trip_title: values.title, trip_status: values.status });
-    
-    toast({
-        title: initialData?.id ? 'Trip Updated!' : 'Trip Added!',
-        description: `The trip "${values.title}" has been successfully saved.`,
-    });
-    
-    // Here you would typically close the dialog, which needs state management in the parent component.
-    // For now, we just log and show a toast.
+  async function onSubmit(values: FormData) {
+    setIsSubmitting(true);
+    try {
+      if (initialData?.id) {
+        await updateTrip(initialData.id, values);
+        toast({
+          title: 'Trip Updated!',
+          description: `The trip "${values.title}" has been successfully updated.`,
+        });
+        logAnalyticsEvent('admin_trip_updated', { trip_title: values.title });
+      } else {
+        await addTrip(values);
+        toast({
+          title: 'Trip Added!',
+          description: `The trip "${values.title}" has been successfully created.`,
+        });
+        logAnalyticsEvent('admin_trip_added', { trip_title: values.title });
+      }
+      onTripSaved();
+    } catch (error) {
+      console.error("Failed to save trip:", error);
+      toast({
+        title: 'An error occurred.',
+        description: 'Unable to save the trip. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -134,7 +163,7 @@ export default function TripForm({ initialData }: TripFormProps) {
             name="currentLocation"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Current Location</FormLabel>
+                <FormLabel>Current/Start Location</FormLabel>
                 <FormControl>
                   <Input placeholder="e.g., Gulmarg" {...field} />
                 </FormControl>
@@ -150,6 +179,87 @@ export default function TripForm({ initialData }: TripFormProps) {
                 <FormLabel>Next Location</FormLabel>
                 <FormControl>
                   <Input placeholder="e.g., Pahalgam" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+         <FormField
+            control={form.control}
+            name="subtitle"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Subtitle (for upcoming tours)</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g., Sun, Sand & Fun" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+        <div className="grid grid-cols-2 gap-4">
+            <FormField
+                control={form.control}
+                name="startDate"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Start Date (YYYY-MM-DD)</FormLabel>
+                    <FormControl>
+                    <Input placeholder="e.g., 2024-09-15" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Trip Status</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        <SelectItem value="upcoming">Upcoming</SelectItem>
+                        <SelectItem value="live">Live</SelectItem>
+                         <SelectItem value="completed">Completed</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+        </div>
+
+
+        <div className="grid grid-cols-2 gap-4">
+           <FormField
+            control={form.control}
+            name="totalSeats"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Total Seats</FormLabel>
+                <FormControl>
+                  <Input type="number" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+           <FormField
+            control={form.control}
+            name="bookedSeats"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Booked Seats</FormLabel>
+                <FormControl>
+                  <Input type="number" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -198,31 +308,9 @@ export default function TripForm({ initialData }: TripFormProps) {
             )}
           />
         </div>
-        
-        <FormField
-          control={form.control}
-          name="status"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Trip Status</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="upcoming">Upcoming</SelectItem>
-                  <SelectItem value="live">Live</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
 
-        <Button type="submit" className="w-full mt-4">
-            {initialData?.id ? 'Save Changes' : 'Create Trip'}
+        <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
+            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (initialData?.id ? 'Save Changes' : 'Create Trip')}
         </Button>
       </form>
     </Form>

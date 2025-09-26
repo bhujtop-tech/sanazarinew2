@@ -28,7 +28,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, MoreVertical, Trash2, Edit, Clock, MapPin } from 'lucide-react';
+import { PlusCircle, MoreVertical, Trash2, Edit, Clock, MapPin, Loader2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,64 +37,44 @@ import {
 } from '@/components/ui/dropdown-menu';
 import TripForm from '@/components/admin/trip-form';
 import { Progress } from '@/components/ui/progress';
+import { getTrips, deleteTrip, Trip } from '@/lib/firebase/trips';
+import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
-// Dummy data, will be replaced with Firebase data
-const allTrips = [
-  {
-    id: '1',
-    title: 'Kashmir Explorer Group',
-    image: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiPs4afb8fpgP_fiUKrCmD5Rzk1P5ohCne4Z5M2314amQthyLWepuHQgfKg6CQL0IjsBKfowm-crT_jRPgtYd6JtT5CFj7Hop5wfuk1Z1kZGC5e6WSSMpj1I2G1w1tmOwzTA6qB5E49ZkiciOPSbEHt0w0H580ZyZMx8AehbQGvQTPKV1tgKE1fYXeRLy4/s320/10.jpg',
-    currentLocation: 'Gulmarg',
-    nextLocation: 'Pahalgam',
-    currentDay: 3,
-    totalDays: 6,
-    participants: 15,
-    status: 'live',
-    instagramReelUrl: 'https://www.instagram.com/reel/C5_8_8_8_8_/',
-  },
-  {
-    id: '2',
-    title: 'Himalayan Adventure',
-    image: 'https://images.pexels.com/photos/7846473/pexels-photo-7846473.jpeg',
-    currentLocation: 'Manali',
-    nextLocation: 'Solang Valley',
-    currentDay: 2,
-    totalDays: 5,
-    participants: 12,
-    status: 'live',
-    instagramReelUrl: 'https://www.instagram.com/reel/C5_8_8_8_8_/',
-  },
-  {
-    id: '3',
-    title: 'Goa Beach Paradise',
-    image: 'https://images.pexels.com/photos/237272/pexels-photo-237272.jpeg',
-    currentLocation: 'Panjim (Departure)',
-    nextLocation: 'N/A',
-    currentDay: 4,
-    totalDays: 4,
-    participants: 20,
-    status: 'completed', // For demonstration
-    instagramReelUrl: '',
-  },
-  {
-    id: '4',
-    title: 'Rajasthan Royal Tour',
-    image: 'https://images.pexels.com/photos/356844/pexels-photo-356844.jpeg',
-    currentLocation: 'Jaipur',
-    nextLocation: 'Jodhpur',
-    currentDay: 0,
-    totalDays: 7,
-    participants: 10,
-    status: 'upcoming',
-    instagramReelUrl: '',
-  },
-];
 
-const liveTrips = allTrips.filter(trip => trip.status === 'live');
-const upcomingTrips = allTrips.filter(trip => trip.status === 'upcoming');
+const TripCard = ({ trip, onTripDeleted }: { trip: Trip, onTripDeleted: () => void }) => {
+  const { toast } = useToast();
+  const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
 
-const TripCard = ({ trip }: { trip: (typeof allTrips)[0] }) => {
   const progress = (trip.currentDay / trip.totalDays) * 100;
+
+  const handleDelete = async () => {
+    try {
+      await deleteTrip(trip.id);
+      toast({
+        title: 'Trip Deleted',
+        description: `"${trip.title}" has been successfully deleted.`,
+      });
+      onTripDeleted();
+    } catch (error) {
+      toast({
+        title: 'Error Deleting Trip',
+        description: 'An unexpected error occurred. Please try again.',
+        variant: 'destructive',
+      });
+    }
+  };
+
   return(
   <Card className="w-full">
     <CardHeader>
@@ -114,7 +94,7 @@ const TripCard = ({ trip }: { trip: (typeof allTrips)[0] }) => {
             </CardDescription>
           </div>
         </div>
-        <Dialog>
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="icon" variant="ghost">
@@ -128,10 +108,26 @@ const TripCard = ({ trip }: { trip: (typeof allTrips)[0] }) => {
                   <span>Edit</span>
                 </DropdownMenuItem>
               </DialogTrigger>
-              <DropdownMenuItem className="text-red-500">
-                <Trash2 className="mr-2 h-4 w-4" />
-                <span>Delete</span>
-              </DropdownMenuItem>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-red-500">
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    <span>Delete</span>
+                  </DropdownMenuItem>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete the trip "{trip.title}".
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </DropdownMenuContent>
           </DropdownMenu>
           <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
@@ -142,7 +138,7 @@ const TripCard = ({ trip }: { trip: (typeof allTrips)[0] }) => {
                     Update the details for the "{trip.title}" trip.
                   </DialogDescription>
                 </DialogHeader>
-                <TripForm initialData={trip} />
+                <TripForm initialData={trip} onTripSaved={() => { onTripDeleted(); setIsEditDialogOpen(false); }} />
               </div>
           </DialogContent>
         </Dialog>
@@ -186,13 +182,49 @@ const TripCard = ({ trip }: { trip: (typeof allTrips)[0] }) => {
 )};
 
 export default function AdminTripsPage() {
+  const [liveTrips, setLiveTrips] = React.useState<Trip[]>([]);
+  const [upcomingTrips, setUpcomingTrips] = React.useState<Trip[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
+
+  const fetchTrips = React.useCallback(async () => {
+    setIsLoading(true);
+    const allTrips = await getTrips();
+    setLiveTrips(allTrips.filter(trip => trip.status === 'live'));
+    setUpcomingTrips(allTrips.filter(trip => trip.status === 'upcoming'));
+    setIsLoading(false);
+  }, []);
+
+  React.useEffect(() => {
+    fetchTrips();
+  }, [fetchTrips]);
+
+  const handleTripSaved = () => {
+    fetchTrips();
+    setIsAddDialogOpen(false);
+  };
+
+  const renderTripList = (trips: Trip[], type: 'live' | 'upcoming') => {
+    if (isLoading) {
+      return (
+        <div className="flex justify-center items-center py-8">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      );
+    }
+    if (trips.length > 0) {
+      return trips.map(trip => <TripCard key={trip.id} trip={trip} onTripDeleted={fetchTrips}/>)
+    }
+    return <p className="text-muted-foreground text-center py-8">No {type} trips currently.</p>
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
       <AdminHeader />
       <main className="flex-1 p-4 md:p-6">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold">Manage Trips</h1>
-          <Dialog>
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button>
                 <PlusCircle className="mr-2 h-4 w-4" />
@@ -207,7 +239,7 @@ export default function AdminTripsPage() {
                       Fill in the details below to create a new trip.
                     </DialogDescription>
                   </DialogHeader>
-                  <TripForm />
+                  <TripForm onTripSaved={handleTripSaved} />
                 </div>
             </DialogContent>
           </Dialog>
@@ -220,20 +252,12 @@ export default function AdminTripsPage() {
           </TabsList>
           <TabsContent value="live">
             <div className="space-y-4 pt-4">
-              {liveTrips.length > 0 ? (
-                liveTrips.map(trip => <TripCard key={trip.id} trip={trip} />)
-              ) : (
-                <p className="text-muted-foreground text-center py-8">No live trips currently.</p>
-              )}
+              {renderTripList(liveTrips, 'live')}
             </div>
           </TabsContent>
           <TabsContent value="upcoming">
              <div className="space-y-4 pt-4">
-              {upcomingTrips.length > 0 ? (
-                upcomingTrips.map(trip => <TripCard key={trip.id} trip={trip} />)
-              ) : (
-                 <p className="text-muted-foreground text-center py-8">No upcoming trips scheduled.</p>
-              )}
+              {renderTripList(upcomingTrips, 'upcoming')}
             </div>
           </TabsContent>
         </Tabs>

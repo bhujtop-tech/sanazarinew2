@@ -6,51 +6,55 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Users, Calendar, MountainSnow, MapPin } from 'lucide-react';
-import { differenceInDays, format } from 'date-fns';
+import { differenceInDays } from 'date-fns';
 import JoinTourForm from './join-tour-form';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { useSound } from '@/context/SoundProvider';
 import Image from 'next/image';
 import { Progress } from './ui/progress';
+import { Trip } from '@/lib/firebase/trips';
+
 
 const iconMap = {
     MountainSnow: MountainSnow,
     Users: Users
 };
 
-type UpcomingTour = {
-    name: string;
-    subtitle: string;
-    image: string;
-    startDate: string;
-    totalSeats: number;
-    bookedSeats: number;
-    icon: keyof typeof iconMap;
-};
+// type UpcomingTour = {
+//     name: string;
+//     subtitle: string;
+//     image: string;
+//     startDate: string;
+//     totalSeats: number;
+//     bookedSeats: number;
+//     icon: keyof typeof iconMap;
+// };
 
 interface UpcomingTourCardProps {
-    tour: UpcomingTour;
+    tour: Trip;
 }
 
 export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
     const { playClickSound } = useSound();
-    const IconComponent = iconMap[tour.icon] || MountainSnow;
+    const IconComponent = iconMap[tour.icon as keyof typeof iconMap || 'MountainSnow'];
     
     const [daysRemaining, setDaysRemaining] = React.useState<number | null>(null);
 
     React.useEffect(() => {
+      if (tour.startDate) {
         const today = new Date();
         today.setHours(0, 0, 0, 0); // Set to start of day for accurate diff
         const startDate = new Date(tour.startDate);
         const diff = differenceInDays(startDate, today);
         setDaysRemaining(diff);
+      }
     }, [tour.startDate]);
     
-    const seatProgress = (tour.bookedSeats / tour.totalSeats) * 100;
+    const seatProgress = tour.totalSeats > 0 ? (tour.bookedSeats / tour.totalSeats) * 100 : 0;
 
     const handleRequestClick = () => {
         playClickSound();
-        logAnalyticsEvent('request_to_join_click', { tour_name: tour.name });
+        logAnalyticsEvent('request_to_join_click', { tour_name: tour.title });
     };
 
     return (
@@ -61,7 +65,7 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                      <div className="relative w-14 h-14">
                         <Image
                             src={tour.image}
-                            alt={tour.name}
+                            alt={tour.title}
                             width={56}
                             height={56}
                             className="rounded-lg object-cover w-14 h-14"
@@ -71,7 +75,7 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                         </div>
                     </div>
                     <div className="flex-1">
-                        <h3 className="font-bold text-base">{tour.name}</h3>
+                        <h3 className="font-bold text-base">{tour.title}</h3>
                          <div className="flex items-center text-muted-foreground text-xs mt-1">
                             <MapPin className="w-3 h-3 mr-1" />
                             <span>{tour.subtitle}</span>
@@ -98,7 +102,7 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                         <Calendar className="w-4 h-4" />
                         <span className="font-medium">
                             {daysRemaining !== null ? (
-                                daysRemaining > 0 ? `${daysRemaining} days to go` : 'Starting soon'
+                                daysRemaining > 0 ? `${daysRemaining} days to go` : (daysRemaining === 0 ? 'Starting soon' : 'Started')
                             ) : 'Loading...'}
                         </span>
                     </div>
@@ -112,20 +116,20 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                 {/* Action Button */}
                 <Dialog>
                     <DialogTrigger asChild>
-                        <Button variant="default" className="w-full" onClick={handleRequestClick}>
-                            Request to Join
+                        <Button variant="default" className="w-full" onClick={handleRequestClick} disabled={(tour.totalSeats - tour.bookedSeats) <= 0}>
+                            {(tour.totalSeats - tour.bookedSeats) > 0 ? 'Request to Join' : 'Sold Out'}
                         </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
                         <div className="p-6">
                             <DialogHeader>
-                                <DialogTitle>Join "{tour.name}"</DialogTitle>
+                                <DialogTitle>Join "{tour.title}"</DialogTitle>
                                 <DialogDescription>
                                     Fill in your details below to request to join this upcoming tour. We'll contact you on WhatsApp.
                                 </DialogDescription>
                             </DialogHeader>
                             <JoinTourForm 
-                                tourName={tour.name} 
+                                tourName={tour.title} 
                                 totalSeats={tour.totalSeats} 
                                 bookedSeats={tour.bookedSeats} 
                             />

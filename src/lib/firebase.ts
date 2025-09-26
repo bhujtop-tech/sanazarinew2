@@ -3,6 +3,7 @@
 
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAnalytics, isSupported } from 'firebase/analytics';
+import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
   projectId: "studio-8549149181-bd755",
@@ -16,4 +17,6 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 const analytics = isSupported().then(yes => yes ? getAnalytics(app) : null);
 
-export { app, analytics };
+const db = getFirestore(app);
+
+export { app, analytics, db };

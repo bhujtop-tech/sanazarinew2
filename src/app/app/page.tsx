@@ -15,6 +15,7 @@ import {
   Camera,
   Clock,
   Ticket,
+  Loader2,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -38,6 +39,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
+import { getTrips, Trip } from '@/lib/firebase/trips';
 
 
 const TrainFlightIcon = () => {
@@ -94,54 +96,9 @@ const quickActions = [
   },
 ];
 
-const liveTrips = [
-  {
-    title: 'Kashmir Explorer Group',
-    image: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiPs4afb8fpgP_fiUKrCmD5Rzk1P5ohCne4Z5M2314amQthyLWepuHQgfKg6CQL0IjsBKfowm-crT_jRPgtYd6JtT5CFj7Hop5wfuk1Z1kZGC5e6WSSMpj1I2G1w1tmOwzTA6qB5E49ZkiciOPSbEHt0w0H580ZyZMx8AehbQGvQTPKV1tgKE1fYXeRLy4/s320/10.jpg',
-    currentLocation: 'Gulmarg',
-    currentDay: 3,
-    totalDays: 6,
-    progress: 50,
-    participants: 15,
-    nextLocation: 'Pahalgam',
-    instagramReelUrl: 'https://www.instagram.com/reel/C5_8_8_8_8_/',
-  },
-  {
-    title: 'Himalayan Adventure',
-    image: 'https://images.pexels.com/photos/7846473/pexels-photo-7846473.jpeg',
-    currentLocation: 'Manali',
-    currentDay: 2,
-    totalDays: 5,
-    progress: 40,
-    participants: 12,
-    nextLocation: 'Solang Valley',
-    instagramReelUrl: 'https://www.instagram.com/reel/C5_8_8_8_8_/',
-  },
-];
 
-const upcomingTours = [
-    {
-        name: "Monsoon Special: Lonavala",
-        subtitle: "Misty Hills Getaway",
-        image: "https://images.pexels.com/photos/27877683/pexels-photo-27877683.jpeg",
-        startDate: "2024-08-20",
-        totalSeats: 20,
-        bookedSeats: 8,
-        icon: "MountainSnow" as const
-    },
-    {
-        name: "Goa Beach Party",
-        subtitle: "Sun, Sand & Fun",
-        image: "https://images.pexels.com/photos/237272/pexels-photo-237272.jpeg",
-        startDate: "2024-09-15",
-        totalSeats: 25,
-        bookedSeats: 18,
-        icon: "Users" as const
-    }
-];
-
-
-const LiveTripCard = ({ trip }: { trip: typeof liveTrips[0] }) => {
+const LiveTripCard = ({ trip }: { trip: Trip }) => {
+  const progress = trip.totalDays > 0 ? (trip.currentDay / trip.totalDays) * 100 : 0;
   return (
     <Card className="overflow-hidden shadow-lg rounded-2xl w-full bg-card p-4">
       <div className="flex flex-col space-y-4">
@@ -172,9 +129,9 @@ const LiveTripCard = ({ trip }: { trip: typeof liveTrips[0] }) => {
         <div>
           <div className="flex justify-between items-center mb-1">
             <p className="text-sm font-medium text-muted-foreground">Trip Progress</p>
-            <p className="text-sm font-bold">{trip.progress}%</p>
+            <p className="text-sm font-bold">{Math.round(progress)}%</p>
           </div>
-          <Progress value={trip.progress} className="h-2" />
+          <Progress value={progress} className="h-2" />
         </div>
 
         {/* Stats */}
@@ -192,11 +149,13 @@ const LiveTripCard = ({ trip }: { trip: typeof liveTrips[0] }) => {
         </div>
 
         {/* Action Button */}
-        <Button variant="outline" className="w-full" asChild onClick={() => logAnalyticsEvent('view_live_updates', { trip_title: trip.title })}>
-            <Link href={trip.instagramReelUrl} target="_blank">
-                View Live Updates
-            </Link>
-        </Button>
+        {trip.instagramReelUrl && (
+          <Button variant="outline" className="w-full" asChild onClick={() => logAnalyticsEvent('view_live_updates', { trip_title: trip.title })}>
+              <Link href={trip.instagramReelUrl} target="_blank">
+                  View Live Updates
+              </Link>
+          </Button>
+        )}
 
       </div>
     </Card>
@@ -206,6 +165,21 @@ const LiveTripCard = ({ trip }: { trip: typeof liveTrips[0] }) => {
 
 export default function AppHomePage() {
   const { playClickSound } = useSound();
+  const [liveTrips, setLiveTrips] = useState<Trip[]>([]);
+  const [upcomingTours, setUpcomingTours] = useState<Trip[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPageData = async () => {
+      setIsLoading(true);
+      const allTrips = await getTrips();
+      setLiveTrips(allTrips.filter(t => t.status === 'live'));
+      setUpcomingTours(allTrips.filter(t => t.status === 'upcoming'));
+      setIsLoading(false);
+    };
+    fetchPageData();
+  }, []);
+
 
   const handleQuickActionClick = (eventName: string) => {
     playClickSound();
@@ -256,22 +230,30 @@ export default function AppHomePage() {
               <Link href="/app/packages" onClick={() => logAnalyticsEvent('view_all_packages_app_home')}>View All</Link>
             </Button>
           </div>
-           <Carousel
-              className="w-full"
-              opts={{
-                align: 'start',
-              }}
-            >
-              <CarouselContent className="-ml-2">
-                {liveTrips.map((trip, index) => (
-                  <CarouselItem key={index} className="pl-2 basis-11/12">
-                     <LiveTripCard trip={trip} />
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 translate-x-4 bg-background/50 hover:bg-background/80" />
-              <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 -translate-x-4 bg-background/50 hover:bg-background/80" />
-            </Carousel>
+          {isLoading ? (
+            <div className="flex justify-center items-center h-48">
+              <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+          ) : liveTrips.length > 0 ? (
+            <Carousel
+                className="w-full"
+                opts={{
+                  align: 'start',
+                }}
+              >
+                <CarouselContent className="-ml-2">
+                  {liveTrips.map((trip) => (
+                    <CarouselItem key={trip.id} className="pl-2 basis-11/12">
+                      <LiveTripCard trip={trip} />
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+                <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 translate-x-4 bg-background/50 hover:bg-background/80" />
+                <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 -translate-x-4 bg-background/50 hover:bg-background/80" />
+              </Carousel>
+            ) : (
+              <p className="text-muted-foreground text-center py-8">No live trips right now.</p>
+            )}
         </div>
 
         <div>
@@ -281,11 +263,19 @@ export default function AppHomePage() {
                     <Link href="/app/packages" onClick={() => logAnalyticsEvent('view_all_packages_upcoming')}>View All</Link>
                 </Button>
             </div>
-            <div className="space-y-4">
-                {upcomingTours.map((tour, index) => (
-                    <UpcomingTourCard key={index} tour={tour} />
-                ))}
-            </div>
+             {isLoading ? (
+              <div className="flex justify-center items-center h-48">
+                <Loader2 className="h-8 w-8 animate-spin" />
+              </div>
+            ) : upcomingTours.length > 0 ? (
+              <div className="space-y-4">
+                  {upcomingTours.map((tour) => (
+                      <UpcomingTourCard key={tour.id} tour={tour} />
+                  ))}
+              </div>
+            ) : (
+               <p className="text-muted-foreground text-center py-8">No upcoming tours scheduled.</p>
+            )}
         </div>
 
       </main>
@@ -294,7 +284,3 @@ export default function AppHomePage() {
     </div>
   );
 }
-
-    
-
-    
