@@ -85,6 +85,7 @@ const CabBusIcon = () => {
 
 const quickActions = [
   {
+    id: 'custom-package',
     label: 'Custom\u00A0Package',
     icon: <Plus className="h-8 w-8 text-foreground" />,
     dialogContent: (
@@ -101,12 +102,14 @@ const quickActions = [
     eventName: 'quick_action_new_package'
   },
   {
+    id: 'cab-bus',
     label: 'Cab/Bus',
     icon: <CabBusIcon />,
     isNested: true,
     eventName: 'quick_action_cab_bus_open'
   },
   {
+    id: 'hotel-book',
     label: 'Hotel Book',
     icon: <BedDouble className="h-8 w-8 text-foreground" />,
     dialogContent: (
@@ -123,6 +126,7 @@ const quickActions = [
     eventName: 'quick_action_hotel_book'
   },
   {
+    id: 'train-flight',
     label: 'Train/Flight',
     icon: <TrainFlightIcon />,
     dialogContent: (
@@ -211,6 +215,11 @@ export default function AppHomePage() {
   const { playClickSound } = useSound();
   const [trips, setTrips] = useState<Trip[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [openDialogs, setOpenDialogs] = useState<Record<string, boolean>>({});
+
+  const handleDialogOpenChange = (dialogId: string, open: boolean) => {
+    setOpenDialogs(prev => ({ ...prev, [dialogId]: open }));
+  };
 
   useEffect(() => {
     setIsLoading(true);
@@ -242,6 +251,7 @@ export default function AppHomePage() {
   
   const cabBusOptions = [
     { 
+        id: 'book-cab',
         label: 'Book Cab', 
         icon: <Car className="h-8 w-8 text-foreground" />,
         form: <CabBookingForm />,
@@ -250,6 +260,7 @@ export default function AppHomePage() {
         eventName: 'quick_action_cab_book_option'
     },
     { 
+        id: 'bus-ticket',
         label: 'Bus Ticket', 
         icon: <Ticket className="h-8 w-8 text-foreground" />,
         form: <TicketBookingForm ticketType="bus" />,
@@ -258,6 +269,7 @@ export default function AppHomePage() {
         eventName: 'quick_action_bus_ticket_option'
     },
     { 
+        id: 'rent-bus',
         label: 'Rent Full Bus', 
         icon: <BusFront className="h-8 w-8 text-foreground" />,
         form: <BusBookingForm />,
@@ -276,8 +288,8 @@ export default function AppHomePage() {
         <div>
           <h2 className="text-lg font-bold mb-3">Quick Actions</h2>
           <div className="grid grid-cols-4 gap-3 text-center">
-            {quickActions.map((action, index) => (
-              <Dialog key={index}>
+            {quickActions.map((action) => (
+              <Dialog key={action.id} open={openDialogs[action.id] || false} onOpenChange={(open) => handleDialogOpenChange(action.id, open)}>
                 <DialogTrigger asChild>
                   <div className="flex flex-col items-center gap-2 cursor-pointer" onClick={() => handleQuickActionClick(action.eventName)}>
                     <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-background shadow-sm">
@@ -297,7 +309,7 @@ export default function AppHomePage() {
                             </DialogHeader>
                             <div className="grid grid-cols-3 gap-4 py-4 text-center">
                                 {cabBusOptions.map(option => (
-                                    <Dialog key={option.label}>
+                                    <Dialog key={option.id} open={openDialogs[option.id] || false} onOpenChange={(open) => handleDialogOpenChange(option.id, open)}>
                                         <DialogTrigger asChild>
                                             <div className="flex flex-col items-center gap-2 cursor-pointer" onClick={() => handleQuickActionClick(option.eventName)}>
                                                 <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-muted shadow-sm">
@@ -318,7 +330,9 @@ export default function AppHomePage() {
                                     </Dialog>
                                 ))}
                             </div>
-                            <DialogClose className="hidden"/>
+                            <DialogClose asChild>
+                                <button className="hidden" onClick={() => handleDialogOpenChange(action.id, false)} />
+                            </DialogClose>
                         </div>
                     </DialogContent>
                 ) : (
@@ -355,7 +369,7 @@ export default function AppHomePage() {
                   ))}
                 </CarouselContent>
                 <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 translate-x-4 bg-background/50 hover:bg-background/80" />
-                <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 -translate-x-4 bg-background/50 hover:bg-background/80" />
+                <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 bg-background/50 hover:bg-background/80" />
               </Carousel>
             ) : (
               <p className="text-muted-foreground text-center py-8">No live trips right now.</p>
