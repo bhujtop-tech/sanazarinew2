@@ -48,14 +48,14 @@ export default function AppBottomNavigation() {
   };
 
   return (
-    <footer className="fixed bottom-0 z-50 w-full bg-background border-t">
-      <div className="grid h-16 grid-cols-5">
+    <footer className="fixed bottom-4 inset-x-0 z-50 flex justify-center">
+      <div className="flex h-16 items-center rounded-full border bg-background/70 px-4 shadow-lg backdrop-blur-sm">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
 
           const NavItemContent = (
-            <div
-              className="flex h-full flex-col items-center justify-center gap-1 cursor-pointer transition-colors"
+             <div
+              className="flex h-full w-16 flex-col items-center justify-center gap-1 cursor-pointer transition-colors"
               onClick={() => handleNavClick(item.eventName)}
             >
               <div className={cn(
@@ -64,7 +64,7 @@ export default function AppBottomNavigation() {
               )}>
                  <item.icon className={cn("h-5 w-5", isActive ? 'text-background' : 'text-muted-foreground')} />
               </div>
-              <span className={cn('text-xs', isActive ? 'font-bold text-foreground' : 'text-muted-foreground')}>
+              <span className={cn('text-[10px]', isActive ? 'font-bold text-foreground' : 'font-medium text-muted-foreground')}>
                 {item.label}
               </span>
             </div>
@@ -85,7 +85,6 @@ export default function AppBottomNavigation() {
             <Link
               href={item.href}
               key={item.label}
-              className="contents" // To make Link not add any extra DOM element
             >
               {NavItemContent}
             </Link>
