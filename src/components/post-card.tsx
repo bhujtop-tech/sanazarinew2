@@ -116,7 +116,6 @@ export default function PostCard({ post, onVote, isadmin = false }: { post: Post
         </div>
         
          {post.caption && <p className="text-sm">{post.caption}</p>}
-         {post.poll && <Poll post={post} onVote={onVote} isadmin={isadmin} />}
       </div>
       
       {post.imageUrl && (
@@ -130,6 +129,12 @@ export default function PostCard({ post, onVote, isadmin = false }: { post: Post
             />
           </div>
       )}
+
+      {post.poll && 
+        <div className="p-4 pt-0">
+            <Poll post={post} onVote={onVote} isadmin={isadmin} />
+        </div>
+      }
       
       <div className="p-4">
         <Separator />

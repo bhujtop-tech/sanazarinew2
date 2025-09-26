@@ -86,15 +86,21 @@ const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
     setIsSubmitting(true);
     try {
       const postData: any = {
-          ...values,
+          caption: values.caption,
+          location: values.location,
           username: 'Rizvan Khalifa',
           userAvatar: 'https://github.com/shadcn.png'
       };
 
-      if (values.poll && values.poll.question && values.poll.options) {
-        postData.poll.options = values.poll.options.map(opt => ({ text: opt.text, votes: 0 }));
-      } else {
-        delete postData.poll;
+      if (values.imageUrl) {
+        postData.imageUrl = values.imageUrl;
+      }
+
+      if (values.poll && values.poll.question && values.poll.options && values.poll.options.length > 0 && values.poll.options.some(opt => opt.text)) {
+        postData.poll = {
+          question: values.poll.question,
+          options: values.poll.options.filter(opt => opt.text).map(opt => ({ text: opt.text, votes: 0 }))
+        };
       }
       
       await addPost(postData);
