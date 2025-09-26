@@ -64,7 +64,10 @@ export default function AppBottomNavigation() {
               )}>
                  <item.icon className={cn("h-5 w-5", isActive ? 'text-background' : 'text-muted-foreground')} />
               </div>
-              <span className={cn('text-[10px]', isActive ? 'font-bold text-foreground' : 'font-medium text-muted-foreground')}>
+              <span className={cn(
+                'text-[10px]', 
+                isActive ? 'font-bold text-foreground' : 'font-medium text-muted-foreground'
+              )}>
                 {item.label}
               </span>
             </div>
