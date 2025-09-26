@@ -16,6 +16,7 @@ import {
   Clock,
   Ticket,
   Loader2,
+  BedDouble,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -23,8 +24,8 @@ import AppHeader from '@/components/app-header';
 import AppBottomNavigation from '@/components/app-bottom-navigation';
 import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import CustomPackageForm from '@/components/custom-package-form';
-import CabBookingForm from '@/components/cab-booking-form';
-import BusBookingForm from '@/components/bus-booking-form';
+import CabBusBookingForm from '@/components/cab-bus-booking-form';
+import HotelBookingForm from '@/components/hotel-booking-form';
 import TicketBookingForm from '@/components/ticket-booking-form';
 import React, { useState, useEffect } from 'react';
 import { Progress } from '@/components/ui/progress';
@@ -63,9 +64,26 @@ const TrainFlightIcon = () => {
   return icon === 'train' ? <TrainIcon className="h-8 w-8 text-foreground" /> : <PlaneIcon className="h-8 w-8 text-foreground" />;
 };
 
+const CabBusIcon = () => {
+  const [icon, setIcon] = useState<'car' | 'bus'>('car');
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIcon(prevIcon => (prevIcon === 'car' ? 'bus' : 'car'));
+    }, 2000);
+    return () => clearInterval(interval);
+  }, []);
+
+  if (typeof window === 'undefined') {
+    return <Car className="h-8 w-8 text-foreground" />;
+  }
+
+  return icon === 'car' ? <Car className="h-8 w-8 text-foreground" /> : <Bus className="h-8 w-8 text-foreground" />;
+};
+
 const quickActions = [
   {
-    label: 'New Package',
+    label: 'Custom Package',
     icon: <Plus className="h-8 w-8 text-foreground" />,
     form: <CustomPackageForm />,
     title: 'Create Your Custom Package',
@@ -73,24 +91,24 @@ const quickActions = [
     eventName: 'quick_action_new_package'
   },
   {
-    label: 'Cab Book',
-    icon: <Car className="h-8 w-8 text-foreground" />,
-    form: <CabBookingForm />,
-    title: 'Book a Cab',
+    label: 'Cab/Bus Book',
+    icon: <CabBusIcon />,
+    form: <CabBusBookingForm />,
+    title: 'Book a Cab or Bus',
     description: 'Provide your details and we will confirm your booking via WhatsApp.',
-    eventName: 'quick_action_cab_book'
+    eventName: 'quick_action_cab_bus_book'
   },
   {
-    label: 'Bus Book',
-    icon: <Bus className="h-8 w-8 text-foreground" />,
-    form: <BusBookingForm />,
-    title: 'Book a Bus',
-    description: 'Provide your details and we will confirm your booking via WhatsApp.',
-    eventName: 'quick_action_bus_book'
+    label: 'Hotel Book',
+    icon: <BedDouble className="h-8 w-8 text-foreground" />,
+    form: <HotelBookingForm />,
+    title: 'Book a Hotel',
+    description: 'Provide your details and we will find the best hotels for you.',
+    eventName: 'quick_action_hotel_book'
   },
   {
     label: 'Train/Flight',
-    icon: <TrainFlightIcon />,
+    icon: <Ticket className="h-8 w-8 text-foreground" />,
     form: <TicketBookingForm />,
     title: 'Book Train/Flight Tickets',
     description: 'Fill in your travel details and we\'ll get back to you with the best options.',
