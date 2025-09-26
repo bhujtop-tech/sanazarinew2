@@ -20,9 +20,14 @@ export const SoundProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const playClickSound = useCallback(() => {
-    if (audioRef.current) {
+    if (audioRef.current && audioRef.current.paused) {
       audioRef.current.currentTime = 0;
-      audioRef.current.play().catch(error => console.error("Error playing sound:", error));
+      audioRef.current.play().catch(error => {
+        // Ignore the harmless "interrupted by a new load request" error.
+        if (error.name !== 'AbortError') {
+          console.error("Error playing sound:", error);
+        }
+      });
     }
   }, []);
 
