@@ -136,9 +136,9 @@ const TripCard = ({ trip }: { trip: (typeof allTrips)[0] }) => (
     </CardHeader>
     <CardContent>
       <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <p>
+        <div className="flex items-center gap-2">
           Status: <Badge variant={trip.status === 'live' ? 'default' : 'secondary'}>{trip.status}</Badge>
-        </p>
+        </div>
         <p>Location: {trip.currentLocation}</p>
       </div>
     </CardContent>
