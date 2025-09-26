@@ -40,9 +40,10 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
 
     React.useEffect(() => {
         const today = new Date();
+        today.setHours(0, 0, 0, 0); // Set to start of day for accurate diff
         const startDate = new Date(tour.startDate);
         const diff = differenceInDays(startDate, today);
-        setDaysRemaining(diff > 0 ? diff : 0);
+        setDaysRemaining(diff);
     }, [tour.startDate]);
     
     const seatProgress = (tour.bookedSeats / tour.totalSeats) * 100;
@@ -92,12 +93,12 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                 </div>
 
                 {/* Stats */}
-                <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground">
+                <div className="flex justify-between items-center text-sm text-muted-foreground">
                     <div className="flex items-center gap-1.5">
                         <Calendar className="w-4 h-4" />
                         <span className="font-medium">
                             {daysRemaining !== null ? (
-                                daysRemaining > 0 ? `${daysRemaining} days to go` : 'Starting Today!'
+                                daysRemaining > 0 ? `${daysRemaining} days to go` : 'Starting soon'
                             ) : 'Loading...'}
                         </span>
                     </div>
@@ -135,5 +136,3 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
         </Card>
     );
 }
-
-    
