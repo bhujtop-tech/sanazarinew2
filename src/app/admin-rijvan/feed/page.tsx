@@ -95,7 +95,7 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
           caption: values.caption,
           location: values.location,
           username: 'Rizvan Khalifa',
-          userAvatar: 'https://github.com/shadcn.png'
+          userAvatar: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgsO6gOjcslFEFtLtTeqcVmqegXU7MBDFUlSVVXjibIvpg6GFIALdU5eTYBnw5jdJuxJAG753iL6cA0ZuaDsRJqN3rQwqEnqUqaSBuDuIkekZNJjJ0h2J5kQiJML8k5aWn4-LZUsXddFJyNiZNNwUv0liu0Ysiwdo4S-RYV7GJ0gtHSE5J0vYofs223NNU/s1434/1000296855.png'
       };
 
       if (values.imageUrl) {
