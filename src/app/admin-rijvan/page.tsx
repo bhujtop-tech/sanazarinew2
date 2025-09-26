@@ -5,13 +5,14 @@ import * as React from 'react';
 import AdminHeader from '@/components/admin/admin-header';
 import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bell, Loader2, MapPin, Rss } from 'lucide-react';
+import { Bell, Loader2, MapPin, Rss, CheckCircle, Calendar, Users } from 'lucide-react';
 import { collection, query, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Trip } from '@/lib/firebase/trips';
 import { AppNotification } from '@/lib/firebase/notifications';
 import { Post } from '@/lib/firebase/posts';
 import { formatDistanceToNow } from 'date-fns';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type ActivityItem = (Trip & { type: 'trip' }) | (AppNotification & { type: 'notification' }) | (Post & { type: 'post' });
 
@@ -62,24 +63,48 @@ const ActivityCard = ({ item }: { item: ActivityItem }) => {
   );
 };
 
+const StatCard = ({ title, value, icon, isLoading }: { title: string, value: number, icon: React.ReactNode, isLoading: boolean }) => {
+    if (isLoading) {
+        return <Skeleton className="h-28 w-full" />;
+    }
+    return (
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">{title}</CardTitle>
+                {icon}
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{value}</div>
+            </CardContent>
+        </Card>
+    )
+};
+
 
 export default function AdminRijvanPage() {
   const [activities, setActivities] = React.useState<ActivityItem[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
+  const [stats, setStats] = React.useState({
+    totalPosts: 0,
+    liveTrips: 0,
+    completedTrips: 0,
+    upcomingTrips: 0,
+    totalNotifications: 0,
+  });
 
   React.useEffect(() => {
     
     const collections = {
-        trips: query(collection(db, 'trips'), orderBy('startDate', 'desc')),
-        notifications: query(collection(db, 'notifications'), orderBy('timestamp', 'desc')),
-        posts: query(collection(db, 'posts'), orderBy('timestamp', 'desc')),
+        trips: query(collection(db, 'trips')),
+        notifications: query(collection(db, 'notifications')),
+        posts: query(collection(db, 'posts')),
     };
 
     const unsubscribers: (() => void)[] = [];
     let activityData: Record<string, any[]> = { trips: [], notifications: [], posts: [] };
     let loadingStates: Record<string, boolean> = { trips: true, notifications: true, posts: true };
 
-    const updateActivities = () => {
+    const updateActivitiesAndStats = () => {
         const allActivities = [
             ...activityData.trips,
             ...activityData.notifications,
@@ -103,21 +128,38 @@ export default function AdminRijvanPage() {
     };
     
     unsubscribers.push(onSnapshot(collections.trips, (snapshot) => {
-        activityData.trips = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'trip' } as ActivityItem));
+        const tripsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'trip' } as ActivityItem));
+        activityData.trips = tripsData;
+        
+        setStats(prev => ({
+            ...prev,
+            liveTrips: tripsData.filter(t => t.status === 'live').length,
+            completedTrips: tripsData.filter(t => t.status === 'completed').length,
+            upcomingTrips: tripsData.filter(t => t.status === 'upcoming').length,
+        }));
+        
         loadingStates.trips = false;
-        updateActivities();
+        updateActivitiesAndStats();
     }));
 
     unsubscribers.push(onSnapshot(collections.notifications, (snapshot) => {
-        activityData.notifications = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'notification' } as ActivityItem));
+        const notificationsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'notification' } as ActivityItem));
+        activityData.notifications = notificationsData;
+
+        setStats(prev => ({ ...prev, totalNotifications: notificationsData.length }));
+
         loadingStates.notifications = false;
-        updateActivities();
+        updateActivitiesAndStats();
     }));
     
     unsubscribers.push(onSnapshot(collections.posts, (snapshot) => {
-        activityData.posts = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'post' } as ActivityItem));
+        const postsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'post' } as ActivityItem));
+        activityData.posts = postsData;
+
+        setStats(prev => ({ ...prev, totalPosts: postsData.length }));
+        
         loadingStates.posts = false;
-        updateActivities();
+        updateActivitiesAndStats();
     }));
 
     return () => {
@@ -145,7 +187,42 @@ export default function AdminRijvanPage() {
   return (
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
       <AdminHeader />
-      <main className="flex-1 p-4 md:p-6">
+      <main className="flex-1 p-4 md:p-6 space-y-6">
+        <h1 className="text-2xl font-bold">Dashboard</h1>
+
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <StatCard 
+                title="Total Posts"
+                value={stats.totalPosts}
+                icon={<Rss className="h-4 w-4 text-muted-foreground" />}
+                isLoading={isLoading}
+            />
+            <StatCard 
+                title="Live Trips"
+                value={stats.liveTrips}
+                icon={<MapPin className="h-4 w-4 text-muted-foreground" />}
+                isLoading={isLoading}
+            />
+            <StatCard 
+                title="Completed Trips"
+                value={stats.completedTrips}
+                icon={<CheckCircle className="h-4 w-4 text-muted-foreground" />}
+                isLoading={isLoading}
+            />
+            <StatCard 
+                title="Upcoming Trips"
+                value={stats.upcomingTrips}
+                icon={<Calendar className="h-4 w-4 text-muted-foreground" />}
+                isLoading={isLoading}
+            />
+            <StatCard 
+                title="Notifications Sent"
+                value={stats.totalNotifications}
+                icon={<Bell className="h-4 w-4 text-muted-foreground" />}
+                isLoading={isLoading}
+            />
+        </div>
+
          <Card className="w-full shadow-lg rounded-2xl">
           <CardHeader>
             <CardTitle>Recent Activity</CardTitle>
