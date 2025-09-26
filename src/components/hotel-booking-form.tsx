@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from './ui/textarea';
 import { logAnalyticsEvent } from '@/lib/analytics';
+import React from 'react';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -58,6 +59,9 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 export default function HotelBookingForm() {
+  const [isCheckInCalendarOpen, setIsCheckInCalendarOpen] = React.useState(false);
+  const [isCheckOutCalendarOpen, setIsCheckOutCalendarOpen] = React.useState(false);
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -77,8 +81,8 @@ export default function HotelBookingForm() {
         hotel_type: values.hotelType,
     });
 
-    const formattedCheckIn = format(values.checkInDate, 'PPP');
-    const formattedCheckOut = format(values.checkOutDate, 'PPP');
+    const formattedCheckIn = format(values.checkInDate, 'P');
+    const formattedCheckOut = format(values.checkOutDate, 'P');
     
     const message = `
 *Hotel Booking Request*
@@ -152,7 +156,7 @@ export default function HotelBookingForm() {
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>Check-in</FormLabel>
-                <Popover>
+                <Popover open={isCheckInCalendarOpen} onOpenChange={setIsCheckInCalendarOpen}>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
@@ -163,7 +167,7 @@ export default function HotelBookingForm() {
                         )}
                       >
                         {field.value ? (
-                          format(field.value, 'PPP')
+                          format(field.value, 'P')
                         ) : (
                           <span>Pick a date</span>
                         )}
@@ -175,7 +179,10 @@ export default function HotelBookingForm() {
                     <Calendar
                       mode="single"
                       selected={field.value}
-                      onSelect={field.onChange}
+                      onSelect={(date) => {
+                          field.onChange(date);
+                          setIsCheckInCalendarOpen(false);
+                      }}
                       disabled={(date) => date < new Date()}
                       initialFocus
                     />
@@ -191,7 +198,7 @@ export default function HotelBookingForm() {
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>Check-out</FormLabel>
-                <Popover>
+                <Popover open={isCheckOutCalendarOpen} onOpenChange={setIsCheckOutCalendarOpen}>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
@@ -202,7 +209,7 @@ export default function HotelBookingForm() {
                         )}
                       >
                         {field.value ? (
-                          format(field.value, 'PPP')
+                          format(field.value, 'P')
                         ) : (
                           <span>Pick a date</span>
                         )}
@@ -214,7 +221,10 @@ export default function HotelBookingForm() {
                     <Calendar
                       mode="single"
                       selected={field.value}
-                      onSelect={field.onChange}
+                      onSelect={(date) => {
+                          field.onChange(date);
+                          setIsCheckOutCalendarOpen(false);
+                      }}
                       disabled={(date) => date < new Date() || (form.getValues().checkInDate && date < form.getValues().checkInDate)}
                       initialFocus
                     />

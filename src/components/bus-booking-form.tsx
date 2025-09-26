@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from './ui/textarea';
 import { logAnalyticsEvent } from '@/lib/analytics';
+import React from 'react';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -58,6 +59,9 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 export default function BusBookingForm() {
+  const [isJourneyCalendarOpen, setIsJourneyCalendarOpen] = React.useState(false);
+  const [isArrivalCalendarOpen, setIsArrivalCalendarOpen] = React.useState(false);
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -78,8 +82,8 @@ export default function BusBookingForm() {
         destination: values.destination,
         total_members: values.totalMembers,
     });
-    const formattedJourneyDate = format(values.journeyDate, 'PPP');
-    const formattedArrivalDate = format(values.arrivalDate, 'PPP');
+    const formattedJourneyDate = format(values.journeyDate, 'P');
+    const formattedArrivalDate = format(values.arrivalDate, 'P');
     
     const message = `
 *Full Bus Rental Request*
@@ -169,7 +173,7 @@ export default function BusBookingForm() {
                 render={({ field }) => (
                     <FormItem className="flex flex-col">
                     <FormLabel>Journey Date</FormLabel>
-                    <Popover>
+                    <Popover open={isJourneyCalendarOpen} onOpenChange={setIsJourneyCalendarOpen}>
                         <PopoverTrigger asChild>
                         <FormControl>
                             <Button
@@ -180,7 +184,7 @@ export default function BusBookingForm() {
                             )}
                             >
                             {field.value ? (
-                                format(field.value, 'PPP')
+                                format(field.value, 'P')
                             ) : (
                                 <span>Pick a date</span>
                             )}
@@ -192,7 +196,10 @@ export default function BusBookingForm() {
                         <Calendar
                             mode="single"
                             selected={field.value}
-                            onSelect={field.onChange}
+                            onSelect={(date) => {
+                                field.onChange(date);
+                                setIsJourneyCalendarOpen(false);
+                            }}
                             disabled={(date) => date < new Date()}
                             initialFocus
                         />
@@ -208,7 +215,7 @@ export default function BusBookingForm() {
                 render={({ field }) => (
                     <FormItem className="flex flex-col">
                     <FormLabel>Arrival Date</FormLabel>
-                    <Popover>
+                    <Popover open={isArrivalCalendarOpen} onOpenChange={setIsArrivalCalendarOpen}>
                         <PopoverTrigger asChild>
                         <FormControl>
                             <Button
@@ -219,7 +226,7 @@ export default function BusBookingForm() {
                             )}
                             >
                             {field.value ? (
-                                format(field.value, 'PPP')
+                                format(field.value, 'P')
                             ) : (
                                 <span>Pick a date</span>
                             )}
@@ -231,7 +238,10 @@ export default function BusBookingForm() {
                         <Calendar
                             mode="single"
                             selected={field.value}
-                            onSelect={field.onChange}
+                            onSelect={(date) => {
+                                field.onChange(date);
+                                setIsArrivalCalendarOpen(false);
+                            }}
                             disabled={(date) => date < new Date() || (form.getValues().journeyDate && date < form.getValues().journeyDate)}
                             initialFocus
                         />

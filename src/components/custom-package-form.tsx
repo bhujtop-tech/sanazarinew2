@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from './ui/textarea';
 import { logAnalyticsEvent } from '@/lib/analytics';
+import React from 'react';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -57,6 +58,7 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 export default function CustomPackageForm() {
+  const [isCalendarOpen, setIsCalendarOpen] = React.useState(false);
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -80,7 +82,7 @@ export default function CustomPackageForm() {
         hotel_type: values.hotelType,
     });
 
-    const formattedDate = format(values.travelDate, 'PPP');
+    const formattedDate = format(values.travelDate, 'P');
     
     const message = `
 *Custom Tour Package Request*
@@ -153,7 +155,7 @@ export default function CustomPackageForm() {
           render={({ field }) => (
             <FormItem className="flex flex-col">
               <FormLabel>Travel Date</FormLabel>
-              <Popover>
+              <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                 <PopoverTrigger asChild>
                   <FormControl>
                     <Button
@@ -164,7 +166,7 @@ export default function CustomPackageForm() {
                       )}
                     >
                       {field.value ? (
-                        format(field.value, 'PPP')
+                        format(field.value, 'P')
                       ) : (
                         <span>Pick a date</span>
                       )}
@@ -176,7 +178,10 @@ export default function CustomPackageForm() {
                   <Calendar
                     mode="single"
                     selected={field.value}
-                    onSelect={field.onChange}
+                    onSelect={(date) => {
+                        field.onChange(date);
+                        setIsCalendarOpen(false);
+                    }}
                     disabled={(date) => date < new Date()}
                     initialFocus
                   />

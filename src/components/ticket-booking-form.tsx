@@ -32,6 +32,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { logAnalyticsEvent } from '@/lib/analytics';
+import React from 'react';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -60,6 +61,7 @@ interface TicketBookingFormProps {
 }
 
 export default function TicketBookingForm({ ticketType = 'flight' }: TicketBookingFormProps) {
+  const [isCalendarOpen, setIsCalendarOpen] = React.useState(false);
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -80,7 +82,7 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
         from: values.from,
         to: values.to,
     });
-    const formattedDate = format(values.travelDate, 'PPP');
+    const formattedDate = format(values.travelDate, 'P');
     
     let ticketTypeName = 'Ticket';
     if (values.ticketType === 'flight') ticketTypeName = 'Flight';
@@ -209,7 +211,7 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
           render={({ field }) => (
             <FormItem className="flex flex-col">
               <FormLabel>Travel Date</FormLabel>
-              <Popover>
+              <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                 <PopoverTrigger asChild>
                   <FormControl>
                     <Button
@@ -220,7 +222,7 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
                       )}
                     >
                       {field.value ? (
-                        format(field.value, 'PPP')
+                        format(field.value, 'P')
                       ) : (
                         <span>Pick a date</span>
                       )}
@@ -232,7 +234,10 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
                   <Calendar
                     mode="single"
                     selected={field.value}
-                    onSelect={field.onChange}
+                    onSelect={(date) => {
+                        field.onChange(date);
+                        setIsCalendarOpen(false);
+                    }}
                     disabled={(date) => date < new Date()}
                     initialFocus
                   />

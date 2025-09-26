@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from './ui/textarea';
 import { logAnalyticsEvent } from '@/lib/analytics';
+import React from 'react';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -55,6 +56,9 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 export default function CabBookingForm() {
+  const [isPickupCalendarOpen, setIsPickupCalendarOpen] = React.useState(false);
+  const [isDropoffCalendarOpen, setIsDropoffCalendarOpen] = React.useState(false);
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -69,8 +73,8 @@ export default function CabBookingForm() {
     logAnalyticsEvent('form_submit_cab_book', {
         cab_type: values.cabType,
     });
-    const formattedPickupDate = format(values.pickupDate, 'PPP');
-    const formattedDropoffDate = format(values.dropoffDate, 'PPP');
+    const formattedPickupDate = format(values.pickupDate, 'P');
+    const formattedDropoffDate = format(values.dropoffDate, 'P');
     
     const message = `
 *Cab Booking Request*
@@ -126,7 +130,7 @@ export default function CabBookingForm() {
             render={({ field }) => (
                 <FormItem className="flex flex-col">
                 <FormLabel>From</FormLabel>
-                <Popover>
+                <Popover open={isPickupCalendarOpen} onOpenChange={setIsPickupCalendarOpen}>
                     <PopoverTrigger asChild>
                     <FormControl>
                         <Button
@@ -137,7 +141,7 @@ export default function CabBookingForm() {
                         )}
                         >
                         {field.value ? (
-                            format(field.value, 'PPP')
+                            format(field.value, 'P')
                         ) : (
                             <span>Pick a date</span>
                         )}
@@ -149,7 +153,10 @@ export default function CabBookingForm() {
                     <Calendar
                         mode="single"
                         selected={field.value}
-                        onSelect={field.onChange}
+                        onSelect={(date) => {
+                            field.onChange(date);
+                            setIsPickupCalendarOpen(false);
+                        }}
                         disabled={(date) => date < new Date()}
                         initialFocus
                     />
@@ -165,7 +172,7 @@ export default function CabBookingForm() {
             render={({ field }) => (
                 <FormItem className="flex flex-col">
                 <FormLabel>To</FormLabel>
-                <Popover>
+                <Popover open={isDropoffCalendarOpen} onOpenChange={setIsDropoffCalendarOpen}>
                     <PopoverTrigger asChild>
                     <FormControl>
                         <Button
@@ -176,7 +183,7 @@ export default function CabBookingForm() {
                         )}
                         >
                         {field.value ? (
-                            format(field.value, 'PPP')
+                            format(field.value, 'P')
                         ) : (
                             <span>Pick a date</span>
                         )}
@@ -188,7 +195,10 @@ export default function CabBookingForm() {
                     <Calendar
                         mode="single"
                         selected={field.value}
-                        onSelect={field.onChange}
+                        onSelect={(date) => {
+                            field.onChange(date);
+                            setIsDropoffCalendarOpen(false);
+                        }}
                         disabled={(date) => date < new Date() || (form.getValues().pickupDate && date < form.getValues().pickupDate)}
                         initialFocus
                     />
