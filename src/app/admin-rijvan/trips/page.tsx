@@ -10,7 +10,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -29,7 +28,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, MoreVertical, Trash2, Edit } from 'lucide-react';
+import { PlusCircle, MoreVertical, Trash2, Edit, Clock, MapPin } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,6 +36,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import TripForm from '@/components/admin/trip-form';
+import { Progress } from '@/components/ui/progress';
 
 // Dummy data, will be replaced with Firebase data
 const allTrips = [
@@ -45,6 +45,8 @@ const allTrips = [
     title: 'Kashmir Explorer Group',
     image: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiPs4afb8fpgP_fiUKrCmD5Rzk1P5ohCne4Z5M2314amQthyLWepuHQgfKg6CQL0IjsBKfowm-crT_jRPgtYd6JtT5CFj7Hop5wfuk1Z1kZGC5e6WSSMpj1I2G1w1tmOwzTA6qB5E49ZkiciOPSbEHt0w0H580ZyZMx8AehbQGvQTPKV1tgKE1fYXeRLy4/s320/10.jpg',
     currentLocation: 'Gulmarg',
+    nextLocation: 'Pahalgam',
+    currentDay: 3,
     totalDays: 6,
     participants: 15,
     status: 'live',
@@ -54,6 +56,8 @@ const allTrips = [
     title: 'Himalayan Adventure',
     image: 'https://images.pexels.com/photos/7846473/pexels-photo-7846473.jpeg',
     currentLocation: 'Manali',
+    nextLocation: 'Solang Valley',
+    currentDay: 2,
     totalDays: 5,
     participants: 12,
     status: 'live',
@@ -63,6 +67,8 @@ const allTrips = [
     title: 'Goa Beach Paradise',
     image: 'https://images.pexels.com/photos/237272/pexels-photo-237272.jpeg',
     currentLocation: 'Panjim (Departure)',
+    nextLocation: 'N/A',
+    currentDay: 4,
     totalDays: 4,
     participants: 20,
     status: 'completed', // For demonstration
@@ -72,6 +78,8 @@ const allTrips = [
     title: 'Rajasthan Royal Tour',
     image: 'https://images.pexels.com/photos/356844/pexels-photo-356844.jpeg',
     currentLocation: 'Jaipur',
+    nextLocation: 'Jodhpur',
+    currentDay: 0,
     totalDays: 7,
     participants: 10,
     status: 'upcoming',
@@ -81,7 +89,9 @@ const allTrips = [
 const liveTrips = allTrips.filter(trip => trip.status === 'live');
 const upcomingTrips = allTrips.filter(trip => trip.status === 'upcoming');
 
-const TripCard = ({ trip }: { trip: (typeof allTrips)[0] }) => (
+const TripCard = ({ trip }: { trip: (typeof allTrips)[0] }) => {
+  const progress = (trip.currentDay / trip.totalDays) * 100;
+  return(
   <Card className="w-full">
     <CardHeader>
       <div className="flex items-start justify-between gap-4">
@@ -96,7 +106,7 @@ const TripCard = ({ trip }: { trip: (typeof allTrips)[0] }) => (
           <div>
             <CardTitle>{trip.title}</CardTitle>
             <CardDescription>
-              {trip.participants} participants &bull; {trip.totalDays} days
+              {trip.participants} participants
             </CardDescription>
           </div>
         </div>
@@ -134,16 +144,42 @@ const TripCard = ({ trip }: { trip: (typeof allTrips)[0] }) => (
         </Dialog>
       </div>
     </CardHeader>
-    <CardContent>
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <div className="flex items-center gap-2">
-          Status: <Badge variant={trip.status === 'live' ? 'default' : 'secondary'}>{trip.status}</Badge>
+    <CardContent className="space-y-4">
+        <div>
+          <div className="flex justify-between items-center mb-1 text-sm text-muted-foreground">
+            <p>Trip Progress</p>
+            <p className="font-bold">{Math.round(progress)}%</p>
+          </div>
+          <Progress value={progress} className="h-2" />
+          <div className="flex justify-between items-center mt-1 text-xs text-muted-foreground">
+            <span>Day {trip.currentDay}</span>
+            <span>Day {trip.totalDays}</span>
+          </div>
         </div>
-        <p>Location: {trip.currentLocation}</p>
-      </div>
+
+        <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground">
+            <div className="flex items-start gap-2">
+              <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
+              <div>
+                <p className="font-medium text-foreground">{trip.currentLocation}</p>
+                <p>Current Location</p>
+              </div>
+            </div>
+             <div className="flex items-start gap-2">
+                <Clock className="w-4 h-4 mt-0.5 shrink-0" />
+                <div>
+                    <p className="font-medium text-foreground">{trip.nextLocation}</p>
+                    <p>Next Location</p>
+                </div>
+            </div>
+        </div>
+        
+        <div className="flex items-center text-sm text-muted-foreground pt-2">
+          Status: <Badge variant={trip.status === 'live' ? 'default' : 'secondary'} className="ml-2">{trip.status}</Badge>
+        </div>
     </CardContent>
   </Card>
-);
+)};
 
 export default function AdminTripsPage() {
   return (

@@ -32,6 +32,10 @@ const formSchema = z.object({
   currentLocation: z.string().min(3, {
     message: 'Location must be at least 3 characters.',
   }),
+  nextLocation: z.string().min(3, {
+    message: 'Next location must be at least 3 characters.',
+  }),
+  currentDay: z.coerce.number().min(0, { message: 'Must be 0 or more.' }),
   totalDays: z.coerce.number().min(1, { message: 'Must be at least 1 day.' }),
   participants: z.coerce.number().min(1, { message: 'At least 1 participant is required.' }),
   status: z.enum(['live', 'upcoming'], {
@@ -53,6 +57,8 @@ export default function TripForm({ initialData }: TripFormProps) {
       title: initialData?.title || '',
       image: initialData?.image || '',
       currentLocation: initialData?.currentLocation || '',
+      nextLocation: initialData?.nextLocation || '',
+      currentDay: initialData?.currentDay || 0,
       totalDays: initialData?.totalDays || 1,
       participants: initialData?.participants || 1,
       status: initialData?.status || 'upcoming',
@@ -106,21 +112,49 @@ export default function TripForm({ initialData }: TripFormProps) {
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="currentLocation"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Current / Start Location</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., Gulmarg" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
         <div className="grid grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="currentLocation"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Current Location</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g., Gulmarg" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="nextLocation"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Next Location</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g., Pahalgam" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className="grid grid-cols-3 gap-4">
+          <FormField
+            control={form.control}
+            name="currentDay"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Current Day</FormLabel>
+                <FormControl>
+                  <Input type="number" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name="totalDays"
