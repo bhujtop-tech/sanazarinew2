@@ -20,16 +20,6 @@ const iconMap = {
     Users: Users
 };
 
-// type UpcomingTour = {
-//     name: string;
-//     subtitle: string;
-//     image: string;
-//     startDate: string;
-//     totalSeats: number;
-//     bookedSeats: number;
-//     icon: keyof typeof iconMap;
-// };
-
 interface UpcomingTourCardProps {
     tour: Trip;
 }
@@ -48,8 +38,8 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
         const startDate = new Date(`${tour.startDate}T00:00:00`); 
         const diff = differenceInDays(startDate, today);
         setDaysRemaining(diff);
-      } else if (tour.startDate) {
-        // If it's not a machine-readable date, just show the string
+      } else {
+        // If it's not a machine-readable date, just show the string and don't calculate days
         setDaysRemaining(null);
       }
     }, [tour.startDate]);
@@ -62,11 +52,11 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
     };
     
     const displayDate = () => {
-        if (daysRemaining !== null) {
+        if (daysRemaining !== null && daysRemaining >= 0) {
             if (daysRemaining > 0) return `${daysRemaining} days to go`;
             if (daysRemaining === 0) return 'Starting today';
-            return 'Started';
         }
+        // Fallback to showing the raw string if it's not a parsable date or if it's in the past
         return tour.startDate || 'Date not set';
     };
 
