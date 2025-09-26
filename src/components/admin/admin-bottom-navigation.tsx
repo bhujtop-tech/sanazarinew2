@@ -4,9 +4,10 @@
 import Link from 'next/link';
 import {
   LayoutDashboard,
-  Newspaper,
-  Users,
-  Settings,
+  Bell,
+  Map,
+  Rss,
+  Package,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
@@ -15,9 +16,10 @@ import { logAnalyticsEvent } from '@/lib/analytics';
 
 const navItems = [
   { label: 'Dashboard', icon: LayoutDashboard, href: '/admin-rijvan', eventName: 'admin_nav_dashboard' },
-  { label: 'Content', icon: Newspaper, href: '#', eventName: 'admin_nav_content' },
-  { label: 'Users', icon: Users, href: '#', eventName: 'admin_nav_users' },
-  { label: 'Settings', icon: Settings, href: '#', eventName: 'admin_nav_settings' },
+  { label: 'Notify', icon: Bell, href: '#', eventName: 'admin_nav_notify' },
+  { label: 'Trips', icon: Map, href: '#', eventName: 'admin_nav_trips' },
+  { label: 'Feed', icon: Rss, href: '#', eventName: 'admin_nav_feed' },
+  { label: 'Packages', icon: Package, href: '#', eventName: 'admin_nav_packages' },
 ];
 
 export default function AdminBottomNavigation() {
@@ -31,7 +33,7 @@ export default function AdminBottomNavigation() {
 
   return (
     <footer className="fixed bottom-0 z-50 w-full bg-background border-t">
-      <div className="grid h-16 grid-cols-4">
+      <div className="grid h-16 grid-cols-5">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
