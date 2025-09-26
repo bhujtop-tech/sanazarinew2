@@ -179,7 +179,7 @@ const TripCard = ({ trip, onTripDeleted }: { trip: Trip, onTripDeleted: () => vo
         </div>
         
         <div className="flex items-center text-sm text-muted-foreground pt-2">
-          Status: <Badge variant={trip.status === 'live' ? 'default' : 'secondary'} className="ml-2">{trip.status}</Badge>
+          Status: <Badge variant={trip.status === 'live' ? 'default' : (trip.status === 'completed' ? 'destructive' : 'secondary')} className="ml-2">{trip.status}</Badge>
         </div>
     </CardContent>
   </Card>
@@ -217,8 +217,9 @@ export default function AdminTripsPage() {
   
   const liveTrips = trips.filter(trip => trip.status === 'live');
   const upcomingTrips = trips.filter(trip => trip.status === 'upcoming');
+  const completedTrips = trips.filter(trip => trip.status === 'completed');
 
-  const renderTripList = (trips: Trip[], type: 'live' | 'upcoming') => {
+  const renderTripList = (trips: Trip[], type: 'live' | 'upcoming' | 'completed') => {
     if (isLoading) {
       return (
         <div className="flex justify-center items-center py-8">
@@ -260,9 +261,10 @@ export default function AdminTripsPage() {
         </div>
 
         <Tabs defaultValue="live" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="live">Live Trips</TabsTrigger>
-            <TabsTrigger value="upcoming">Upcoming Trips</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="live">Live</TabsTrigger>
+            <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
+            <TabsTrigger value="completed">Completed</TabsTrigger>
           </TabsList>
           <TabsContent value="live">
             <div className="space-y-4 pt-4">
@@ -272,6 +274,11 @@ export default function AdminTripsPage() {
           <TabsContent value="upcoming">
              <div className="space-y-4 pt-4">
               {renderTripList(upcomingTrips, 'upcoming')}
+            </div>
+          </TabsContent>
+           <TabsContent value="completed">
+             <div className="space-y-4 pt-4">
+              {renderTripList(completedTrips, 'completed')}
             </div>
           </TabsContent>
         </Tabs>
