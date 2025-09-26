@@ -5,11 +5,12 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Users, Calendar, MountainSnow, MapPin } from 'lucide-react';
-import { format } from 'date-fns';
+import { differenceInDays, format } from 'date-fns';
 import JoinTourForm from './join-tour-form';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { useSound } from '@/context/SoundProvider';
 import Image from 'next/image';
+import { Progress } from './ui/progress';
 
 const iconMap = {
     MountainSnow: MountainSnow,
@@ -21,7 +22,8 @@ type UpcomingTour = {
     subtitle: string;
     image: string;
     startDate: string;
-    seatsLeft: number;
+    totalSeats: number;
+    bookedSeats: number;
     icon: keyof typeof iconMap;
 };
 
@@ -32,7 +34,17 @@ interface UpcomingTourCardProps {
 export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
     const { playClickSound } = useSound();
     const IconComponent = iconMap[tour.icon] || MountainSnow;
-    const formattedDate = format(new Date(tour.startDate), "do MMM yyyy");
+    
+    const [daysRemaining, setDaysRemaining] = React.useState<number | null>(null);
+
+    React.useEffect(() => {
+        const today = new Date();
+        const startDate = new Date(tour.startDate);
+        const diff = differenceInDays(startDate, today);
+        setDaysRemaining(diff > 0 ? diff : 0);
+    }, [tour.startDate]);
+    
+    const seatProgress = (tour.bookedSeats / tour.totalSeats) * 100;
 
     const handleRequestClick = () => {
         playClickSound();
@@ -44,7 +56,7 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
             <div className="flex flex-col space-y-4">
                 {/* Header */}
                 <div className="flex items-center gap-3">
-                    <div className="relative w-14 h-14">
+                     <div className="relative w-14 h-14">
                         <Image
                             src={tour.image}
                             alt={tour.name}
@@ -58,10 +70,23 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                     </div>
                     <div className="flex-1">
                         <h3 className="font-bold text-base">{tour.name}</h3>
-                        <div className="flex items-center text-muted-foreground text-xs mt-1">
+                         <div className="flex items-center text-muted-foreground text-xs mt-1">
                             <MapPin className="w-3 h-3 mr-1" />
                             <span>{tour.subtitle}</span>
                         </div>
+                    </div>
+                </div>
+
+                 {/* Progress Bar for seats */}
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <p className="text-sm font-medium text-muted-foreground">Seats Filled</p>
+                    <p className="text-sm font-bold">{Math.round(seatProgress)}%</p>
+                  </div>
+                  <Progress value={seatProgress} className="h-2" />
+                   <div className="flex justify-between items-center mt-1 text-xs text-muted-foreground">
+                        <span>{tour.bookedSeats} booked</span>
+                        <span>{tour.totalSeats} total</span>
                     </div>
                 </div>
 
@@ -69,11 +94,15 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                 <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground">
                     <div className="flex items-center gap-1.5">
                         <Calendar className="w-4 h-4" />
-                        <span className="font-medium">Starts: {formattedDate}</span>
+                        <span className="font-medium">
+                            {daysRemaining !== null ? (
+                                daysRemaining > 0 ? `${daysRemaining} days to go` : 'Starting Today!'
+                            ) : 'Loading...'}
+                        </span>
                     </div>
                     <div className="flex items-center gap-1.5">
                         <Users className="w-4 h-4" />
-                        <span className="font-medium">{tour.seatsLeft} seats left</span>
+                        <span className="font-medium">{tour.totalSeats - tour.bookedSeats} seats left</span>
                     </div>
                 </div>
 
@@ -93,7 +122,11 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                                     Fill in your details below to request to join this upcoming tour. We'll contact you on WhatsApp.
                                 </DialogDescription>
                             </DialogHeader>
-                            <JoinTourForm tourName={tour.name} />
+                            <JoinTourForm 
+                                tourName={tour.name} 
+                                totalSeats={tour.totalSeats} 
+                                bookedSeats={tour.bookedSeats} 
+                            />
                         </div>
                     </DialogContent>
                 </Dialog>
@@ -101,3 +134,5 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
         </Card>
     );
 }
+
+    

@@ -33,9 +33,11 @@ type FormData = z.infer<typeof formSchema>;
 
 interface JoinTourFormProps {
   tourName: string;
+  totalSeats: number;
+  bookedSeats: number;
 }
 
-export default function JoinTourForm({ tourName }: JoinTourFormProps) {
+export default function JoinTourForm({ tourName, totalSeats, bookedSeats }: JoinTourFormProps) {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -56,6 +58,7 @@ export default function JoinTourForm({ tourName }: JoinTourFormProps) {
 *Upcoming Tour Joining Request*
 
 *Tour Name:* ${tourName}
+*Seats Status:* ${bookedSeats}/${totalSeats} Filled
 
 *Name:* ${values.name}
 *WhatsApp Number:* ${values.whatsappNumber}
@@ -152,5 +155,7 @@ export default function JoinTourForm({ tourName }: JoinTourFormProps) {
     </Form>
   );
 }
+
+    
 
     
