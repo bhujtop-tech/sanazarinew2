@@ -257,7 +257,7 @@ export default function AppHomePage() {
         }
         return currentUsers;
       });
-    }, 150);
+    }, 1000); // Slower animation interval
 
     return () => clearInterval(animationInterval);
   }, [targetUsers, activeUsers]);
@@ -458,5 +458,3 @@ export default function AppHomePage() {
     </div>
   );
 }
-
-    
