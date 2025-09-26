@@ -100,8 +100,6 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
 
       if (values.imageUrl) {
         postData.imageUrl = values.imageUrl;
-      } else {
-        postData.imageUrl = '';
       }
 
       if (values.poll && values.poll.question && values.poll.options && values.poll.options.length > 0 && values.poll.options.some(opt => opt.text)) {
@@ -109,8 +107,6 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
           question: values.poll.question,
           options: values.poll.options.filter(opt => opt.text).map(opt => ({ text: opt.text, votes: (initialData?.poll?.options.find(o => o.text === opt.text)?.votes || 0) }))
         };
-      } else {
-        postData.poll = null;
       }
       
       if (initialData?.id) {
@@ -456,5 +452,7 @@ export default function AdminFeedPage() {
     </div>
   );
 }
+
+    
 
     
