@@ -58,8 +58,8 @@ export default function AppBottomNavigation() {
               className={cn(
                 'flex flex-col items-center justify-center gap-1 text-sm cursor-pointer transition-colors',
                 isActive
-                  ? 'text-primary font-semibold'
-                  : 'text-muted-foreground hover:text-primary/80'
+                  ? 'text-foreground font-semibold'
+                  : 'text-muted-foreground hover:text-foreground/80'
               )}
               onClick={() => handleNavClick(item.eventName)}
             >
