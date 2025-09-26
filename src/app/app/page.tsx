@@ -218,31 +218,35 @@ export default function AppHomePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [openDialogs, setOpenDialogs] = useState<Record<string, boolean>>({});
   
-  // State for the active user counter
-  const initialUsers = Math.floor(Math.random() * (262 - 10 + 1)) + 10;
-  const [activeUsers, setActiveUsers] = useState<number>(initialUsers);
-  const [targetUsers, setTargetUsers] = useState<number>(initialUsers);
+  const [activeUsers, setActiveUsers] = useState<number | null>(null);
+  const [targetUsers, setTargetUsers] = useState<number>(0);
 
-  // Effect to set a new target for the counter every 5 seconds
   useEffect(() => {
+    // Only run on the client
+    const initialUsers = Math.floor(Math.random() * (262 - 10 + 1)) + 10;
+    setActiveUsers(initialUsers);
+    setTargetUsers(initialUsers);
+
     const targetInterval = setInterval(() => {
       const probability = Math.random();
       let newTarget;
-      if (probability < 0.8) { // 80% chance for 11-137
+      if (probability < 0.8) {
         newTarget = Math.floor(Math.random() * (137 - 11 + 1)) + 11;
-      } else { // 20% chance for 137-262
+      } else {
         newTarget = Math.floor(Math.random() * (262 - 137 + 1)) + 137;
       }
       setTargetUsers(newTarget);
-    }, 5000); // Set a new target every 5 seconds
+    }, 5000);
 
     return () => clearInterval(targetInterval);
   }, []);
   
-  // Effect to smoothly animate towards the target number
   useEffect(() => {
+    if (activeUsers === null) return;
+
     const animationInterval = setInterval(() => {
       setActiveUsers(currentUsers => {
+        if (currentUsers === null) return null;
         if (currentUsers < targetUsers) {
           const increment = Math.floor(Math.random() * 5) + 1;
           return Math.min(currentUsers + increment, targetUsers);
@@ -251,12 +255,12 @@ export default function AppHomePage() {
           const decrement = Math.floor(Math.random() * 5) + 1;
           return Math.max(currentUsers - decrement, targetUsers);
         }
-        return currentUsers; // Already at target
+        return currentUsers;
       });
-    }, 150); // Update display every 150ms
+    }, 150);
 
     return () => clearInterval(animationInterval);
-  }, [targetUsers]);
+  }, [targetUsers, activeUsers]);
 
 
   const handleDialogOpenChange = (dialogId: string, open: boolean) => {
@@ -419,7 +423,7 @@ export default function AppHomePage() {
                   ))}
                 </CarouselContent>
                 <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 translate-x-4 bg-background/50 hover:bg-background/80" />
-                <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 bg-background/50 hover:bg-background/80" />
+                <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 -translate-x-4 bg-background/50 hover:bg-background/80" />
               </Carousel>
             ) : (
               <p className="text-muted-foreground text-center py-8">No live trips right now.</p>
@@ -454,3 +458,5 @@ export default function AppHomePage() {
     </div>
   );
 }
+
+    
