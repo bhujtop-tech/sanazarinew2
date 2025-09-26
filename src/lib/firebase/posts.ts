@@ -21,6 +21,7 @@ export interface Post {
   likes: number;
   loves: number;
   dislikes: number;
+  comments?: number;
 }
 
 // Type for data being added (without ID and with server timestamp)
@@ -31,13 +32,14 @@ export type NewPostData = Omit<Post, 'id' | 'timestamp'> & {
 const postsCollection = collection(db, 'posts');
 
 // Add a new post
-export async function addPost(postData: Omit<NewPostData, 'timestamp' | 'likes' | 'loves' | 'dislikes'>) {
+export async function addPost(postData: Omit<NewPostData, 'timestamp' | 'likes' | 'loves' | 'dislikes' | 'comments'>) {
   try {
     const dataToSave: NewPostData = {
       ...postData,
       likes: 20,
-      loves: 20,
+      loves: 0,
       dislikes: 0,
+      comments: 0,
       timestamp: serverTimestamp(),
     };
     const docRef = await addDoc(postsCollection, dataToSave);
