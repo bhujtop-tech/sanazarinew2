@@ -108,7 +108,7 @@ const quickActions = [
   },
   {
     label: 'Train/Flight',
-    icon: <Ticket className="h-8 w-8 text-foreground" />,
+    icon: <TrainFlightIcon />,
     form: <TicketBookingForm />,
     title: 'Book Train/Flight Tickets',
     description: 'Fill in your travel details and we\'ll get back to you with the best options.',
