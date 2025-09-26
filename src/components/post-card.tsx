@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Heart, MessageCircle, Send, ThumbsUp } from 'lucide-react';
+import { Heart, MessageCircle, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useSound } from '@/context/SoundProvider';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
@@ -14,7 +14,7 @@ import { Post } from '@/lib/firebase/posts';
 import { formatDistanceToNow } from 'date-fns';
 import { Progress } from './ui/progress';
 
-type ReactionType = 'likes' | 'hearts' | 'laughs';
+type ReactionType = 'likes' | 'loves' | 'dislikes';
 
 const Poll = ({ post, onVote, isadmin }: { post: Post; onVote?: (postId: string, optionIndex: number, post: Post) => void; isadmin?: boolean }) => {
     if (!post.poll) return null;
@@ -54,7 +54,7 @@ const Poll = ({ post, onVote, isadmin }: { post: Post; onVote?: (postId: string,
                     );
                 })}
             </div>
-            <p className="text-xs text-muted-foreground">{totalVotes} votes</p>
+            {totalVotes > 0 && <p className="text-xs text-muted-foreground">{totalVotes} votes</p>}
         </div>
     );
 };
@@ -63,11 +63,10 @@ const Poll = ({ post, onVote, isadmin }: { post: Post; onVote?: (postId: string,
 export default function PostCard({ post, onVote, isadmin = false }: { post: Post; onVote?: (postId: string, optionIndex: number, post: Post) => void; isadmin?: boolean }) {
   const { playClickSound } = useSound();
   
-  // These are now just for local UI feedback and would be stored in Firebase in a real app
   const [reactions, setReactions] = React.useState({
-    likes: Math.floor(Math.random() * 200),
-    hearts: Math.floor(Math.random() * 100),
-    laughs: Math.floor(Math.random() * 20),
+    likes: 20,
+    loves: 20,
+    dislikes: 0,
   });
   const [reacted, setReacted] = React.useState<ReactionType | null>(null);
 
@@ -130,11 +129,16 @@ export default function PostCard({ post, onVote, isadmin = false }: { post: Post
           </div>
       )}
 
-      {post.poll && 
-        <div className="p-4 pt-0">
+      {(post.poll && (!post.imageUrl || post.caption)) && 
+        <div className="p-4">
             <Poll post={post} onVote={onVote} isadmin={isadmin} />
         </div>
       }
+       {post.poll && !post.imageUrl && !post.caption &&
+         <div className="p-4 pt-0">
+            <Poll post={post} onVote={onVote} isadmin={isadmin} />
+        </div>
+       }
       
       <div className="p-4">
         <Separator />
@@ -152,20 +156,20 @@ export default function PostCard({ post, onVote, isadmin = false }: { post: Post
                  <Button
                     variant="ghost"
                     size="sm"
-                    className={cn("flex items-center gap-1.5 rounded-full px-3", reacted === 'hearts' && 'bg-red-100 dark:bg-red-900/50 text-red-500', isadmin && 'pointer-events-none')}
-                    onClick={() => handleReaction('hearts')}
+                    className={cn("flex items-center gap-1.5 rounded-full px-3", reacted === 'loves' && 'bg-red-100 dark:bg-red-900/50 text-red-500', isadmin && 'pointer-events-none')}
+                    onClick={() => handleReaction('loves')}
                 >
-                    <Heart className={cn("w-4 h-4", reacted === 'hearts' && 'fill-current')} />
-                    <span className="text-xs font-medium">{reactions.hearts}</span>
+                    <Heart className={cn("w-4 h-4", reacted === 'loves' && 'fill-current')} />
+                    <span className="text-xs font-medium">{reactions.loves}</span>
                 </Button>
                 <Button
                     variant="ghost"
                     size="sm"
-                    className={cn("flex items-center gap-1.5 rounded-full px-3", reacted === 'laughs' && 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-500', isadmin && 'pointer-events-none')}
-                    onClick={() => handleReaction('laughs')}
+                    className={cn("flex items-center gap-1.5 rounded-full px-3", reacted === 'dislikes' && 'bg-gray-200 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400', isadmin && 'pointer-events-none')}
+                    onClick={() => handleReaction('dislikes')}
                 >
-                    <span className="text-lg -mt-1">😂</span>
-                    <span className="text-xs font-medium">{reactions.laughs}</span>
+                    <ThumbsDown className={cn("w-4 h-4", reacted === 'dislikes' && 'fill-current')} />
+                    <span className="text-xs font-medium">{reactions.dislikes}</span>
                 </Button>
             </div>
             

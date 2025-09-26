@@ -56,7 +56,7 @@ export default function UpdatesPage() {
 
     const newOptions = currentPost.poll.options.map((option, index) => {
         if (index === pollOptionIndex) {
-            return { ...option, votes: option.votes + 1 };
+            return { ...option, votes: (option.votes || 0) + 1 };
         }
         return option;
     });
