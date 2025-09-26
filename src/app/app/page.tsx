@@ -221,7 +221,15 @@ export default function AppHomePage() {
 
   useEffect(() => {
     const generateRandomUsers = () => {
-      const random = Math.floor(Math.random() * (1000 - 250 + 1)) + 250;
+      const probability = Math.random();
+      let random;
+      if (probability < 0.8) { // 80% chance
+        // Number between 150 and 350
+        random = Math.floor(Math.random() * (350 - 150 + 1)) + 150;
+      } else { // 20% chance
+        // Number between 501 and 1000
+        random = Math.floor(Math.random() * (1000 - 501 + 1)) + 501;
+      }
       setActiveUsers(random);
     };
     generateRandomUsers();
