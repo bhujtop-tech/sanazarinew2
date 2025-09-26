@@ -16,7 +16,7 @@ import { logAnalyticsEvent } from '@/lib/analytics';
 
 const navItems = [
   { label: 'Dashboard', icon: LayoutDashboard, href: '/admin-rijvan', eventName: 'admin_nav_dashboard' },
-  { label: 'Notify', icon: Bell, href: '#', eventName: 'admin_nav_notify' },
+  { label: 'Notify', icon: Bell, href: '/admin-rijvan/notifications', eventName: 'admin_nav_notify' },
   { label: 'Trips', icon: Map, href: '/admin-rijvan/trips', eventName: 'admin_nav_trips' },
   { label: 'Feed', icon: Rss, href: '#', eventName: 'admin_nav_feed' },
   { label: 'Packages', icon: Package, href: '#', eventName: 'admin_nav_packages' },

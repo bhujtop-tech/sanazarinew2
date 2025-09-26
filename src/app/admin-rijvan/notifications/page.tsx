@@ -1,0 +1,252 @@
+
+'use client';
+
+import * as React from 'react';
+import AdminHeader from '@/components/admin/admin-header';
+import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { PlusCircle, Loader2, Bell, Trash2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { AppNotification, addNotification, deleteNotification } from '@/lib/firebase/notifications';
+import { useForm, zodResolver } from '@mantine/form';
+import { z } from 'zod';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { formatDistanceToNow } from 'date-fns';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+
+
+const formSchema = z.object({
+  title: z.string().min(5, { message: 'Title must be at least 5 characters.' }),
+  description: z.string().min(10, { message: 'Description must be at least 10 characters.' }),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+const NotificationForm = ({ onNotificationSent }: { onNotificationSent: () => void }) => {
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+  const form = useForm<FormData>({
+    validate: zodResolver(formSchema),
+    initialValues: {
+      title: '',
+      description: '',
+    },
+  });
+  
+  async function onSubmit(values: FormData) {
+    setIsSubmitting(true);
+    try {
+      await addNotification(values);
+      toast({
+        title: 'Notification Sent!',
+        description: 'Your notification has been sent to all users.',
+      });
+      onNotificationSent();
+      form.reset();
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to send notification. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+     <Form {...form}>
+      <form onSubmit={form.onSubmit(onSubmit)} className="grid gap-4 py-4">
+          <FormField
+              name="title"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>Title</FormLabel>
+                  <FormControl>
+                      <Input placeholder="e.g., New Package Alert!" {...form.getInputProps('title')} />
+                  </FormControl>
+                  <FormMessage>{form.errors.title}</FormMessage>
+                  </FormItem>
+              )}
+          />
+          <FormField
+              name="description"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>Description</FormLabel>
+                  <FormControl>
+                      <Textarea placeholder="Describe the notification..." {...form.getInputProps('description')} />
+                  </FormControl>
+                  <FormMessage>{form.errors.description}</FormMessage>
+                  </FormItem>
+              )}
+          />
+        <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
+          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Send Notification'}
+        </Button>
+      </form>
+    </Form>
+  );
+};
+
+
+const NotificationCard = ({ notification }: { notification: AppNotification }) => {
+    const { toast } = useToast();
+
+    const handleDelete = async () => {
+        try {
+            await deleteNotification(notification.id);
+            toast({
+                title: 'Notification Deleted',
+                description: 'The notification has been successfully deleted.',
+            });
+        } catch (error) {
+            toast({
+                title: 'Error',
+                description: 'Failed to delete notification.',
+                variant: 'destructive',
+            });
+        }
+    };
+    
+    return (
+        <Card>
+            <CardContent className="p-4 flex items-start justify-between gap-4">
+                <div className="flex items-start gap-4">
+                    <div className="mt-1 bg-primary/10 text-primary p-2 rounded-full">
+                        <Bell className="w-5 h-5" />
+                    </div>
+                    <div>
+                        <p className="font-bold">{notification.title}</p>
+                        <p className="text-sm text-muted-foreground">{notification.description}</p>
+                        <p className="text-xs text-muted-foreground mt-2">
+                           Sent {notification.timestamp ? formatDistanceToNow(notification.timestamp, { addSuffix: true }) : 'just now'}
+                        </p>
+                    </div>
+                </div>
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                            <Trash2 className="w-4 h-4" />
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the notification "{notification.title}".
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+                                Delete
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </CardContent>
+        </Card>
+    );
+};
+
+
+export default function AdminNotificationsPage() {
+  const [notifications, setNotifications] = React.useState<AppNotification[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsLoading(true);
+    const notificationsCollection = collection(db, 'notifications');
+    const q = query(notificationsCollection, orderBy('timestamp', 'desc'));
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const allNotifications = querySnapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            ...data,
+            timestamp: data.timestamp?.toDate(), // Convert Firestore Timestamp to JS Date
+          } as AppNotification;
+      });
+      setNotifications(allNotifications);
+      setIsLoading(false);
+    }, (error) => {
+      console.error("Error fetching notifications in real-time: ", error);
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const renderNotificationList = () => {
+    if (isLoading) {
+      return (
+        <div className="flex justify-center items-center py-8">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      );
+    }
+    if (notifications.length > 0) {
+      return notifications.map(n => <NotificationCard key={n.id} notification={n} />)
+    }
+    return <p className="text-muted-foreground text-center py-8">No notifications sent yet.</p>
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
+      <AdminHeader />
+      <main className="flex-1 p-4 md:p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold">Manage Notifications</h1>
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Send Notification
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md w-[90%] rounded-2xl p-0">
+               <div className="p-6">
+                  <DialogHeader>
+                    <DialogTitle>Send a New Notification</DialogTitle>
+                    <DialogDescription>
+                      This will be sent to all app users immediately.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <NotificationForm onNotificationSent={() => setIsAddDialogOpen(false)} />
+                </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <div className="space-y-4">
+            {renderNotificationList()}
+        </div>
+
+      </main>
+      <AdminBottomNavigation />
+    </div>
+  );
+}

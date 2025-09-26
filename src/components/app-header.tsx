@@ -1,22 +1,47 @@
 
 'use client';
 
-import { Bell } from 'lucide-react';
+import * as React from 'react';
+import { Bell, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { Button } from './ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
 import { Separator } from './ui/separator';
 import { logAnalyticsEvent } from '@/lib/analytics';
-
-const notifications = [
-  {
-    title: 'New Package Alert!',
-    description: 'The Himachal Tour package has a 25% discount. Book now!',
-    time: '15m ago',
-  },
-];
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { AppNotification } from '@/lib/firebase/notifications';
+import { formatDistanceToNow } from 'date-fns';
 
 export default function AppHeader() {
+  const [notifications, setNotifications] = React.useState<AppNotification[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    setIsLoading(true);
+    const notificationsCollection = collection(db, 'notifications');
+    const q = query(notificationsCollection, orderBy('timestamp', 'desc'));
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const allNotifications = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          // Convert Firestore Timestamp to JS Date
+          timestamp: data.timestamp?.toDate(), 
+        } as AppNotification;
+      });
+      setNotifications(allNotifications);
+      setIsLoading(false);
+    }, (error) => {
+      console.error("Error fetching notifications in real-time: ", error);
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b">
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
@@ -34,9 +59,11 @@ export default function AppHeader() {
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="relative" onClick={() => logAnalyticsEvent('open_notifications')}>
                 <Bell className="h-5 w-5" />
-                 <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
-                  {notifications.length}
-                </span>
+                {notifications.length > 0 && (
+                  <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
+                    {notifications.length}
+                  </span>
+                )}
                 <span className="sr-only">Notifications</span>
               </Button>
             </SheetTrigger>
@@ -45,21 +72,31 @@ export default function AppHeader() {
                 <SheetTitle>Notifications</SheetTitle>
               </SheetHeader>
               <div className="mt-4">
-                <div className="flex flex-col gap-4">
-                  {notifications.map((notification, index) => (
-                    <div key={index}>
-                      <div className="flex items-start gap-3">
-                         <div className="mt-1 flex h-2 w-2 translate-y-1 rounded-full bg-sky-500" />
+                {isLoading ? (
+                   <div className="flex justify-center items-center py-8">
+                      <Loader2 className="h-8 w-8 animate-spin" />
+                   </div>
+                ) : notifications.length > 0 ? (
+                  <div className="flex flex-col gap-4">
+                    {notifications.map((notification, index) => (
+                      <div key={notification.id}>
+                        <div className="flex items-start gap-3">
+                          <div className="mt-1 flex h-2 w-2 translate-y-1 rounded-full bg-sky-500" />
                           <div className="grid gap-1">
                             <p className="font-semibold">{notification.title}</p>
                             <p className="text-sm text-muted-foreground">{notification.description}</p>
-                            <p className="text-xs text-muted-foreground">{notification.time}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {notification.timestamp ? formatDistanceToNow(notification.timestamp, { addSuffix: true }) : 'Just now'}
+                            </p>
                           </div>
+                        </div>
+                        {index < notifications.length - 1 && <Separator className="my-4" />}
                       </div>
-                       {index < notifications.length - 1 && <Separator className="my-4" />}
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-center text-muted-foreground py-8">No new notifications.</p>
+                )}
               </div>
             </SheetContent>
           </Sheet>
