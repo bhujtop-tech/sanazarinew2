@@ -70,7 +70,7 @@ export default function BusBookingForm() {
       pickup: '',
       destination: '',
       busCapacity: '25 Seater',
-      totalMembers: 1,
+      totalMembers: 25,
       requirements: '',
     },
   });
