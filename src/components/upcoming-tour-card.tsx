@@ -4,11 +4,12 @@
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
-import { Users, Calendar, MountainSnow } from 'lucide-react';
+import { Users, Calendar, MountainSnow, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 import JoinTourForm from './join-tour-form';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { useSound } from '@/context/SoundProvider';
+import Image from 'next/image';
 
 const iconMap = {
     MountainSnow: MountainSnow,
@@ -17,6 +18,8 @@ const iconMap = {
 
 type UpcomingTour = {
     name: string;
+    subtitle: string;
+    image: string;
     startDate: string;
     seatsLeft: number;
     icon: keyof typeof iconMap;
@@ -37,31 +40,49 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
     };
 
     return (
-        <Card className="p-4 shadow-lg rounded-2xl bg-card">
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <div className="bg-primary/10 p-3 rounded-xl">
-                        <IconComponent className="w-6 h-6 text-primary" />
+        <Card className="overflow-hidden shadow-lg rounded-2xl w-full bg-card p-4">
+            <div className="flex flex-col space-y-4">
+                {/* Header */}
+                <div className="flex items-center gap-3">
+                    <div className="relative w-14 h-14">
+                        <Image
+                            src={tour.image}
+                            alt={tour.name}
+                            width={56}
+                            height={56}
+                            className="rounded-lg object-cover w-14 h-14"
+                        />
+                        <div className="absolute -bottom-2 -right-2 bg-primary/80 backdrop-blur-sm p-1.5 rounded-full border-2 border-background">
+                           <IconComponent className="w-4 h-4 text-primary-foreground" />
+                        </div>
                     </div>
-                    <div>
+                    <div className="flex-1">
                         <h3 className="font-bold text-base">{tour.name}</h3>
-                        <div className="flex items-center gap-4 text-muted-foreground text-xs mt-1">
-                            <div className="flex items-center gap-1.5">
-                                <Calendar className="w-3 h-3" />
-                                <span>Starts: {formattedDate}</span>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                                <Users className="w-3 h-3" />
-                                <span>{tour.seatsLeft} seats left</span>
-                            </div>
+                        <div className="flex items-center text-muted-foreground text-xs mt-1">
+                            <MapPin className="w-3 h-3 mr-1" />
+                            <span>{tour.subtitle}</span>
                         </div>
                     </div>
                 </div>
 
+                {/* Stats */}
+                <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1.5">
+                        <Calendar className="w-4 h-4" />
+                        <span className="font-medium">Starts: {formattedDate}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                        <Users className="w-4 h-4" />
+                        <span className="font-medium">{tour.seatsLeft} seats left</span>
+                    </div>
+                </div>
+
+
+                {/* Action Button */}
                 <Dialog>
                     <DialogTrigger asChild>
-                        <Button size="sm" onClick={handleRequestClick}>
-                            Join
+                        <Button variant="default" className="w-full" onClick={handleRequestClick}>
+                            Request to Join
                         </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
@@ -80,5 +101,3 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
         </Card>
     );
 }
-
-    

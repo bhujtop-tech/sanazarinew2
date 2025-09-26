@@ -115,15 +115,19 @@ const liveTrips = [
 const upcomingTours = [
     {
         name: "Monsoon Special: Lonavala",
+        subtitle: "Misty Hills Getaway",
+        image: "https://images.pexels.com/photos/27877683/pexels-photo-27877683.jpeg",
         startDate: "2024-07-20",
         seatsLeft: 8,
-        icon: "MountainSnow"
+        icon: "MountainSnow" as const
     },
     {
         name: "Goa Beach Party",
+        subtitle: "Sun, Sand & Fun",
+        image: "https://images.pexels.com/photos/237272/pexels-photo-237272.jpeg",
         startDate: "2024-08-15",
         seatsLeft: 12,
-        icon: "Users"
+        icon: "Users" as const
     }
 ];
 
@@ -270,5 +274,3 @@ export default function AppHomePage() {
     </div>
   );
 }
-
-    
