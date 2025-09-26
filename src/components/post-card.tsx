@@ -76,7 +76,7 @@ const YouTubeEmbed = ({ url }: { url: string }) => {
 
   if (!videoId) return null;
 
-  const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&loop=1&playlist=${videoId}`;
+  const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=0&controls=1&rel=0&loop=1&playlist=${videoId}`;
 
   return (
     <div className="relative aspect-[4/3] w-full mt-4 rounded-lg overflow-hidden">
@@ -122,16 +122,16 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
     <Card className="w-full max-w-lg mx-auto shadow-lg rounded-2xl overflow-hidden border-none">
       <div className="p-4 space-y-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Avatar>
-                <AvatarImage src={finalUserAvatar} alt={post.username} />
-                <AvatarFallback>{post.username.charAt(0)}</AvatarFallback>
-            </Avatar>
-            <div>
-              <p className="font-bold">{post.username}</p>
-              <p className="text-xs text-muted-foreground">{post.location}</p>
+           <div className="flex items-center gap-3">
+              <Avatar>
+                  <AvatarImage src={finalUserAvatar} alt={post.username} />
+                  <AvatarFallback>{post.username.charAt(0)}</AvatarFallback>
+              </Avatar>
+              <div>
+                <p className="font-bold">{post.username}</p>
+                <p className="text-xs text-muted-foreground">{post.location}</p>
+              </div>
             </div>
-          </div>
           <div className="flex items-center gap-2">
             {post.isPinned && !isadmin && <Pin className="w-4 h-4 text-muted-foreground" />}
             {!isadmin && (
