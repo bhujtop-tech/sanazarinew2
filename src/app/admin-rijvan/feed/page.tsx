@@ -29,10 +29,17 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import Image from 'next/image';
+import { addPost, deletePost, Post } from '@/lib/firebase/posts';
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { formatDistanceToNow } from 'date-fns';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+
 
 const formSchema = z.object({
   imageUrl: z.string().url({ message: 'Please enter a valid image URL.' }),
   caption: z.string().min(10, { message: 'Caption must be at least 10 characters.' }),
+  location: z.string().min(3, { message: 'Location must be at least 3 characters.' }),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -46,16 +53,19 @@ const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
     defaultValues: {
       imageUrl: '',
       caption: '',
+      location: '',
     },
   });
   
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
-    // In a real app, you would save this to Firebase Firestore
-    console.log('New Post Data:', values);
     try {
-      // await addPostToFirebase(values); // This function would need to be created
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+      const postData = {
+          ...values,
+          username: 'Rizvan Khalifa',
+          userAvatar: 'https://github.com/shadcn.png'
+      };
+      await addPost(postData);
       toast({
         title: 'Post Added!',
         description: 'Your new post has been added to the feed.',
@@ -102,6 +112,19 @@ const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
                   </FormItem>
               )}
           />
+           <FormField
+              control={form.control}
+              name="location"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>Location</FormLabel>
+                  <FormControl>
+                      <Input placeholder="e.g., Dal Lake, Kashmir" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                  </FormItem>
+              )}
+          />
         <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Add Post'}
         </Button>
@@ -110,7 +133,25 @@ const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
   );
 };
 
-const PostCard = ({ post }: { post: any }) => {
+const PostCard = ({ post }: { post: Post }) => {
+    const { toast } = useToast();
+
+    const handleDelete = async () => {
+        try {
+            await deletePost(post.id);
+            toast({
+                title: 'Post Deleted',
+                description: 'The post has been successfully deleted.',
+            });
+        } catch (error) {
+            toast({
+                title: 'Error',
+                description: 'Failed to delete post.',
+                variant: 'destructive',
+            });
+        }
+    };
+    
     return (
         <Card>
             <CardContent className="p-4 flex items-start justify-between gap-4">
@@ -124,27 +165,64 @@ const PostCard = ({ post }: { post: any }) => {
                     />
                     <div>
                         <p className="text-sm text-muted-foreground line-clamp-3">{post.caption}</p>
+                        <p className="text-xs text-muted-foreground mt-2">
+                           Posted {post.timestamp ? formatDistanceToNow(post.timestamp, { addSuffix: true }) : 'just now'}
+                        </p>
                     </div>
                 </div>
-                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
-                    <Trash2 className="w-4 h-4" />
-                </Button>
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                            <Trash2 className="w-4 h-4" />
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete this post.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+                                Delete
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </CardContent>
         </Card>
     );
 };
 
 export default function AdminFeedPage() {
-  const [posts, setPosts] = React.useState<any[]>([]); // This would come from Firebase
+  const [posts, setPosts] = React.useState<Post[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
 
   React.useEffect(() => {
-    // In a real app, you would fetch posts from Firebase here
-    // For now, we just simulate loading
-    setTimeout(() => {
-        setIsLoading(false);
-    }, 1000);
+    setIsLoading(true);
+    const postsCollection = collection(db, 'posts');
+    const q = query(postsCollection, orderBy('timestamp', 'desc'));
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const allPosts = querySnapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            ...data,
+            timestamp: data.timestamp?.toDate(),
+          } as Post;
+      });
+      setPosts(allPosts);
+      setIsLoading(false);
+    }, (error) => {
+      console.error("Error fetching posts in real-time: ", error);
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
   const renderPostList = () => {

@@ -3,70 +3,33 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Heart, MessageCircle, MoreVertical, Send, ThumbsUp } from 'lucide-react';
+import { Heart, MessageCircle, Send, ThumbsUp, Loader2 } from 'lucide-react';
 import AppHeader from '@/components/app-header';
 import AppBottomNavigation from '@/components/app-bottom-navigation';
 import { useSound } from '@/context/SoundProvider';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
-
-const demoPosts = [
-  {
-    id: 1,
-    username: 'Rizvan Khalifa',
-    location: 'Dal Lake, Kashmir',
-    userAvatar: 'https://github.com/shadcn.png',
-    postedAt: '2h ago',
-    caption: 'Enjoying the serene beauty of Dal Lake in Kashmir. An unforgettable experience! 🛶 #Kashmir #Travel #IncredibleIndia',
-    imageUrl: 'https://images.pexels.com/photos/1630138/pexels-photo-1630138.jpeg',
-    imageHint: 'kashmir dal lake',
-    reactions: {
-      likes: 120,
-      hearts: 45,
-      laughs: 5,
-    },
-    comments: 12,
-  },
-  {
-    id: 2,
-    username: 'Rizvan Khalifa',
-    location: 'Goa, India',
-    userAvatar: 'https://github.com/shadcn.png',
-    postedAt: '1d ago',
-    caption: 'Sun, sand, and good vibes. Nothing beats a Goa sunset. ☀️🌴 #Goa #BeachLife #Sunset',
-    imageUrl: 'https://images.pexels.com/photos/1007427/pexels-photo-1007427.jpeg',
-    imageHint: 'goa sunset beach',
-    reactions: {
-      likes: 256,
-      hearts: 88,
-      laughs: 12,
-    },
-    comments: 34,
-  },
-  {
-    id: 3,
-    username: 'Rizvan Khalifa',
-    location: 'Manali, Himachal',
-    userAvatar: 'https://github.com/shadcn.png',
-    postedAt: '3d ago',
-    caption: 'Conquered another peak in Himachal! The view from the top is always worth the climb. 🏔️ #Himachal #Trekking #Mountains',
-    imageUrl: 'https://images.pexels.com/photos/3889856/pexels-photo-3889856.jpeg',
-    imageHint: 'himachal mountains trekking',
-    reactions: {
-      likes: 512,
-      hearts: 150,
-      laughs: 2,
-    },
-    comments: 55,
-  },
-];
+import { Post } from '@/lib/firebase/posts';
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { formatDistanceToNow } from 'date-fns';
 
 type ReactionType = 'likes' | 'hearts' | 'laughs';
 
-const PostCard = ({ post }: { post: (typeof demoPosts)[0] }) => {
+// In a real app, reactions would be stored in Firebase as well.
+// For this demo, we'll manage them in local state.
+type PostWithReactions = Post & {
+    reactions: {
+        likes: number;
+        hearts: number;
+        laughs: number;
+    };
+};
+
+const PostCard = ({ post }: { post: PostWithReactions }) => {
   const { playClickSound } = useSound();
   const [reactions, setReactions] = React.useState(post.reactions);
   const [reacted, setReacted] = React.useState<ReactionType | null>(null);
@@ -77,19 +40,16 @@ const PostCard = ({ post }: { post: (typeof demoPosts)[0] }) => {
     setReactions(prev => {
       const newReactions = { ...prev };
       
-      // If user has already reacted with the same type, un-react
       if (reacted === type) {
         newReactions[type]--;
         setReacted(null);
         return newReactions;
       }
       
-      // If user has reacted with a different type, switch reaction
       if (reacted) {
         newReactions[reacted]--;
       }
       
-      // Add new reaction
       newReactions[type]++;
       setReacted(type);
       return newReactions;
@@ -110,7 +70,9 @@ const PostCard = ({ post }: { post: (typeof demoPosts)[0] }) => {
               <p className="text-xs text-muted-foreground">{post.location}</p>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">{post.postedAt}</p>
+          <p className="text-xs text-muted-foreground">
+             {post.timestamp ? formatDistanceToNow(post.timestamp, { addSuffix: true }) : 'just now'}
+          </p>
         </div>
       </div>
       
@@ -120,7 +82,7 @@ const PostCard = ({ post }: { post: (typeof demoPosts)[0] }) => {
           alt={`Post by ${post.username}`}
           fill
           className="object-cover"
-          data-ai-hint={post.imageHint}
+          data-ai-hint={post.imageHint || 'travel post'}
         />
       </div>
       
@@ -165,7 +127,7 @@ const PostCard = ({ post }: { post: (typeof demoPosts)[0] }) => {
             <div className="flex items-center gap-4">
                  <div className="flex items-center gap-1.5 text-muted-foreground">
                     <MessageCircle className="w-4 h-4"/>
-                    <span className="text-xs font-medium">{post.comments}</span>
+                    <span className="text-xs font-medium">{post.comments || 0}</span>
                 </div>
                  <Button variant="ghost" size="icon" className="rounded-full">
                     <Send className="w-4 h-4" />
@@ -179,14 +141,59 @@ const PostCard = ({ post }: { post: (typeof demoPosts)[0] }) => {
 
 
 export default function UpdatesPage() {
+  const [posts, setPosts] = React.useState<PostWithReactions[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    setIsLoading(true);
+    const postsCollection = collection(db, 'posts');
+    const q = query(postsCollection, orderBy('timestamp', 'desc'));
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const allPosts = querySnapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            ...data,
+            timestamp: data.timestamp?.toDate(),
+            // Add random initial reactions for demo purposes
+            reactions: {
+                likes: Math.floor(Math.random() * 200),
+                hearts: Math.floor(Math.random() * 100),
+                laughs: Math.floor(Math.random() * 20),
+            },
+          } as PostWithReactions;
+      });
+      setPosts(allPosts);
+      setIsLoading(false);
+    }, (error) => {
+      console.error("Error fetching posts in real-time: ", error);
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const renderPostList = () => {
+    if (isLoading) {
+      return (
+        <div className="flex justify-center items-center py-8">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      );
+    }
+    if (posts.length > 0) {
+      return posts.map(post => <PostCard key={post.id} post={post} />)
+    }
+    return <p className="text-muted-foreground text-center py-8">No updates in the feed yet.</p>
+  }
+  
   return (
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
       <AppHeader />
       <main className="flex-1 p-4 md:p-6">
         <div className="space-y-6">
-          {demoPosts.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
+          {renderPostList()}
         </div>
       </main>
       <AppBottomNavigation />
