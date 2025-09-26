@@ -25,7 +25,7 @@ import { useToast } from '@/hooks/use-toast';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { addTrip, updateTrip, Trip } from '@/lib/firebase/trips';
 import { Loader2 } from 'lucide-react';
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 
 const formSchema = z.object({
   title: z.string().min(5, {
@@ -256,9 +256,9 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
                     name="startDate"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Start Date (YYYY-MM-DD)</FormLabel>
+                        <FormLabel>Start Date</FormLabel>
                         <FormControl>
-                        <Input placeholder="e.g., 2024-09-15" {...field} />
+                        <Input placeholder="e.g., 2024-09-15 or 15 September" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>

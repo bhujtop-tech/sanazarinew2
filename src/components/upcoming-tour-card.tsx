@@ -41,12 +41,16 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
     const [daysRemaining, setDaysRemaining] = React.useState<number | null>(null);
 
     React.useEffect(() => {
-      if (tour.startDate) {
+      if (tour.startDate && /^\d{4}-\d{2}-\d{2}$/.test(tour.startDate)) {
         const today = new Date();
         today.setHours(0, 0, 0, 0); // Set to start of day for accurate diff
-        const startDate = new Date(tour.startDate);
+        // By appending T00:00:00, we specify UTC time and avoid timezone issues
+        const startDate = new Date(`${tour.startDate}T00:00:00`); 
         const diff = differenceInDays(startDate, today);
         setDaysRemaining(diff);
+      } else if (tour.startDate) {
+        // If it's not a machine-readable date, just show the string
+        setDaysRemaining(null);
       }
     }, [tour.startDate]);
     
@@ -55,6 +59,15 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
     const handleRequestClick = () => {
         playClickSound();
         logAnalyticsEvent('request_to_join_click', { tour_name: tour.title });
+    };
+    
+    const displayDate = () => {
+        if (daysRemaining !== null) {
+            if (daysRemaining > 0) return `${daysRemaining} days to go`;
+            if (daysRemaining === 0) return 'Starting today';
+            return 'Started';
+        }
+        return tour.startDate || 'Date not set';
     };
 
     return (
@@ -101,9 +114,7 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                     <div className="flex items-center gap-1.5">
                         <Calendar className="w-4 h-4" />
                         <span className="font-medium">
-                            {daysRemaining !== null ? (
-                                daysRemaining > 0 ? `${daysRemaining} days to go` : (daysRemaining === 0 ? 'Starting soon' : 'Started')
-                            ) : 'Loading...'}
+                            {displayDate()}
                         </span>
                     </div>
                     <div className="flex items-center gap-1.5">
