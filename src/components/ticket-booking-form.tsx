@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -235,7 +236,7 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
                     mode="single"
                     selected={field.value}
                     onSelect={(date) => {
-                        field.onChange(date);
+                        if (date) field.onChange(date);
                         setIsCalendarOpen(false);
                     }}
                     disabled={(date) => date < new Date()}
@@ -271,6 +272,9 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
                 <FormControl>
                   <Input type="number" {...field} />
                 </FormControl>
+                <FormDescription className="text-xs">
+                  (Age > 5)
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}

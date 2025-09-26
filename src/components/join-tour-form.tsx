@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -127,6 +128,9 @@ export default function JoinTourForm({ tourName, totalSeats, bookedSeats }: Join
                 <FormControl>
                   <Input type="number" {...field} />
                 </FormControl>
+                <FormDescription className="text-xs">
+                  (Age > 5)
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}

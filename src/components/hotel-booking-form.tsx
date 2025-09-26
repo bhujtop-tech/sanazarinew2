@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -180,7 +181,7 @@ export default function HotelBookingForm() {
                       mode="single"
                       selected={field.value}
                       onSelect={(date) => {
-                          field.onChange(date);
+                          if (date) field.onChange(date);
                           setIsCheckInCalendarOpen(false);
                       }}
                       disabled={(date) => date < new Date()}
@@ -222,7 +223,7 @@ export default function HotelBookingForm() {
                       mode="single"
                       selected={field.value}
                       onSelect={(date) => {
-                          field.onChange(date);
+                          if (date) field.onChange(date);
                           setIsCheckOutCalendarOpen(false);
                       }}
                       disabled={(date) => date < new Date() || (form.getValues().checkInDate && date < form.getValues().checkInDate)}
@@ -259,6 +260,9 @@ export default function HotelBookingForm() {
                 <FormControl>
                   <Input type="number" {...field} />
                 </FormControl>
+                <FormDescription className="text-xs">
+                  (Age > 5)
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
