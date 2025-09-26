@@ -12,11 +12,28 @@ import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { AppNotification } from '@/lib/firebase/notifications';
 import { formatDistanceToNow } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 export default function AppHeader() {
   const [notifications, setNotifications] = React.useState<AppNotification[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
+  const [readNotifications, setReadNotifications] = React.useState<Set<string>>(new Set());
 
+  // Load read notifications from localStorage on initial render
+  React.useEffect(() => {
+    try {
+      const storedReadIds = localStorage.getItem('readNotificationIds');
+      if (storedReadIds) {
+        setReadNotifications(new Set(JSON.parse(storedReadIds)));
+      }
+    } catch (error) {
+      console.error('Failed to parse read notifications from localStorage', error);
+      // If parsing fails, clear the corrupted data
+      localStorage.removeItem('readNotificationIds');
+    }
+  }, []);
+
+  // Fetch notifications from Firestore in real-time
   React.useEffect(() => {
     setIsLoading(true);
     const notificationsCollection = collection(db, 'notifications');
@@ -28,7 +45,6 @@ export default function AppHeader() {
         return {
           id: doc.id,
           ...data,
-          // Convert Firestore Timestamp to JS Date
           timestamp: data.timestamp?.toDate(), 
         } as AppNotification;
       });
@@ -41,6 +57,21 @@ export default function AppHeader() {
 
     return () => unsubscribe();
   }, []);
+
+  const handleNotificationClick = (notificationId: string) => {
+    const newReadNotifications = new Set(readNotifications);
+    if (!newReadNotifications.has(notificationId)) {
+        newReadNotifications.add(notificationId);
+        setReadNotifications(newReadNotifications);
+        try {
+            localStorage.setItem('readNotificationIds', JSON.stringify(Array.from(newReadNotifications)));
+        } catch (error) {
+            console.error('Failed to save read notifications to localStorage', error);
+        }
+    }
+  };
+  
+  const unreadCount = notifications.filter(n => !readNotifications.has(n.id)).length;
 
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b">
@@ -59,9 +90,9 @@ export default function AppHeader() {
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="relative" onClick={() => logAnalyticsEvent('open_notifications')}>
                 <Bell className="h-5 w-5" />
-                {notifications.length > 0 && (
+                {unreadCount > 0 && (
                   <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
-                    {notifications.length}
+                    {unreadCount}
                   </span>
                 )}
                 <span className="sr-only">Notifications</span>
@@ -77,22 +108,33 @@ export default function AppHeader() {
                       <Loader2 className="h-8 w-8 animate-spin" />
                    </div>
                 ) : notifications.length > 0 ? (
-                  <div className="flex flex-col gap-4">
-                    {notifications.map((notification, index) => (
-                      <div key={notification.id}>
-                        <div className="flex items-start gap-3">
-                          <div className="mt-1 flex h-2 w-2 translate-y-1 rounded-full bg-sky-500" />
-                          <div className="grid gap-1">
-                            <p className="font-semibold">{notification.title}</p>
-                            <p className="text-sm text-muted-foreground">{notification.description}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {notification.timestamp ? formatDistanceToNow(notification.timestamp, { addSuffix: true }) : 'Just now'}
-                            </p>
-                          </div>
+                  <div className="flex flex-col gap-2">
+                    {notifications.map((notification) => {
+                      const isUnread = !readNotifications.has(notification.id);
+                      return (
+                        <div 
+                          key={notification.id}
+                          className="p-3 rounded-lg hover:bg-muted cursor-pointer"
+                          onClick={() => handleNotificationClick(notification.id)}
+                        >
+                            <div className="flex items-start gap-3">
+                                <div className={cn("mt-1 flex h-8 w-8 items-center justify-center rounded-full shrink-0", isUnread ? 'bg-primary/10 text-primary' : 'bg-muted-foreground/10 text-muted-foreground')}>
+                                    <Bell className="h-4 w-4" />
+                                </div>
+                                <div className="grid gap-1 flex-1">
+                                  <div className="flex items-center justify-between">
+                                      <p className={cn("font-semibold", !isUnread && "text-muted-foreground")}>{notification.title}</p>
+                                      {isUnread && <div className="h-2 w-2 rounded-full bg-sky-500" />}
+                                  </div>
+                                  <p className="text-sm text-muted-foreground">{notification.description}</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {notification.timestamp ? formatDistanceToNow(notification.timestamp, { addSuffix: true }) : 'Just now'}
+                                  </p>
+                                </div>
+                            </div>
                         </div>
-                        {index < notifications.length - 1 && <Separator className="my-4" />}
-                      </div>
-                    ))}
+                      )
+                    })}
                   </div>
                 ) : (
                   <p className="text-center text-muted-foreground py-8">No new notifications.</p>
