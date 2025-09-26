@@ -41,6 +41,8 @@ const formSchema = z.object({
   whatsappNumber: z.string().min(10, {
     message: 'Please enter a valid WhatsApp number.',
   }),
+  fromLocation: z.string().min(3, { message: 'Please enter a pickup location.' }),
+  toLocation: z.string().min(3, { message: 'Please enter a drop-off location.' }),
   pickupDate: z.date({
     required_error: 'A pickup date is required.',
   }),
@@ -64,6 +66,8 @@ export default function CabBookingForm() {
     defaultValues: {
       name: '',
       whatsappNumber: '',
+      fromLocation: '',
+      toLocation: '',
       cabType: 'sedan',
       requirements: '',
     },
@@ -81,6 +85,9 @@ export default function CabBookingForm() {
 
 *Name:* ${values.name}
 *WhatsApp Number:* ${values.whatsappNumber}
+
+*From Location:* ${values.fromLocation}
+*To Location:* ${values.toLocation}
 
 *Pickup Date:* ${formattedPickupDate}
 *Drop-off Date:* ${formattedDropoffDate}
@@ -122,6 +129,35 @@ export default function CabBookingForm() {
             </FormItem>
           )}
         />
+        
+        <div className="grid grid-cols-2 gap-4">
+           <FormField
+              control={form.control}
+              name="fromLocation"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>From Location</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Mumbai" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="toLocation"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>To Location</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Manali" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        </div>
 
         <div className="grid grid-cols-2 gap-4">
             <FormField
@@ -129,7 +165,7 @@ export default function CabBookingForm() {
             name="pickupDate"
             render={({ field }) => (
                 <FormItem className="flex flex-col">
-                <FormLabel>From</FormLabel>
+                <FormLabel>Pickup Date</FormLabel>
                 <Popover open={isPickupCalendarOpen} onOpenChange={setIsPickupCalendarOpen}>
                     <PopoverTrigger asChild>
                     <FormControl>
@@ -171,7 +207,7 @@ export default function CabBookingForm() {
             name="dropoffDate"
             render={({ field }) => (
                 <FormItem className="flex flex-col">
-                <FormLabel>To</FormLabel>
+                <FormLabel>Drop-off Date</FormLabel>
                 <Popover open={isDropoffCalendarOpen} onOpenChange={setIsDropoffCalendarOpen}>
                     <PopoverTrigger asChild>
                     <FormControl>
