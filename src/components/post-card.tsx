@@ -87,13 +87,17 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
     onReact(post.id, type, post);
   };
 
+  const finalUserAvatar = post.username === 'Rizvan Khalifa' 
+    ? 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgsO6gOjcslFEFtLtTeqcVmqegXU7MBDFUlSVVXjibIvpg6GFIALdU5eTYBnw5jdJuxJAG753iL6cA0ZuaDsRJqN3rQwqEnqUqaSBuDuIkekZNJjJ0h2J5kQiJML8k5aWn4-LZUsXddFJyNiZNNwUv0liu0Ysiwdo4S-RYV7GJ0gtHSE5J0vYofs223NNU/s1434/1000296855.png'
+    : post.userAvatar;
+
   return (
     <Card className="w-full max-w-lg mx-auto shadow-lg rounded-2xl overflow-hidden border-none">
       <div className="p-4 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Avatar>
-                <AvatarImage src={post.userAvatar} alt={post.username} />
+                <AvatarImage src={finalUserAvatar} alt={post.username} />
                 <AvatarFallback>{post.username.charAt(0)}</AvatarFallback>
             </Avatar>
             <div>
@@ -189,3 +193,5 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
     </Card>
   );
 };
+
+    
