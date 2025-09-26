@@ -14,7 +14,7 @@ import { Post } from '@/lib/firebase/posts';
 import { formatDistanceToNow } from 'date-fns';
 import { Progress } from './ui/progress';
 
-type ReactionType = 'likes' | 'loves' | 'dislikes';
+export type ReactionType = 'likes' | 'loves' | 'dislikes';
 
 const Poll = ({ post, onVote, isadmin }: { post: Post; onVote?: (postId: string, optionIndex: number, post: Post) => void; isadmin?: boolean }) => {
     if (!post.poll) return null;
@@ -22,14 +22,14 @@ const Poll = ({ post, onVote, isadmin }: { post: Post; onVote?: (postId: string,
     const votedPolls = JSON.parse(typeof window !== 'undefined' ? localStorage.getItem('votedPolls') || '{}' : '{}');
     const hasVoted = !!votedPolls[post.id];
     
-    const totalVotes = post.poll.options.reduce((acc, option) => acc + option.votes, 0);
+    const totalVotes = post.poll.options.reduce((acc, option) => acc + (option.votes || 0), 0);
 
     return (
         <div className="mt-4 space-y-3">
             <p className="font-semibold text-foreground">{post.poll.question}</p>
             <div className="space-y-2">
                 {post.poll.options.map((option, index) => {
-                    const percentage = totalVotes > 0 ? (option.votes / totalVotes) * 100 : 0;
+                    const percentage = totalVotes > 0 ? ((option.votes || 0) / totalVotes) * 100 : 0;
                     return (
                         <div key={index}>
                            {hasVoted ? (
@@ -54,43 +54,31 @@ const Poll = ({ post, onVote, isadmin }: { post: Post; onVote?: (postId: string,
                     );
                 })}
             </div>
-            {totalVotes > 0 && <p className="text-xs text-muted-foreground">{totalVotes} votes</p>}
+            {totalVotes > 0 && <p className="text-xs text-muted-foreground">{totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}</p>}
         </div>
     );
 };
 
 
-export default function PostCard({ post, onVote, isadmin = false }: { post: Post; onVote?: (postId: string, optionIndex: number, post: Post) => void; isadmin?: boolean }) {
+export default function PostCard({ post, onVote, onReact, isadmin = false }: { post: Post; onVote?: (postId: string, optionIndex: number, post: Post) => void; onReact?: (postId: string, reaction: ReactionType, post: Post) => void; isadmin?: boolean }) {
   const { playClickSound } = useSound();
-  
-  const [reactions, setReactions] = React.useState({
-    likes: 20,
-    loves: 20,
-    dislikes: 0,
-  });
-  const [reacted, setReacted] = React.useState<ReactionType | null>(null);
+  const [userReaction, setUserReaction] = React.useState<ReactionType | null>(null);
 
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+        const reactedPosts = JSON.parse(localStorage.getItem('reactedPosts') || '{}');
+        setUserReaction(reactedPosts[post.id] || null);
+    }
+  }, [post.id]);
+  
   const handleReaction = (type: ReactionType) => {
-    if (isadmin) return;
+    if (isadmin || !onReact) return;
     playClickSound();
     
-    setReactions(prev => {
-      const newReactions = { ...prev };
-      
-      if (reacted === type) {
-        newReactions[type]--;
-        setReacted(null);
-        return newReactions;
-      }
-      
-      if (reacted) {
-        newReactions[reacted]--;
-      }
-      
-      newReactions[type]++;
-      setReacted(type);
-      return newReactions;
-    });
+    // Update UI immediately for better UX
+    setUserReaction(prev => prev === type ? null : type);
+    
+    onReact(post.id, type, post);
   };
 
   return (
@@ -115,61 +103,50 @@ export default function PostCard({ post, onVote, isadmin = false }: { post: Post
         </div>
         
          {post.caption && <p className="text-sm">{post.caption}</p>}
+         {post.imageUrl && (
+            <div className="relative aspect-[4/3] w-full mt-4 rounded-lg overflow-hidden">
+                <Image
+                src={post.imageUrl}
+                alt={`Post by ${post.username}`}
+                fill
+                className="object-cover"
+                data-ai-hint={post.imageHint || 'travel post'}
+                />
+            </div>
+         )}
+         {post.poll && <Poll post={post} onVote={onVote} isadmin={isadmin} />}
       </div>
       
-      {post.imageUrl && (
-          <div className="relative aspect-[4/3] w-full">
-            <Image
-              src={post.imageUrl}
-              alt={`Post by ${post.username}`}
-              fill
-              className="object-cover"
-              data-ai-hint={post.imageHint || 'travel post'}
-            />
-          </div>
-      )}
-
-      {(post.poll && (!post.imageUrl || post.caption)) && 
-        <div className="p-4">
-            <Poll post={post} onVote={onVote} isadmin={isadmin} />
-        </div>
-      }
-       {post.poll && !post.imageUrl && !post.caption &&
-         <div className="p-4 pt-0">
-            <Poll post={post} onVote={onVote} isadmin={isadmin} />
-        </div>
-       }
-      
-      <div className="p-4">
+      <div className="p-4 pt-0">
         <Separator />
         <div className="flex justify-between items-center mt-3">
             <div className="flex items-center gap-2">
                 <Button
                     variant="ghost"
                     size="sm"
-                    className={cn("flex items-center gap-1.5 rounded-full px-3", reacted === 'likes' && 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400', isadmin && 'pointer-events-none')}
+                    className={cn("flex items-center gap-1.5 rounded-full px-3", userReaction === 'likes' && 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400', isadmin && 'pointer-events-none')}
                     onClick={() => handleReaction('likes')}
                 >
-                    <ThumbsUp className={cn("w-4 h-4", reacted === 'likes' && 'fill-current')} />
-                    <span className="text-xs font-medium">{reactions.likes}</span>
+                    <ThumbsUp className={cn("w-4 h-4", userReaction === 'likes' && 'fill-current')} />
+                    <span className="text-xs font-medium">{post.likes}</span>
                 </Button>
                  <Button
                     variant="ghost"
                     size="sm"
-                    className={cn("flex items-center gap-1.5 rounded-full px-3", reacted === 'loves' && 'bg-red-100 dark:bg-red-900/50 text-red-500', isadmin && 'pointer-events-none')}
+                    className={cn("flex items-center gap-1.5 rounded-full px-3", userReaction === 'loves' && 'bg-red-100 dark:bg-red-900/50 text-red-500', isadmin && 'pointer-events-none')}
                     onClick={() => handleReaction('loves')}
                 >
-                    <Heart className={cn("w-4 h-4", reacted === 'loves' && 'fill-current')} />
-                    <span className="text-xs font-medium">{reactions.loves}</span>
+                    <Heart className={cn("w-4 h-4", userReaction === 'loves' && 'fill-current')} />
+                    <span className="text-xs font-medium">{post.loves}</span>
                 </Button>
                 <Button
                     variant="ghost"
                     size="sm"
-                    className={cn("flex items-center gap-1.5 rounded-full px-3", reacted === 'dislikes' && 'bg-gray-200 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400', isadmin && 'pointer-events-none')}
+                    className={cn("flex items-center gap-1.5 rounded-full px-3", userReaction === 'dislikes' && 'bg-gray-200 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400', isadmin && 'pointer-events-none')}
                     onClick={() => handleReaction('dislikes')}
                 >
-                    <ThumbsDown className={cn("w-4 h-4", reacted === 'dislikes' && 'fill-current')} />
-                    <span className="text-xs font-medium">{reactions.dislikes}</span>
+                    <ThumbsDown className={cn("w-4 h-4", userReaction === 'dislikes' && 'fill-current')} />
+                    <span className="text-xs font-medium">{post.dislikes}</span>
                 </Button>
             </div>
             

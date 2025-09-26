@@ -17,7 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { PlusCircle, Loader2, Trash2, X } from 'lucide-react';
+import { PlusCircle, Loader2, Trash2, X, Edit, MoreVertical } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -25,13 +25,13 @@ import { z } from 'zod';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import Image from 'next/image';
-import { addPost, deletePost, Post } from '@/lib/firebase/posts';
+import { addPost, deletePost, Post, updatePost } from '@/lib/firebase/posts';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { formatDistanceToNow } from 'date-fns';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import PostCard from '@/components/post-card';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 
 const formSchema = z.object({
@@ -46,27 +46,33 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
-const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
+const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initialData?: Post }) => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [showPollFields, setShowPollFields] = React.useState(false);
+
+  const defaultValues = {
+      caption: initialData?.caption || '',
+      imageUrl: initialData?.imageUrl || '',
+      location: initialData?.location || '',
+      poll: initialData?.poll ? {
+          question: initialData.poll.question,
+          options: initialData.poll.options.map(opt => ({ text: opt.text }))
+      } : undefined
+  };
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      caption: '',
-      imageUrl: '',
-      location: '',
-    },
+    defaultValues,
   });
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "poll.options",
   });
+  
+  const [showPollFields, setShowPollFields] = React.useState(!!initialData?.poll);
 
   React.useEffect(() => {
-    // When showing poll fields for the first time, add two default options
     if (showPollFields && fields.length === 0) {
       append({ text: '' });
       append({ text: '' });
@@ -94,20 +100,36 @@ const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
 
       if (values.imageUrl) {
         postData.imageUrl = values.imageUrl;
+      } else {
+        postData.imageUrl = ''; // Or handle as needed in your backend
       }
 
       if (values.poll && values.poll.question && values.poll.options && values.poll.options.length > 0 && values.poll.options.some(opt => opt.text)) {
         postData.poll = {
           question: values.poll.question,
-          options: values.poll.options.filter(opt => opt.text).map(opt => ({ text: opt.text, votes: 0 }))
+          // When updating, we need to preserve votes. This form logic only handles text.
+          // The vote preservation logic must be handled carefully if that's a requirement for edits.
+          // For new posts, this is fine.
+          options: values.poll.options.filter(opt => opt.text).map(opt => ({ text: opt.text, votes: (initialData?.poll?.options.find(o => o.text === opt.text)?.votes || 0) }))
         };
+      } else {
+        postData.poll = null;
       }
       
-      await addPost(postData);
-      toast({
-        title: 'Post Added!',
-        description: 'Your new post has been added to the feed.',
-      });
+      if (initialData?.id) {
+          await updatePost(initialData.id, postData);
+          toast({
+            title: 'Post Updated!',
+            description: 'The post has been successfully updated.',
+          });
+      } else {
+          await addPost(postData);
+          toast({
+            title: 'Post Added!',
+            description: 'Your new post has been added to the feed.',
+          });
+      }
+      
       onPostAdded();
       form.reset();
       setShowPollFields(false);
@@ -116,7 +138,7 @@ const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
       console.error("Post submission error: ", error);
       toast({
         title: 'Error',
-        description: 'Failed to add post. Please try again.',
+        description: `Failed to ${initialData?.id ? 'update' : 'add'} post. Please try again.`,
         variant: 'destructive',
       });
     } finally {
@@ -233,7 +255,7 @@ const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
           )}
 
         <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
-          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Add Post'}
+          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (initialData ? 'Save Changes' : 'Add Post')}
         </Button>
       </form>
     </Form>
@@ -242,6 +264,7 @@ const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
 
 const AdminPostCard = ({ post }: { post: Post }) => {
     const { toast } = useToast();
+    const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
 
     const handleDelete = async () => {
         try {
@@ -269,27 +292,56 @@ const AdminPostCard = ({ post }: { post: Post }) => {
                            Posted {post.timestamp ? formatDistanceToNow(post.timestamp, { addSuffix: true }) : 'just now'}
                         </p>
                     </div>
-                     <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
-                                <Trash2 className="w-4 h-4" />
-                            </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    This action cannot be undone. This will permanently delete this post.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
-                                    Delete
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
+                     <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon">
+                                    <MoreVertical className="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DialogTrigger asChild>
+                                    <DropdownMenuItem>
+                                        <Edit className="mr-2 h-4 w-4" />
+                                        <span>Edit</span>
+                                    </DropdownMenuItem>
+                                </DialogTrigger>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                      <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-red-500">
+                                        <Trash2 className="mr-2 h-4 w-4" />
+                                        <span>Delete</span>
+                                      </DropdownMenuItem>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                This action cannot be undone. This will permanently delete this post.
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+                                                Delete
+                                            </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
+                           <div className="p-6">
+                              <DialogHeader>
+                                <DialogTitle>Edit Post</DialogTitle>
+                                <DialogDescription>
+                                  Update the content of your post.
+                                </DialogDescription>
+                              </DialogHeader>
+                              <PostForm initialData={post} onPostAdded={() => setIsEditDialogOpen(false)} />
+                            </div>
+                        </DialogContent>
+                    </Dialog>
                 </div>
             </CardContent>
         </Card>

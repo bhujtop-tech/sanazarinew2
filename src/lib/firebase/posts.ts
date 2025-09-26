@@ -18,6 +18,9 @@ export interface Post {
     question: string;
     options: { text: string; votes: number }[];
   };
+  likes: number;
+  loves: number;
+  dislikes: number;
 }
 
 // Type for data being added (without ID and with server timestamp)
@@ -28,10 +31,13 @@ export type NewPostData = Omit<Post, 'id' | 'timestamp'> & {
 const postsCollection = collection(db, 'posts');
 
 // Add a new post
-export async function addPost(postData: Omit<NewPostData, 'timestamp'>) {
+export async function addPost(postData: Omit<NewPostData, 'timestamp' | 'likes' | 'loves' | 'dislikes'>) {
   try {
     const dataToSave: NewPostData = {
       ...postData,
+      likes: 20,
+      loves: 20,
+      dislikes: 0,
       timestamp: serverTimestamp(),
     };
     const docRef = await addDoc(postsCollection, dataToSave);
@@ -42,7 +48,7 @@ export async function addPost(postData: Omit<NewPostData, 'timestamp'>) {
   }
 }
 
-// Update a post (e.g., for poll votes)
+// Update a post (e.g., for poll votes or reactions)
 export async function updatePost(postId: string, dataToUpdate: Partial<Post>) {
   try {
     const postDoc = doc(db, 'posts', postId);

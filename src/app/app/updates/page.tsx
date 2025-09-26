@@ -8,7 +8,7 @@ import AppBottomNavigation from '@/components/app-bottom-navigation';
 import { Post, updatePost } from '@/lib/firebase/posts';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import PostCard from '@/components/post-card';
+import PostCard, { ReactionType } from '@/components/post-card';
 
 
 export default function UpdatesPage() {
@@ -35,7 +35,7 @@ export default function UpdatesPage() {
           } as Post;
       });
       setPosts(allPosts);
-      setIsLoading(false);
+setIsLoading(false);
     }, (error) => {
       console.error("Error fetching posts in real-time: ", error);
       setIsLoading(false);
@@ -74,6 +74,33 @@ export default function UpdatesPage() {
     }
   };
 
+  const handleReaction = async (postId: string, reactionType: ReactionType, currentPost: Post) => {
+    const reactedPosts = JSON.parse(localStorage.getItem('reactedPosts') || '{}');
+    const userPreviousReaction = reactedPosts[postId];
+
+    const updates: Partial<Post> = {};
+
+    // If user is clicking the same reaction again, undo it
+    if (userPreviousReaction === reactionType) {
+        updates[reactionType] = Math.max(0, (currentPost[reactionType] || 0) - 1);
+        delete reactedPosts[postId];
+    } else {
+        // If user is changing reaction
+        if (userPreviousReaction) {
+            updates[userPreviousReaction] = Math.max(0, (currentPost[userPreviousReaction] || 0) - 1);
+        }
+        updates[reactionType] = (currentPost[reactionType] || 0) + 1;
+        reactedPosts[postId] = reactionType;
+    }
+
+    try {
+        await updatePost(postId, updates);
+        localStorage.setItem('reactedPosts', JSON.stringify(reactedPosts));
+    } catch (error) {
+        console.error("Error updating reaction:", error);
+    }
+  };
+
   const renderPostList = () => {
     if (isLoading) {
       return (
@@ -83,7 +110,7 @@ export default function UpdatesPage() {
       );
     }
     if (posts.length > 0) {
-      return posts.map(post => <PostCard key={post.id} post={post} onVote={handleVote} />)
+      return posts.map(post => <PostCard key={post.id} post={post} onVote={handleVote} onReact={handleReaction} />)
     }
     return <p className="text-muted-foreground text-center py-8">No updates in the feed yet.</p>
   }
