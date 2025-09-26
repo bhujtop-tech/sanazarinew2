@@ -219,48 +219,23 @@ export default function AppHomePage() {
   const [openDialogs, setOpenDialogs] = useState<Record<string, boolean>>({});
   
   const [activeUsers, setActiveUsers] = useState<number | null>(null);
-  const [targetUsers, setTargetUsers] = useState<number>(0);
 
   useEffect(() => {
     // Only run on the client
-    const initialUsers = Math.floor(Math.random() * (262 - 10 + 1)) + 10;
-    setActiveUsers(initialUsers);
-    setTargetUsers(initialUsers);
+    const generateRandomUsers = () => {
+      // Generate a random number between 150 and 250
+      return Math.floor(Math.random() * (250 - 150 + 1)) + 150;
+    };
 
-    const targetInterval = setInterval(() => {
-      const probability = Math.random();
-      let newTarget;
-      if (probability < 0.8) {
-        newTarget = Math.floor(Math.random() * (137 - 11 + 1)) + 11;
-      } else {
-        newTarget = Math.floor(Math.random() * (262 - 137 + 1)) + 137;
-      }
-      setTargetUsers(newTarget);
-    }, 5000);
+    // Set the initial number
+    setActiveUsers(generateRandomUsers());
 
-    return () => clearInterval(targetInterval);
+    const interval = setInterval(() => {
+      setActiveUsers(generateRandomUsers());
+    }, 5000); // Change every 5 seconds
+
+    return () => clearInterval(interval);
   }, []);
-  
-  useEffect(() => {
-    if (activeUsers === null) return;
-
-    const animationInterval = setInterval(() => {
-      setActiveUsers(currentUsers => {
-        if (currentUsers === null) return null;
-        if (currentUsers < targetUsers) {
-          const increment = Math.floor(Math.random() * 5) + 1;
-          return Math.min(currentUsers + increment, targetUsers);
-        }
-        if (currentUsers > targetUsers) {
-          const decrement = Math.floor(Math.random() * 5) + 1;
-          return Math.max(currentUsers - decrement, targetUsers);
-        }
-        return currentUsers;
-      });
-    }, 1000); // Slower animation interval
-
-    return () => clearInterval(animationInterval);
-  }, [targetUsers, activeUsers]);
 
 
   const handleDialogOpenChange = (dialogId: string, open: boolean) => {
