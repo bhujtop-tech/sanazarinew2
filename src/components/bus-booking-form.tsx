@@ -145,7 +145,7 @@ export default function BusBookingForm() {
                 <FormItem>
                   <FormLabel>Pick Up</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Mumbai" {...field} />
+                    <Input placeholder="e.g., Bhuj" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -158,7 +158,7 @@ export default function BusBookingForm() {
                 <FormItem>
                   <FormLabel>To Destination</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Manali" {...field} />
+                    <Input placeholder="e.g., Mandvi" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
