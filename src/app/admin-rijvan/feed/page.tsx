@@ -8,9 +8,6 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import {
   Dialog,
@@ -20,9 +17,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { PlusCircle, Loader2, Image as ImageIcon, Trash2 } from 'lucide-react';
+import { PlusCircle, Loader2, Trash2, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '@/components/ui/input';
@@ -34,12 +31,17 @@ import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { formatDistanceToNow } from 'date-fns';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import PostCard from '@/components/post-card';
 
 
 const formSchema = z.object({
-  imageUrl: z.string().url({ message: 'Please enter a valid image URL.' }),
-  caption: z.string().min(10, { message: 'Caption must be at least 10 characters.' }),
+  caption: z.string().min(1, { message: 'Caption cannot be empty.' }),
+  imageUrl: z.string().url({ message: 'Please enter a valid image URL.' }).optional().or(z.literal('')),
   location: z.string().min(3, { message: 'Location must be at least 3 characters.' }),
+  poll: z.object({
+    question: z.string(),
+    options: z.array(z.object({ text: z.string().min(1) })),
+  }).optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -47,24 +49,54 @@ type FormData = z.infer<typeof formSchema>;
 const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [showPollFields, setShowPollFields] = React.useState(false);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      imageUrl: '',
       caption: '',
+      imageUrl: '',
       location: '',
     },
   });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "poll.options",
+  });
+
+  React.useEffect(() => {
+    // When showing poll fields for the first time, add two default options
+    if (showPollFields && fields.length === 0) {
+      append({ text: '' });
+      append({ text: '' });
+    }
+  }, [showPollFields, fields, append]);
   
   async function onSubmit(values: FormData) {
+    if (!values.caption && !values.imageUrl && !values.poll?.question) {
+      toast({
+        title: 'Empty Post',
+        description: 'Please add a caption, an image, or a poll.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      const postData = {
+      const postData: any = {
           ...values,
           username: 'Rizvan Khalifa',
           userAvatar: 'https://github.com/shadcn.png'
       };
+
+      if (values.poll && values.poll.question && values.poll.options) {
+        postData.poll.options = values.poll.options.map(opt => ({ text: opt.text, votes: 0 }));
+      } else {
+        delete postData.poll;
+      }
+      
       await addPost(postData);
       toast({
         title: 'Post Added!',
@@ -72,7 +104,10 @@ const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
       });
       onPostAdded();
       form.reset();
+      setShowPollFields(false);
+      remove();
     } catch (error) {
+      console.error("Post submission error: ", error);
       toast({
         title: 'Error',
         description: 'Failed to add post. Please try again.',
@@ -88,25 +123,12 @@ const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
           <FormField
               control={form.control}
-              name="imageUrl"
-              render={({ field }) => (
-                  <FormItem>
-                  <FormLabel>Image URL</FormLabel>
-                  <FormControl>
-                      <Input placeholder="https://example.com/image.jpg" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                  </FormItem>
-              )}
-          />
-          <FormField
-              control={form.control}
               name="caption"
               render={({ field }) => (
                   <FormItem>
                   <FormLabel>Caption</FormLabel>
                   <FormControl>
-                      <Textarea placeholder="Write a caption for your post..." {...field} />
+                      <Textarea placeholder="What's on your mind?" {...field} />
                   </FormControl>
                   <FormMessage />
                   </FormItem>
@@ -125,6 +147,85 @@ const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
                   </FormItem>
               )}
           />
+          <FormField
+              control={form.control}
+              name="imageUrl"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>Image URL (Optional)</FormLabel>
+                  <FormControl>
+                      <Input placeholder="https://example.com/image.jpg" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                  </FormItem>
+              )}
+          />
+          
+          {!showPollFields && (
+            <Button variant="outline" onClick={() => setShowPollFields(true)}>
+              Add Poll
+            </Button>
+          )}
+
+          {showPollFields && (
+            <div className="space-y-4 rounded-lg border p-4">
+                <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-medium">Create a Poll</h3>
+                    <Button variant="ghost" size="icon" onClick={() => {
+                        setShowPollFields(false);
+                        form.setValue('poll', undefined);
+                        remove();
+                    }}>
+                        <X className="h-4 w-4" />
+                    </Button>
+                </div>
+                
+                 <FormField
+                    control={form.control}
+                    name="poll.question"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Poll Question</FormLabel>
+                        <FormControl>
+                            <Input placeholder="What do you want to ask?" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                
+                {fields.map((field, index) => (
+                   <FormField
+                        key={field.id}
+                        control={form.control}
+                        name={`poll.options.${index}.text`}
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Option {index + 1}</FormLabel>
+                             <div className="flex items-center gap-2">
+                                <FormControl>
+                                    <Input placeholder={`Option ${index + 1}`} {...field} />
+                                </FormControl>
+                                {fields.length > 2 && (
+                                    <Button variant="ghost" size="icon" onClick={() => remove(index)}>
+                                        <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                )}
+                            </div>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                ))}
+
+                {fields.length < 4 && (
+                     <Button type="button" variant="secondary" size="sm" onClick={() => append({ text: '' })}>
+                        Add Option
+                    </Button>
+                )}
+            </div>
+          )}
+
         <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Add Post'}
         </Button>
@@ -133,7 +234,7 @@ const PostForm = ({ onPostAdded }: { onPostAdded: () => void }) => {
   );
 };
 
-const PostCard = ({ post }: { post: Post }) => {
+const AdminPostCard = ({ post }: { post: Post }) => {
     const { toast } = useToast();
 
     const handleDelete = async () => {
@@ -154,43 +255,36 @@ const PostCard = ({ post }: { post: Post }) => {
     
     return (
         <Card>
-            <CardContent className="p-4 flex items-start justify-between gap-4">
-                <div className="flex items-start gap-4">
-                    <Image 
-                        src={post.imageUrl} 
-                        alt="Post image" 
-                        width={80} 
-                        height={80} 
-                        className="rounded-lg object-cover w-20 h-20" 
-                    />
-                    <div>
-                        <p className="text-sm text-muted-foreground line-clamp-3">{post.caption}</p>
-                        <p className="text-xs text-muted-foreground mt-2">
+            <CardContent className="p-4">
+                <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                        <PostCard post={post} isadmin/>
+                        <p className="text-xs text-muted-foreground mt-2 pl-4">
                            Posted {post.timestamp ? formatDistanceToNow(post.timestamp, { addSuffix: true }) : 'just now'}
                         </p>
                     </div>
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                                <Trash2 className="w-4 h-4" />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete this post.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+                                    Delete
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 </div>
-                <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
-                            <Trash2 className="w-4 h-4" />
-                        </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete this post.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
-                                Delete
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
             </CardContent>
         </Card>
     );
@@ -234,7 +328,7 @@ export default function AdminFeedPage() {
       );
     }
     if (posts.length > 0) {
-      return posts.map(p => <PostCard key={p.id} post={p} />)
+      return posts.map(p => <AdminPostCard key={p.id} post={p} />)
     }
     return <p className="text-muted-foreground text-center py-8">No posts in the feed yet.</p>
   };
@@ -252,7 +346,7 @@ export default function AdminFeedPage() {
                 Add New Post
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-md w-[90%] rounded-2xl p-0">
+            <DialogContent className="max-w-md w-[90%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
                <div className="p-6">
                   <DialogHeader>
                     <DialogTitle>Add a New Post to the Feed</DialogTitle>

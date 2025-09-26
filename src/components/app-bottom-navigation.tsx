@@ -15,6 +15,9 @@ import { usePathname } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { useSound } from '@/context/SoundProvider';
+import React from 'react';
+import { collection, query, onSnapshot, where, Timestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 const navItems = [
   { label: 'Home', icon: Home, href: '/app' },
@@ -41,24 +44,46 @@ const ComingSoonPopup = () => (
 export default function AppBottomNavigation() {
   const pathname = usePathname();
   const { playClickSound } = useSound();
+  const [unreadUpdates, setUnreadUpdates] = React.useState(0);
+  
+  React.useEffect(() => {
+    // Only run on client
+    if (typeof window !== 'undefined') {
+      const lastViewedString = localStorage.getItem('lastUpdatesView');
+      const lastViewed = lastViewedString ? new Date(lastViewedString) : new Date(0); // If never viewed, use a very old date
 
-  const handleNavClick = (eventName: string) => {
+      const postsCollection = collection(db, 'posts');
+      const q = query(postsCollection, where('timestamp', '>', Timestamp.fromDate(lastViewed)));
+      
+      const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        setUnreadUpdates(querySnapshot.size);
+      });
+
+      return () => unsubscribe();
+    }
+  }, []);
+  
+  const handleNavClick = (label: string, eventName?: string) => {
     playClickSound();
-    logAnalyticsEvent(eventName, { from: 'bottom_navigation' });
+    if (eventName) {
+        logAnalyticsEvent(eventName, { from: 'bottom_navigation' });
+    }
+    if (label === 'Updates') {
+        localStorage.setItem('lastUpdatesView', new Date().toISOString());
+        setUnreadUpdates(0);
+    }
   };
 
   return (
     <footer className="fixed bottom-4 inset-x-0 z-50 flex justify-center">
       <div className="flex h-16 items-center rounded-full border bg-background/70 px-4 shadow-lg backdrop-blur-sm">
         {navItems.map((item) => {
-          const isActive = item.href === '/app' 
-            ? pathname === item.href || pathname === '/app/'
-            : pathname.startsWith(item.href);
+          const isActive = (item.href === '/app' && pathname === '/app') || (item.href !== '/app' && pathname.startsWith(item.href));
 
           const NavItemContent = (
              <div
-              className="flex h-full w-16 flex-col items-center justify-center gap-1 cursor-pointer transition-colors"
-              onClick={() => handleNavClick(item.eventName || 'navigate_app_wip')}
+              className="relative flex h-full w-16 flex-col items-center justify-center gap-1 cursor-pointer transition-colors"
+              onClick={() => handleNavClick(item.label, item.eventName || (item.isWip ? 'navigate_app_wip' : undefined))}
             >
               <div className={cn(
                   'flex items-center justify-center rounded-full p-2.5 transition-colors',
@@ -72,6 +97,11 @@ export default function AppBottomNavigation() {
               )}>
                 {item.label}
               </span>
+              {item.label === 'Updates' && unreadUpdates > 0 && (
+                  <span className="absolute top-1 right-2 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
+                    {unreadUpdates}
+                  </span>
+              )}
             </div>
           );
 

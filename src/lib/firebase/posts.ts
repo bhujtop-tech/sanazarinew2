@@ -2,7 +2,7 @@
 'use server';
 
 import { db } from '@/lib/firebase';
-import { collection, addDoc, deleteDoc, doc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, deleteDoc, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 
 // Define the Post type for the App
 export interface Post {
@@ -11,10 +11,13 @@ export interface Post {
   userAvatar: string;
   location: string;
   caption: string;
-  imageUrl: string;
+  imageUrl?: string;
   imageHint?: string;
   timestamp: Date;
-  comments?: number;
+  poll?: {
+    question: string;
+    options: { text: string; votes: number }[];
+  };
 }
 
 // Type for data being added (without ID and with server timestamp)
@@ -36,6 +39,17 @@ export async function addPost(postData: Omit<NewPostData, 'timestamp'>) {
   } catch (error) {
     console.error("Error adding post: ", error);
     throw new Error('Failed to add post');
+  }
+}
+
+// Update a post (e.g., for poll votes)
+export async function updatePost(postId: string, dataToUpdate: Partial<Post>) {
+  try {
+    const postDoc = doc(db, 'posts', postId);
+    await updateDoc(postDoc, dataToUpdate);
+  } catch (error) {
+    console.error("Error updating post: ", error);
+    throw new Error('Failed to update post');
   }
 }
 
