@@ -190,7 +190,7 @@ export default function AdminRijvanPage() {
       <main className="flex-1 p-4 md:p-6 space-y-6">
         <h1 className="text-2xl font-bold">Dashboard</h1>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 grid-cols-2 lg:grid-cols-3">
             <StatCard 
                 title="Total Posts"
                 value={stats.totalPosts}
@@ -216,7 +216,7 @@ export default function AdminRijvanPage() {
                 isLoading={isLoading}
             />
             <StatCard 
-                title="Notifications Sent"
+                title="Notifications"
                 value={stats.totalNotifications}
                 icon={<Bell className="h-4 w-4 text-muted-foreground" />}
                 isLoading={isLoading}
