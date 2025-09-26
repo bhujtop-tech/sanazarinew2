@@ -224,11 +224,11 @@ export default function AppHomePage() {
       const probability = Math.random();
       let random;
       if (probability < 0.8) { // 80% chance
-        // Number between 150 and 350
-        random = Math.floor(Math.random() * (350 - 150 + 1)) + 150;
+        // Number between 20 and 350
+        random = Math.floor(Math.random() * (350 - 20 + 1)) + 20;
       } else { // 20% chance
-        // Number between 501 and 1000
-        random = Math.floor(Math.random() * (1000 - 501 + 1)) + 501;
+        // Number between 351 and 1000
+        random = Math.floor(Math.random() * (1000 - 351 + 1)) + 351;
       }
       setActiveUsers(random);
     };
@@ -309,8 +309,8 @@ export default function AppHomePage() {
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-lg font-bold">Quick Actions</h2>
             {activeUsers !== null && (
-              <div className="flex items-center gap-2 text-sm bg-green-100/80 text-green-800 dark:bg-green-900/50 dark:text-green-300 font-semibold px-3 py-1 rounded-full">
-                <Zap className="w-4 h-4 fill-current" />
+              <div className="flex items-center gap-1.5 text-xs bg-green-100/80 text-green-800 dark:bg-green-900/50 dark:text-green-300 font-medium px-2.5 py-1 rounded-full">
+                <Zap className="w-3.5 h-3.5 fill-current" />
                 Active Now ({activeUsers})
               </div>
             )}
@@ -433,4 +433,5 @@ export default function AppHomePage() {
   );
 }
 
+    
     
