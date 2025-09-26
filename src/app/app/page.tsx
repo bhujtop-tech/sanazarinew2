@@ -31,6 +31,13 @@ import { Badge } from '@/components/ui/badge';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { useSound } from '@/context/SoundProvider';
 import UpcomingTourCard from '@/components/upcoming-tour-card';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
 
 
 const TrainFlightIcon = () => {
@@ -247,11 +254,22 @@ export default function AppHomePage() {
               <Link href="/app/packages" onClick={() => logAnalyticsEvent('view_all_packages_app_home')}>View All</Link>
             </Button>
           </div>
-          <div className="space-y-4">
-            {liveTrips.map((trip, index) => (
-              <LiveTripCard key={index} trip={trip} />
-            ))}
-          </div>
+           <Carousel
+              className="w-full"
+              opts={{
+                align: 'start',
+              }}
+            >
+              <CarouselContent className="-ml-2">
+                {liveTrips.map((trip, index) => (
+                  <CarouselItem key={index} className="pl-2 basis-11/12">
+                     <LiveTripCard trip={trip} />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 translate-x-4 bg-background/50 hover:bg-background/80" />
+              <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 -translate-x-4 bg-background/50 hover:bg-background/80" />
+            </Carousel>
         </div>
 
         <div>
@@ -274,3 +292,5 @@ export default function AppHomePage() {
     </div>
   );
 }
+
+    
