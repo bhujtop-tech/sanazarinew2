@@ -92,6 +92,10 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
       <div className="p-4 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
+            <Avatar>
+                <AvatarImage src={post.userAvatar} alt={post.username} />
+                <AvatarFallback>{post.username.charAt(0)}</AvatarFallback>
+            </Avatar>
             <div>
               <p className="font-bold">{post.username}</p>
               <p className="text-xs text-muted-foreground">{post.location}</p>
