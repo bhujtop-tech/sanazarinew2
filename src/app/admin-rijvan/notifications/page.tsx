@@ -25,7 +25,8 @@ import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { AppNotification, addNotification, deleteNotification } from '@/lib/firebase/notifications';
-import { useForm, zodResolver } from '@mantine/form';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -46,8 +47,8 @@ const NotificationForm = ({ onNotificationSent }: { onNotificationSent: () => vo
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<FormData>({
-    validate: zodResolver(formSchema),
-    initialValues: {
+    resolver: zodResolver(formSchema),
+    defaultValues: {
       title: '',
       description: '',
     },
@@ -76,28 +77,30 @@ const NotificationForm = ({ onNotificationSent }: { onNotificationSent: () => vo
 
   return (
      <Form {...form}>
-      <form onSubmit={form.onSubmit(onSubmit)} className="grid gap-4 py-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
           <FormField
+              control={form.control}
               name="title"
               render={({ field }) => (
                   <FormItem>
                   <FormLabel>Title</FormLabel>
                   <FormControl>
-                      <Input placeholder="e.g., New Package Alert!" {...form.getInputProps('title')} />
+                      <Input placeholder="e.g., New Package Alert!" {...field} />
                   </FormControl>
-                  <FormMessage>{form.errors.title}</FormMessage>
+                  <FormMessage />
                   </FormItem>
               )}
           />
           <FormField
+              control={form.control}
               name="description"
               render={({ field }) => (
                   <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                      <Textarea placeholder="Describe the notification..." {...form.getInputProps('description')} />
+                      <Textarea placeholder="Describe the notification..." {...field} />
                   </FormControl>
-                  <FormMessage>{form.errors.description}</FormMessage>
+                  <FormMessage />
                   </FormItem>
               )}
           />
