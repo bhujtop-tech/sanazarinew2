@@ -5,33 +5,56 @@ import * as React from 'react';
 import AdminHeader from '@/components/admin/admin-header';
 import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bell, Loader2, MapPin } from 'lucide-react';
+import { Bell, Loader2, MapPin, Rss } from 'lucide-react';
 import { collection, query, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Trip } from '@/lib/firebase/trips';
 import { AppNotification } from '@/lib/firebase/notifications';
+import { Post } from '@/lib/firebase/posts';
 import { formatDistanceToNow } from 'date-fns';
 
-type ActivityItem = (Trip & { type: 'trip' }) | (AppNotification & { type: 'notification' });
+type ActivityItem = (Trip & { type: 'trip' }) | (AppNotification & { type: 'notification' }) | (Post & { type: 'post' });
 
 const ActivityCard = ({ item }: { item: ActivityItem }) => {
-  const isTrip = item.type === 'trip';
-  const Icon = isTrip ? MapPin : Bell;
-  const title = isTrip ? `Trip: ${item.title}` : `Notification: ${item.title}`;
-  const description = isTrip ? `Status changed to ${item.status}` : item.description;
-  const timestamp = item.timestamp instanceof Timestamp ? item.timestamp.toDate() : item.timestamp;
+  let Icon, title, description, timestamp, iconClass;
+
+  switch (item.type) {
+    case 'trip':
+      Icon = MapPin;
+      title = `Trip: ${item.title}`;
+      description = `Status changed to ${item.status}`;
+      timestamp = item.startDate ? new Date(item.startDate) : new Date();
+      iconClass = 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400';
+      break;
+    case 'notification':
+      Icon = Bell;
+      title = `Notification: ${item.title}`;
+      description = item.description;
+      timestamp = item.timestamp instanceof Timestamp ? item.timestamp.toDate() : item.timestamp;
+      iconClass = 'bg-primary/10 text-primary';
+      break;
+    case 'post':
+        Icon = Rss;
+        title = `Post: ${item.caption.substring(0, 30)}...`;
+        description = "New post was added to the feed";
+        timestamp = item.timestamp instanceof Timestamp ? item.timestamp.toDate() : item.timestamp;
+        iconClass = 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400';
+        break;
+  }
+  
+  const finalTimestamp = timestamp instanceof Timestamp ? timestamp.toDate() : timestamp;
 
   return (
     <Card>
       <CardContent className="p-4 flex items-start gap-4">
-        <div className={`mt-1 p-2 rounded-full ${isTrip ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' : 'bg-primary/10 text-primary'}`}>
+        <div className={`mt-1 p-2 rounded-full ${iconClass}`}>
           <Icon className="w-5 h-5" />
         </div>
         <div>
           <p className="font-bold">{title}</p>
           <p className="text-sm text-muted-foreground">{description}</p>
           <p className="text-xs text-muted-foreground mt-2">
-            {timestamp ? formatDistanceToNow(timestamp, { addSuffix: true }) : 'Just now'}
+            {finalTimestamp ? formatDistanceToNow(finalTimestamp, { addSuffix: true }) : 'Just now'}
           </p>
         </div>
       </CardContent>
@@ -45,59 +68,60 @@ export default function AdminRijvanPage() {
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
-    setIsLoading(true);
+    
+    const collections = {
+        trips: query(collection(db, 'trips'), orderBy('startDate', 'desc')),
+        notifications: query(collection(db, 'notifications'), orderBy('timestamp', 'desc')),
+        posts: query(collection(db, 'posts'), orderBy('timestamp', 'desc')),
+    };
 
-    const tripsQuery = query(collection(db, 'trips'), orderBy('startDate', 'desc'));
-    const notificationsQuery = query(collection(db, 'notifications'), orderBy('timestamp', 'desc'));
+    const unsubscribers: (() => void)[] = [];
+    let activityData: Record<string, any[]> = { trips: [], notifications: [], posts: [] };
+    let loadingStates: Record<string, boolean> = { trips: true, notifications: true, posts: true };
 
-    const unsubscribeTrips = onSnapshot(tripsQuery, (querySnapshot) => {
-      const tripsData = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-        type: 'trip'
-      } as (Trip & { type: 'trip' })));
-      
-      setActivities(prevActivities => {
-        const otherActivities = prevActivities.filter(a => a.type !== 'trip');
-        const combined = [...tripsData, ...otherActivities];
-        // Sort by timestamp or a fallback date for trips
-        combined.sort((a, b) => {
-            const dateA = a.type === 'trip' ? new Date(a.startDate || 0) : a.timestamp;
-            const dateB = b.type === 'trip' ? new Date(b.startDate || 0) : b.timestamp;
-            return dateB.getTime() - dateA.getTime();
+    const updateActivities = () => {
+        const allActivities = [
+            ...activityData.trips,
+            ...activityData.notifications,
+            ...activityData.posts,
+        ];
+        
+        allActivities.sort((a, b) => {
+            const getDate = (item: ActivityItem) => {
+                if (item.type === 'trip') return item.startDate ? new Date(item.startDate) : new Date(0);
+                const ts = item.timestamp;
+                return ts instanceof Timestamp ? ts.toDate() : ts || new Date(0);
+            };
+            return getDate(b).getTime() - getDate(a).getTime();
         });
-        return combined;
-      });
-      setIsLoading(false);
-    });
 
-    const unsubscribeNotifications = onSnapshot(notificationsQuery, (querySnapshot) => {
-      const notificationsData = querySnapshot.docs.map(doc => {
-         const data = doc.data();
-         return {
-            id: doc.id,
-            ...data,
-            timestamp: data.timestamp?.toDate(),
-            type: 'notification',
-         } as (AppNotification & { type: 'notification' });
-      });
+        setActivities(allActivities);
+        
+        if(Object.values(loadingStates).every(s => !s)) {
+            setIsLoading(false);
+        }
+    };
+    
+    unsubscribers.push(onSnapshot(collections.trips, (snapshot) => {
+        activityData.trips = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'trip' } as ActivityItem));
+        loadingStates.trips = false;
+        updateActivities();
+    }));
 
-       setActivities(prevActivities => {
-        const otherActivities = prevActivities.filter(a => a.type !== 'notification');
-        const combined = [...notificationsData, ...otherActivities];
-         combined.sort((a, b) => {
-            const dateA = a.timestamp;
-            const dateB = b.timestamp;
-            return (dateB?.getTime() || 0) - (dateA?.getTime() || 0);
-        });
-        return combined;
-      });
-      setIsLoading(false);
-    });
+    unsubscribers.push(onSnapshot(collections.notifications, (snapshot) => {
+        activityData.notifications = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'notification' } as ActivityItem));
+        loadingStates.notifications = false;
+        updateActivities();
+    }));
+    
+    unsubscribers.push(onSnapshot(collections.posts, (snapshot) => {
+        activityData.posts = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'post' } as ActivityItem));
+        loadingStates.posts = false;
+        updateActivities();
+    }));
 
     return () => {
-      unsubscribeTrips();
-      unsubscribeNotifications();
+      unsubscribers.forEach(unsub => unsub());
     };
 
   }, []);
