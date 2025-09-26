@@ -30,6 +30,7 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { useSound } from '@/context/SoundProvider';
+import UpcomingTourCard from '@/components/upcoming-tour-card';
 
 
 const TrainFlightIcon = () => {
@@ -109,6 +110,21 @@ const liveTrips = [
     nextLocation: 'Solang Valley',
     instagramReelUrl: 'https://www.instagram.com/reel/C5_8_8_8_8_/',
   },
+];
+
+const upcomingTours = [
+    {
+        name: "Monsoon Special: Lonavala",
+        startDate: "2024-07-20",
+        seatsLeft: 8,
+        icon: "MountainSnow"
+    },
+    {
+        name: "Goa Beach Party",
+        startDate: "2024-08-15",
+        seatsLeft: 12,
+        icon: "Users"
+    }
 ];
 
 
@@ -233,9 +249,26 @@ export default function AppHomePage() {
             ))}
           </div>
         </div>
+
+        <div>
+            <div className="flex justify-between items-center mb-4">
+                <h2 className="text-lg font-bold">Upcoming Tours</h2>
+                 <Button variant="ghost" size="sm" asChild>
+                    <Link href="/app/packages" onClick={() => logAnalyticsEvent('view_all_packages_upcoming')}>View All</Link>
+                </Button>
+            </div>
+            <div className="space-y-4">
+                {upcomingTours.map((tour, index) => (
+                    <UpcomingTourCard key={index} tour={tour} />
+                ))}
+            </div>
+        </div>
+
       </main>
 
       <AppBottomNavigation />
     </div>
   );
 }
+
+    

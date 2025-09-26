@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from './ui/textarea';
+import { logAnalyticsEvent } from '@/lib/analytics';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -47,6 +48,10 @@ export default function JoinTourForm({ tourName }: JoinTourFormProps) {
   });
 
   function onSubmit(values: FormData) {
+    logAnalyticsEvent('form_submit_join_tour', {
+        tour_name: tourName,
+        adults: values.adults,
+    });
     const message = `
 *Upcoming Tour Joining Request*
 
