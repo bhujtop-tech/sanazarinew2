@@ -65,6 +65,33 @@ const Poll = ({ post, onVote, isadmin }: { post: Post; onVote?: (postId: string,
     );
 };
 
+const YouTubeEmbed = ({ url }: { url: string }) => {
+  const getYouTubeId = (url: string) => {
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[2].length === 11) ? match[2] : null;
+  };
+  
+  const videoId = getYouTubeId(url);
+
+  if (!videoId) return null;
+
+  const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&loop=1&playlist=${videoId}`;
+
+  return (
+    <div className="relative aspect-[4/3] w-full mt-4 rounded-lg overflow-hidden">
+      <iframe
+        src={embedUrl}
+        frameBorder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+        className="absolute top-0 left-0 w-full h-full"
+        title="YouTube video player"
+      ></iframe>
+    </div>
+  );
+};
+
 
 export default function PostCard({ post, onVote, onReact, isadmin = false }: { post: Post; onVote?: (postId: string, optionIndex: number, post: Post) => void; onReact?: (postId: string, reaction: ReactionType, post: Post) => void; isadmin?: boolean }) {
   const { playClickSound } = useSound();
@@ -116,7 +143,10 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
         </div>
         
          {post.caption && <p className="text-sm">{post.caption}</p>}
-         {post.imageUrl && (
+
+         {post.youtubeUrl ? (
+          <YouTubeEmbed url={post.youtubeUrl} />
+         ) : post.imageUrl ? (
             <div className="relative aspect-[4/3] w-full mt-4 rounded-lg overflow-hidden">
                 <Image
                 src={post.imageUrl}
@@ -126,7 +156,8 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
                 data-ai-hint={post.imageHint || 'travel post'}
                 />
             </div>
-         )}
+         ) : null}
+
          {post.poll && <Poll post={post} onVote={onVote} isadmin={isadmin} />}
       </div>
       
@@ -193,5 +224,3 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
     </Card>
   );
 };
-
-    

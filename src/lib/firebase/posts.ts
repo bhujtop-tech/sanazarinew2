@@ -12,6 +12,7 @@ export interface Post {
   location: string;
   caption: string;
   imageUrl?: string;
+  youtubeUrl?: string;
   imageHint?: string;
   timestamp: Date;
   isPinned?: boolean;

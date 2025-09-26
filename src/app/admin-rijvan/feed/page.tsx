@@ -37,6 +37,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 const formSchema = z.object({
   caption: z.string().min(1, { message: 'Caption cannot be empty.' }),
   imageUrl: z.string().url({ message: 'Please enter a valid image URL.' }).optional().or(z.literal('')),
+  youtubeUrl: z.string().url({ message: 'Please enter a valid YouTube URL.' }).optional().or(z.literal('')),
   location: z.string().min(3, { message: 'Location must be at least 3 characters.' }),
   poll: z.object({
     question: z.string().optional(),
@@ -53,6 +54,7 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
   const defaultValues = {
       caption: initialData?.caption || '',
       imageUrl: initialData?.imageUrl || '',
+      youtubeUrl: initialData?.youtubeUrl || '',
       location: initialData?.location || '',
       poll: {
           question: initialData?.poll?.question || '',
@@ -80,10 +82,10 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
   }, [showPollFields, fields, append]);
   
   async function onSubmit(values: FormData) {
-    if (!values.caption && !values.imageUrl && !values.poll?.question) {
+    if (!values.caption && !values.imageUrl && !values.poll?.question && !values.youtubeUrl) {
       toast({
         title: 'Empty Post',
-        description: 'Please add a caption, an image, or a poll.',
+        description: 'Please add a caption, an image, a video or a poll.',
         variant: 'destructive',
       });
       return;
@@ -100,6 +102,10 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
 
       if (values.imageUrl) {
         postData.imageUrl = values.imageUrl;
+      }
+      
+      if (values.youtubeUrl) {
+        postData.youtubeUrl = values.youtubeUrl;
       }
 
       if (values.poll && values.poll.question && values.poll.options && values.poll.options.length > 0 && values.poll.options.some(opt => opt.text)) {
@@ -176,6 +182,19 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
                   <FormLabel>Image URL (Optional)</FormLabel>
                   <FormControl>
                       <Input placeholder="https://example.com/image.jpg" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                  </FormItem>
+              )}
+          />
+          <FormField
+              control={form.control}
+              name="youtubeUrl"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>YouTube Video URL (Optional)</FormLabel>
+                  <FormControl>
+                      <Input placeholder="https://www.youtube.com/watch?v=..." {...field} />
                   </FormControl>
                   <FormMessage />
                   </FormItem>
@@ -452,5 +471,3 @@ export default function AdminFeedPage() {
     </div>
   );
 }
-
-    
