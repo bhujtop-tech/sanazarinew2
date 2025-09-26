@@ -39,7 +39,7 @@ const formSchema = z.object({
   imageUrl: z.string().url({ message: 'Please enter a valid image URL.' }).optional().or(z.literal('')),
   location: z.string().min(3, { message: 'Location must be at least 3 characters.' }),
   poll: z.object({
-    question: z.string(),
+    question: z.string().optional(),
     options: z.array(z.object({ text: z.string().min(1) })),
   }).optional(),
 });
@@ -54,10 +54,10 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
       caption: initialData?.caption || '',
       imageUrl: initialData?.imageUrl || '',
       location: initialData?.location || '',
-      poll: initialData?.poll ? {
-          question: initialData.poll.question,
-          options: initialData.poll.options.map(opt => ({ text: opt.text }))
-      } : undefined
+      poll: {
+          question: initialData?.poll?.question || '',
+          options: initialData?.poll?.options.map(opt => ({ text: opt.text })) || []
+      }
   };
 
   const form = useForm<FormData>({
@@ -101,15 +101,12 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
       if (values.imageUrl) {
         postData.imageUrl = values.imageUrl;
       } else {
-        postData.imageUrl = ''; // Or handle as needed in your backend
+        postData.imageUrl = '';
       }
 
       if (values.poll && values.poll.question && values.poll.options && values.poll.options.length > 0 && values.poll.options.some(opt => opt.text)) {
         postData.poll = {
           question: values.poll.question,
-          // When updating, we need to preserve votes. This form logic only handles text.
-          // The vote preservation logic must be handled carefully if that's a requirement for edits.
-          // For new posts, this is fine.
           options: values.poll.options.filter(opt => opt.text).map(opt => ({ text: opt.text, votes: (initialData?.poll?.options.find(o => o.text === opt.text)?.votes || 0) }))
         };
       } else {
@@ -131,7 +128,7 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
       }
       
       onPostAdded();
-      form.reset();
+      form.reset(defaultValues); // Reset with defaults to avoid issues
       setShowPollFields(false);
       remove();
     } catch (error) {
@@ -190,7 +187,7 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
           />
           
           {!showPollFields && (
-            <Button variant="outline" onClick={() => setShowPollFields(true)}>
+            <Button type="button" variant="outline" onClick={() => setShowPollFields(true)}>
               Add Poll
             </Button>
           )}
@@ -199,7 +196,7 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
             <div className="space-y-4 rounded-lg border p-4">
                 <div className="flex items-center justify-between">
                     <h3 className="text-lg font-medium">Create a Poll</h3>
-                    <Button variant="ghost" size="icon" onClick={() => {
+                    <Button type="button" variant="ghost" size="icon" onClick={() => {
                         setShowPollFields(false);
                         form.setValue('poll', undefined);
                         remove();
@@ -235,7 +232,7 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
                                     <Input placeholder={`Option ${index + 1}`} {...field} />
                                 </FormControl>
                                 {fields.length > 2 && (
-                                    <Button variant="ghost" size="icon" onClick={() => remove(index)}>
+                                    <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
                                         <Trash2 className="h-4 w-4 text-destructive" />
                                     </Button>
                                 )}
