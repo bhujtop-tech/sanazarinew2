@@ -57,29 +57,22 @@ export default function AppBottomNavigation() {
           const NavItemContent = (
             <div
               className={cn(
-                'flex flex-col items-center justify-center gap-1 text-sm',
+                'flex flex-col items-center justify-center gap-1 text-sm cursor-pointer transition-colors',
                 isActive
-                  ? isPackages ? 'text-red-500 font-bold' : 'text-foreground font-bold'
-                  : 'text-muted-foreground',
-                isPackages && !isActive && 'text-red-500',
-                'cursor-pointer'
+                  ? 'text-primary font-semibold'
+                  : 'text-muted-foreground hover:text-primary/80'
               )}
               onClick={() => handleNavClick(item.eventName)}
             >
               <div
                 className={cn(
                   'flex items-center justify-center rounded-full p-3 transition-colors',
-                  isActive && (isPackages ? 'bg-red-500 text-white' : 'bg-foreground text-background')
+                  isActive && 'bg-primary/10'
                 )}
               >
                 <item.icon className="h-5 w-5" />
               </div>
-              <span
-                className={cn(
-                  'text-xs',
-                  isActive ? 'font-semibold' : 'font-medium'
-                )}
-              >
+              <span className="text-xs">
                 {item.label}
               </span>
             </div>
