@@ -29,6 +29,7 @@ const formSchema = z.object({
     message: 'Title must be at least 5 characters.',
   }),
   image: z.string().url({ message: 'Please enter a valid image URL.' }),
+  instagramReelUrl: z.string().url({ message: 'Please enter a valid Instagram Reel URL.' }).optional().or(z.literal('')),
   currentLocation: z.string().min(3, {
     message: 'Location must be at least 3 characters.',
   }),
@@ -56,6 +57,7 @@ export default function TripForm({ initialData }: TripFormProps) {
     defaultValues: {
       title: initialData?.title || '',
       image: initialData?.image || '',
+      instagramReelUrl: initialData?.instagramReelUrl || '',
       currentLocation: initialData?.currentLocation || '',
       nextLocation: initialData?.nextLocation || '',
       currentDay: initialData?.currentDay || 0,
@@ -106,6 +108,20 @@ export default function TripForm({ initialData }: TripFormProps) {
               <FormLabel>Image URL</FormLabel>
               <FormControl>
                 <Input type="url" placeholder="https://example.com/image.jpg" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="instagramReelUrl"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Instagram Reel URL</FormLabel>
+              <FormControl>
+                <Input type="url" placeholder="https://www.instagram.com/reel/..." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

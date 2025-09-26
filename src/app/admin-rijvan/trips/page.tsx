@@ -50,6 +50,7 @@ const allTrips = [
     totalDays: 6,
     participants: 15,
     status: 'live',
+    instagramReelUrl: 'https://www.instagram.com/reel/C5_8_8_8_8_/',
   },
   {
     id: '2',
@@ -61,6 +62,7 @@ const allTrips = [
     totalDays: 5,
     participants: 12,
     status: 'live',
+    instagramReelUrl: 'https://www.instagram.com/reel/C5_8_8_8_8_/',
   },
   {
     id: '3',
@@ -72,6 +74,7 @@ const allTrips = [
     totalDays: 4,
     participants: 20,
     status: 'completed', // For demonstration
+    instagramReelUrl: '',
   },
   {
     id: '4',
@@ -83,6 +86,7 @@ const allTrips = [
     totalDays: 7,
     participants: 10,
     status: 'upcoming',
+    instagramReelUrl: '',
   },
 ];
 

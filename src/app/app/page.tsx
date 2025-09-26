@@ -95,8 +95,8 @@ const liveTrips = [
     totalDays: 6,
     progress: 50,
     participants: 15,
-    photos: 48,
     nextLocation: 'Pahalgam',
+    instagramReelUrl: 'https://www.instagram.com/reel/C5_8_8_8_8_/',
   },
   {
     title: 'Himalayan Adventure',
@@ -106,8 +106,8 @@ const liveTrips = [
     totalDays: 5,
     progress: 40,
     participants: 12,
-    photos: 32,
     nextLocation: 'Solang Valley',
+    instagramReelUrl: 'https://www.instagram.com/reel/C5_8_8_8_8_/',
   },
 ];
 
@@ -155,10 +155,6 @@ const LiveTripCard = ({ trip }: { trip: typeof liveTrips[0] }) => {
                 <Users className="w-4 h-4" />
                 <span className="font-medium">{trip.participants}</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <Camera className="w-4 h-4" />
-                <span className="font-medium">{trip.photos}</span>
-              </div>
            </div>
            <div className="flex items-center gap-1.5">
               <Clock className="w-4 h-4" />
@@ -167,8 +163,10 @@ const LiveTripCard = ({ trip }: { trip: typeof liveTrips[0] }) => {
         </div>
 
         {/* Action Button */}
-        <Button variant="outline" className="w-full" onClick={() => logAnalyticsEvent('view_live_updates', { trip_title: trip.title })}>
-            View Live Updates
+        <Button variant="outline" className="w-full" asChild onClick={() => logAnalyticsEvent('view_live_updates', { trip_title: trip.title })}>
+            <Link href={trip.instagramReelUrl} target="_blank">
+                View Live Updates
+            </Link>
         </Button>
 
       </div>
