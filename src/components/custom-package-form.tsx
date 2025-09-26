@@ -53,6 +53,7 @@ const formSchema = z.object({
   adults: z.coerce.number().min(1, { message: 'At least 1 adult is required.' }),
   children: z.coerce.number().min(0).optional(),
   hotelType: z.string().optional(),
+  cabType: z.string().optional(),
   requirements: z.string().optional(),
 });
 
@@ -71,6 +72,7 @@ export default function CustomPackageForm() {
       adults: 1,
       children: 0,
       hotelType: '3star',
+      cabType: 'sedan',
       requirements: '',
     },
   });
@@ -98,6 +100,7 @@ export default function CustomPackageForm() {
   - *Adults:* ${values.adults}
   - *Children:* ${values.children || 0}
 *Hotel Preference:* ${values.hotelType}
+*Cab Type:* ${values.cabType}
 *Other Requirements:* ${values.requirements || 'None'}
     `;
 
@@ -271,6 +274,30 @@ export default function CustomPackageForm() {
                   <SelectItem value="3star">3 Star</SelectItem>
                   <SelectItem value="4star">4 Star</SelectItem>
                   <SelectItem value="5star">5 Star</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="cabType"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Cab Type</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select cab type" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="sedan">Sedan (4 Seater)</SelectItem>
+                  <SelectItem value="suv">SUV (6-7 Seater)</SelectItem>
+                  <SelectItem value="tempo">Tempo Traveller</SelectItem>
+                  <SelectItem value="luxury">Luxury Car</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
