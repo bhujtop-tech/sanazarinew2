@@ -40,15 +40,18 @@ const formSchema = z.object({
   whatsappNumber: z.string().min(10, {
     message: 'Please enter a valid WhatsApp number.',
   }),
+  pickup: z.string().min(3, { message: 'Pickup location is required.' }),
+  destination: z.string().min(3, { message: 'Destination is required.' }),
   journeyDate: z.date({
     required_error: 'A journey date is required.',
   }),
-  from: z.string().min(3, { message: 'From location is required.' }),
-  to: z.string().min(3, { message: 'To location is required.' }),
-  adults: z.coerce.number().min(7, { message: 'Minimum 7 adults required.' }),
-  busType: z.string({
-    required_error: 'Please select a bus type.',
+  arrivalDate: z.date({
+    required_error: 'An arrival date is required.',
   }),
+  busCapacity: z.string({
+    required_error: 'Please select a bus capacity.',
+  }),
+  totalMembers: z.coerce.number().min(1, { message: 'Group must have at least 1 member.' }),
   requirements: z.string().optional(),
 });
 
@@ -60,33 +63,38 @@ export default function BusBookingForm() {
     defaultValues: {
       name: '',
       whatsappNumber: '',
-      from: '',
-      to: '',
-      adults: 7,
-      busType: 'seating-ac',
+      pickup: '',
+      destination: '',
+      busCapacity: '25 Seater',
+      totalMembers: 1,
       requirements: '',
     },
   });
 
   function onSubmit(values: FormData) {
     logAnalyticsEvent('form_submit_bus_rent', {
-        bus_type: values.busType,
-        from: values.from,
-        to: values.to,
+        bus_capacity: values.busCapacity,
+        pickup: values.pickup,
+        destination: values.destination,
+        total_members: values.totalMembers,
     });
     const formattedJourneyDate = format(values.journeyDate, 'PPP');
+    const formattedArrivalDate = format(values.arrivalDate, 'PPP');
     
     const message = `
-*Bus Rental Request*
+*Full Bus Rental Request*
 
 *Name:* ${values.name}
 *WhatsApp Number:* ${values.whatsappNumber}
 
+*Pick Up:* ${values.pickup}
+*To Destination:* ${values.destination}
+
 *Journey Date:* ${formattedJourneyDate}
-*From:* ${values.from}
-*To:* ${values.to}
-*No. of Adults:* ${values.adults} (age 7+)
-*Bus Type:* ${values.busType}
+*Arrival Date:* ${formattedArrivalDate}
+
+*Bus Capacity:* ${values.busCapacity}
+*Total Member Group:* ${values.totalMembers}
 *Special Requirements:* ${values.requirements || 'None'}
     `;
 
@@ -125,53 +133,13 @@ export default function BusBookingForm() {
           )}
         />
         
-        <FormField
-            control={form.control}
-            name="journeyDate"
-            render={({ field }) => (
-                <FormItem className="flex flex-col">
-                <FormLabel>Journey Date</FormLabel>
-                <Popover>
-                    <PopoverTrigger asChild>
-                    <FormControl>
-                        <Button
-                        variant={'outline'}
-                        className={cn(
-                            'w-full pl-3 text-left font-normal',
-                            !field.value && 'text-muted-foreground'
-                        )}
-                        >
-                        {field.value ? (
-                            format(field.value, 'PPP')
-                        ) : (
-                            <span>Pick a date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                    </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        disabled={(date) => date < new Date()}
-                        initialFocus
-                    />
-                    </PopoverContent>
-                </Popover>
-                <FormMessage />
-                </FormItem>
-            )}
-        />
-
         <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}
-              name="from"
+              name="pickup"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>From</FormLabel>
+                  <FormLabel>Pick Up</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., Mumbai" {...field} />
                   </FormControl>
@@ -181,10 +149,10 @@ export default function BusBookingForm() {
             />
             <FormField
               control={form.control}
-              name="to"
+              name="destination"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>To</FormLabel>
+                  <FormLabel>To Destination</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., Manali" {...field} />
                   </FormControl>
@@ -194,41 +162,124 @@ export default function BusBookingForm() {
             />
         </div>
 
+        <div className="grid grid-cols-2 gap-4">
+            <FormField
+                control={form.control}
+                name="journeyDate"
+                render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                    <FormLabel>Journey Date</FormLabel>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <FormControl>
+                            <Button
+                            variant={'outline'}
+                            className={cn(
+                                'w-full pl-3 text-left font-normal',
+                                !field.value && 'text-muted-foreground'
+                            )}
+                            >
+                            {field.value ? (
+                                format(field.value, 'PPP')
+                            ) : (
+                                <span>Pick a date</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                        </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) => date < new Date()}
+                            initialFocus
+                        />
+                        </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+             <FormField
+                control={form.control}
+                name="arrivalDate"
+                render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                    <FormLabel>Arrival Date</FormLabel>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <FormControl>
+                            <Button
+                            variant={'outline'}
+                            className={cn(
+                                'w-full pl-3 text-left font-normal',
+                                !field.value && 'text-muted-foreground'
+                            )}
+                            >
+                            {field.value ? (
+                                format(field.value, 'PPP')
+                            ) : (
+                                <span>Pick a date</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                        </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) => date < new Date() || (form.getValues().journeyDate && date < form.getValues().journeyDate)}
+                            initialFocus
+                        />
+                        </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+        </div>
+
         <FormField
             control={form.control}
-            name="adults"
-            render={({ field }) => (
-            <FormItem>
-                <FormLabel>No. of Adults (7+ age)</FormLabel>
-                <FormControl>
-                <Input type="number" {...field} />
-                </FormControl>
-                <FormMessage />
-            </FormItem>
-            )}
-        />
-        
-        <FormField
-            control={form.control}
-            name="busType"
+            name="busCapacity"
             render={({ field }) => (
                 <FormItem>
-                <FormLabel>Bus Type</FormLabel>
+                <FormLabel>Bus Capacity</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                     <SelectTrigger>
-                        <SelectValue placeholder="Select bus type" />
+                        <SelectValue placeholder="Select bus capacity" />
                     </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                        <SelectItem value="Sleeper AC">Sleeper AC</SelectItem>
-                        <SelectItem value="Sleeper Non AC">Sleeper Non AC</SelectItem>
-                        <SelectItem value="Seating AC">Seating AC</SelectItem>
-                        <SelectItem value="Seating Non AC">Seating Non AC</SelectItem>
+                        <SelectItem value="25 Seater">25 Seater</SelectItem>
+                        <SelectItem value="32 Sleeper">32 Sleeper</SelectItem>
+                        <SelectItem value="36 Sleeper">36 Sleeper</SelectItem>
+                        <SelectItem value="40 Sleeper">40 Sleeper</SelectItem>
+                        <SelectItem value="50 Seater">50 Seater</SelectItem>
+                        <SelectItem value="56 Seater">56 Seater</SelectItem>
                     </SelectContent>
                 </Select>
                 <FormMessage />
                 </FormItem>
+            )}
+        />
+        
+         <FormField
+            control={form.control}
+            name="totalMembers"
+            render={({ field }) => (
+            <FormItem>
+                <FormLabel>Total Member Group</FormLabel>
+                <FormControl>
+                <Input type="number" placeholder="e.g., 40, 50, 60" {...field} />
+                </FormControl>
+                <FormMessage />
+            </FormItem>
             )}
         />
         
