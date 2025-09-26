@@ -18,6 +18,7 @@ import {
   Loader2,
   BedDouble,
   BusFront,
+  Zap,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -216,6 +217,17 @@ export default function AppHomePage() {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [openDialogs, setOpenDialogs] = useState<Record<string, boolean>>({});
+  const [activeUsers, setActiveUsers] = useState<number | null>(null);
+
+  useEffect(() => {
+    const generateRandomUsers = () => {
+      const random = Math.floor(Math.random() * (1000 - 250 + 1)) + 250;
+      setActiveUsers(random);
+    };
+    generateRandomUsers();
+    const interval = setInterval(generateRandomUsers, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleDialogOpenChange = (dialogId: string, open: boolean) => {
     setOpenDialogs(prev => ({ ...prev, [dialogId]: open }));
@@ -286,7 +298,15 @@ export default function AppHomePage() {
       <main className="flex-1 p-4 md:p-6 space-y-6">
         
         <div>
-          <h2 className="text-lg font-bold mb-3">Quick Actions</h2>
+          <div className="flex justify-between items-center mb-3">
+            <h2 className="text-lg font-bold">Quick Actions</h2>
+            {activeUsers !== null && (
+              <div className="flex items-center gap-2 text-sm bg-green-100/80 text-green-800 dark:bg-green-900/50 dark:text-green-300 font-semibold px-3 py-1 rounded-full">
+                <Zap className="w-4 h-4 fill-current" />
+                Active Now ({activeUsers})
+              </div>
+            )}
+          </div>
           <div className="grid grid-cols-4 gap-3 text-center">
             {quickActions.map((action) => (
               <Dialog key={action.id} open={openDialogs[action.id] || false} onOpenChange={(open) => handleDialogOpenChange(action.id, open)}>
@@ -404,3 +424,5 @@ export default function AppHomePage() {
     </div>
   );
 }
+
+    
