@@ -24,7 +24,13 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Textarea } from './ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { logAnalyticsEvent } from '@/lib/analytics';
 
 const formSchema = z.object({
@@ -64,7 +70,7 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
       to: '',
       adults: 1,
       children: 0,
-      classPreference: '',
+      classPreference: ticketType === 'bus' ? 'Seating AC' : '',
     },
   });
 
@@ -94,12 +100,14 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
 *Passengers:*
   - *Adults:* ${values.adults}
   - *Children:* ${values.children || 0}
-*Class Preference:* ${values.classPreference || 'Any'}
+*Class/Bus Type:* ${values.classPreference || 'Any'}
     `;
 
     const whatsappUrl = `https://wa.me/7874635992?text=${encodeURIComponent(message.trim())}`;
     window.open(whatsappUrl, '_blank');
   }
+
+  const isBus = form.watch('ticketType') === 'bus' || ticketType === 'bus';
 
   return (
     <Form {...form}>
@@ -132,7 +140,7 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
           )}
         />
         
-        {ticketType !== 'bus' && (
+        {!isBus && (
             <FormField
             control={form.control}
             name="ticketType"
@@ -241,7 +249,7 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
             name="adults"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Adults</FormLabel>
+                <FormLabel>No. of Adults</FormLabel>
                 <FormControl>
                   <Input type="number" {...field} />
                 </FormControl>
@@ -254,7 +262,7 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
             name="children"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Children</FormLabel>
+                <FormLabel>No. of Children</FormLabel>
                 <FormControl>
                   <Input type="number" {...field} />
                 </FormControl>
@@ -264,19 +272,47 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
           />
         </div>
 
-        <FormField
-          control={form.control}
-          name="classPreference"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Class Preference</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., Economy, Business, Sleeper, 3AC" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {isBus ? (
+          <FormField
+            control={form.control}
+            name="classPreference"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Bus Type</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select bus type" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="Sleeper AC">Sleeper AC</SelectItem>
+                    <SelectItem value="Sleeper Non AC">Sleeper Non AC</SelectItem>
+                    <SelectItem value="Seating AC">Seating AC</SelectItem>
+                    <SelectItem value="Seating Non AC">Seating Non AC</SelectItem>
+                    <SelectItem value="Any">Any</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ) : (
+          <FormField
+            control={form.control}
+            name="classPreference"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Class Preference</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g., Economy, Business, Sleeper, 3AC" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+
 
         <Button type="submit" className="w-full">Find Tickets</Button>
       </form>
