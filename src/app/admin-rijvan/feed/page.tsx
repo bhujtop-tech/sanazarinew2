@@ -198,7 +198,8 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
                     <h3 className="text-lg font-medium">Create a Poll</h3>
                     <Button type="button" variant="ghost" size="icon" onClick={() => {
                         setShowPollFields(false);
-                        form.setValue('poll', undefined);
+                        form.setValue('poll.question', '');
+                        form.setValue('poll.options', []);
                         remove();
                     }}>
                         <X className="h-4 w-4" />
