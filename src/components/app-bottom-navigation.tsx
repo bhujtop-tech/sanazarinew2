@@ -52,7 +52,6 @@ export default function AppBottomNavigation() {
       <div className="grid h-16 grid-cols-5">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
-          const isPackages = item.label === 'Packages';
 
           const NavItemContent = (
             <div
@@ -67,7 +66,7 @@ export default function AppBottomNavigation() {
               <div
                 className={cn(
                   'flex items-center justify-center rounded-full p-3 transition-colors',
-                  isActive && 'bg-primary/10'
+                  isActive && 'bg-foreground text-background'
                 )}
               >
                 <item.icon className="h-5 w-5" />
