@@ -124,7 +124,7 @@ const otherPackages = [
     inclusions: ['Pickup & Drop from Mumbai Airport / Railway', 'Private AC Sedan Cab for Sightseeing', 'Accommodation in 3★ Hotel', '3 Nights Stay with 2 Deluxe Rooms', 'Daily Breakfast & Dinner (MAP Plan)', 'All Sightseeing as per Itinerary', '35+ Years Experience & Trusted Services'],
     exclusions: ['Imagica Theme Park entry tickets & adventure activities are extra.', 'Local activities like horse rides, trekking, or boating are not included.'],
   },
-    {
+  {
     name: 'Kerala Package',
     subtitle: "Munnar, Thekkady & Alleppey",
     duration: '5N / 6D',

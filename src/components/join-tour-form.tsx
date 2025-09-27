@@ -70,7 +70,7 @@ export default function JoinTourForm({ tourName, totalSeats, bookedSeats }: Join
 *Other Requirements:* ${values.requirements || 'None'}
     `;
 
-    const whatsappUrl = `https://wa.me/7874635992?text=${encodeURIComponent(message.trim())}`;
+    const whatsappUrl = `https://wa.me/6355135992?text=${encodeURIComponent(message.trim())}`;
     window.open(whatsappUrl, '_blank');
   }
 
@@ -159,7 +159,3 @@ export default function JoinTourForm({ tourName, totalSeats, bookedSeats }: Join
     </Form>
   );
 }
-
-    
-
-    

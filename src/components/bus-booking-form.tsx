@@ -102,7 +102,7 @@ export default function BusBookingForm() {
 *Special Requirements:* ${values.requirements || 'None'}
     `;
 
-    const whatsappUrl = `https://wa.me/7874635992?text=${encodeURIComponent(message.trim())}`;
+    const whatsappUrl = `https://wa.me/6355135992?text=${encodeURIComponent(message.trim())}`;
     window.open(whatsappUrl, '_blank');
   }
 
