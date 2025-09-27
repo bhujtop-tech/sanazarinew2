@@ -310,7 +310,7 @@ export default function AppHomePage() {
             {activeUsers !== null && (
               <div className="flex items-center gap-1.5 text-xs bg-green-100/80 text-green-800 dark:bg-green-900/50 dark:text-green-300 font-medium px-2 py-1 rounded-full">
                 <Zap className="w-3 h-3 fill-current" />
-                {activeUsers}
+                {activeUsers} Active Now
               </div>
             )}
           </div>
