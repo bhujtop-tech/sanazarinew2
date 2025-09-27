@@ -123,14 +123,14 @@ const otherPackages = [
   },
   {
     name: 'Kerala Package',
-    subtitle: "God's Own Country",
+    subtitle: "Munnar, Thekkady & Alleppey",
     duration: '5N / 6D',
     groupSize: 'Min. 4',
     price: '₹14,499',
     image: 'https://images.pexels.com/photos/29988900/pexels-photo-29988900.jpeg',
     imageHint: 'kerala backwaters',
-    offer: '30% OFF',
-    about: 'All Inclusive | Valid till 30 Sept 2025',
+    offer: '30% OFF | Valid till 31st September',
+    about: "Explore lush tea gardens in Munnar, discover wildlife in Thekkady, and relax on a traditional houseboat in Alleppey's serene backwaters.",
     itinerary: [
       { day: 1, title: 'Kochi – Munnar (Arrival & Transfer)', details: 'Pickup from Kochi Airport / Railway Station\nScenic drive to Munnar (hill station route, waterfalls, spice gardens, tea plantations)\nHotel check-in & welcome dinner\nOvernight stay in Munnar' },
       { day: 2, title: 'Munnar Sightseeing', details: 'After breakfast, explore:\nMattupetty Dam & Lake\nEcho Point\nTea Gardens & Tea Museum\nEravikulam National Park (home of Nilgiri Tahr)\nBlossom Garden\n\nDinner & overnight stay in Munnar' },
@@ -144,6 +144,7 @@ const otherPackages = [
       'https://images.pexels.com/photos/3633950/pexels-photo-3633950.jpeg',
       'https://images.pexels.com/photos/2780309/pexels-photo-2780309.jpeg',
       'https://images.pexels.com/photos/2499271/pexels-photo-2499271.jpeg',
+      'https://images.pexels.com/photos/4198186/pexels-photo-4198186.jpeg',
     ],
     inclusions: ['Pickup & Drop from Kochi Airport / Railway Station', 'Private AC Sedan Cab for entire trip', 'Comfortable 2-Star Hotel Accommodation', '5 Nights Stay (2 Deluxe Rooms)', 'Daily Breakfast & Dinner (MAP Plan)', '1 Night Houseboat Stay with Lunch & Dinner', 'Professional Driver + Local Guidance', 'Complete Sightseeing as per itinerary', 'Our 35+ Years of Trusted Experience & Service'],
     exclusions: ['Flight / Train tickets, unless specified', 'Lunch, unless specified', 'Entry fees to monuments & attractions', 'Personal expenses, tips, and optional activities'],
@@ -492,6 +493,8 @@ export default function TourPackages() {
     </section>
   );
 }
+
+    
 
     
 
