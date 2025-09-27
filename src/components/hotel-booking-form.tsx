@@ -71,7 +71,7 @@ export default function HotelBookingForm() {
       location: '',
       adults: 1,
       children: 0,
-      hotelType: '3star',
+      hotelType: '2star',
       requirements: '',
     },
   });

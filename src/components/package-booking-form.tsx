@@ -54,7 +54,7 @@ export default function PackageBookingForm({ tourName }: PackageBookingFormProps
       whatsappNumber: '',
       adults: 1,
       children: 0,
-      hotelType: '3star',
+      hotelType: '2star',
       travelPreference: 'none',
       requirements: '',
     },

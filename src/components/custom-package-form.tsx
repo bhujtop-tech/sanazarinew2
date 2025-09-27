@@ -71,7 +71,7 @@ export default function CustomPackageForm() {
       nights: 1,
       adults: 1,
       children: 0,
-      hotelType: '3star',
+      hotelType: '2star',
       cabType: 'sedan',
       requirements: '',
     },
