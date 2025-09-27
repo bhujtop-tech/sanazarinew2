@@ -31,19 +31,20 @@ const ActivityCard = ({ item }: { item: ActivityItem }) => {
       Icon = Bell;
       title = `Notification: ${item.title}`;
       description = item.description;
-      timestamp = item.timestamp instanceof Timestamp ? item.timestamp.toDate() : item.timestamp;
+      timestamp = item.timestamp;
       iconClass = 'bg-primary/10 text-primary';
       break;
     case 'post':
         Icon = Rss;
         title = `Post: ${item.caption.substring(0, 30)}...`;
         description = "New post was added to the feed";
-        timestamp = item.timestamp instanceof Timestamp ? item.timestamp.toDate() : item.timestamp;
+        timestamp = item.timestamp;
         iconClass = 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400';
         break;
   }
   
   const finalTimestamp = timestamp instanceof Timestamp ? timestamp.toDate() : timestamp;
+  const isValidDate = finalTimestamp instanceof Date && !isNaN(finalTimestamp.getTime());
 
   return (
     <Card>
@@ -55,7 +56,7 @@ const ActivityCard = ({ item }: { item: ActivityItem }) => {
           <p className="font-bold">{title}</p>
           <p className="text-sm text-muted-foreground">{description}</p>
           <p className="text-xs text-muted-foreground mt-2">
-            {finalTimestamp ? formatDistanceToNow(finalTimestamp, { addSuffix: true }) : 'Just now'}
+            {isValidDate ? formatDistanceToNow(finalTimestamp, { addSuffix: true }) : 'Just now'}
           </p>
         </div>
       </CardContent>
@@ -115,9 +116,12 @@ export default function AdminRijvanPage() {
             const getDate = (item: ActivityItem) => {
                 if (item.type === 'trip') return item.startDate ? new Date(item.startDate) : new Date(0);
                 const ts = item.timestamp;
-                return ts instanceof Timestamp ? ts.toDate() : ts || new Date(0);
+                return ts instanceof Timestamp ? ts.toDate() : (ts || new Date(0));
             };
-            return getDate(b).getTime() - getDate(a).getTime();
+            const dateA = getDate(a);
+            const dateB = getDate(b);
+            if (!(dateA instanceof Date) || !(dateB instanceof Date)) return 0;
+            return dateB.getTime() - dateA.getTime();
         });
 
         setActivities(allActivities);
@@ -143,7 +147,7 @@ export default function AdminRijvanPage() {
     }));
 
     unsubscribers.push(onSnapshot(collections.notifications, (snapshot) => {
-        const notificationsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'notification' } as ActivityItem));
+        const notificationsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'notification', timestamp: doc.data().timestamp?.toDate() } as ActivityItem));
         activityData.notifications = notificationsData;
 
         setStats(prev => ({ ...prev, totalNotifications: notificationsData.length }));
@@ -153,7 +157,7 @@ export default function AdminRijvanPage() {
     }));
     
     unsubscribers.push(onSnapshot(collections.posts, (snapshot) => {
-        const postsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'post' } as ActivityItem));
+        const postsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'post', timestamp: doc.data().timestamp?.toDate() } as ActivityItem));
         activityData.posts = postsData;
 
         setStats(prev => ({ ...prev, totalPosts: postsData.length }));
