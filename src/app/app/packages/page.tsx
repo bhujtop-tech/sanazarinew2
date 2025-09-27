@@ -9,6 +9,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
   DialogClose
@@ -27,6 +28,7 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import Autoplay from 'embla-carousel-autoplay';
+import PackageBookingForm from '@/components/package-booking-form';
 
 const kashmirItinerary = [
     { day: 1, title: 'Arrival & welcome', details: 'Airport or Railway pickup, Hotel Check in and Welcome Dinner with local cuision\n\n(Night Stay Srinagar)' },
@@ -122,7 +124,7 @@ const otherPackages = [
     inclusions: ['Pickup & Drop from Mumbai Airport / Railway', 'Private AC Sedan Cab for Sightseeing', 'Accommodation in 3★ Hotel', '3 Nights Stay with 2 Deluxe Rooms', 'Daily Breakfast & Dinner (MAP Plan)', 'All Sightseeing as per Itinerary', '35+ Years Experience & Trusted Services'],
     exclusions: ['Imagica Theme Park entry tickets & adventure activities are extra.', 'Local activities like horse rides, trekking, or boating are not included.'],
   },
-  {
+    {
     name: 'Kerala Package',
     subtitle: "Munnar, Thekkady & Alleppey",
     duration: '5N / 6D',
@@ -311,11 +313,25 @@ const PackagePopup = ({
         </div>
 
         <div className="p-4 bg-background/80 backdrop-blur-sm border-t sticky bottom-0 space-y-2">
-           <Button asChild size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl h-12">
-              <Link href={`https://wa.me/7874635992?text=Hi,%20I'm%20interested%20in%20the%20${pkg.name}%20Package%20and%20would%20like%20to%20get%20more%20details.`} target="_blank">
-                <MessageCircle className="w-5 h-5 mr-2"/> Book Now
-              </Link>
-           </Button>
+            <Dialog>
+                <DialogTrigger asChild>
+                    <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl h-12">
+                        <MessageCircle className="w-5 h-5 mr-2"/> Book Now
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
+                    <div className="p-6">
+                        <DialogHeader>
+                            <DialogTitle>Book "{pkg.name}"</DialogTitle>
+                            <DialogDescription>
+                                Fill in your details below and we'll confirm your booking on WhatsApp.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <PackageBookingForm tourName={pkg.name} />
+                    </div>
+                </DialogContent>
+            </Dialog>
+
            <DialogClose asChild>
                 <Button size="lg" variant="secondary" className="w-full rounded-xl h-12 bg-red-500/10 text-red-500 hover:bg-red-500/20">Close</Button>
             </DialogClose>
@@ -490,9 +506,3 @@ export default function TourPackagesPage() {
     </div>
   );
 }
-
-    
-
-    
-
-    
