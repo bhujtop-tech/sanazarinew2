@@ -78,3 +78,5 @@ export async function deleteTrip(tripId: string) {
     throw new Error('Failed to delete trip');
   }
 }
+
+    

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -26,12 +27,16 @@ import { logAnalyticsEvent } from '@/lib/analytics';
 import { addTrip, updateTrip, Trip } from '@/lib/firebase/trips';
 import { Loader2 } from 'lucide-react';
 import React from 'react';
+import { Checkbox } from '@/components/ui/checkbox';
+
+const DEFAULT_TRIP_IMAGE = 'https://img.freepik.com/premium-vector/save-planet-earth-globe-low-poly-design-illustration-mother-green-nature-icon_194708-1734.jpg';
 
 const formSchema = z.object({
   title: z.string().min(5, {
     message: 'Title must be at least 5 characters.',
   }),
-  image: z.string().url({ message: 'Please enter a valid image URL.' }),
+  useDefaultImage: z.boolean().default(false),
+  image: z.string().url({ message: 'Please enter a valid image URL.' }).optional().or(z.literal('')),
   instagramReelUrl: z.string().url({ message: 'Please enter a valid Instagram Reel URL.' }).optional().or(z.literal('')),
   currentLocation: z.string().min(3, {
     message: 'Location must be at least 3 characters.',
@@ -51,6 +56,9 @@ const formSchema = z.object({
   bookedSeats: z.coerce.number().min(0).optional(),
   startDate: z.string().optional(),
   subtitle: z.string().optional(),
+}).refine(data => !data.useDefaultImage ? !!data.image : true, {
+    message: "Image URL is required if not using the default image.",
+    path: ["image"],
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -66,7 +74,8 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
   
   const defaultValues = {
       title: initialData?.title || '',
-      image: initialData?.image || '',
+      useDefaultImage: initialData?.image === DEFAULT_TRIP_IMAGE,
+      image: initialData?.image === DEFAULT_TRIP_IMAGE ? '' : initialData?.image || '',
       instagramReelUrl: initialData?.instagramReelUrl || '',
       currentLocation: initialData?.currentLocation || '',
       nextLocation: initialData?.nextLocation || '',
@@ -86,6 +95,14 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
   });
   
   const watchedStatus = form.watch('status');
+  const useDefaultImage = form.watch('useDefaultImage');
+
+  React.useEffect(() => {
+    if (useDefaultImage) {
+        form.setValue('image', '');
+        form.clearErrors('image');
+    }
+  }, [useDefaultImage, form]);
 
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
@@ -93,6 +110,7 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
     const dataToSave = {
         ...defaultValues, // Ensure all fields have a default
         ...values, // Overwrite with form values
+        image: values.useDefaultImage ? DEFAULT_TRIP_IMAGE : values.image,
     };
 
     // Set optional fields to a default if they aren't relevant for the status
@@ -117,7 +135,7 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
         });
         logAnalyticsEvent('admin_trip_updated', { trip_title: values.title });
       } else {
-        await addTrip(dataToSave);
+        await addTrip(dataToSave as NewTripData);
         toast({
           title: 'Trip Added!',
           description: `The trip "${values.title}" has been successfully created.`,
@@ -183,9 +201,32 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
             <FormItem>
               <FormLabel>Image URL</FormLabel>
               <FormControl>
-                <Input type="url" placeholder="https://example.com/image.jpg" {...field} />
+                <Input type="url" placeholder="https://example.com/image.jpg" {...field} disabled={useDefaultImage} />
               </FormControl>
               <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="useDefaultImage"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+              <FormControl>
+                <Checkbox
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+              <div className="space-y-1 leading-none">
+                <FormLabel>
+                  Use Default Image
+                </FormLabel>
+                <FormDescription>
+                  If you don't have a specific image, check this box to use a default one.
+                </FormDescription>
+              </div>
             </FormItem>
           )}
         />
@@ -347,3 +388,5 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
     </Form>
   );
 }
+
+    
