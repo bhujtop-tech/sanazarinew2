@@ -52,7 +52,7 @@ const otherPackages = [
     price: '₹14,399',
     image: 'https://images.pexels.com/photos/7846473/pexels-photo-7846473.jpeg',
     imageHint: 'himachal mountains',
-    offer: '25% OFF',
+    offer: 'Special Offer',
     about: 'Adventure in the Himalayas ✨\n\nHighlights of This Tour:\n✔️ Snow adventures in Solang Valley\n✔️ Mall Road shopping in Shimla & Manali\n✔️ Scenic drives through pine forests & rivers\n✔️ Traditional Himachali hospitality',
     itinerary: [
       { day: 1, title: 'Chandigarh – Shimla (Arrival & Transfer)', details: 'Pickup from Chandigarh Airport / Railway Station\nScenic drive via Kalka–Parwanoo highway, beautiful pine forests & mountain views\nEvening free to explore:\nMall Road\nRidge & Christ Church\nLakkar Bazaar\n\nDinner & overnight stay in Shimla' },
@@ -79,7 +79,7 @@ const otherPackages = [
     price: '₹6,999',
     image: 'https://images.pexels.com/photos/237272/pexels-photo-237272.jpeg',
     imageHint: 'goa beach',
-    offer: '30% OFF',
+    offer: 'Special Offer',
     about: 'The Ultimate Beach Lovers Paradise ✨\n\nHighlights of This Tour:\n✔️ North & South Goa in one trip\n✔️ Famous Beaches, Churches & Forts\n✔️ Mandovi River Cruise experience\n✔️ Perfect mix of leisure & sightseeing',
     itinerary: [
         { day: 1, title: 'Arrival in Goa', details: 'Pickup from Airport / Railway Station\n\nHotel check-in near Calangute Beach\n\nEvening free for leisure / beach walk\n\nDinner & overnight stay in Goa' },
@@ -104,7 +104,7 @@ const otherPackages = [
     price: '₹10,999',
     image: 'https://images.pexels.com/photos/27877683/pexels-photo-27877683.jpeg',
     imageHint: 'lonavala hills',
-    offer: '25% Off',
+    offer: 'Special Offer',
     about: 'This package can be customized to add Mumbai City Tour or Mahabaleshwar Extension.\n\nPerfect for families, friends, or weekend getaways.',
     itinerary: [
         { day: 1, title: 'Arrival & Transfer to Lonavala', details: 'Pickup from Mumbai Airport / Railway, drive to Lonavala. En-route enjoy beautiful ghats & waterfalls. Hotel check-in and evening leisure at Lonavala Lake & local market.\n(Dinner & Night Stay Lonavala)' },
@@ -143,12 +143,12 @@ const PackagePopup = ({
   }
 }) => (
     <DialogContent className="max-w-md w-full max-h-[90vh] overflow-y-auto p-0 border-none rounded-2xl">
-      <DialogClose className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/60 text-foreground/80 backdrop-blur-sm opacity-80 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+       <DialogTitle className="sr-only">{pkg.name}</DialogTitle>
+       <DialogDescription className="sr-only">Detailed information about the {pkg.name} tour package.</DialogDescription>
+       <DialogClose className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/60 text-foreground/80 backdrop-blur-sm opacity-80 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
         <X className="h-5 w-5" />
         <span className="sr-only">Close</span>
       </DialogClose>
-      <DialogTitle className="sr-only">{pkg.name}</DialogTitle>
-      <DialogDescription className="sr-only">Detailed information about the {pkg.name} tour package.</DialogDescription>
       
       <div className="bg-background flex-1 flex flex-col rounded-2xl overflow-hidden">
         <div className="relative h-[250px] w-full shrink-0">
@@ -281,13 +281,16 @@ const PackagePopup = ({
           </div>
         </div>
 
-        <div className="p-4 bg-background/80 backdrop-blur-sm border-t sticky bottom-0">
+        <div className="p-4 bg-background/80 backdrop-blur-sm border-t sticky bottom-0 space-y-2">
            <Button asChild size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl h-12"
             onClick={() => logAnalyticsEvent('book_package_whatsapp', { package_name: pkg.name })}>
               <Link href={`https://wa.me/7874635992?text=Hi,%20I'm%20interested%20in%20the%20${pkg.name}%20Package%20and%20would%20like%20to%20get%20more%20details.`} target="_blank">
                 <MessageCircle className="w-5 h-5 mr-2"/> Book Now
               </Link>
            </Button>
+            <DialogClose asChild>
+                <Button size="lg" variant="secondary" className="w-full rounded-xl h-12">Close</Button>
+            </DialogClose>
         </div>
       </div>
     </DialogContent>
@@ -461,5 +464,3 @@ export default function TourPackages() {
     </section>
   );
 }
-
-    
