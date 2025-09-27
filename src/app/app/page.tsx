@@ -198,13 +198,11 @@ const LiveTripCard = ({ trip }: { trip: Trip }) => {
         </div>
 
         {/* Action Button */}
-        {trip.instagramReelUrl && (
-          <Button variant="outline" className="w-full" asChild onClick={() => logAnalyticsEvent('view_live_updates', { trip_title: trip.title })}>
-              <Link href={trip.instagramReelUrl} target="_blank">
-                  View Live Updates
-              </Link>
-          </Button>
-        )}
+        <Button variant="outline" className="w-full" asChild onClick={() => logAnalyticsEvent('view_live_updates', { trip_title: trip.title, has_url: !!trip.instagramReelUrl })}>
+            <Link href={trip.instagramReelUrl || '/app/updates'} target={trip.instagramReelUrl ? '_blank' : '_self'}>
+                View Live Updates
+            </Link>
+        </Button>
 
       </div>
     </Card>
@@ -228,7 +226,9 @@ export default function AppHomePage() {
     };
 
     // Set the initial number
-    setActiveUsers(generateRandomUsers());
+    if (typeof window !== 'undefined') {
+        setActiveUsers(generateRandomUsers());
+    }
 
     const interval = setInterval(() => {
       setActiveUsers(generateRandomUsers());
