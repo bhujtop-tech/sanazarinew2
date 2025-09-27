@@ -46,6 +46,7 @@ import {
 import { Trip } from '@/lib/firebase/trips';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { transformGoogleDriveUrl } from '@/lib/utils';
 
 
 const TrainFlightIcon = () => {
@@ -154,7 +155,7 @@ const LiveTripCard = ({ trip }: { trip: Trip }) => {
         {/* Header */}
         <div className="flex items-center gap-3">
           <Image
-            src={trip.image}
+            src={transformGoogleDriveUrl(trip.image)}
             alt={trip.title}
             width={56}
             height={56}
@@ -219,20 +220,13 @@ export default function AppHomePage() {
   const [activeUsers, setActiveUsers] = useState<number | null>(null);
 
   useEffect(() => {
-    // Only run on the client
-    const generateRandomUsers = () => {
-      // Generate a random number between 150 and 250
-      return Math.floor(Math.random() * (250 - 150 + 1)) + 150;
-    };
-
-    // Set the initial number
-    if (typeof window !== 'undefined') {
-        setActiveUsers(generateRandomUsers());
-    }
+    const generateRandomUsers = () => Math.floor(Math.random() * (250 - 150 + 1)) + 150;
+    
+    setActiveUsers(generateRandomUsers());
 
     const interval = setInterval(() => {
       setActiveUsers(generateRandomUsers());
-    }, 5000); // Change every 5 seconds
+    }, 5000); 
 
     return () => clearInterval(interval);
   }, []);
