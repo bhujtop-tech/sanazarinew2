@@ -315,7 +315,7 @@ export default function TourPackages() {
                 33% Off
               </div>
               <Image
-                src="https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg?auto=compress&cs=tinysrgb&w=800&fit=crop&h=500"
+                src="https://images.pexels.com/photos/20655201/pexels-photo-20655201.jpeg"
                 alt="Kashmir Valley"
                 fill
                 className="object-cover"
@@ -344,7 +344,7 @@ export default function TourPackages() {
                     duration: '5N / 6D',
                     groupSize: 'Min. 4',
                     price: '₹13,499',
-                    image: 'https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg?auto=compress&cs=tinysrgb&w=800',
+                    image: 'https://images.pexels.com/photos/20655201/pexels-photo-20655201.jpeg',
                     offer: 'Special Offer',
                     about: 'Embark on a breathtaking 6-day journey through Kashmir. This package is designed for an unforgettable experience of the stunning valleys, serene lakes, and majestic mountains.',
                     itinerary: kashmirItinerary,
