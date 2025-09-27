@@ -1,6 +1,4 @@
 
-'use server';
-
 import { db } from '@/lib/firebase';
 import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where, orderBy } from 'firebase/firestore';
 
@@ -78,5 +76,3 @@ export async function deleteTrip(tripId: string) {
     throw new Error('Failed to delete trip');
   }
 }
-
-    
