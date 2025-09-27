@@ -52,8 +52,8 @@ const otherPackages = [
     price: '₹14,399',
     image: 'https://images.pexels.com/photos/7846473/pexels-photo-7846473.jpeg',
     imageHint: 'himachal mountains',
-    offer: 'Special Offer',
-    about: 'Adventure in the Himalayas ✨\n\nHighlights of This Tour:\n✔️ Snow adventures in Solang Valley\n✔️ Mall Road shopping in Shimla & Manali\n✔️ Scenic drives through pine forests & rivers\n✔️ Traditional Himachali hospitality\n\nValid till 31st September!',
+    offer: 'Special Offer: Valid till 31st September!',
+    about: 'Adventure in the Himalayas ✨\n\nHighlights of This Tour:\n✔️ Snow adventures in Solang Valley\n✔️ Mall Road shopping in Shimla & Manali\n✔️ Scenic drives through pine forests & rivers\n✔️ Traditional Himachali hospitality',
     itinerary: [
       { day: 1, title: 'Chandigarh – Shimla (Arrival & Transfer)', details: 'Pickup from Chandigarh Airport / Railway Station\nScenic drive via Kalka–Parwanoo highway, beautiful pine forests & mountain views\nEvening free to explore:\nMall Road\nRidge & Christ Church\nLakkar Bazaar\n\nDinner & overnight stay in Shimla' },
       { day: 2, title: 'Shimla – Kufri Excursion', details: 'Breakfast at hotel\nExcursion to Kufri (famous for snow & adventure)\nHorse / Yak rides\nAmusement park & adventure activities\n\nReturn to Shimla for local sightseeing:\nJakhoo Temple (highest point of Shimla)\nScandal Point\nKali Bari Temple\n\nDinner & overnight stay in Shimla' },
@@ -79,8 +79,8 @@ const otherPackages = [
     price: '₹6,999',
     image: 'https://images.pexels.com/photos/237272/pexels-photo-237272.jpeg',
     imageHint: 'goa beach',
-    offer: 'Special Offer',
-    about: 'The Ultimate Beach Lovers Paradise ✨\n\nHighlights of This Tour:\n✔️ North & South Goa in one trip\n✔️ Famous Beaches, Churches & Forts\n✔️ Mandovi River Cruise experience\n✔️ Perfect mix of leisure & sightseeing\n\nValid till 31st September!',
+    offer: 'Special Offer: Valid till 31st September!',
+    about: 'The Ultimate Beach Lovers Paradise ✨\n\nHighlights of This Tour:\n✔️ North & South Goa in one trip\n✔️ Famous Beaches, Churches & Forts\n✔️ Mandovi River Cruise experience\n✔️ Perfect mix of leisure & sightseeing',
     itinerary: [
         { day: 1, title: 'Arrival in Goa', details: 'Pickup from Airport / Railway Station\n\nHotel check-in near Calangute Beach\n\nEvening free for leisure / beach walk\n\nDinner & overnight stay in Goa' },
         { day: 2, title: 'North Goa Tour', details: 'Breakfast at hotel\n\nExplore North Goa highlights:\n\nBaga Beach (water sports & nightlife hub)\n\nCalangute Beach (Queen of beaches)\n\nCandolim Beach\n\nFort Aguada (Portuguese history & Arabian Sea view)\n\nAnjuna Beach & Flea Market\n\nVagator Beach & Chapora Fort (Dil Chahta Hai Point)\n\n\nDinner & overnight stay in Goa' },
@@ -104,8 +104,8 @@ const otherPackages = [
     price: '₹10,999',
     image: 'https://images.pexels.com/photos/27877683/pexels-photo-27877683.jpeg',
     imageHint: 'lonavala hills',
-    offer: 'Special Offer',
-    about: 'This package can be customized to add Mumbai City Tour or Mahabaleshwar Extension.\n\nPerfect for families, friends, or weekend getaways.\n\nValid till 31st September!',
+    offer: 'Special Offer: Valid till 31st September!',
+    about: 'This package can be customized to add Mumbai City Tour or Mahabaleshwar Extension.\n\nPerfect for families, friends, or weekend getaways.',
     itinerary: [
         { day: 1, title: 'Arrival & Transfer to Lonavala', details: 'Pickup from Mumbai Airport / Railway, drive to Lonavala. En-route enjoy beautiful ghats & waterfalls. Hotel check-in and evening leisure at Lonavala Lake & local market.\n(Dinner & Night Stay Lonavala)' },
         { day: 2, title: 'Lonavala & Khandala Sightseeing', details: 'After breakfast, explore the highlights: Tiger’s Point, Bhushi Dam, Karla & Bhaja Caves, Duke’s Nose, Wax Museum, Rajmachi Fort view. Evening visit Khandala Sunset Point.\n(Dinner & Night Stay Lonavala)' },
@@ -127,7 +127,7 @@ const otherPackages = [
     duration: '5N / 6D',
     groupSize: 'Min. 4',
     price: '₹14,499',
-    image: 'https://images.pexels.com/photos/1583339/pexels-photo-1583339.jpeg',
+    image: 'https://images.pexels.com/photos/29988900/pexels-photo-29988900.jpeg',
     imageHint: 'kerala backwaters',
     offer: '30% OFF',
     about: 'All Inclusive | Valid till 30 Sept 2025',
@@ -140,10 +140,10 @@ const otherPackages = [
       { day: 6, title: 'Departure (Kochi)', details: 'Breakfast at hotel\nTransfer to Kochi Airport / Railway Station\nTour ends with sweet memories of God’s Own Country 🌴' },
     ],
     gallery: [
-      'https://images.pexels.com/photos/1188367/pexels-photo-1188367.jpeg',
-      'https://images.pexels.com/photos/775266/pexels-photo-775266.jpeg',
-      'https://images.pexels.com/photos/1603650/pexels-photo-1603650.jpeg',
-      'https://images.pexels.com/photos/1320694/pexels-photo-1320694.jpeg',
+      'https://images.pexels.com/photos/13044427/pexels-photo-13044427.jpeg',
+      'https://images.pexels.com/photos/3633950/pexels-photo-3633950.jpeg',
+      'https://images.pexels.com/photos/2780309/pexels-photo-2780309.jpeg',
+      'https://images.pexels.com/photos/2499271/pexels-photo-2499271.jpeg',
     ],
     inclusions: ['Pickup & Drop from Kochi Airport / Railway Station', 'Private AC Sedan Cab for entire trip', 'Comfortable 2-Star Hotel Accommodation', '5 Nights Stay (2 Deluxe Rooms)', 'Daily Breakfast & Dinner (MAP Plan)', '1 Night Houseboat Stay with Lunch & Dinner', 'Professional Driver + Local Guidance', 'Complete Sightseeing as per itinerary', 'Our 35+ Years of Trusted Experience & Service'],
     exclusions: ['Flight / Train tickets, unless specified', 'Lunch, unless specified', 'Entry fees to monuments & attractions', 'Personal expenses, tips, and optional activities'],
@@ -381,8 +381,8 @@ export default function TourPackages() {
                     groupSize: 'Min. 4',
                     price: '₹13,499',
                     image: 'https://images.pexels.com/photos/20655201/pexels-photo-20655201.jpeg',
-                    offer: 'Special Offer',
-                    about: 'Embark on a breathtaking 6-day journey through Kashmir. This package is designed for an unforgettable experience of the stunning valleys, serene lakes, and majestic mountains. Valid till 31st September!',
+                    offer: 'Special Offer: Valid till 31st September!',
+                    about: 'Embark on a breathtaking 6-day journey through Kashmir. This package is designed for an unforgettable experience of the stunning valleys, serene lakes, and majestic mountains.',
                     itinerary: kashmirItinerary,
                     gallery: kashmirGallery,
                     inclusions: ['Airport / Railway pick-up & drop', 'Private cab for sightseeing', 'Sedan for 4 Pax / SUV for 5–6 Pax', '2★ Deluxe Hotel stay (5 Nights, 2/3 rooms as per group)', 'Daily Breakfast & Dinner (MAP Plan)', 'Professional driver + guidance', 'Complete sightseeing as per itinerary', '35+ Years of trusted management & services'],
@@ -492,5 +492,7 @@ export default function TourPackages() {
     </section>
   );
 }
+
+    
 
     
