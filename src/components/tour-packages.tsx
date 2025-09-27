@@ -145,6 +145,7 @@ const PackagePopup = ({
     <DialogContent className="max-w-md w-full max-h-[90vh] overflow-y-auto p-0 border-none rounded-2xl">
        <DialogTitle className="sr-only">{pkg.name}</DialogTitle>
        <DialogDescription className="sr-only">Detailed information about the {pkg.name} tour package.</DialogDescription>
+       
        <DialogClose className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/60 text-foreground/80 backdrop-blur-sm opacity-80 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
         <X className="h-5 w-5" />
         <span className="sr-only">Close</span>
@@ -289,7 +290,7 @@ const PackagePopup = ({
               </Link>
            </Button>
             <DialogClose asChild>
-                <Button size="lg" variant="secondary" className="w-full rounded-xl h-12">Close</Button>
+                <Button size="lg" variant="secondary" className="w-full rounded-xl h-12 bg-red-500/10 text-red-500 hover:bg-red-500/20">Close</Button>
             </DialogClose>
         </div>
       </div>
