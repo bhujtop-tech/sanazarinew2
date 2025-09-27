@@ -11,9 +11,10 @@ import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
+  DialogClose,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Clock, Users, IndianRupee, MapPin, Heart, MessageCircle, CheckCircle, XCircle, Info, Sparkles } from 'lucide-react';
+import { Clock, Users, IndianRupee, MapPin, Heart, MessageCircle, CheckCircle, XCircle, Info, Sparkles, X } from 'lucide-react';
 import * as React from 'react';
 import Link from 'next/link';
 import {
@@ -142,6 +143,10 @@ const PackagePopup = ({
   }
 }) => (
     <DialogContent className="max-w-md w-full max-h-[90vh] overflow-y-auto p-0 border-none rounded-2xl">
+      <DialogClose className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/60 text-foreground/80 backdrop-blur-sm opacity-80 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+        <X className="h-5 w-5" />
+        <span className="sr-only">Close</span>
+      </DialogClose>
       <DialogTitle className="sr-only">{pkg.name}</DialogTitle>
       <DialogDescription className="sr-only">Detailed information about the {pkg.name} tour package.</DialogDescription>
       
@@ -188,7 +193,7 @@ const PackagePopup = ({
               <div className="bg-yellow-100/50 dark:bg-yellow-500/10 border-l-4 border-yellow-500 text-yellow-800 dark:text-yellow-300 p-4 rounded-r-lg" role="alert">
                 <div className="flex items-center">
                   <Sparkles className="h-5 w-5 mr-3" />
-                  <p className="text-sm font-semibold">{pkg.offer}: Valid for limited time!</p>
+                  <p className="text-sm font-semibold">{pkg.offer}: Valid till 31st September!</p>
                 </div>
               </div>
               
@@ -456,3 +461,5 @@ export default function TourPackages() {
     </section>
   );
 }
+
+    
