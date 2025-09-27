@@ -15,7 +15,7 @@ export function transformGoogleDriveUrl(url: string): string {
 
   if (match && match[1]) {
     const fileId = match[1];
-    return `https://drive.google.com/uc?export=view&id=${fileId}`;
+    return `https://lh3.googleusercontent.com/d/${fileId}`;
   }
 
   return url;
