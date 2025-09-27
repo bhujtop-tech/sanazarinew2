@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Heart, MessageCircle, Send, ThumbsDown, ThumbsUp, Pin } from 'lucide-react';
 import { useSound } from '@/context/SoundProvider';
-import { cn } from '@/lib/utils';
+import { cn, transformGoogleDriveUrl } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 import { Post } from '@/lib/firebase/posts';
 import { formatDistanceToNow } from 'date-fns';
@@ -149,7 +149,7 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
          ) : post.imageUrl ? (
             <div className="relative aspect-[4/3] w-full mt-4 rounded-lg overflow-hidden">
                 <Image
-                src={post.imageUrl}
+                src={transformGoogleDriveUrl(post.imageUrl)}
                 alt={`Post by ${post.username}`}
                 fill
                 className="object-cover"

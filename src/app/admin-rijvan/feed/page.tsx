@@ -32,6 +32,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import PostCard from '@/components/post-card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { transformGoogleDriveUrl } from '@/lib/utils';
 
 
 const formSchema = z.object({
@@ -101,7 +102,7 @@ const PostForm = ({ onPostAdded, initialData }: { onPostAdded: () => void; initi
       };
 
       if (values.imageUrl) {
-        postData.imageUrl = values.imageUrl;
+        postData.imageUrl = transformGoogleDriveUrl(values.imageUrl);
       }
       
       if (values.youtubeUrl) {
