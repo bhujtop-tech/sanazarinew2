@@ -220,8 +220,12 @@ export default function AppHomePage() {
   const [activeUsers, setActiveUsers] = useState<number | null>(null);
 
   useEffect(() => {
-    const generateRandomUsers = () => Math.floor(Math.random() * (250 - 150 + 1)) + 150;
+    const generateRandomUsers = () => {
+      // 150 to 250
+      return Math.floor(Math.random() * (250 - 150 + 1)) + 150;
+    };
     
+    // Set initial value only on client
     setActiveUsers(generateRandomUsers());
 
     const interval = setInterval(() => {
@@ -306,7 +310,7 @@ export default function AppHomePage() {
             {activeUsers !== null && (
               <div className="flex items-center gap-1.5 text-xs bg-green-100/80 text-green-800 dark:bg-green-900/50 dark:text-green-300 font-medium px-2 py-1 rounded-full">
                 <Zap className="w-3 h-3 fill-current" />
-                Active Now ({activeUsers})
+                {activeUsers}
               </div>
             )}
           </div>

@@ -52,6 +52,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { transformGoogleDriveUrl } from '@/lib/utils';
 
 
 const TripCard = ({ trip, onTripDeleted }: { trip: Trip, onTripDeleted: () => void }) => {
@@ -83,7 +84,7 @@ const TripCard = ({ trip, onTripDeleted }: { trip: Trip, onTripDeleted: () => vo
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-4">
           <Image
-            src={trip.image}
+            src={transformGoogleDriveUrl(trip.image)}
             alt={trip.title}
             width={64}
             height={64}
