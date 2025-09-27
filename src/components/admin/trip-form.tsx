@@ -28,6 +28,7 @@ import { addTrip, updateTrip, Trip } from '@/lib/firebase/trips';
 import { Loader2 } from 'lucide-react';
 import React from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { transformGoogleDriveUrl } from '@/lib/utils';
 
 const DEFAULT_TRIP_IMAGE = 'https://img.freepik.com/premium-vector/save-planet-earth-globe-low-poly-design-illustration-mother-green-nature-icon_194708-1734.jpg';
 
@@ -106,11 +107,16 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
 
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
+    
+    let finalImageUrl = values.useDefaultImage ? DEFAULT_TRIP_IMAGE : values.image || '';
+    if (!values.useDefaultImage && finalImageUrl) {
+        finalImageUrl = transformGoogleDriveUrl(finalImageUrl);
+    }
 
     const dataToSave = {
         ...defaultValues, // Ensure all fields have a default
         ...values, // Overwrite with form values
-        image: values.useDefaultImage ? DEFAULT_TRIP_IMAGE : values.image,
+        image: finalImageUrl,
     };
 
     // Set optional fields to a default if they aren't relevant for the status
@@ -388,5 +394,3 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
     </Form>
   );
 }
-
-    
