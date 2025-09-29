@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Loader2, Users, MoreVertical, Edit, Trash2, MessageSquare, Phone } from 'lucide-react';
+import { PlusCircle, Loader2, Users, MoreVertical, Edit, Trash2, MessageSquare, Phone, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -18,6 +18,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import Link from 'next/link';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -145,6 +147,8 @@ export default function AdminCrmPage() {
   const [customers, setCustomers] = React.useState<Customer[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const [statusFilter, setStatusFilter] = React.useState('All');
 
   React.useEffect(() => {
     setIsLoading(true);
@@ -170,6 +174,25 @@ export default function AdminCrmPage() {
     return () => unsubscribe();
   }, []);
 
+  const filteredCustomers = React.useMemo(() => {
+    let filtered = customers;
+
+    if (statusFilter !== 'All') {
+      filtered = filtered.filter(c => c.status === statusFilter);
+    }
+
+    if (searchTerm) {
+      const lowercasedTerm = searchTerm.toLowerCase();
+      filtered = filtered.filter(c => 
+        c.name.toLowerCase().includes(lowercasedTerm) ||
+        c.whatsappNumber.includes(lowercasedTerm) ||
+        c.inquiryFor.toLowerCase().includes(lowercasedTerm)
+      );
+    }
+
+    return filtered;
+  }, [customers, searchTerm, statusFilter]);
+
   const renderCustomerList = () => {
     if (isLoading) {
       return (
@@ -178,15 +201,15 @@ export default function AdminCrmPage() {
         </div>
       );
     }
-    if (customers.length > 0) {
-      return customers.map(c => <CustomerCard key={c.id} customer={c} />);
+    if (filteredCustomers.length > 0) {
+      return filteredCustomers.map(c => <CustomerCard key={c.id} customer={c} />);
     }
     return (
         <div className="text-center py-16">
             <Users className="mx-auto h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-4 text-lg font-semibold">No Customers Yet</h3>
+            <h3 className="mt-4 text-lg font-semibold">No Customers Found</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-                Click "Add New Customer" to add your first inquiry.
+                Your search or filter returned no results, or there are no customers yet.
             </p>
         </div>
     );
@@ -196,13 +219,13 @@ export default function AdminCrmPage() {
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
       <AdminHeader />
       <main className="flex-1 p-4 md:p-6">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4">
           <h1 className="text-2xl font-bold">Customer Management</h1>
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button>
                 <PlusCircle className="mr-2 h-4 w-4" />
-                Add New Customer
+                Add Customer
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-md w-[90%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
@@ -217,6 +240,30 @@ export default function AdminCrmPage() {
                 </div>
             </DialogContent>
           </Dialog>
+        </div>
+
+        <div className="mb-6 space-y-4">
+            <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input 
+                    placeholder="Search by name, number, or inquiry..."
+                    className="pl-10"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+            </div>
+            <Select onValueChange={setStatusFilter} value={statusFilter}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="All">All Statuses</SelectItem>
+                    <SelectItem value="New">New</SelectItem>
+                    <SelectItem value="Contacted">Contacted</SelectItem>
+                    <SelectItem value="Converted">Converted</SelectItem>
+                    <SelectItem value="Lost">Lost</SelectItem>
+                </SelectContent>
+            </Select>
         </div>
 
         <div className="space-y-4">
