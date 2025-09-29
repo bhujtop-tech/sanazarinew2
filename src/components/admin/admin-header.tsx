@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
 import Image from 'next/image';
+import { ThemeToggle } from '../theme-toggle';
 
 export default function AdminHeader() {
   return (
@@ -21,6 +22,7 @@ export default function AdminHeader() {
         </div>
 
         <div className="flex items-center gap-2">
+           <ThemeToggle />
            <Avatar className="h-8 w-8">
               <AvatarImage src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgsO6gOjcslFEFtLtTeqcVmqegXU7MBDFUlSVVXjibIvpg6GFIALdU5eTYBnw5jdJuxJAG753iL6cA0ZuaDsRJqN3rQwqEnqUqaSBuDuIkekZNJjJ0h2J5kQiJML8k5aWn4-LZUsXddFJyNiZNNwUv0liu0Ysiwdo4S-RYV7GJ0gtHSE5J0vYofs223NNU/s1434/1000296855.png" alt="@admin" />
               <AvatarFallback>AR</AvatarFallback>
@@ -30,5 +32,3 @@ export default function AdminHeader() {
     </header>
   );
 }
-
-    
