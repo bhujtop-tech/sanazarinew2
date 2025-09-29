@@ -210,7 +210,7 @@ export default function AdminCrmPage() {
                   <DialogHeader>
                     <DialogTitle>Add a New Customer</DialogTitle>
                     <DialogDescription>
-                      Enter the details from the WhatsApp inquiry.
+                      Paste a WhatsApp inquiry to auto-fill or enter the details manually.
                     </DialogDescription>
                   </DialogHeader>
                   <CustomerForm onSave={() => setIsAddDialogOpen(false)} />

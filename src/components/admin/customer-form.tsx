@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { addCustomer, updateCustomer, Customer } from '@/lib/firebase/crm';
 import { Loader2 } from 'lucide-react';
+import { Separator } from '../ui/separator';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -43,6 +44,43 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
       notes: initialData?.notes || '',
     },
   });
+
+  const handlePaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    event.preventDefault();
+    const pastedText = event.clipboardData.getData('text');
+    parseAndFillForm(pastedText);
+  };
+
+  const parseAndFillForm = (text: string) => {
+    const lines = text.split('\n').filter(line => line.trim() !== '');
+    let inquiryFor = 'General Inquiry';
+    let name = '';
+    let whatsappNumber = '';
+    let notes = '';
+
+    const inquiryMatch = text.match(/\*(.*?Booking|.*?Request): (.*?)\*/);
+    if (inquiryMatch && inquiryMatch[2]) {
+        inquiryFor = inquiryMatch[2].trim();
+    }
+
+    lines.forEach(line => {
+      const nameMatch = line.match(/\*Name:\* (.*)/);
+      if (nameMatch) name = nameMatch[1].trim();
+      
+      const numberMatch = line.match(/\*WhatsApp Number:\* (.*)/);
+      if (numberMatch) whatsappNumber = numberMatch[1].trim();
+    });
+
+    form.setValue('name', name);
+    form.setValue('whatsappNumber', whatsappNumber);
+    form.setValue('inquiryFor', inquiryFor);
+    form.setValue('notes', text); // Store the full text in notes for reference
+
+    toast({
+        title: "Form Auto-filled",
+        description: "Customer details have been parsed from the pasted text.",
+    });
+  };
 
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
@@ -76,6 +114,27 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+        
+        {!initialData && (
+          <>
+            <FormItem>
+              <FormLabel>Paste WhatsApp Inquiry</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder="Paste the full WhatsApp inquiry text here to auto-fill the form."
+                  onPaste={handlePaste}
+                />
+              </FormControl>
+               <FormMessage />
+            </FormItem>
+            <div className="flex items-center gap-2">
+              <Separator className="flex-1"/>
+              <span className="text-xs text-muted-foreground">OR</span>
+              <Separator className="flex-1"/>
+            </div>
+          </>
+        )}
+
         <FormField
           control={form.control}
           name="name"
@@ -108,21 +167,7 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
           render={({ field }) => (
             <FormItem>
               <FormLabel>Inquiry For</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                  <SelectTrigger>
-                      <SelectValue placeholder="Select what the customer is asking about" />
-                  </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                      <SelectItem value="Tour Package">Tour Package</SelectItem>
-                      <SelectItem value="Cab Booking">Cab Booking</SelectItem>
-                      <SelectItem value="Bus Rental">Bus Rental</SelectItem>
-                      <SelectItem value="Hotel Booking">Hotel Booking</SelectItem>
-                      <SelectItem value="Flight/Train Ticket">Flight/Train Ticket</SelectItem>
-                      <SelectItem value="Other">Other</SelectItem>
-                  </SelectContent>
-              </Select>
+              <Input placeholder="e.g., Kerala Package, Cab to Manali" {...field} />
               <FormMessage />
             </FormItem>
           )}
@@ -164,7 +209,7 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
           )}
         />
         <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
-          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Save Customer'}
+          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (initialData ? 'Save Changes' : 'Add Customer')}
         </Button>
       </form>
     </Form>
