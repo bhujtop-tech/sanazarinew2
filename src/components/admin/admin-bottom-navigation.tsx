@@ -7,7 +7,7 @@ import {
   Bell,
   Map,
   Rss,
-  Package,
+  Users,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
@@ -19,7 +19,7 @@ const navItems = [
   { label: 'Notify', icon: Bell, href: '/admin-rijvan/notifications', eventName: 'admin_nav_notify' },
   { label: 'Trips', icon: Map, href: '/admin-rijvan/trips', eventName: 'admin_nav_trips' },
   { label: 'Feed', icon: Rss, href: '/admin-rijvan/feed', eventName: 'admin_nav_feed' },
-  { label: 'Packages', icon: Package, href: '#', eventName: 'admin_nav_packages' },
+  { label: 'CRM', icon: Users, href: '/admin-rijvan/crm', eventName: 'admin_nav_crm' },
 ];
 
 export default function AdminBottomNavigation() {
