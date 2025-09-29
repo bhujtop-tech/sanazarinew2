@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { addCustomer, updateCustomer, Customer } from '@/lib/firebase/crm';
 import { Loader2 } from 'lucide-react';
 import { Separator } from '../ui/separator';
+import { Label } from '../ui/label';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
