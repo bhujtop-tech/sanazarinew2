@@ -51,7 +51,8 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
     const pastedText = event.clipboardData.getData('text');
     parseAndFillForm(pastedText);
     if(pasteRef.current) {
-        pasteRef.current.value = ''; // Clear textarea after paste
+        // We keep the text for reference, it won't interfere with the form state
+        // pasteRef.current.value = '';
     }
   };
 
@@ -63,7 +64,12 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
     const inquiryMatch = text.match(/\*(Tour Package Booking|Custom Tour Package Request|Cab Booking Request|Full Bus Rental Request|Hotel Booking Request|.*Ticket Booking Request):\s*(.*?)\*/);
     if (inquiryMatch && inquiryMatch[2]) {
         inquiryFor = inquiryMatch[2].trim();
+    } else if (text.includes('Custom Tour Package Request')) {
+        inquiryFor = 'Custom Package';
+    } else if (text.includes('Cab Booking Request')) {
+        inquiryFor = 'Cab Booking';
     }
+
 
     const nameMatch = text.match(/\*Name:\*\s*(.*)/);
     if (nameMatch) name = nameMatch[1].trim();
@@ -71,9 +77,9 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
     const numberMatch = text.match(/\*WhatsApp Number:\*\s*(.*)/);
     if (numberMatch) whatsappNumber = numberMatch[1].trim();
 
-    form.setValue('name', name);
-    form.setValue('whatsappNumber', whatsappNumber);
-    form.setValue('inquiryFor', inquiryFor);
+    form.setValue('name', name, { shouldValidate: true });
+    form.setValue('whatsappNumber', whatsappNumber, { shouldValidate: true });
+    form.setValue('inquiryFor', inquiryFor, { shouldValidate: true });
     form.setValue('notes', text); // Store the full text in notes for reference
 
     toast({
@@ -117,19 +123,16 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
         
         {!initialData && (
           <>
-            <FormItem>
-              <FormLabel>Paste WhatsApp Inquiry</FormLabel>
-              <FormControl>
-                <Textarea
-                  ref={pasteRef}
-                  placeholder="Paste the full WhatsApp inquiry text here to auto-fill the form."
-                  onPaste={handlePaste}
-                  onChange={() => {}} // dummy onchange to avoid react warning
-                  value={undefined} // Uncontrolled component
-                />
-              </FormControl>
-               <FormMessage />
-            </FormItem>
+            <div className="space-y-2">
+              <Label htmlFor="paste-area">Paste WhatsApp Inquiry</Label>
+              <Textarea
+                id="paste-area"
+                ref={pasteRef}
+                placeholder="Paste the full WhatsApp inquiry text here to auto-fill the form."
+                onPaste={handlePaste}
+                className="mt-1"
+              />
+            </div>
             <div className="flex items-center gap-2">
               <Separator className="flex-1"/>
               <span className="text-xs text-muted-foreground">OR</span>
