@@ -8,15 +8,15 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Loader2, Users, MoreVertical, Edit, Trash2, MessageSquare, Phone, Search, Bell } from 'lucide-react';
+import { PlusCircle, Loader2, Users, MoreVertical, Edit, Trash2, MessageSquare, Phone, Search, Bell, Check, ChevronDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Customer } from '@/lib/firebase/crm';
+import { Customer, CustomerStatus, updateCustomer } from '@/lib/firebase/crm';
 import { deleteCustomer } from '@/lib/firebase/crm';
 import CustomerForm from '@/components/admin/customer-form';
 import { format, formatDistanceToNow } from 'date-fns';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
@@ -61,6 +61,39 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
         }
     };
     
+    const handleStatusChange = async (newStatus: CustomerStatus) => {
+        try {
+            await updateCustomer(customer.id, { status: newStatus });
+            toast({
+                title: 'Status Updated',
+                description: `${customer.name}'s status changed to ${newStatus}.`
+            });
+        } catch (error) {
+            toast({
+                title: 'Error',
+                description: 'Failed to update status.',
+                variant: 'destructive'
+            });
+        }
+    };
+
+    const handleFollowUpToggle = async () => {
+        const newFollowUpNeeded = !customer.followUpNeeded;
+        try {
+            await updateCustomer(customer.id, { followUpNeeded: newFollowUpNeeded });
+            toast({
+                title: 'Follow-Up Updated',
+                description: `Follow-up for ${customer.name} set to ${newFollowUpNeeded ? 'Yes' : 'No'}.`
+            });
+        } catch (error) {
+            toast({
+                title: 'Error',
+                description: 'Failed to update follow-up status.',
+                variant: 'destructive'
+            });
+        }
+    };
+    
     return (
         <Card className="w-full">
             <CardContent className="p-4 flex flex-col gap-4">
@@ -68,7 +101,9 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
                     <div className="flex-1 space-y-1">
                         <div className="flex items-center gap-2">
                             <p className="font-bold text-lg">{customer.name}</p>
-                            {customer.followUpNeeded && <Bell className="w-4 h-4 text-orange-500" />}
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleFollowUpToggle}>
+                                <Bell className={cn("w-4 h-4", customer.followUpNeeded ? "text-orange-500 fill-orange-200" : "text-muted-foreground")} />
+                            </Button>
                         </div>
                         <p className="text-sm text-muted-foreground">{customer.location}</p>
                     </div>
@@ -129,8 +164,25 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
                 </div>
                 
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <div className={`w-3 h-3 rounded-full ${getStatusColor(customer.status)}`}></div>
-                    <span className="font-medium">{customer.status}</span>
+                   <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="flex items-center gap-2 p-1 h-auto -ml-1">
+                                <div className={`w-3 h-3 rounded-full ${getStatusColor(customer.status)}`}></div>
+                                <span className="font-medium">{customer.status}</span>
+                                <ChevronDown className="w-4 h-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuLabel>Change Status</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuRadioGroup value={customer.status} onValueChange={(value) => handleStatusChange(value as CustomerStatus)}>
+                                <DropdownMenuRadioItem value="New">New</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem value="Contacted">Contacted</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem value="Converted">Converted</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem value="Lost">Lost</DropdownMenuRadioItem>
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
 
                 {customer.followUpNotes && (
@@ -178,14 +230,13 @@ export default function AdminCrmPage() {
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const allCustomers = querySnapshot.docs.map(doc => {
           const data = doc.data();
-          // Convert only the timestamp to a Date object, keep travelDate as it is (Timestamp or null)
           const timestamp = data.timestamp instanceof Timestamp ? data.timestamp.toDate() : data.timestamp;
           
           return {
             id: doc.id,
             ...data,
             timestamp,
-            travelDate: data.travelDate, // Keep as Timestamp or null
+            travelDate: data.travelDate, 
           } as Customer;
       });
       setCustomers(allCustomers);
