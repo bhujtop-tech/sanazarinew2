@@ -21,6 +21,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -236,7 +237,7 @@ export default function AdminCrmPage() {
             id: doc.id,
             ...data,
             timestamp,
-            travelDate: data.travelDate, 
+            travelDate: data.travelDate || null,
           } as Customer;
       });
       setCustomers(allCustomers);
