@@ -12,7 +12,7 @@ import { PlusCircle, Loader2, Users, MoreVertical, Edit, Trash2, MessageSquare, 
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Customer, CustomerStatus, updateCustomer } from '@/lib/firebase/crm';
+import { Customer, CustomerStatus, InterestLevel, updateCustomer } from '@/lib/firebase/crm';
 import { deleteCustomer } from '@/lib/firebase/crm';
 import CustomerForm from '@/components/admin/customer-form';
 import { format, formatDistanceToNow } from 'date-fns';
@@ -35,10 +35,10 @@ const getStatusColor = (status: string) => {
 
 const getInterestBadgeColor = (level: string) => {
     switch (level) {
-      case 'High': return 'bg-green-100 text-green-800 border-green-200';
-      case 'Mid': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'Low': return 'bg-gray-100 text-gray-800 border-gray-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'High': return 'bg-green-100 text-green-800 border-green-200 hover:bg-green-200';
+      case 'Mid': return 'bg-yellow-100 text-yellow-800 border-yellow-200 hover:bg-yellow-200';
+      case 'Low': return 'bg-gray-100 text-gray-800 border-gray-200 hover:bg-gray-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200 hover:bg-gray-200';
     }
 };
 
@@ -73,6 +73,22 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
             toast({
                 title: 'Error',
                 description: 'Failed to update status.',
+                variant: 'destructive'
+            });
+        }
+    };
+
+    const handleInterestLevelChange = async (newLevel: InterestLevel) => {
+        try {
+            await updateCustomer(customer.id, { interestLevel: newLevel });
+            toast({
+                title: 'Interest Level Updated',
+                description: `${customer.name}'s interest level changed to ${newLevel}.`
+            });
+        } catch (error) {
+            toast({
+                title: 'Error',
+                description: 'Failed to update interest level.',
                 variant: 'destructive'
             });
         }
@@ -160,7 +176,22 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
 
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                     <Badge variant="secondary">{customer.interestedTour}</Badge>
-                    <Badge className={getInterestBadgeColor(customer.interestLevel)}>{customer.interestLevel} Interest</Badge>
+                     <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                           <Badge className={cn("cursor-pointer", getInterestBadgeColor(customer.interestLevel))}>
+                                {customer.interestLevel} Interest <ChevronDown className="ml-1 h-3 w-3" />
+                            </Badge>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuLabel>Change Interest Level</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuRadioGroup value={customer.interestLevel} onValueChange={(value) => handleInterestLevelChange(value as InterestLevel)}>
+                                <DropdownMenuRadioItem value="High">High</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem value="Mid">Mid</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem value="Low">Low</DropdownMenuRadioItem>
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                     <Badge variant="outline">{customer.travelMode}</Badge>
                 </div>
                 
@@ -231,13 +262,12 @@ export default function AdminCrmPage() {
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const allCustomers = querySnapshot.docs.map(doc => {
           const data = doc.data();
-          const timestamp = data.timestamp instanceof Timestamp ? data.timestamp.toDate() : data.timestamp;
           
           return {
             id: doc.id,
             ...data,
-            timestamp,
-            travelDate: data.travelDate || null,
+            timestamp: data.timestamp instanceof Timestamp ? data.timestamp.toDate() : new Date(),
+            travelDate: data.travelDate instanceof Timestamp ? data.travelDate.toDate() : null,
           } as Customer;
       });
       setCustomers(allCustomers);
@@ -352,3 +382,5 @@ export default function AdminCrmPage() {
     </div>
   );
 }
+
+    
