@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Customer, FollowUp, addFollowUp } from '@/lib/firebase/crm';
 import { format, formatRelative } from 'date-fns';
 import { Timestamp } from 'firebase/firestore';
+import { DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 interface FollowUpChatProps {
     customer: Customer;
@@ -74,10 +75,10 @@ export default function FollowUpChat({ customer, onNewNote }: FollowUpChatProps)
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <div className="p-4 border-b">
-        <h3 className="font-bold text-lg">Follow-Up with {customer.name}</h3>
-        <p className="text-sm text-muted-foreground">{sortedFollowUps.length} notes</p>
-      </div>
+      <DialogHeader className="p-4 border-b">
+        <DialogTitle className="text-lg font-bold">Follow-Up with {customer.name}</DialogTitle>
+        <p className="text-sm text-muted-foreground !mt-1">{sortedFollowUps.length} notes</p>
+      </DialogHeader>
 
       <ScrollArea className="flex-1" ref={scrollAreaRef}>
         <div className="p-4 space-y-4">
