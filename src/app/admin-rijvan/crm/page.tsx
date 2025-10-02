@@ -22,6 +22,7 @@ import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import FollowUpChat from '@/components/admin/follow-up-chat';
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -45,6 +46,7 @@ const getInterestBadgeColor = (level: string) => {
 const CustomerCard = ({ customer }: { customer: Customer }) => {
     const { toast } = useToast();
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+    const [isFollowUpOpen, setIsFollowUpOpen] = React.useState(false);
     
     // Get the latest follow-up note
     const latestFollowUpNote = React.useMemo(() => {
@@ -227,12 +229,19 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
                     </DropdownMenu>
                 </div>
 
-                {latestFollowUpNote && (
-                    <div className="text-sm text-muted-foreground bg-muted p-3 rounded-md">
-                        <p className="font-medium">Follow-Up Notes:</p>
-                        <p className="whitespace-pre-wrap">{latestFollowUpNote}</p>
-                    </div>
-                )}
+                <Dialog open={isFollowUpOpen} onOpenChange={setIsFollowUpOpen}>
+                    <DialogTrigger asChild>
+                        {latestFollowUpNote && (
+                            <div className="text-sm text-muted-foreground bg-muted p-3 rounded-md cursor-pointer hover:bg-muted/80">
+                                <p className="font-medium">Follow-Up Notes:</p>
+                                <p className="whitespace-pre-wrap">{latestFollowUpNote}</p>
+                            </div>
+                        )}
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md w-[90%] rounded-2xl p-0 max-h-[90vh]">
+                        <FollowUpChat customer={customer} onNewNote={() => {}} />
+                    </DialogContent>
+                </Dialog>
                 
                 <p className="text-xs text-muted-foreground pt-2">
                     Added {customer.timestamp ? formatDistanceToNow(customer.timestamp.toDate(), { addSuffix: true }) : 'just now'}
