@@ -5,16 +5,17 @@ import * as React from 'react';
 import AdminHeader from '@/components/admin/admin-header';
 import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Loader2, Users, MoreVertical, Edit, Trash2, MessageSquare, Phone, Search } from 'lucide-react';
+import { PlusCircle, Loader2, Users, MoreVertical, Edit, Trash2, MessageSquare, Phone, Search, Bell } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Customer, deleteCustomer } from '@/lib/firebase/crm';
+import { Customer } from '@/lib/firebase/crm';
+import { deleteCustomer } from '@/lib/firebase/crm';
 import CustomerForm from '@/components/admin/customer-form';
-import { formatDistanceToNow } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import Link from 'next/link';
@@ -29,6 +30,15 @@ const getStatusColor = (status: string) => {
     case 'Lost': return 'bg-red-500';
     default: return 'bg-gray-500';
   }
+};
+
+const getInterestBadgeColor = (level: string) => {
+    switch (level) {
+      case 'High': return 'bg-green-100 text-green-800 border-green-200';
+      case 'Mid': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'Low': return 'bg-gray-100 text-gray-800 border-gray-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
 };
 
 const CustomerCard = ({ customer }: { customer: Customer }) => {
@@ -53,91 +63,101 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
     
     return (
         <Card className="w-full">
-            <CardContent className="p-4 flex items-start justify-between gap-4">
-                 <div className="flex-1 space-y-3">
-                    <div className="flex items-center justify-between">
-                        <p className="font-bold text-lg">{customer.name}</p>
-                        <Badge variant="secondary">{customer.inquiryFor}</Badge>
+            <CardContent className="p-4 flex flex-col gap-4">
+                 <div className="flex items-start justify-between">
+                    <div className="flex-1 space-y-1">
+                        <div className="flex items-center gap-2">
+                            <p className="font-bold text-lg">{customer.name}</p>
+                            {customer.followUpNeeded && <Bell className="w-4 h-4 text-orange-500" />}
+                        </div>
+                        <p className="text-sm text-muted-foreground">{customer.location}</p>
                     </div>
-
-                    <div className="flex items-center gap-2">
-                        <div className={`w-3 h-3 rounded-full ${getStatusColor(customer.status)}`}></div>
-                        <span className="text-sm font-medium">{customer.status}</span>
-                    </div>
-
-                    <div className="text-sm text-muted-foreground">
-                        <p className="font-medium">Notes:</p>
-                        <p className="whitespace-pre-wrap">{customer.notes || 'No notes added.'}</p>
-                    </div>
-
-                    <p className="text-xs text-muted-foreground pt-2">
-                        Added {customer.timestamp ? formatDistanceToNow(customer.timestamp, { addSuffix: true }) : 'just now'}
-                    </p>
-                    
-                    <div className="flex items-center gap-2 pt-2">
-                       <Button asChild size="sm" className="flex-1 bg-green-500 hover:bg-green-600">
-                           <Link href={`https://wa.me/${customer.whatsappNumber}`} target="_blank">
-                                <MessageSquare className="mr-2 h-4 w-4"/>
-                                WhatsApp
-                           </Link>
-                       </Button>
-                       <Button asChild variant="outline" size="sm" className="flex-1">
-                           <Link href={`tel:${customer.whatsappNumber}`}>
-                               <Phone className="mr-2 h-4 w-4"/>
-                                Call
-                           </Link>
-                       </Button>
-                    </div>
+                     <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon">
+                                    <MoreVertical className="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DialogTrigger asChild>
+                                    <DropdownMenuItem>
+                                        <Edit className="mr-2 h-4 w-4" />
+                                        <span>Edit</span>
+                                    </DropdownMenuItem>
+                                </DialogTrigger>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-red-500">
+                                        <Trash2 className="mr-2 h-4 w-4" />
+                                        <span>Delete</span>
+                                    </DropdownMenuItem>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                This action cannot be undone. This will permanently delete {customer.name}.
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+                                                Delete
+                                            </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                         <DialogContent className="max-w-md w-[90%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
+                            <div className="p-6">
+                                <DialogHeader>
+                                    <DialogTitle>Edit Customer</DialogTitle>
+                                    <DialogDescription>Update the details for {customer.name}.</DialogDescription>
+                                </DialogHeader>
+                                <CustomerForm initialData={customer} onSave={() => setIsEditDialogOpen(false)} />
+                            </div>
+                        </DialogContent>
+                    </Dialog>
                 </div>
 
-                <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                                <MoreVertical className="h-4 w-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DialogTrigger asChild>
-                                <DropdownMenuItem>
-                                    <Edit className="mr-2 h-4 w-4" />
-                                    <span>Edit</span>
-                                </DropdownMenuItem>
-                            </DialogTrigger>
-                            <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-red-500">
-                                    <Trash2 className="mr-2 h-4 w-4" />
-                                    <span>Delete</span>
-                                </DropdownMenuItem>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                            This action cannot be undone. This will permanently delete {customer.name}.
-                                        </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
-                                            Delete
-                                        </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                     <DialogContent className="max-w-md w-[90%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
-                        <div className="p-6">
-                            <DialogHeader>
-                                <DialogTitle>Edit Customer</DialogTitle>
-                                <DialogDescription>Update the details for {customer.name}.</DialogDescription>
-                            </DialogHeader>
-                            <CustomerForm initialData={customer} onSave={() => setIsEditDialogOpen(false)} />
-                        </div>
-                    </DialogContent>
-                </Dialog>
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <Badge variant="secondary">{customer.interestedTour}</Badge>
+                    <Badge className={getInterestBadgeColor(customer.interestLevel)}>{customer.interestLevel} Interest</Badge>
+                    <Badge variant="outline">{customer.travelMode}</Badge>
+                </div>
+                
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className={`w-3 h-3 rounded-full ${getStatusColor(customer.status)}`}></div>
+                    <span className="font-medium">{customer.status}</span>
+                </div>
+
+                {customer.followUpNotes && (
+                    <div className="text-sm text-muted-foreground bg-muted p-3 rounded-md">
+                        <p className="font-medium">Follow-Up Notes:</p>
+                        <p className="whitespace-pre-wrap">{customer.followUpNotes}</p>
+                    </div>
+                )}
+                
+                <p className="text-xs text-muted-foreground pt-2">
+                    Added {customer.timestamp ? formatDistanceToNow(customer.timestamp, { addSuffix: true }) : 'just now'}
+                </p>
+                
+                <div className="flex items-center gap-2 pt-2 border-t border-border">
+                   <Button asChild size="sm" className="flex-1 bg-green-500 hover:bg-green-600">
+                       <Link href={`https://wa.me/${customer.whatsappNumber}`} target="_blank">
+                            <MessageSquare className="mr-2 h-4 w-4"/>
+                            WhatsApp
+                       </Link>
+                   </Button>
+                   <Button asChild variant="outline" size="sm" className="flex-1">
+                       <Link href={`tel:${customer.whatsappNumber}`}>
+                           <Phone className="mr-2 h-4 w-4"/>
+                            Call
+                       </Link>
+                   </Button>
+                </div>
             </CardContent>
         </Card>
     );
@@ -158,10 +178,14 @@ export default function AdminCrmPage() {
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const allCustomers = querySnapshot.docs.map(doc => {
           const data = doc.data();
+          const timestamp = data.timestamp instanceof Timestamp ? data.timestamp.toDate() : data.timestamp;
+          const travelDate = data.travelDate instanceof Timestamp ? data.travelDate.toDate() : data.travelDate;
+          
           return {
             id: doc.id,
             ...data,
-            timestamp: data.timestamp?.toDate(),
+            timestamp,
+            travelDate,
           } as Customer;
       });
       setCustomers(allCustomers);
@@ -186,7 +210,8 @@ export default function AdminCrmPage() {
       filtered = filtered.filter(c => 
         c.name.toLowerCase().includes(lowercasedTerm) ||
         c.whatsappNumber.includes(lowercasedTerm) ||
-        c.inquiryFor.toLowerCase().includes(lowercasedTerm)
+        c.interestedTour.toLowerCase().includes(lowercasedTerm) ||
+        c.location.toLowerCase().includes(lowercasedTerm)
       );
     }
 
@@ -246,7 +271,7 @@ export default function AdminCrmPage() {
             <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input 
-                    placeholder="Search by name, number, or inquiry..."
+                    placeholder="Search by name, number, tour..."
                     className="pl-10"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}

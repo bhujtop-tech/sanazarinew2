@@ -3,19 +3,34 @@ import { db } from '@/lib/firebase';
 import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 export type CustomerStatus = 'New' | 'Contacted' | 'Converted' | 'Lost';
+export type InterestLevel = 'Low' | 'Mid' | 'High';
+export type TravelMode = 'Group' | 'Private' | 'Train' | 'Flight';
 
 export interface Customer {
   id: string;
+  // Basic Info
   name: string;
   whatsappNumber: string;
-  inquiryFor: string;
+  location: string; // Village/City
+  
+  // Inquiry Details
+  interestedTour: string;
+  interestLevel: InterestLevel;
+  travelDate?: Date | null;
+  travelMode: TravelMode;
+  members: string; // e.g., "4m-5m"
+  
+  // Tracking
   status: CustomerStatus;
-  notes?: string;
+  followUpNeeded: boolean;
+  followUpNotes?: string;
+  notes?: string; // General notes from original inquiry
   timestamp: Date;
 }
 
 export type NewCustomerData = Omit<Customer, 'id' | 'timestamp'> & {
   timestamp: ReturnType<typeof serverTimestamp>;
+  travelDate?: Date | Timestamp | null;
 };
 
 const crmCollection = collection(db, 'crm');

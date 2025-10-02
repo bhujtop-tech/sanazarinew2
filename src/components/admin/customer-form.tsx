@@ -6,21 +6,34 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { addCustomer, updateCustomer, Customer } from '@/lib/firebase/crm';
-import { Loader2 } from 'lucide-react';
+import { Bell, CalendarIcon, Loader2 } from 'lucide-react';
 import { Separator } from '../ui/separator';
 import { Label } from '../ui/label';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+import { Calendar } from '@/components/ui/calendar';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Timestamp } from 'firebase/firestore';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
   whatsappNumber: z.string().min(10, { message: 'Please enter a valid number.' }),
-  inquiryFor: z.string().min(3, { message: 'Inquiry type is required.' }),
+  location: z.string().min(2, { message: 'Location is required.' }),
+  interestedTour: z.string().min(3, { message: 'Tour name is required.' }),
+  interestLevel: z.enum(['Low', 'Mid', 'High']),
+  travelDate: z.date().optional().nullable(),
+  travelMode: z.enum(['Group', 'Private', 'Train', 'Flight']),
+  members: z.string().min(1, { message: 'Number of members is required.' }),
   status: z.enum(['New', 'Contacted', 'Converted', 'Lost']),
+  followUpNeeded: z.enum(['Yes', 'No']),
+  followUpNotes: z.string().optional(),
   notes: z.string().optional(),
 });
 
@@ -34,6 +47,7 @@ interface CustomerFormProps {
 export default function CustomerForm({ initialData, onSave }: CustomerFormProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = React.useState(false);
   const pasteRef = React.useRef<HTMLTextAreaElement>(null);
 
   const form = useForm<FormData>({
@@ -41,8 +55,15 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
     defaultValues: {
       name: initialData?.name || '',
       whatsappNumber: initialData?.whatsappNumber || '',
-      inquiryFor: initialData?.inquiryFor || 'Tour Package',
+      location: initialData?.location || '',
+      interestedTour: initialData?.interestedTour || '',
+      interestLevel: initialData?.interestLevel || 'Mid',
+      travelDate: initialData?.travelDate ? (initialData.travelDate as Timestamp).toDate() : null,
+      travelMode: initialData?.travelMode || 'Group',
+      members: initialData?.members || '',
       status: initialData?.status || 'New',
+      followUpNeeded: initialData?.followUpNeeded ? 'Yes' : 'No',
+      followUpNotes: initialData?.followUpNotes || '',
       notes: initialData?.notes || '',
     },
   });
@@ -51,26 +72,11 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
     event.preventDefault();
     const pastedText = event.clipboardData.getData('text');
     parseAndFillForm(pastedText);
-    if(pasteRef.current) {
-        // We keep the text for reference, it won't interfere with the form state
-        // pasteRef.current.value = '';
-    }
   };
 
   const parseAndFillForm = (text: string) => {
-    let inquiryFor = 'General Inquiry';
     let name = '';
     let whatsappNumber = '';
-
-    const inquiryMatch = text.match(/\*(Tour Package Booking|Custom Tour Package Request|Cab Booking Request|Full Bus Rental Request|Hotel Booking Request|.*Ticket Booking Request):\s*(.*?)\*/);
-    if (inquiryMatch && inquiryMatch[2]) {
-        inquiryFor = inquiryMatch[2].trim();
-    } else if (text.includes('Custom Tour Package Request')) {
-        inquiryFor = 'Custom Package';
-    } else if (text.includes('Cab Booking Request')) {
-        inquiryFor = 'Cab Booking';
-    }
-
 
     const nameMatch = text.match(/\*Name:\*\s*(.*)/);
     if (nameMatch) name = nameMatch[1].trim();
@@ -80,26 +86,31 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
 
     form.setValue('name', name, { shouldValidate: true });
     form.setValue('whatsappNumber', whatsappNumber, { shouldValidate: true });
-    form.setValue('inquiryFor', inquiryFor, { shouldValidate: true });
     form.setValue('notes', text); // Store the full text in notes for reference
 
     toast({
         title: "Form Auto-filled",
-        description: "Customer details have been parsed from the pasted text.",
+        description: "Name and WhatsApp Number parsed.",
     });
   };
 
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
+    const dataToSave = {
+        ...values,
+        followUpNeeded: values.followUpNeeded === 'Yes',
+        travelDate: values.travelDate || null,
+    };
+
     try {
       if (initialData?.id) {
-        await updateCustomer(initialData.id, values);
+        await updateCustomer(initialData.id, dataToSave);
         toast({
           title: 'Customer Updated!',
           description: `${values.name}'s details have been updated.`,
         });
       } else {
-        await addCustomer(values);
+        await addCustomer(dataToSave);
         toast({
           title: 'Customer Added!',
           description: `${values.name} has been added to your CRM.`,
@@ -129,62 +140,187 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
               <Textarea
                 id="paste-area"
                 ref={pasteRef}
-                placeholder="Paste the full WhatsApp inquiry text here to auto-fill the form."
+                placeholder="Paste the full WhatsApp inquiry text here to auto-fill Name and Number."
                 onPaste={handlePaste}
                 className="mt-1"
               />
             </div>
             <div className="flex items-center gap-2">
               <Separator className="flex-1"/>
-              <span className="text-xs text-muted-foreground">OR</span>
+              <span className="text-xs text-muted-foreground">OR FILL MANUALLY</span>
               <Separator className="flex-1"/>
             </div>
           </>
         )}
+        
+        <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Customer Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., John Doe" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="whatsappNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>WhatsApp Number</FormLabel>
+                  <FormControl>
+                    <Input type="tel" placeholder="e.g., 91xxxxxxxxxx" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        </div>
 
         <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
+            control={form.control}
+            name="interestedTour"
+            render={({ field }) => (
             <FormItem>
-              <FormLabel>Customer Name</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., John Doe" {...field} />
-              </FormControl>
-              <FormMessage />
+                <FormLabel>Interested Tour</FormLabel>
+                <FormControl>
+                <Input placeholder="e.g., Kashmir, Himachal" {...field} />
+                </FormControl>
+                <FormMessage />
             </FormItem>
-          )}
+            )}
         />
+        
+        <div className="grid grid-cols-2 gap-4">
+            <FormField
+                control={form.control}
+                name="interestLevel"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Interest Level</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select interest level" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            <SelectItem value="Low">Low</SelectItem>
+                            <SelectItem value="Mid">Mid</SelectItem>
+                            <SelectItem value="High">High</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+              control={form.control}
+              name="travelDate"
+              render={({ field }) => (
+                <FormItem className="flex flex-col">
+                  <FormLabel>Travel Date</FormLabel>
+                  <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={'outline'}
+                          className={cn(
+                            'w-full pl-3 text-left font-normal',
+                            !field.value && 'text-muted-foreground'
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, 'PPP')
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value || undefined}
+                        onSelect={(date) => {
+                            field.onChange(date);
+                            setIsCalendarOpen(false);
+                        }}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        </div>
+        
         <FormField
-          control={form.control}
-          name="whatsappNumber"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>WhatsApp Number</FormLabel>
-              <FormControl>
-                <Input type="tel" placeholder="e.g., 91xxxxxxxxxx" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+            control={form.control}
+            name="travelMode"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Travel Mode</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Select travel mode" />
+                    </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                        <SelectItem value="Group">Group</SelectItem>
+                        <SelectItem value="Private">Private</SelectItem>
+                        <SelectItem value="Train">Train</SelectItem>
+                        <SelectItem value="Flight">Flight</SelectItem>
+                    </SelectContent>
+                </Select>
+                <FormMessage />
+                </FormItem>
+            )}
         />
-        <FormField
-          control={form.control}
-          name="inquiryFor"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Inquiry For</FormLabel>
-              <Input placeholder="e.g., Kerala Package, Cab to Manali" {...field} />
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        
+        <div className="grid grid-cols-2 gap-4">
+             <FormField
+                control={form.control}
+                name="members"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Members</FormLabel>
+                    <FormControl>
+                    <Input placeholder="e.g., 4 or 4m-5m" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="location"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Village/City</FormLabel>
+                    <FormControl>
+                    <Input placeholder="e.g., Bhuj" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+        </div>
+
         <FormField
           control={form.control}
           name="status"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Status</FormLabel>
+              <FormLabel>Lead Status</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                   <SelectTrigger>
@@ -202,18 +338,62 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
             </FormItem>
           )}
         />
+
         <FormField
-          control={form.control}
-          name="notes"
-          render={({ field }) => (
+            control={form.control}
+            name="followUpNeeded"
+            render={({ field }) => (
+                <FormItem className="space-y-3">
+                <FormLabel>Follow-Up Needed?</FormLabel>
+                <FormControl>
+                    <RadioGroup
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    className="flex items-center space-x-4"
+                    >
+                    <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                        <RadioGroupItem value="Yes" />
+                        </FormControl>
+                        <FormLabel className="font-normal">Yes</FormLabel>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                        <RadioGroupItem value="No" />
+                        </FormControl>
+                        <FormLabel className="font-normal">No</FormLabel>
+                    </FormItem>
+                    </RadioGroup>
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+        />
+        <FormField
+            control={form.control}
+            name="followUpNotes"
+            render={({ field }) => (
             <FormItem>
-              <FormLabel>Notes</FormLabel>
-              <FormControl>
-                <Textarea placeholder="Add any notes about the customer's inquiry..." {...field} />
-              </FormControl>
-              <FormMessage />
+                <FormLabel>Follow-Up Notes</FormLabel>
+                <FormControl>
+                <Textarea placeholder="e.g., Called on 5th July, needs a call back..." {...field} />
+                </FormControl>
+                <FormMessage />
             </FormItem>
-          )}
+            )}
+        />
+        <FormField
+            control={form.control}
+            name="notes"
+            render={({ field }) => (
+            <FormItem>
+                <FormLabel>Original Inquiry Notes</FormLabel>
+                <FormControl>
+                <Textarea placeholder="Original pasted inquiry will appear here..." {...field} />
+                </FormControl>
+                <FormMessage />
+            </FormItem>
+            )}
         />
         <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (initialData ? 'Save Changes' : 'Add Customer')}
