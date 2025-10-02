@@ -178,14 +178,14 @@ export default function AdminCrmPage() {
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const allCustomers = querySnapshot.docs.map(doc => {
           const data = doc.data();
+          // Convert only the timestamp to a Date object, keep travelDate as it is (Timestamp or null)
           const timestamp = data.timestamp instanceof Timestamp ? data.timestamp.toDate() : data.timestamp;
-          const travelDate = data.travelDate instanceof Timestamp ? data.travelDate.toDate() : data.travelDate;
           
           return {
             id: doc.id,
             ...data,
             timestamp,
-            travelDate,
+            travelDate: data.travelDate, // Keep as Timestamp or null
           } as Customer;
       });
       setCustomers(allCustomers);
