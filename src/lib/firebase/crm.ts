@@ -1,10 +1,15 @@
 
 import { db } from '@/lib/firebase';
-import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, Timestamp, arrayUnion } from 'firebase/firestore';
 
 export type CustomerStatus = 'New' | 'Contacted' | 'Converted' | 'Lost';
 export type InterestLevel = 'Low' | 'Mid' | 'High';
 export type TravelMode = 'Group' | 'Private' | 'Train' | 'Flight';
+
+export interface FollowUp {
+  note: string;
+  timestamp: Timestamp;
+}
 
 export interface Customer {
   id: string;
@@ -16,16 +21,16 @@ export interface Customer {
   // Inquiry Details
   interestedTour: string;
   interestLevel: InterestLevel;
-  travelDate?: Date | null;
+  travelDate?: Timestamp | null;
   travelMode: TravelMode;
   members: string; // e.g., "4m-5m"
   
   // Tracking
   status: CustomerStatus;
   followUpNeeded: boolean;
-  followUpNotes?: string;
+  followUps: FollowUp[];
   notes?: string; // General notes from original inquiry
-  timestamp: Date;
+  timestamp: Timestamp;
 }
 
 export type NewCustomerData = Omit<Customer, 'id' | 'timestamp'> & {
@@ -36,10 +41,11 @@ export type NewCustomerData = Omit<Customer, 'id' | 'timestamp'> & {
 const crmCollection = collection(db, 'crm');
 
 // Add a new customer
-export async function addCustomer(customerData: Omit<NewCustomerData, 'timestamp'>) {
+export async function addCustomer(customerData: Omit<NewCustomerData, 'timestamp' | 'followUps'>) {
   try {
     const dataToSave: NewCustomerData = {
       ...customerData,
+      followUps: [], // Initialize with an empty array
       timestamp: serverTimestamp(),
     };
     const docRef = await addDoc(crmCollection, dataToSave);
@@ -51,7 +57,7 @@ export async function addCustomer(customerData: Omit<NewCustomerData, 'timestamp
 }
 
 // Update an existing customer
-export async function updateCustomer(customerId: string, customerData: Partial<Omit<Customer, 'id' | 'timestamp'>>) {
+export async function updateCustomer(customerId: string, customerData: Partial<Omit<Customer, 'id' | 'timestamp' | 'followUps'>>) {
   try {
     const customerDoc = doc(db, 'crm', customerId);
     await updateDoc(customerDoc, customerData);
@@ -60,6 +66,24 @@ export async function updateCustomer(customerId: string, customerData: Partial<O
     throw new Error('Failed to update customer');
   }
 }
+
+// Add a new follow-up note to a customer
+export async function addFollowUp(customerId: string, note: string) {
+  try {
+    const customerDoc = doc(db, 'crm', customerId);
+    const newFollowUp: FollowUp = {
+      note,
+      timestamp: Timestamp.now(),
+    };
+    await updateDoc(customerDoc, {
+      followUps: arrayUnion(newFollowUp)
+    });
+  } catch (error) {
+    console.error("Error adding follow-up: ", error);
+    throw new Error('Failed to add follow-up note');
+  }
+}
+
 
 // Delete a customer
 export async function deleteCustomer(customerId: string) {

@@ -6,13 +6,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { addCustomer, updateCustomer, Customer } from '@/lib/firebase/crm';
-import { Bell, CalendarIcon, Loader2 } from 'lucide-react';
+import { addCustomer, updateCustomer, Customer, addFollowUp } from '@/lib/firebase/crm';
+import { CalendarIcon, Loader2 } from 'lucide-react';
 import { Separator } from '../ui/separator';
 import { Label } from '../ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -33,7 +33,7 @@ const formSchema = z.object({
   members: z.string().min(1, { message: 'Number of members is required.' }),
   status: z.enum(['New', 'Contacted', 'Converted', 'Lost']),
   followUpNeeded: z.enum(['Yes', 'No']),
-  followUpNotes: z.string().optional(),
+  newFollowUpNote: z.string().optional(), // New field for adding one note
   notes: z.string().optional(),
 });
 
@@ -49,6 +49,13 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = React.useState(false);
   const pasteRef = React.useRef<HTMLTextAreaElement>(null);
+  
+  const latestFollowUpNote = React.useMemo(() => {
+    if (!initialData?.followUps || initialData.followUps.length === 0) {
+      return '';
+    }
+    return initialData.followUps[initialData.followUps.length - 1].note;
+  }, [initialData?.followUps]);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -63,7 +70,7 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
       members: initialData?.members || '',
       status: initialData?.status || 'New',
       followUpNeeded: initialData?.followUpNeeded ? 'Yes' : 'No',
-      followUpNotes: initialData?.followUpNotes || '',
+      newFollowUpNote: latestFollowUpNote, // Display the latest note here
       notes: initialData?.notes || '',
     },
   });
@@ -72,6 +79,9 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
     event.preventDefault();
     const pastedText = event.clipboardData.getData('text');
     parseAndFillForm(pastedText);
+    if(pasteRef.current) {
+        pasteRef.current.value = '';
+    }
   };
 
   const parseAndFillForm = (text: string) => {
@@ -96,21 +106,42 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
 
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
-    const dataToSave = {
-        ...values,
-        followUpNeeded: values.followUpNeeded === 'Yes',
-        travelDate: values.travelDate || null,
+    
+    // Data for the main customer document (excluding notes)
+    const customerDataToSave = {
+      name: values.name,
+      whatsappNumber: values.whatsappNumber,
+      location: values.location,
+      interestedTour: values.interestedTour,
+      interestLevel: values.interestLevel,
+      travelDate: values.travelDate || null,
+      travelMode: values.travelMode,
+      members: values.members,
+      status: values.status,
+      followUpNeeded: values.followUpNeeded === 'Yes',
+      notes: values.notes,
     };
 
     try {
       if (initialData?.id) {
-        await updateCustomer(initialData.id, dataToSave);
+        // This is an existing customer
+        await updateCustomer(initialData.id, customerDataToSave);
+        
+        // Check if a new follow-up note was added/changed
+        if (values.newFollowUpNote && values.newFollowUpNote !== latestFollowUpNote) {
+            await addFollowUp(initialData.id, values.newFollowUpNote);
+        }
+
         toast({
           title: 'Customer Updated!',
           description: `${values.name}'s details have been updated.`,
         });
       } else {
-        await addCustomer(dataToSave);
+        // This is a new customer
+        const newCustomerId = await addCustomer(customerDataToSave);
+        if (values.newFollowUpNote) {
+          await addFollowUp(newCustomerId, values.newFollowUpNote);
+        }
         toast({
           title: 'Customer Added!',
           description: `${values.name} has been added to your CRM.`,
@@ -371,7 +402,7 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
         />
         <FormField
             control={form.control}
-            name="followUpNotes"
+            name="newFollowUpNote"
             render={({ field }) => (
             <FormItem>
                 <FormLabel>Follow-Up Notes</FormLabel>

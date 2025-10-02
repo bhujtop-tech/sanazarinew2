@@ -45,6 +45,16 @@ const getInterestBadgeColor = (level: string) => {
 const CustomerCard = ({ customer }: { customer: Customer }) => {
     const { toast } = useToast();
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+    
+    // Get the latest follow-up note
+    const latestFollowUpNote = React.useMemo(() => {
+        if (!customer.followUps || customer.followUps.length === 0) {
+            return null;
+        }
+        // Assuming followUps are sorted with the latest last
+        return customer.followUps[customer.followUps.length - 1].note;
+    }, [customer.followUps]);
+
 
     const handleDelete = async () => {
         try {
@@ -217,15 +227,15 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
                     </DropdownMenu>
                 </div>
 
-                {customer.followUpNotes && (
+                {latestFollowUpNote && (
                     <div className="text-sm text-muted-foreground bg-muted p-3 rounded-md">
                         <p className="font-medium">Follow-Up Notes:</p>
-                        <p className="whitespace-pre-wrap">{customer.followUpNotes}</p>
+                        <p className="whitespace-pre-wrap">{latestFollowUpNote}</p>
                     </div>
                 )}
                 
                 <p className="text-xs text-muted-foreground pt-2">
-                    Added {customer.timestamp ? formatDistanceToNow(customer.timestamp, { addSuffix: true }) : 'just now'}
+                    Added {customer.timestamp ? formatDistanceToNow(customer.timestamp.toDate(), { addSuffix: true }) : 'just now'}
                 </p>
                 
                 <div className="flex items-center gap-2 pt-2 border-t border-border">
@@ -266,8 +276,8 @@ export default function AdminCrmPage() {
           return {
             id: doc.id,
             ...data,
-            timestamp: data.timestamp instanceof Timestamp ? data.timestamp.toDate() : new Date(),
-            travelDate: data.travelDate instanceof Timestamp ? data.travelDate.toDate() : null,
+            timestamp: data.timestamp, // Keep as Timestamp
+            travelDate: data.travelDate, // Keep as Timestamp
           } as Customer;
       });
       setCustomers(allCustomers);
@@ -382,5 +392,3 @@ export default function AdminCrmPage() {
     </div>
   );
 }
-
-    
