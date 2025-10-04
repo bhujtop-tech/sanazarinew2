@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -44,7 +45,7 @@ const navItems = [
   { label: 'Trips', icon: Map, href: '/admin-rijvan/trips' },
   { label: 'Feed', icon: Rss, href: '/admin-rijvan/feed' },
   { label: 'Packages', icon: Package, href: '/admin-rijvan/packages', isWip: false },
-  { label: 'Shop', icon: ShoppingBag, href: '/admin-rijvan/shop', isWip: true },
+  { label: 'Shop', icon: ShoppingBag, href: '/admin-rijvan/shop', isWip: false },
 ];
 
 export default function AdminBottomNavigation() {
