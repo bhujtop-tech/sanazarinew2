@@ -342,9 +342,6 @@ const PackagePopup = ({
 
 
 export default function TourPackages() {
-  const autoplayPlugin = React.useRef(
-    Autoplay({ playOnInit: true, delay: 3000, stopOnInteraction: true })
-  );
 
   return (
     <section className="w-full py-12 md:py-16 lg:py-20 bg-background">
@@ -434,20 +431,9 @@ export default function TourPackages() {
               More Packages
             </h2>
         </div>
-        <Carousel
-          className="w-full max-w-sm sm:max-w-xl md:max-w-2xl lg:max-w-4xl xl:max-w-6xl mx-auto"
-          opts={{
-            align: 'start',
-            loop: true,
-          }}
-          plugins={[autoplayPlugin.current]}
-          onMouseEnter={autoplayPlugin.current.stop}
-          onMouseLeave={autoplayPlugin.current.reset}
-        >
-          <CarouselContent className="-ml-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
             {otherPackages.map((pkg, index) => (
-              <CarouselItem key={index} className="pl-4 sm:basis-1/2 md:basis-1/2 lg:basis-1/3">
-                <div className="p-1">
+              <div key={index}>
                   <Card className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
                     <div className="relative">
                       <div className="relative h-[250px]">
@@ -497,16 +483,14 @@ export default function TourPackages() {
                       </div>
                     </div>
                   </Card>
-                </div>
-              </CarouselItem>
+              </div>
             ))}
-          </CarouselContent>
-          <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 translate-x-[-1rem] sm:translate-x-0 bg-background/50 hover:bg-background/80" />
-          <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-[1rem] sm:translate-x-0 bg-background/50 hover:bg-background/80" />
-        </Carousel>
+          </div>
       </div>
     </section>
   );
 }
+
+    
 
     

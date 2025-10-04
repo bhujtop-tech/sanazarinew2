@@ -342,9 +342,6 @@ const PackagePopup = ({
 
 
 export default function TourPackagesPage() {
-  const autoplayPlugin = React.useRef(
-    Autoplay({ playOnInit: true, delay: 3000, stopOnInteraction: true })
-  );
 
   return (
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
@@ -430,20 +427,9 @@ export default function TourPackagesPage() {
                   More Packages
                 </h2>
             </div>
-            <Carousel
-              className="w-full"
-              opts={{
-                align: 'start',
-                loop: true,
-              }}
-              plugins={[autoplayPlugin.current]}
-              onMouseEnter={autoplayPlugin.current.stop}
-              onMouseLeave={autoplayPlugin.current.reset}
-            >
-              <CarouselContent className="-ml-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
                 {otherPackages.map((pkg, index) => (
-                  <CarouselItem key={index} className="pl-4 md:basis-1/2 lg:basis-1/3">
-                    <div className="p-1">
+                  <div key={index}>
                       <Card className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
                         <div className="relative">
                           <div className="relative h-[250px]">
@@ -487,18 +473,15 @@ export default function TourPackagesPage() {
                               </div>
                               <div>
                                 <p className="text-sm font-bold">{pkg.price}</p>
-                                <p className="text-xs text-muted-foreground">Price</p>                          </div>
+                                <p className="text-xs text-muted-foreground">Price</p>
+                              </div>
                             </div>
                           </div>
                         </div>
                       </Card>
-                    </div>
-                  </CarouselItem>
+                  </div>
                 ))}
-              </CarouselContent>
-              <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 translate-x-4 bg-background/50 hover:bg-background/80" />
-              <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 -translate-x-4 bg-background/50 hover:bg-background/80" />
-            </Carousel>
+              </div>
           </div>
         </section>
       </main>
@@ -506,5 +489,7 @@ export default function TourPackagesPage() {
     </div>
   );
 }
+
+    
 
     
