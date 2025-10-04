@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -19,11 +20,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { PlusCircle, Loader2, Bell, Trash2 } from 'lucide-react';
+import { PlusCircle, Loader2, Bell, Trash2, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { AppNotification, addNotification, deleteNotification } from '@/lib/firebase/notifications';
+import { AppNotification, addNotification, deleteNotification, updateNotification } from '@/lib/firebase/notifications';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -41,32 +42,40 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
-const NotificationForm = ({ onNotificationSent }: { onNotificationSent: () => void }) => {
+const NotificationForm = ({ onSave, initialData }: { onSave: () => void; initialData?: AppNotification }) => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      title: '',
-      description: '',
+      title: initialData?.title || '',
+      description: initialData?.description || '',
     },
   });
   
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
     try {
-      await addNotification(values);
-      toast({
-        title: 'Notification Sent!',
-        description: 'Your notification has been sent to all users.',
-      });
-      onNotificationSent();
+      if (initialData?.id) {
+          await updateNotification(initialData.id, values);
+           toast({
+                title: 'Notification Updated!',
+                description: 'The notification has been successfully updated.',
+           });
+      } else {
+          await addNotification(values);
+          toast({
+            title: 'Notification Sent!',
+            description: 'Your notification has been sent to all users.',
+          });
+      }
+      onSave();
       form.reset();
     } catch (error) {
       toast({
         title: 'Error',
-        description: 'Failed to send notification. Please try again.',
+        description: `Failed to ${initialData?.id ? 'update' : 'send'} notification. Please try again.`,
         variant: 'destructive',
       });
     } finally {
@@ -104,7 +113,7 @@ const NotificationForm = ({ onNotificationSent }: { onNotificationSent: () => vo
               )}
           />
         <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
-          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Send Notification'}
+          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (initialData ? 'Save Changes' : 'Send Notification')}
         </Button>
       </form>
     </Form>
@@ -114,6 +123,7 @@ const NotificationForm = ({ onNotificationSent }: { onNotificationSent: () => vo
 
 const NotificationCard = ({ notification }: { notification: AppNotification }) => {
     const { toast } = useToast();
+    const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
 
     const handleDelete = async () => {
         try {
@@ -134,7 +144,7 @@ const NotificationCard = ({ notification }: { notification: AppNotification }) =
     return (
         <Card>
             <CardContent className="p-4 flex items-start justify-between gap-4">
-                <div className="flex items-start gap-4">
+                <div className="flex items-start gap-4 flex-1">
                     <div className="mt-1 bg-primary/10 text-primary p-2 rounded-full">
                         <Bell className="w-5 h-5" />
                     </div>
@@ -146,27 +156,47 @@ const NotificationCard = ({ notification }: { notification: AppNotification }) =
                         </p>
                     </div>
                 </div>
-                 <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
-                            <Trash2 className="w-4 h-4" />
-                        </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete the notification "{notification.title}".
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
-                                Delete
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
+                 <div className="flex items-center gap-1">
+                    <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                        <DialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
+                                <Edit className="w-4 h-4" />
+                            </Button>
+                        </DialogTrigger>
+                         <DialogContent className="max-w-md w-[90%] rounded-2xl p-0">
+                           <div className="p-6">
+                              <DialogHeader>
+                                <DialogTitle>Edit Notification</DialogTitle>
+                                <DialogDescription>
+                                  Update the details for this notification.
+                                </DialogDescription>
+                              </DialogHeader>
+                              <NotificationForm initialData={notification} onSave={() => setIsEditDialogOpen(false)} />
+                            </div>
+                        </DialogContent>
+                    </Dialog>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                                <Trash2 className="w-4 h-4" />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete the notification "{notification.title}".
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+                                    Delete
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                 </div>
             </CardContent>
         </Card>
     );
@@ -237,7 +267,7 @@ export default function AdminNotificationsPage() {
                       This will be sent to all app users immediately.
                     </DialogDescription>
                   </DialogHeader>
-                  <NotificationForm onNotificationSent={() => setIsAddDialogOpen(false)} />
+                  <NotificationForm onSave={() => setIsAddDialogOpen(false)} />
                 </div>
             </DialogContent>
           </Dialog>

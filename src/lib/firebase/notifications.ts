@@ -1,6 +1,6 @@
 
 import { db } from '@/lib/firebase';
-import { collection, addDoc, deleteDoc, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { collection, addDoc, deleteDoc, doc, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore';
 
 // Define the Notification type for the App
 export interface AppNotification {
@@ -31,6 +31,17 @@ export async function addNotification(notificationData: Omit<NewNotificationData
   } catch (error) {
     console.error("Error adding notification: ", error);
     throw new Error('Failed to add notification');
+  }
+}
+
+// Update an existing notification
+export async function updateNotification(notificationId: string, notificationData: Partial<Omit<AppNotification, 'id' | 'timestamp'>>) {
+  try {
+    const notificationDoc = doc(db, 'notifications', notificationId);
+    await updateDoc(notificationDoc, notificationData);
+  } catch (error) {
+    console.error("Error updating notification: ", error);
+    throw new Error('Failed to update notification');
   }
 }
 
