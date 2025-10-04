@@ -76,7 +76,7 @@ export default function AppBottomNavigation() {
 
   return (
     <footer className="fixed bottom-4 inset-x-0 z-50 flex justify-center">
-      <div className="flex h-16 items-center rounded-full border bg-background/70 px-3 shadow-lg backdrop-blur-sm">
+      <div className="flex h-16 items-center rounded-full border bg-background/70 px-6 shadow-lg backdrop-blur-sm">
         {navItems.map((item) => {
           const isActive = (item.href === '/app' && pathname === '/app') || (item.href !== '/app' && pathname.startsWith(item.href));
 
