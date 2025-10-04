@@ -5,8 +5,7 @@ import * as React from 'react';
 import { Bell, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { Button } from './ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
-import { Separator } from './ui/separator';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from './ui/dialog';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -89,8 +88,8 @@ export default function AppHeader() {
 
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <Sheet>
-            <SheetTrigger asChild>
+          <Dialog>
+            <DialogTrigger asChild>
               <Button variant="ghost" size="icon" className="relative" onClick={() => logAnalyticsEvent('open_notifications')}>
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
@@ -100,12 +99,12 @@ export default function AppHeader() {
                 )}
                 <span className="sr-only">Notifications</span>
               </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <SheetHeader>
-                <SheetTitle>Notifications</SheetTitle>
-              </SheetHeader>
-              <div className="mt-4">
+            </DialogTrigger>
+            <DialogContent className="max-w-md w-[90%] rounded-2xl">
+              <DialogHeader>
+                <DialogTitle>Notifications</DialogTitle>
+              </DialogHeader>
+              <div className="mt-2 max-h-[70vh] overflow-y-auto -mr-4 pr-4">
                 {isLoading ? (
                    <div className="flex justify-center items-center py-8">
                       <Loader2 className="h-8 w-8 animate-spin" />
@@ -115,27 +114,38 @@ export default function AppHeader() {
                     {notifications.map((notification) => {
                       const isUnread = !readNotifications.has(notification.id);
                       return (
-                        <div 
-                          key={notification.id}
-                          className="p-3 rounded-lg hover:bg-muted cursor-pointer"
-                          onClick={() => handleNotificationClick(notification.id)}
-                        >
-                            <div className="flex items-start gap-3">
-                                <div className={cn("mt-1 flex h-8 w-8 items-center justify-center rounded-full shrink-0", isUnread ? 'bg-primary/10 text-primary' : 'bg-muted-foreground/10 text-muted-foreground')}>
-                                    <Bell className="h-4 w-4" />
-                                </div>
-                                <div className="grid gap-1 flex-1">
-                                  <div className="flex items-center justify-between">
-                                      <p className={cn("font-semibold", !isUnread && "text-muted-foreground")}>{notification.title}</p>
-                                      {isUnread && <div className="h-2 w-2 rounded-full bg-sky-500" />}
-                                  </div>
-                                  <p className="text-sm text-muted-foreground">{notification.description}</p>
-                                  <p className="text-xs text-muted-foreground">
-                                    {notification.timestamp ? formatDistanceToNow(notification.timestamp, { addSuffix: true }) : 'Just now'}
-                                  </p>
+                        <Dialog key={notification.id}>
+                          <DialogTrigger asChild>
+                            <div 
+                              className="p-3 rounded-lg hover:bg-muted cursor-pointer"
+                              onClick={() => handleNotificationClick(notification.id)}
+                            >
+                                <div className="flex items-start gap-3">
+                                    <div className={cn("mt-1 flex h-8 w-8 items-center justify-center rounded-full shrink-0", isUnread ? 'bg-primary/10 text-primary' : 'bg-muted-foreground/10 text-muted-foreground')}>
+                                        <Bell className="h-4 w-4" />
+                                    </div>
+                                    <div className="grid gap-1 flex-1">
+                                      <div className="flex items-center justify-between">
+                                          <p className={cn("font-semibold", !isUnread && "text-muted-foreground")}>{notification.title}</p>
+                                          {isUnread && <div className="h-2 w-2 rounded-full bg-sky-500" />}
+                                      </div>
+                                      <p className="text-sm text-muted-foreground line-clamp-2">{notification.description}</p>
+                                      <p className="text-xs text-muted-foreground">
+                                        {notification.timestamp ? formatDistanceToNow(notification.timestamp, { addSuffix: true }) : 'Just now'}
+                                      </p>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-sm w-[90%] rounded-2xl">
+                            <DialogHeader>
+                               <DialogTitle>{notification.title}</DialogTitle>
+                               <DialogDescription className="text-foreground pt-4 whitespace-pre-wrap">
+                                  {notification.description}
+                               </DialogDescription>
+                            </DialogHeader>
+                          </DialogContent>
+                        </Dialog>
                       )
                     })}
                   </div>
@@ -143,8 +153,8 @@ export default function AppHeader() {
                   <p className="text-center text-muted-foreground py-8">No new notifications.</p>
                 )}
               </div>
-            </SheetContent>
-          </Sheet>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
     </header>
