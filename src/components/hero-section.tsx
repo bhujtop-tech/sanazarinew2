@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Heart } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import useEmblaCarousel from 'embla-carousel-react';
+import Autoplay from 'embla-carousel-autoplay';
 
 const cardData = [
   {
@@ -42,6 +44,11 @@ const cardData = [
 const extendedCardData = cardData.concat(cardData);
 
 export default function HeroSection() {
+  const autoplay = React.useRef(Autoplay({ delay: 5000, stopOnInteraction: false }));
+  
+  const [emblaRef] = useEmblaCarousel({ loop: true, align: 'start' }, [
+    autoplay.current,
+  ]);
 
   return (
     <section className="w-full overflow-hidden">
@@ -68,7 +75,7 @@ export default function HeroSection() {
         </div>
       </div>
       <div className="relative z-10 -mt-4">
-        <div className="embla-hero">
+        <div className="embla-hero" ref={emblaRef}>
           <div className="embla-hero__container">
             {extendedCardData.map((item, index) => (
               <div

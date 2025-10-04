@@ -119,8 +119,6 @@
   }
   .embla-hero__container {
     display: flex;
-    will-change: transform;
-    animation: marquee 40s linear infinite;
   }
   .embla-hero:hover .embla-hero__container {
     animation-play-state: paused;
