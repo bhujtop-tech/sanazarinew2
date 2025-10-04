@@ -9,6 +9,15 @@ import { Button } from '@/components/ui/button';
 import TourPackages from '@/components/tour-packages';
 import Link from 'next/link';
 import { logAnalyticsEvent } from '@/lib/analytics';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import CustomPackageForm from '@/components/custom-package-form';
 
 
 // WhatsApp Icon SVG
@@ -35,17 +44,27 @@ export default function Home() {
             <p className="max-w-3xl text-muted-foreground/90 md:text-lg">
               Experience luxury travel with India&apos;s most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime.
             </p>
-            <Button
-              asChild
-              size="lg"
-              className="mt-6 flex items-center gap-3 rounded-xl bg-green-500 px-8 py-3 font-bold text-white shadow-lg transition-transform hover:scale-105 hover:bg-green-600"
-              onClick={() => logAnalyticsEvent('book_tour_whatsapp_home')}
-            >
-              <Link href="https://wa.me/6355135992?text=Hello!%20I'm%20interested%20in%20your%20tour%20packages%20and%20would%20like%20to%20get%20more%20information.%20I%20found%20you%20through%20your%20website." target="_blank">
-                <WhatsAppIcon className="h-6 w-6" />
-                <span>Book Your Tour now</span>
-              </Link>
-            </Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button
+                  size="lg"
+                  className="mt-6 flex items-center gap-3 rounded-xl bg-green-500 px-8 py-3 font-bold text-white shadow-lg transition-transform hover:scale-105 hover:bg-green-600"
+                  onClick={() => logAnalyticsEvent('book_tour_form_open_home')}
+                >
+                  <WhatsAppIcon className="h-6 w-6" />
+                  <span>Book Your Tour now</span>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
+                <div className="p-6">
+                    <DialogHeader>
+                        <DialogTitle>Request a Custom Tour</DialogTitle>
+                        <DialogDescription>Fill in your details below and our team will contact you on WhatsApp with a personalized quote.</DialogDescription>
+                    </DialogHeader>
+                    <CustomPackageForm />
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </section>
         <TourPackages />
