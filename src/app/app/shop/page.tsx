@@ -6,7 +6,7 @@ import AppHeader from '@/components/app-header';
 import AppBottomNavigation from '@/components/app-bottom-navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, MessageCircle, Plus, Minus } from 'lucide-react';
+import { Loader2, MessageCircle } from 'lucide-react';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Product } from '@/lib/firebase/shop';
@@ -18,16 +18,11 @@ import { useSound } from '@/context/SoundProvider';
 
 const ProductCard = ({ product }: { product: Product }) => {
     const { playClickSound } = useSound();
-    const [quantity, setQuantity] = React.useState(1);
-
-    const handleQuantityChange = (amount: number) => {
-        setQuantity(prev => Math.max(1, prev + amount));
-    };
 
     const handleOrderClick = () => {
         playClickSound();
-        logAnalyticsEvent('order_on_whatsapp', { product_name: product.name, quantity: quantity });
-        const message = `Hello! I'm interested in ordering the product: *${product.name}* (Quantity: ${quantity}). Could you please provide more details?`;
+        logAnalyticsEvent('order_on_whatsapp', { product_name: product.name });
+        const message = `Hello! I'm interested in ordering the product: *${product.name}*. Could you please provide more details?`;
         const whatsappUrl = `https://wa.me/6355135992?text=${encodeURIComponent(message.trim())}`;
         window.open(whatsappUrl, '_blank');
     };
@@ -48,17 +43,8 @@ const ProductCard = ({ product }: { product: Product }) => {
                 <CardTitle className="text-lg">{product.name}</CardTitle>
                 <CardDescription className="text-sm mt-2 line-clamp-3">{product.description}</CardDescription>
             </CardContent>
-            <CardFooter className="p-4 pt-0 flex flex-row items-center gap-3">
-                 <div className="flex items-center justify-between gap-2 rounded-lg bg-muted p-1">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleQuantityChange(-1)} disabled={quantity <= 1}>
-                        <Minus className="h-4 w-4" />
-                    </Button>
-                    <span className="font-bold text-base tabular-nums w-4 text-center">{quantity}</span>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleQuantityChange(1)}>
-                        <Plus className="h-4 w-4" />
-                    </Button>
-                </div>
-                <Button className="flex-1" onClick={handleOrderClick}>
+            <CardFooter className="p-4 pt-0">
+                <Button className="w-full" onClick={handleOrderClick}>
                     <MessageCircle className="mr-2 h-4 w-4" />
                     Order on WhatsApp
                 </Button>
