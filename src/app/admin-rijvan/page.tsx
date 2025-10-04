@@ -6,7 +6,7 @@ import AdminHeader from '@/components/admin/admin-header';
 import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Bell, Loader2, MapPin, Rss, CheckCircle, Calendar, Users } from 'lucide-react';
-import { collection, query, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
+import { collection, query, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Trip } from '@/lib/firebase/trips';
 import { AppNotification } from '@/lib/firebase/notifications';
@@ -48,14 +48,14 @@ const ActivityCard = ({ item }: { item: ActivityItem }) => {
 
   return (
     <Card>
-      <CardContent className="p-4 flex items-start gap-4">
-        <div className={`mt-1 p-2 rounded-full ${iconClass}`}>
-          <Icon className="w-5 h-5" />
+      <CardContent className="p-3 flex items-start gap-3">
+        <div className={`mt-1 p-2 rounded-lg ${iconClass}`}>
+          <Icon className="w-4 h-4" />
         </div>
         <div>
-          <p className="font-bold">{title}</p>
-          <p className="text-sm text-muted-foreground">{description}</p>
-          <p className="text-xs text-muted-foreground mt-2">
+          <p className="font-bold text-sm">{title}</p>
+          <p className="text-xs text-muted-foreground">{description}</p>
+          <p className="text-xs text-muted-foreground mt-1">
             {isValidDate ? formatDistanceToNow(finalTimestamp, { addSuffix: true }) : 'Just now'}
           </p>
         </div>
@@ -113,14 +113,20 @@ export default function AdminAppDashboardPage() {
         ];
         
         allActivities.sort((a, b) => {
-            const getDate = (item: ActivityItem) => {
-                if (item.type === 'trip') return item.startDate ? new Date(item.startDate) : new Date(0);
-                const ts = item.timestamp;
-                return ts instanceof Timestamp ? ts.toDate() : (ts || new Date(0));
-            };
+            const getDate = (item: any): Date => {
+                 let ts = item.timestamp;
+                 if (item.type === 'trip') {
+                     // Trips don't have a timestamp, use start date for sorting
+                     return item.startDate ? new Date(item.startDate) : new Date(0);
+                 }
+                 if (ts instanceof Timestamp) {
+                     return ts.toDate();
+                 }
+                 // Handle cases where it might already be a Date object or undefined
+                 return (ts instanceof Date) ? ts : new Date(0);
+             };
             const dateA = getDate(a);
             const dateB = getDate(b);
-            if (!(dateA instanceof Date) || !(dateB instanceof Date)) return 0;
             return dateB.getTime() - dateA.getTime();
         });
 
@@ -147,7 +153,7 @@ export default function AdminAppDashboardPage() {
     }));
 
     unsubscribers.push(onSnapshot(collections.notifications, (snapshot) => {
-        const notificationsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'notification', timestamp: doc.data().timestamp?.toDate() } as ActivityItem));
+        const notificationsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'notification', timestamp: doc.data().timestamp } as ActivityItem));
         activityData.notifications = notificationsData;
 
         setStats(prev => ({ ...prev, totalNotifications: notificationsData.length }));
@@ -157,7 +163,7 @@ export default function AdminAppDashboardPage() {
     }));
     
     unsubscribers.push(onSnapshot(collections.posts, (snapshot) => {
-        const postsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'post', timestamp: doc.data().timestamp?.toDate() } as ActivityItem));
+        const postsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'post', timestamp: doc.data().timestamp } as ActivityItem));
         activityData.posts = postsData;
 
         setStats(prev => ({ ...prev, totalPosts: postsData.length }));
@@ -231,7 +237,7 @@ export default function AdminAppDashboardPage() {
           <CardHeader>
             <CardTitle>Recent Activity</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-2">
             {renderActivityList()}
           </CardContent>
         </Card>
