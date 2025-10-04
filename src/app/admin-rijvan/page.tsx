@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -113,27 +112,26 @@ export default function AdminAppDashboardPage() {
         ];
         
         allActivities.sort((a, b) => {
-             const getDate = (item: any): Date => {
-                if (item.type === 'trip') {
-                    // Trips don't have a standard timestamp, use start date for sorting
-                    return item.startDate ? new Date(item.startDate) : new Date(0);
-                }
-                // For posts and notifications, convert Firebase Timestamp to JS Date if needed
-                const ts = item.timestamp;
-                if (ts instanceof Timestamp) {
-                    return ts.toDate();
-                }
-                if (ts instanceof Date) {
-                    return ts;
-                }
-                return new Date(0); // Fallback for invalid/missing timestamps
-             };
+          // Helper to get a valid Date object for sorting
+          const getTime = (item: any): number => {
+            if (item.type === 'trip') {
+              // Trips are sorted by their startDate string
+              return item.startDate ? new Date(item.startDate).getTime() : 0;
+            }
+            // Posts and Notifications are sorted by their timestamp
+            const ts = item.timestamp;
+            if (ts instanceof Timestamp) {
+              return ts.toMillis();
+            }
+            if (ts instanceof Date) {
+              return ts.getTime();
+            }
+            return 0; // Fallback for invalid/missing timestamps
+          };
 
-            const dateA = getDate(a);
-            const dateB = getDate(b);
-            
-            return dateB.getTime() - dateA.getTime();
+          return getTime(b) - getTime(a);
         });
+
 
         setActivities(allActivities);
         
@@ -164,7 +162,7 @@ export default function AdminAppDashboardPage() {
                 ...data,
                 id: doc.id,
                 type: 'notification',
-                timestamp: data.timestamp // Keep as Timestamp for now
+                timestamp: data.timestamp // Keep as is (can be Timestamp or null)
             } as ActivityItem;
         });
         activityData.notifications = notificationsData;
@@ -182,7 +180,7 @@ export default function AdminAppDashboardPage() {
                 ...data,
                 id: doc.id,
                 type: 'post',
-                timestamp: data.timestamp // Keep as Timestamp for now
+                timestamp: data.timestamp // Keep as is (can be Timestamp or null)
              } as ActivityItem;
         });
         activityData.posts = postsData;
