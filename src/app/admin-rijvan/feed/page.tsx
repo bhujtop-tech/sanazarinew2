@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -314,7 +315,7 @@ const AdminPostCard = ({ post }: { post: Post }) => {
 
     return (
         <Card>
-            <CardContent className="p-4">
+            <CardContent className="p-3">
                 <div className="flex items-start justify-between">
                     <div className="flex-1">
                         {post.isPinned && <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2 pl-4"><Pin className="w-4 h-4" /> Pinned Post</div>}
@@ -471,3 +472,5 @@ export default function AdminFeedPage() {
     </div>
   );
 }
+
+    
