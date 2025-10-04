@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Loader2, Users, MoreVertical, Edit, Trash2, MessageSquare, Phone, Search, Bell, ChevronDown } from 'lucide-react';
+import { PlusCircle, Loader2, Users, MoreVertical, Edit, Trash2, MessageSquare, Phone, Search, Bell, ChevronDown, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -344,40 +344,44 @@ export default function AdminCrmPage() {
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
       <AdminHeader />
       <main className="flex-1 p-4 md:p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-2xl font-bold">Customer Management</h1>
-          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Customer
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-md w-[90%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
-               <div className="p-6">
-                  <DialogHeader>
-                    <DialogTitle>Add a New Customer</DialogTitle>
-                    <DialogDescription>
-                      Paste a WhatsApp inquiry to auto-fill or enter the details manually.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <CustomerForm onSave={() => setIsAddDialogOpen(false)} />
+        <div className="mb-4 space-y-4">
+            <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold flex-shrink-0">Customers</h1>
+                <div className="relative flex-grow">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                        placeholder="Search..."
+                        className="pl-10"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
                 </div>
-            </DialogContent>
-          </Dialog>
-        </div>
-
-        <div className="mb-6 space-y-4">
-            <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input 
-                    placeholder="Search by name, number, tour..."
-                    className="pl-10"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
+                <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button size="icon" className="md:hidden">
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </DialogTrigger>
+                     <DialogTrigger asChild>
+                      <Button className="hidden md:flex">
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Add Customer
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md w-[90%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
+                       <div className="p-6">
+                          <DialogHeader>
+                            <DialogTitle>Add a New Customer</DialogTitle>
+                            <DialogDescription>
+                              Paste a WhatsApp inquiry to auto-fill or enter the details manually.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <CustomerForm onSave={() => setIsAddDialogOpen(false)} />
+                        </div>
+                    </DialogContent>
+                </Dialog>
             </div>
-            <Select onValueChange={setStatusFilter} value={statusFilter}>
+             <Select onValueChange={setStatusFilter} value={statusFilter}>
                 <SelectTrigger>
                     <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
@@ -400,3 +404,5 @@ export default function AdminCrmPage() {
     </div>
   );
 }
+
+    
