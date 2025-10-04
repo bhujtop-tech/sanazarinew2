@@ -76,29 +76,29 @@ export default function AppBottomNavigation() {
 
   return (
     <footer className="fixed bottom-4 inset-x-0 z-50 flex justify-center">
-      <div className="flex h-20 items-center rounded-full border bg-background/70 px-3 shadow-lg backdrop-blur-sm">
+      <div className="flex h-16 items-center rounded-full border bg-background/70 px-3 shadow-lg backdrop-blur-sm">
         {navItems.map((item) => {
           const isActive = (item.href === '/app' && pathname === '/app') || (item.href !== '/app' && pathname.startsWith(item.href));
 
           const NavItemContent = (
              <div
-              className="relative flex h-full w-16 flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              className="relative flex h-full w-14 flex-col items-center justify-center gap-1 cursor-pointer transition-colors"
               onClick={() => handleNavClick(item.label, item.eventName || (item.isWip ? 'navigate_app_wip' : undefined))}
             >
               <div className={cn(
-                  'flex items-center justify-center rounded-full p-3 transition-colors',
+                  'flex items-center justify-center rounded-full p-2.5 transition-colors',
                   isActive ? 'bg-foreground' : 'bg-transparent'
               )}>
-                 <item.icon className={cn("h-6 w-6", isActive ? 'text-background' : 'text-muted-foreground')} />
+                 <item.icon className={cn("h-5 w-5", isActive ? 'text-background' : 'text-muted-foreground')} />
               </div>
               <span className={cn(
-                'text-xs', 
+                'text-[11px]', 
                 isActive ? 'font-bold text-foreground' : 'font-medium text-muted-foreground'
               )}>
                 {item.label}
               </span>
               {item.label === 'Updates' && unreadUpdates > 0 && (
-                  <span className="absolute top-2 right-2 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
+                  <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
                     {unreadUpdates}
                   </span>
               )}
