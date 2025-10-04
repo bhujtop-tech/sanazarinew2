@@ -113,17 +113,25 @@ export default function AdminAppDashboardPage() {
         ];
         
         allActivities.sort((a, b) => {
-            const getDate = (item: any): Date => {
-                 let ts = item.timestamp;
-                 if (item.type === 'trip') {
-                     // Trips don't have a timestamp, use start date for sorting
-                     return item.startDate ? new Date(item.startDate) : new Date(0);
-                 }
-                 // Timestamps are guaranteed to be Dates by the onSnapshot listeners
-                 return (ts instanceof Date) ? ts : new Date(0);
+             const getDate = (item: any): Date => {
+                if (item.type === 'trip') {
+                    // Trips don't have a standard timestamp, use start date for sorting
+                    return item.startDate ? new Date(item.startDate) : new Date(0);
+                }
+                // For posts and notifications, convert Firebase Timestamp to JS Date if needed
+                const ts = item.timestamp;
+                if (ts instanceof Timestamp) {
+                    return ts.toDate();
+                }
+                if (ts instanceof Date) {
+                    return ts;
+                }
+                return new Date(0); // Fallback for invalid/missing timestamps
              };
+
             const dateA = getDate(a);
             const dateB = getDate(b);
+            
             return dateB.getTime() - dateA.getTime();
         });
 
@@ -156,7 +164,7 @@ export default function AdminAppDashboardPage() {
                 ...data,
                 id: doc.id,
                 type: 'notification',
-                timestamp: data.timestamp?.toDate()
+                timestamp: data.timestamp // Keep as Timestamp for now
             } as ActivityItem;
         });
         activityData.notifications = notificationsData;
@@ -174,7 +182,7 @@ export default function AdminAppDashboardPage() {
                 ...data,
                 id: doc.id,
                 type: 'post',
-                timestamp: data.timestamp?.toDate()
+                timestamp: data.timestamp // Keep as Timestamp for now
              } as ActivityItem;
         });
         activityData.posts = postsData;
