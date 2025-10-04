@@ -19,6 +19,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 export type ReactionType = 'likes' | 'loves' | 'dislikes';
 
@@ -147,15 +148,30 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
          {post.youtubeUrl ? (
           <YouTubeEmbed url={post.youtubeUrl} />
          ) : post.imageUrl ? (
-            <div className="relative aspect-[4/3] w-full mt-3 rounded-lg overflow-hidden">
-                <Image
-                src={transformGoogleDriveUrl(post.imageUrl)}
-                alt={`Post by ${post.username}`}
-                fill
-                className="object-cover"
-                data-ai-hint={post.imageHint || 'travel post'}
-                />
-            </div>
+            <Dialog>
+              <DialogTrigger asChild>
+                <div className="relative aspect-[4/3] w-full mt-3 rounded-lg overflow-hidden cursor-pointer">
+                    <Image
+                    src={transformGoogleDriveUrl(post.imageUrl)}
+                    alt={`Post by ${post.username}`}
+                    fill
+                    className="object-cover"
+                    data-ai-hint={post.imageHint || 'travel post'}
+                    />
+                </div>
+              </DialogTrigger>
+              <DialogContent className="p-0 max-w-3xl w-full bg-transparent border-none">
+                  <DialogTitle className="sr-only">{`Post by ${post.username}`}</DialogTitle>
+                  <DialogDescription className="sr-only">{post.caption}</DialogDescription>
+                  <Image
+                      src={transformGoogleDriveUrl(post.imageUrl)}
+                      alt={`Post by ${post.username}`}
+                      width={1200}
+                      height={800}
+                      className="object-contain rounded-lg"
+                  />
+              </DialogContent>
+            </Dialog>
          ) : null}
 
          {post.poll && <Poll post={post} onVote={onVote} isadmin={isadmin} />}
