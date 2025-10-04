@@ -18,16 +18,10 @@ import { Badge } from '@/components/ui/badge';
 import { Clock, Users, IndianRupee, MapPin, Heart, MessageCircle, CheckCircle, XCircle, Info, Sparkles, X } from 'lucide-react';
 import * as React from 'react';
 import Link from 'next/link';
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from '@/components/ui/carousel';
-import Autoplay from 'embla-carousel-autoplay';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import PackageBookingForm from './package-booking-form';
+import { Skeleton } from './ui/skeleton';
+
 
 const kashmirItinerary = [
     { day: 1, title: 'Arrival & welcome', details: 'Airport or Railway pickup, Hotel Check in and Welcome Dinner with local cuision\n\n(Night Stay Srinagar)' },
@@ -340,8 +334,47 @@ const PackagePopup = ({
     </DialogContent>
 );
 
+const PackageCardSkeleton = () => (
+    <div className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
+        <Skeleton className="h-[250px] w-full" />
+        <div className="p-4 bg-card rounded-t-xl relative -mt-6">
+            <div className="flex justify-between items-center">
+                <div>
+                    <Skeleton className="h-5 w-32 mb-2" />
+                    <Skeleton className="h-3 w-20" />
+                </div>
+                <Skeleton className="h-8 w-16 rounded-md" />
+            </div>
+            <Separator className="my-3" />
+            <div className="grid grid-cols-3 gap-2 text-center">
+                <div>
+                    <Skeleton className="h-4 w-12 mx-auto mb-1" />
+                    <Skeleton className="h-3 w-16 mx-auto" />
+                </div>
+                <div>
+                    <Skeleton className="h-4 w-10 mx-auto mb-1" />
+                    <Skeleton className="h-3 w-12 mx-auto" />
+                </div>
+                <div>
+                    <Skeleton className="h-4 w-14 mx-auto mb-1" />
+                    <Skeleton className="h-3 w-14 mx-auto" />
+                </div>
+            </div>
+        </div>
+    </div>
+);
+
 
 export default function TourPackages() {
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  // Simulate data fetching
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1500); // Simulate a 1.5 second loading time
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <section className="w-full py-12 md:py-16 lg:py-20 bg-background">
@@ -356,73 +389,105 @@ export default function TourPackages() {
             </p>
           </div>
         </div>
+        
+        {isLoading ? (
+             <div className="max-w-lg mx-auto">
+                <Card className="shadow-xl rounded-3xl bg-card border-none overflow-hidden">
+                    <Skeleton className="h-[400px] w-full" />
+                    <div className="p-6 bg-card rounded-t-3xl relative -mt-8">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <Skeleton className="h-5 w-32 mb-2" />
+                                <Skeleton className="h-3 w-24" />
+                            </div>
+                            <Skeleton className="h-9 w-24 rounded-md" />
+                        </div>
+                        <Separator className="my-4" />
+                         <div className="grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <Skeleton className="h-5 w-16 mx-auto mb-1" />
+                                <Skeleton className="h-3 w-14 mx-auto" />
+                            </div>
+                            <div>
+                                <Skeleton className="h-5 w-10 mx-auto mb-1" />
+                                <Skeleton className="h-3 w-16 mx-auto" />
+                            </div>
+                            <div>
+                                <Skeleton className="h-5 w-20 mx-auto mb-1" />
+                                <Skeleton className="h-3 w-20 mx-auto" />
+                            </div>
+                        </div>
+                    </div>
+                </Card>
+             </div>
+        ) : (
+             <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none overflow-hidden">
+              <div className="relative">
+                <div className="relative h-[400px]">
+                  <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full z-10">
+                    33% Off
+                  </div>
+                  <Image
+                    src="https://images.pexels.com/photos/20655201/pexels-photo-20655201.jpeg"
+                    alt="Kashmir Valley"
+                    fill
+                    className="object-cover"
+                    data-ai-hint="kashmir valley"
+                  />
+                </div>
+                <div className="p-6 bg-card rounded-t-3xl relative -mt-8">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <p className="font-bold text-lg">Kashmir Package</p>
+                      <p className="text-xs text-muted-foreground">
+                        Paradise on Earth
+                      </p>
+                    </div>
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button
+                          onClick={() => logAnalyticsEvent('view_package_details', { package_name: 'Kashmir Package', from: 'featured_card' })}
+                          className="bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500/20 backdrop-blur-sm font-semibold">
+                          View More
+                        </Button>
+                      </DialogTrigger>
+                      <PackagePopup pkg={{
+                        name: 'Kashmir Package',
+                        subtitle: 'Paradise on Earth',
+                        duration: '5N / 6D',
+                        groupSize: 'Min. 4',
+                        price: '₹13,499',
+                        image: 'https://images.pexels.com/photos/20655201/pexels-photo-20655201.jpeg',
+                        offer: 'Special Offer: Valid till 31st September!',
+                        about: 'Embark on a breathtaking 6-day journey through Kashmir. This package is designed for an unforgettable experience of the stunning valleys, serene lakes, and majestic mountains.',
+                        itinerary: kashmirItinerary,
+                        gallery: kashmirGallery,
+                        inclusions: ['Airport / Railway pick-up & drop', 'Private cab for sightseeing', 'Sedan for 4 Pax / SUV for 5–6 Pax', '2★ Deluxe Hotel stay (5 Nights, 2/3 rooms as per group)', 'Daily Breakfast & Dinner (MAP Plan)', 'Professional driver + guidance', 'Complete sightseeing as per itinerary', '35+ Years of trusted management & services'],
+                        exclusions: ['Flight / Train from home town', 'Gondola, Shikara, Horse, Union cab charges, adventure activities', 'Entry tickets, personal expenses, anything not mentioned in inclusions'],
+                      }} />
+                    </Dialog>
+                  </div>
 
-        <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none overflow-hidden">
-          <div className="relative">
-            <div className="relative h-[400px]">
-              <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full z-10">
-                33% Off
-              </div>
-              <Image
-                src="https://images.pexels.com/photos/20655201/pexels-photo-20655201.jpeg"
-                alt="Kashmir Valley"
-                fill
-                className="object-cover"
-                data-ai-hint="kashmir valley"
-              />
-            </div>
-            <div className="p-6 bg-card rounded-t-3xl relative -mt-8">
-              <div className="flex justify-between items-center">
-                <div>
-                  <p className="font-bold text-lg">Kashmir Package</p>
-                  <p className="text-xs text-muted-foreground">
-                    Paradise on Earth
-                  </p>
-                </div>
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button
-                      onClick={() => logAnalyticsEvent('view_package_details', { package_name: 'Kashmir Package', from: 'featured_card' })}
-                      className="bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500/20 backdrop-blur-sm font-semibold">
-                      View More
-                    </Button>
-                  </DialogTrigger>
-                  <PackagePopup pkg={{
-                    name: 'Kashmir Package',
-                    subtitle: 'Paradise on Earth',
-                    duration: '5N / 6D',
-                    groupSize: 'Min. 4',
-                    price: '₹13,499',
-                    image: 'https://images.pexels.com/photos/20655201/pexels-photo-20655201.jpeg',
-                    offer: 'Special Offer: Valid till 31st September!',
-                    about: 'Embark on a breathtaking 6-day journey through Kashmir. This package is designed for an unforgettable experience of the stunning valleys, serene lakes, and majestic mountains.',
-                    itinerary: kashmirItinerary,
-                    gallery: kashmirGallery,
-                    inclusions: ['Airport / Railway pick-up & drop', 'Private cab for sightseeing', 'Sedan for 4 Pax / SUV for 5–6 Pax', '2★ Deluxe Hotel stay (5 Nights, 2/3 rooms as per group)', 'Daily Breakfast & Dinner (MAP Plan)', 'Professional driver + guidance', 'Complete sightseeing as per itinerary', '35+ Years of trusted management & services'],
-                    exclusions: ['Flight / Train from home town', 'Gondola, Shikara, Horse, Union cab charges, adventure activities', 'Entry tickets, personal expenses, anything not mentioned in inclusions'],
-                  }} />
-                </Dialog>
-              </div>
+                  <Separator className="my-4" />
 
-              <Separator className="my-4" />
-
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div>
-                  <p className="text-lg font-bold">5N / 6D</p>
-                  <p className="text-xs text-muted-foreground">Duration</p>
-                </div>
-                <div>
-                  <p className="text-lg font-bold">4 Pax</p>
-                  <p className="text-xs text-muted-foreground">Min Group</p>
-                </div>
-                <div>
-                  <p className="text-lg font-bold">₹13,499</p>
-                  <p className="text-xs text-muted-foreground">Per Person</p>
+                  <div className="grid grid-cols-3 gap-4 text-center">
+                    <div>
+                      <p className="text-lg font-bold">5N / 6D</p>
+                      <p className="text-xs text-muted-foreground">Duration</p>
+                    </div>
+                    <div>
+                      <p className="text-lg font-bold">4 Pax</p>
+                      <p className="text-xs text-muted-foreground">Min Group</p>
+                    </div>
+                    <div>
+                      <p className="text-lg font-bold">₹13,499</p>
+                      <p className="text-xs text-muted-foreground">Per Person</p>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </Card>
+            </Card>
+        )}
       </div>
 
       <div className="container mx-auto px-4 md:px-6 mt-16">
@@ -432,65 +497,65 @@ export default function TourPackages() {
             </h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {otherPackages.map((pkg, index) => (
-              <div key={index}>
-                  <Card className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
-                    <div className="relative">
-                      <div className="relative h-[250px]">
-                        {pkg.offer && <div className="absolute top-3 right-3 bg-green-500/50 backdrop-blur-sm text-white text-xs font-bold px-2 py-0.5 rounded-full z-10">
-                          {pkg.offer}
-                        </div>}
-                        <Image
-                          src={pkg.image}
-                          alt={pkg.name}
-                          fill
-                          className="object-cover"
-                          data-ai-hint={pkg.imageHint}
-                        />
-                      </div>
-                      <div className="p-4 bg-card rounded-t-xl relative -mt-6">
-                        <div className="flex justify-between items-center">
-                          <div>
-                            <p className="font-bold">{pkg.name}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {pkg.subtitle}
-                            </p>
+            {isLoading ? (
+                Array.from({ length: 6 }).map((_, index) => <PackageCardSkeleton key={index} />)
+            ) : (
+                otherPackages.map((pkg, index) => (
+                  <div key={index}>
+                      <Card className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
+                        <div className="relative">
+                          <div className="relative h-[250px]">
+                            {pkg.offer && <div className="absolute top-3 right-3 bg-green-500/50 backdrop-blur-sm text-white text-xs font-bold px-2 py-0.5 rounded-full z-10">
+                              {pkg.offer}
+                            </div>}
+                            <Image
+                              src={pkg.image}
+                              alt={pkg.name}
+                              fill
+                              className="object-cover"
+                              data-ai-hint={pkg.imageHint}
+                            />
                           </div>
-                          <Dialog>
-                            <DialogTrigger asChild>
-                              <Button size="sm" onClick={() => logAnalyticsEvent('view_package_details', { package_name: pkg.name, from: 'more_packages' })} className="bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500/20 backdrop-blur-sm font-semibold">More</Button>
-                            </DialogTrigger>
-                            <PackagePopup pkg={pkg} />
-                          </Dialog>
-                        </div>
+                          <div className="p-4 bg-card rounded-t-xl relative -mt-6">
+                            <div className="flex justify-between items-center">
+                              <div>
+                                <p className="font-bold">{pkg.name}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {pkg.subtitle}
+                                </p>
+                              </div>
+                              <Dialog>
+                                <DialogTrigger asChild>
+                                  <Button size="sm" onClick={() => logAnalyticsEvent('view_package_details', { package_name: pkg.name, from: 'more_packages' })} className="bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500/20 backdrop-blur-sm font-semibold">More</Button>
+                                </DialogTrigger>
+                                <PackagePopup pkg={pkg} />
+                              </Dialog>
+                            </div>
 
-                        <Separator className="my-3" />
+                            <Separator className="my-3" />
 
-                        <div className="grid grid-cols-3 gap-2 text-center">
-                          <div>
-                            <p className="text-sm font-bold">{pkg.duration}</p>
-                            <p className="text-xs text-muted-foreground">Duration</p>
-                          </div>
-                          <div>
-                            <p className="text-sm font-bold">{pkg.groupSize}</p>
-                            <p className="text-xs text-muted-foreground">Group</p>
-                          </div>
-                          <div>
-                            <p className="text-sm font-bold">{pkg.price}</p>
-                            <p className="text-xs text-muted-foreground">Price</p>
+                            <div className="grid grid-cols-3 gap-2 text-center">
+                              <div>
+                                <p className="text-sm font-bold">{pkg.duration}</p>
+                                <p className="text-xs text-muted-foreground">Duration</p>
+                              </div>
+                              <div>
+                                <p className="text-sm font-bold">{pkg.groupSize}</p>
+                                <p className="text-xs text-muted-foreground">Group</p>
+                              </div>
+                              <div>
+                                <p className="text-sm font-bold">{pkg.price}</p>
+                                <p className="text-xs text-muted-foreground">Price</p>
+                              </div>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </div>
-                  </Card>
-              </div>
-            ))}
+                      </Card>
+                  </div>
+                ))
+            )}
           </div>
       </div>
     </section>
   );
 }
-
-    
-
-    
