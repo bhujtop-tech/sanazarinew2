@@ -48,12 +48,10 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     const [isFollowUpOpen, setIsFollowUpOpen] = React.useState(false);
     
-    // Get the latest follow-up note
     const latestFollowUpNote = React.useMemo(() => {
         if (!customer.followUps || customer.followUps.length === 0) {
             return null;
         }
-        // Assuming followUps are sorted with the latest last
         return customer.followUps[customer.followUps.length - 1].note;
     }, [customer.followUps]);
 
@@ -125,16 +123,11 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
     
     return (
         <Card className="w-full">
-            <CardContent className="p-4 flex flex-col gap-4">
+            <CardContent className="p-3 flex flex-col gap-3">
                  <div className="flex items-start justify-between">
                     <div className="flex-1 space-y-1">
-                        <div className="flex items-center gap-2">
-                            <p className="font-bold text-lg">{customer.name}</p>
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleFollowUpToggle}>
-                                <Bell className={cn("w-4 h-4", customer.followUpNeeded ? "text-orange-500 fill-orange-200" : "text-muted-foreground")} />
-                            </Button>
-                        </div>
-                        <p className="text-sm text-muted-foreground">{customer.location}</p>
+                        <p className="font-bold text-base">{customer.name}</p>
+                        <p className="text-xs text-muted-foreground">{customer.location}</p>
                     </div>
                      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                         <DropdownMenu>
@@ -144,6 +137,10 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
+                                <DropdownMenuItem onSelect={handleFollowUpToggle}>
+                                   <Bell className={cn("mr-2 h-4 w-4", customer.followUpNeeded ? "text-orange-500" : "text-muted-foreground")} />
+                                    <span>{customer.followUpNeeded ? 'Mark as Not Needed' : 'Needs Follow-up'}</span>
+                                </DropdownMenuItem>
                                 <DialogTrigger asChild>
                                     <DropdownMenuItem>
                                         <Edit className="mr-2 h-4 w-4" />
@@ -185,56 +182,62 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
                         </DialogContent>
                     </Dialog>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <Badge variant="secondary">{customer.interestedTour}</Badge>
-                     <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                           <Badge className={cn("cursor-pointer", getInterestBadgeColor(customer.interestLevel))}>
-                                {customer.interestLevel} Interest <ChevronDown className="ml-1 h-3 w-3" />
-                            </Badge>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                            <DropdownMenuLabel>Change Interest Level</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuRadioGroup value={customer.interestLevel} onValueChange={(value) => handleInterestLevelChange(value as InterestLevel)}>
-                                <DropdownMenuRadioItem value="High">High</DropdownMenuRadioItem>
-                                <DropdownMenuRadioItem value="Mid">Mid</DropdownMenuRadioItem>
-                                <DropdownMenuRadioItem value="Low">Low</DropdownMenuRadioItem>
-                            </DropdownMenuRadioGroup>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                    <Badge variant="outline">{customer.travelMode}</Badge>
-                </div>
                 
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                   <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="flex items-center gap-2 p-1 h-auto -ml-1">
-                                <div className={`w-3 h-3 rounded-full ${getStatusColor(customer.status)}`}></div>
-                                <span className="font-medium">{customer.status}</span>
-                                <ChevronDown className="w-4 h-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                            <DropdownMenuLabel>Change Status</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuRadioGroup value={customer.status} onValueChange={(value) => handleStatusChange(value as CustomerStatus)}>
-                                <DropdownMenuRadioItem value="New">New</DropdownMenuRadioItem>
-                                <DropdownMenuRadioItem value="Contacted">Contacted</DropdownMenuRadioItem>
-                                <DropdownMenuRadioItem value="Converted">Converted</DropdownMenuRadioItem>
-                                <DropdownMenuRadioItem value="Lost">Lost</DropdownMenuRadioItem>
-                            </DropdownMenuRadioGroup>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                <div className="flex flex-col gap-3">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                        <Badge variant="secondary">{customer.interestedTour}</Badge>
+                         <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                               <Badge className={cn("cursor-pointer", getInterestBadgeColor(customer.interestLevel))}>
+                                    {customer.interestLevel} Interest <ChevronDown className="ml-1 h-3 w-3" />
+                                </Badge>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                <DropdownMenuLabel>Change Interest Level</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuRadioGroup value={customer.interestLevel} onValueChange={(value) => handleInterestLevelChange(value as InterestLevel)}>
+                                    <DropdownMenuRadioItem value="High">High</DropdownMenuRadioItem>
+                                    <DropdownMenuRadioItem value="Mid">Mid</DropdownMenuRadioItem>
+                                    <DropdownMenuRadioItem value="Low">Low</DropdownMenuRadioItem>
+                                </DropdownMenuRadioGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        <Badge variant="outline">{customer.travelMode}</Badge>
+                    </div>
+                    
+                    <div className="flex items-center justify-between text-sm text-muted-foreground">
+                       <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="flex items-center gap-2 p-1 h-auto -ml-1">
+                                    <div className={`w-3 h-3 rounded-full ${getStatusColor(customer.status)}`}></div>
+                                    <span className="font-medium">{customer.status}</span>
+                                    <ChevronDown className="w-4 h-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                <DropdownMenuLabel>Change Status</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuRadioGroup value={customer.status} onValueChange={(value) => handleStatusChange(value as CustomerStatus)}>
+                                    <DropdownMenuRadioItem value="New">New</DropdownMenuRadioItem>
+                                    <DropdownMenuRadioItem value="Contacted">Contacted</DropdownMenuRadioItem>
+                                    <DropdownMenuRadioItem value="Converted">Converted</DropdownMenuRadioItem>
+                                    <DropdownMenuRadioItem value="Lost">Lost</DropdownMenuRadioItem>
+                                </DropdownMenuRadioGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        <p className="text-xs text-muted-foreground">
+                            Added {customer.timestamp ? formatDistanceToNow(customer.timestamp.toDate(), { addSuffix: true }) : 'just now'}
+                        </p>
+                    </div>
                 </div>
+
 
                 <Dialog open={isFollowUpOpen} onOpenChange={setIsFollowUpOpen}>
                     <DialogTrigger asChild>
                         {latestFollowUpNote && (
-                            <div className="text-sm text-muted-foreground bg-muted p-3 rounded-md cursor-pointer hover:bg-muted/80">
-                                <p className="font-medium">Follow-Up Notes:</p>
-                                <p className="whitespace-pre-wrap">{latestFollowUpNote}</p>
+                            <div className="text-sm text-muted-foreground bg-muted p-2 rounded-md cursor-pointer hover:bg-muted/80">
+                                <p className="font-medium text-xs">Latest Note:</p>
+                                <p className="whitespace-pre-wrap text-xs">{latestFollowUpNote}</p>
                             </div>
                         )}
                     </DialogTrigger>
@@ -242,10 +245,6 @@ const CustomerCard = ({ customer }: { customer: Customer }) => {
                         <FollowUpChat customer={customer} onNewNote={() => {}} />
                     </DialogContent>
                 </Dialog>
-                
-                <p className="text-xs text-muted-foreground pt-2">
-                    Added {customer.timestamp ? formatDistanceToNow(customer.timestamp.toDate(), { addSuffix: true }) : 'just now'}
-                </p>
                 
                 <div className="flex items-center gap-2 pt-2 border-t border-border">
                    <Button asChild size="sm" className="flex-1 bg-green-500 hover:bg-green-600">
