@@ -345,25 +345,20 @@ export default function AdminCrmPage() {
       <AdminHeader />
       <main className="flex-1 p-4 md:p-6">
         <div className="mb-4 space-y-4">
-            <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold flex-shrink-0">Customers</h1>
-                <div className="relative flex-grow">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input 
-                        placeholder="Search..."
-                        className="pl-10"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
-                <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+             <h1 className="text-2xl font-bold">Customers</h1>
+            <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input 
+                    placeholder="Search by name, number, tour, location..."
+                    className="pl-10"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+            </div>
+            <div>
+                 <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
                     <DialogTrigger asChild>
-                      <Button size="icon" className="md:hidden">
-                        <Plus className="h-4 w-4" />
-                      </Button>
-                    </DialogTrigger>
-                     <DialogTrigger asChild>
-                      <Button className="hidden md:flex">
+                      <Button className="w-full">
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Add Customer
                       </Button>
@@ -405,4 +400,3 @@ export default function AdminCrmPage() {
   );
 }
 
-    
