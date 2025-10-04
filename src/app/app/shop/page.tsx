@@ -48,17 +48,17 @@ const ProductCard = ({ product }: { product: Product }) => {
                 <CardTitle className="text-lg">{product.name}</CardTitle>
                 <CardDescription className="text-sm mt-2 line-clamp-3">{product.description}</CardDescription>
             </CardContent>
-            <CardFooter className="p-4 pt-0 flex flex-col items-stretch gap-3">
-                 <div className="flex items-center justify-between gap-4 rounded-lg bg-muted p-2">
-                    <Button variant="ghost" size="icon" onClick={() => handleQuantityChange(-1)} disabled={quantity <= 1}>
+            <CardFooter className="p-4 pt-0 flex flex-row items-center gap-3">
+                 <div className="flex items-center justify-between gap-2 rounded-lg bg-muted p-1">
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleQuantityChange(-1)} disabled={quantity <= 1}>
                         <Minus className="h-4 w-4" />
                     </Button>
-                    <span className="font-bold text-lg tabular-nums">{quantity}</span>
-                    <Button variant="ghost" size="icon" onClick={() => handleQuantityChange(1)}>
+                    <span className="font-bold text-base tabular-nums w-4 text-center">{quantity}</span>
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleQuantityChange(1)}>
                         <Plus className="h-4 w-4" />
                     </Button>
                 </div>
-                <Button className="w-full" onClick={handleOrderClick}>
+                <Button className="flex-1" onClick={handleOrderClick}>
                     <MessageCircle className="mr-2 h-4 w-4" />
                     Order on WhatsApp
                 </Button>
