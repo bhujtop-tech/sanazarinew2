@@ -39,7 +39,7 @@ const ComingSoonPopup = () => (
 
 
 const navItems = [
-  { label: 'App', icon: LayoutGrid, href: '/admin-rijvan/app' },
+  { label: 'App', icon: LayoutGrid, href: '/admin-rijvan' },
   { label: 'Notify', icon: Bell, href: '/admin-rijvan/notifications' },
   { label: 'Trips', icon: Map, href: '/admin-rijvan/trips' },
   { label: 'Feed', icon: Rss, href: '/admin-rijvan/feed' },
@@ -62,8 +62,7 @@ export default function AdminBottomNavigation() {
     <footer className="fixed bottom-0 z-50 w-full bg-background border-t">
       <div className="grid h-16" style={{ gridTemplateColumns: `repeat(${navItems.length}, 1fr)`}}>
         {navItems.map((item) => {
-          const isActive = (item.href === '/admin-rijvan/app' && pathname.startsWith('/admin-rijvan/app') && !pathname.includes('crm')) ||
-                         (item.href !== '/admin-rijvan/app' && pathname === item.href);
+          const isActive = pathname === item.href;
 
           const NavItemContent = (
              <div

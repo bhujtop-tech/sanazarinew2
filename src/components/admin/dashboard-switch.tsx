@@ -24,7 +24,7 @@ const DashboardSwitch = () => {
 
     setActiveDashboard(dashboard);
     if (dashboard === 'app') {
-      router.push('/admin-rijvan/app');
+      router.push('/admin-rijvan');
     } else {
       router.push('/admin-rijvan/crm');
     }
