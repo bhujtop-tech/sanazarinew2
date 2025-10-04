@@ -14,6 +14,7 @@ import Image from 'next/image';
 import { Progress } from './ui/progress';
 import { Trip } from '@/lib/firebase/trips';
 import { transformGoogleDriveUrl } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 
 const iconMap = {
@@ -46,6 +47,8 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
     }, [tour.startDate]);
     
     const seatProgress = tour.totalSeats > 0 ? (tour.bookedSeats / tour.totalSeats) * 100 : 0;
+    const seatsLeft = tour.totalSeats - tour.bookedSeats;
+    const isSoldOut = seatsLeft <= 0;
 
     const handleRequestClick = () => {
         playClickSound();
@@ -110,7 +113,7 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                     </div>
                     <div className="flex items-center gap-1.5">
                         <Users className="w-4 h-4" />
-                        <span className="font-medium">{tour.totalSeats - tour.bookedSeats} seats left</span>
+                        <span className="font-medium">{seatsLeft > 0 ? `${seatsLeft} seats left` : 'All seats full'}</span>
                     </div>
                 </div>
 
@@ -118,8 +121,16 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                 {/* Action Button */}
                 <Dialog>
                     <DialogTrigger asChild>
-                        <Button variant="default" className="w-full" onClick={handleRequestClick} disabled={(tour.totalSeats - tour.bookedSeats) <= 0}>
-                            {(tour.totalSeats - tour.bookedSeats) > 0 ? 'Request to Join' : 'Sold Out'}
+                        <Button 
+                            variant="default" 
+                            className={cn(
+                                "w-full",
+                                isSoldOut && "bg-red-500/80 hover:bg-red-500/90 text-white"
+                            )} 
+                            onClick={handleRequestClick} 
+                            disabled={isSoldOut}
+                        >
+                            {isSoldOut ? 'Seats Filled' : 'Request to Join'}
                         </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
