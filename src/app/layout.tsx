@@ -58,8 +58,7 @@ export default function RootLayout({
           {loading && <Preloader />}
           <ThemeProvider
             attribute="class"
-            defaultTheme="system"
-            enableSystem
+            defaultTheme="light"
             disableTransitionOnChange
           >
             {children}
