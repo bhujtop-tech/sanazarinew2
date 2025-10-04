@@ -7,7 +7,7 @@ import { Download } from 'lucide-react';
 import React from 'react';
 
 interface InstallButtonProps extends Omit<ButtonProps, 'onClick'> {
-  variant?: 'header' | 'footer';
+  variant?: 'header' | 'footer' | 'outline';
 }
 
 const InstallButton: React.FC<InstallButtonProps> = ({ variant = 'header', ...props }) => {
@@ -30,6 +30,22 @@ const InstallButton: React.FC<InstallButtonProps> = ({ variant = 'header', ...pr
       </Button>
     );
   }
+
+  if (variant === 'outline') {
+    return (
+       <Button 
+          onClick={handleInstall}
+          variant="outline" 
+          size="lg"
+          className="w-full"
+          {...props}
+        >
+          <Download className="mr-2 h-4 w-4" />
+          Install App
+      </Button>
+    );
+  }
+
 
   return (
     <Button onClick={handleInstall} variant="ghost" size="sm" className="inline-flex bg-green-200/50 backdrop-blur-sm rounded-xl text-green-900 font-semibold hover:bg-green-200/70" {...props}>
