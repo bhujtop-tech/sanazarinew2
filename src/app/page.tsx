@@ -19,6 +19,19 @@ import {
 } from '@/components/ui/dialog';
 import CustomPackageForm from '@/components/custom-package-form';
 import InstallButton from '@/components/install-button';
+import React, { useState, useEffect } from 'react';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
+import { Trip } from '@/lib/firebase/trips';
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import UpcomingTourCard from '@/components/upcoming-tour-card';
+import { Loader2 } from 'lucide-react';
 
 
 // WhatsApp Icon SVG
@@ -35,11 +48,77 @@ const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 
 export default function Home() {
+  const [trips, setTrips] = useState<Trip[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    setIsLoading(true);
+    const tripsCollection = collection(db, 'trips');
+    const q = query(tripsCollection, orderBy('startDate', 'desc'));
+    
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const allTrips = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as Trip));
+      setTrips(allTrips);
+      setIsLoading(false);
+    }, (error) => {
+        console.error("Error fetching trips in real-time: ", error);
+        setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const upcomingTours = trips.filter(t => t.status === 'upcoming');
+
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-1">
         <HeroSection />
+        
+        <section className="bg-background">
+           <div className="container mx-auto px-4 py-8">
+            <div className="flex flex-col items-center space-y-4 text-center mb-8">
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+                  Upcoming Tours
+                </h2>
+                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                  Join our upcoming group tours and make new memories.
+                </p>
+            </div>
+            {isLoading ? (
+                <div className="flex justify-center items-center h-48">
+                  <Loader2 className="h-8 w-8 animate-spin" />
+                </div>
+              ) : upcomingTours.length > 0 ? (
+                <Carousel
+                    className="w-full max-w-4xl mx-auto"
+                    opts={{
+                      align: 'start',
+                      loop: true,
+                    }}
+                  >
+                    <CarouselContent className="-ml-2 md:-ml-4">
+                      {upcomingTours.map((tour) => (
+                        <CarouselItem key={tour.id} className="pl-4 md:pl-6 basis-full sm:basis-1/2 lg:basis-1/3">
+                           <div className="p-1">
+                            <UpcomingTourCard tour={tour} />
+                          </div>
+                        </CarouselItem>
+                      ))}
+                    </CarouselContent>
+                    <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 translate-x-[-1rem] bg-background/50 hover:bg-background/80" />
+                    <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 -translate-x-[-1rem] bg-background/50 hover:bg-background/80" />
+                  </Carousel>
+                ) : (
+                  <p className="text-muted-foreground text-center py-8">No upcoming tours scheduled.</p>
+                )}
+          </div>
+        </section>
+
         <section className="bg-background">
           <div className="container mx-auto px-4 py-8 text-center flex flex-col items-center">
             <p className="max-w-3xl text-muted-foreground/90 md:text-lg">
