@@ -36,7 +36,7 @@ export default function RootLayout({
       <head>
         <title>Sanzari Tourism - Premium Tour Operator</title>
         <meta name="description" content="Experience luxury travel with Sanzari Tourism, India's most trusted tour operator since 1990. We offer premium tour packages for Kashmir, Goa, Himachal, and more. Premium accommodations, expert guides, and memories that last a lifetime." />
-        <meta name="keywords" content="Sanzari Tourism, Kashmir tour package, Goa tour, Himachal tour, Manali tour, India travel, premium tour operator, luxury travel India, trusted travel agency" />
+        <meta name="keywords" content="Sanzari Tourism, Sanjari Tour, sanjari, Sanzari tour packages, Sanjari travel, Kashmir tour package, Goa tour, Himachal tour, Manali tour, India travel, premium tour operator, luxury travel India, trusted travel agency" />
         <meta name="author" content="Sanzari Tourism" />
         <meta property="og:title" content="Sanzari Tourism - Premium Indian Tour Packages" />
         <meta property="og:description" content="Discover India's beauty with our expertly crafted tour packages. Trusted by families for over 35 years." />
@@ -47,6 +47,7 @@ export default function RootLayout({
         <meta name="twitter:title" content="Sanzari Tourism - Premium Indian Tour Packages" />
         <meta name="twitter:description" content="Discover India's beauty with our expertly crafted tour packages. Trusted by families for over 35 years." />
         <meta name="twitter:image" content="https://images.pexels.com/photos/6262924/pexels-photo-6262924.jpeg" />
+        <meta name="google-site-verification" content="NV6wZ06zmIGSgTCBfDgLBlV4coN1B44VlQ5P512CDo4" />
         
         <link rel="icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgDC1nNIzU_aozAf6mY3wTyUHYyMKIgty65qsr4ctQjOdtHjbNmqp9UejazDqgChsD9_tYEybLuVx14pSjh7X-DCThfmXYolDFcdNnp4Thbf2-3l0svUkvN0IQjKWUSRYjqv5FCQzzhwi_g1pft-XYwL3-w_l7p7CQMJ5kj-Aq9BK1Xj9pemt-l_Vt1vNc/s565/1000294289.png" type="image/png" />
         <link rel="manifest" href="/manifest.json" />
