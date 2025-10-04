@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -79,19 +80,19 @@ const TripCard = ({ trip, onTripDeleted }: { trip: Trip, onTripDeleted: () => vo
 
   return(
   <Card className="w-full">
-    <CardHeader>
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-4">
+    <CardHeader className="p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
           <Image
             src={transformGoogleDriveUrl(trip.image)}
             alt={trip.title}
-            width={64}
-            height={64}
-            className="rounded-lg object-cover w-16 h-16"
+            width={56}
+            height={56}
+            className="rounded-lg object-cover w-14 h-14"
           />
-          <div>
-            <CardTitle>{trip.title}</CardTitle>
-            <CardDescription>
+          <div className="space-y-1">
+            <CardTitle className="text-base">{trip.title}</CardTitle>
+            <CardDescription className="text-xs">
               {trip.status === 'live' ? `${trip.participants} participants` : `Starts: ${trip.startDate}`}
             </CardDescription>
           </div>
@@ -146,7 +147,7 @@ const TripCard = ({ trip, onTripDeleted }: { trip: Trip, onTripDeleted: () => vo
         </Dialog>
       </div>
     </CardHeader>
-    <CardContent className="space-y-4">
+    <CardContent className="p-4 pt-0 space-y-3">
         {trip.status === 'live' && (
           <div>
             <div className="flex justify-between items-center mb-1 text-sm text-muted-foreground">
