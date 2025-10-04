@@ -1,41 +1,45 @@
-
 'use client';
 
 import * as React from 'react';
 import AdminHeader from '@/components/admin/admin-header';
-import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
-import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Users, Building, Car, IndianRupee, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Users, Building, Car, IndianRupee } from 'lucide-react';
+import CrmBottomNavigation from '@/components/admin/crm-bottom-navigation';
+
 
 const crmSections = [
   {
     title: 'Customers',
-    description: 'Manage all your customer leads and inquiries.',
-    icon: <Users className="w-8 h-8 text-primary" />,
+    description: 'Manage all your customer leads.',
+    icon: <Users className="w-6 h-6 text-primary" />,
     href: '/admin-rijvan/crm/customers',
     color: 'bg-blue-100 dark:bg-blue-900/30',
+    iconColor: 'text-blue-500',
   },
   {
     title: 'Hotels',
-    description: 'Coming Soon',
-    icon: <Building className="w-8 h-8 text-orange-500" />,
+    description: 'Manage hotel partnerships.',
+    icon: <Building className="w-6 h-6" />,
     href: '/admin-rijvan/crm/hotels',
     color: 'bg-orange-100 dark:bg-orange-900/30',
+    iconColor: 'text-orange-500',
   },
   {
     title: 'Cabs',
-    description: 'Coming Soon',
-    icon: <Car className="w-8 h-8 text-green-500" />,
+    description: 'Manage cab vendors & bookings.',
+    icon: <Car className="w-6 h-6" />,
     href: '/admin-rijvan/crm/cabs',
     color: 'bg-green-100 dark:bg-green-900/30',
+    iconColor: 'text-green-500',
   },
   {
     title: 'Payments',
-    description: 'Coming Soon',
-    icon: <IndianRupee className="w-8 h-8 text-purple-500" />,
+    description: 'Track all payment notes.',
+    icon: <IndianRupee className="w-6 h-6" />,
     href: '/admin-rijvan/crm/payments',
     color: 'bg-purple-100 dark:bg-purple-900/30',
+    iconColor: 'text-purple-500',
   },
 ];
 
@@ -49,19 +53,17 @@ export default function AdminCrmDashboardPage() {
           <p className="text-muted-foreground">Select a category to manage.</p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4">
           {crmSections.map((section) => (
             <Link href={section.href} key={section.title} className="contents">
               <Card className="hover:bg-card/90 hover:shadow-lg transition-all cursor-pointer">
                 <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div className={`p-4 rounded-lg ${section.color}`}>
-                      {section.icon}
-                    </div>
+                  <div className={`p-3 rounded-lg ${section.color} w-fit ${section.iconColor}`}>
+                    {section.icon}
                   </div>
-                  <div className="pt-4">
-                    <CardTitle className="text-lg">{section.title}</CardTitle>
-                    <CardDescription>{section.description}</CardDescription>
+                  <div className="pt-2">
+                    <CardTitle className="text-base font-bold">{section.title}</CardTitle>
+                    <CardDescription className="text-xs">{section.description}</CardDescription>
                   </div>
                 </CardHeader>
               </Card>
@@ -69,7 +71,7 @@ export default function AdminCrmDashboardPage() {
           ))}
         </div>
       </main>
-      <AdminBottomNavigation />
+      <CrmBottomNavigation />
     </div>
   );
 }

@@ -3,19 +3,18 @@
 
 import * as React from 'react';
 import AdminHeader from '@/components/admin/admin-header';
-import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Loader2, Users, MoreVertical, Edit, Trash2, MessageSquare, Phone, Search, Bell, Check, ChevronDown } from 'lucide-react';
+import { PlusCircle, Loader2, Users, MoreVertical, Edit, Trash2, MessageSquare, Phone, Search, Bell, ChevronDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Customer, CustomerStatus, InterestLevel, updateCustomer } from '@/lib/firebase/crm';
 import { deleteCustomer } from '@/lib/firebase/crm';
 import CustomerForm from '@/components/admin/customer-form';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import Link from 'next/link';
@@ -23,6 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import FollowUpChat from '@/components/admin/follow-up-chat';
+import CrmBottomNavigation from '@/components/admin/crm-bottom-navigation';
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -397,7 +397,7 @@ export default function AdminCrmPage() {
         </div>
 
       </main>
-      <AdminBottomNavigation />
+      <CrmBottomNavigation />
     </div>
   );
 }

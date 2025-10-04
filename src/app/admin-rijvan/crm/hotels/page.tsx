@@ -3,9 +3,9 @@
 
 import * as React from 'react';
 import AdminHeader from '@/components/admin/admin-header';
-import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Construction } from 'lucide-react';
+import CrmBottomNavigation from '@/components/admin/crm-bottom-navigation';
 
 export default function AdminHotelsPage() {
   return (
@@ -22,7 +22,7 @@ export default function AdminHotelsPage() {
           </CardHeader>
         </Card>
       </main>
-      <AdminBottomNavigation />
+      <CrmBottomNavigation />
     </div>
   );
 }
