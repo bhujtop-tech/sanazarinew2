@@ -1,0 +1,194 @@
+
+'use client';
+
+import * as React from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { addHotel, updateHotel, Hotel as HotelType } from '@/lib/firebase/hotels';
+import { Loader2 } from 'lucide-react';
+
+const formSchema = z.object({
+  name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
+  location: z.string().min(2, { message: 'Location is required.' }),
+  imageUrl: z.string().url({ message: 'Please enter a valid image URL.' }),
+  category: z.enum(['1-Star', '2-Star', '3-Star', '4-Star', '5-Star', 'Other']),
+  contactPerson: z.string().optional(),
+  contactNumber: z.string().min(10, { message: 'Please enter a valid phone number.' }),
+  notes: z.string().optional(),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+interface HotelFormProps {
+    initialData?: HotelType;
+    onSave: () => void;
+}
+
+export default function HotelForm({ initialData, onSave }: HotelFormProps) {
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: initialData?.name || '',
+      location: initialData?.location || '',
+      imageUrl: initialData?.imageUrl || '',
+      category: initialData?.category || '3-Star',
+      contactPerson: initialData?.contactPerson || '',
+      contactNumber: initialData?.contactNumber || '',
+      notes: initialData?.notes || '',
+    },
+  });
+
+  async function onSubmit(values: FormData) {
+    setIsSubmitting(true);
+    try {
+      if (initialData?.id) {
+        await updateHotel(initialData.id, values);
+        toast({
+          title: 'Hotel Updated!',
+          description: `${values.name}'s details have been updated.`,
+        });
+      } else {
+        await addHotel(values);
+        toast({
+          title: 'Hotel Added!',
+          description: `${values.name} has been added to your CRM.`,
+        });
+      }
+      onSave();
+    } catch (error) {
+      console.error('Failed to save hotel:', error);
+      toast({
+        title: 'Error',
+        description: `Failed to save hotel. Please try again.`,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Hotel Name</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Grand Hyatt" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="location"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Location</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Srinagar, Kashmir" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="imageUrl"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Image URL</FormLabel>
+              <FormControl>
+                <Input type="url" placeholder="https://example.com/image.jpg" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="category"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Category</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select hotel category" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="1-Star">1-Star</SelectItem>
+                  <SelectItem value="2-Star">2-Star</SelectItem>
+                  <SelectItem value="3-Star">3-Star</SelectItem>
+                  <SelectItem value="4-Star">4-Star</SelectItem>
+                  <SelectItem value="5-Star">5-Star</SelectItem>
+                  <SelectItem value="Other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="contactPerson"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Contact Person</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Manager's Name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="contactNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Contact Number</FormLabel>
+                  <FormControl>
+                    <Input type="tel" placeholder="Hotel's Phone" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        </div>
+        <FormField
+          control={form.control}
+          name="notes"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Notes</FormLabel>
+              <FormControl>
+                <Textarea placeholder="Any special notes about this hotel..." {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
+          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (initialData ? 'Save Changes' : 'Add Hotel')}
+        </Button>
+      </form>
+    </Form>
+  );
+}
