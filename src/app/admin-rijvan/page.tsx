@@ -119,10 +119,7 @@ export default function AdminAppDashboardPage() {
                      // Trips don't have a timestamp, use start date for sorting
                      return item.startDate ? new Date(item.startDate) : new Date(0);
                  }
-                 if (ts instanceof Timestamp) {
-                     return ts.toDate();
-                 }
-                 // Handle cases where it might already be a Date object or undefined
+                 // Timestamps are guaranteed to be Dates by the onSnapshot listeners
                  return (ts instanceof Date) ? ts : new Date(0);
              };
             const dateA = getDate(a);
@@ -153,7 +150,15 @@ export default function AdminAppDashboardPage() {
     }));
 
     unsubscribers.push(onSnapshot(collections.notifications, (snapshot) => {
-        const notificationsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'notification', timestamp: doc.data().timestamp } as ActivityItem));
+        const notificationsData = snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                ...data,
+                id: doc.id,
+                type: 'notification',
+                timestamp: data.timestamp?.toDate()
+            } as ActivityItem;
+        });
         activityData.notifications = notificationsData;
 
         setStats(prev => ({ ...prev, totalNotifications: notificationsData.length }));
@@ -163,7 +168,15 @@ export default function AdminAppDashboardPage() {
     }));
     
     unsubscribers.push(onSnapshot(collections.posts, (snapshot) => {
-        const postsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'post', timestamp: doc.data().timestamp } as ActivityItem));
+        const postsData = snapshot.docs.map(doc => {
+             const data = doc.data();
+             return {
+                ...data,
+                id: doc.id,
+                type: 'post',
+                timestamp: data.timestamp?.toDate()
+             } as ActivityItem;
+        });
         activityData.posts = postsData;
 
         setStats(prev => ({ ...prev, totalPosts: postsData.length }));
