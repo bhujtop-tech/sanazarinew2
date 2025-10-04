@@ -7,39 +7,46 @@ import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+const DialogContext = React.createContext({
+  onOpenChange: (open: boolean) => {},
+  open: false,
+});
+
+
 const Dialog = (props: DialogPrimitive.DialogProps) => {
   const { onOpenChange, open: openProp, ...rest } = props;
+  const dialogId = React.useRef(`dialog-${Math.random().toString(36).substr(2, 9)}`);
+  
+  const handleOpenChange = React.useCallback((open: boolean) => {
+    if (onOpenChange) {
+      onOpenChange(open);
+    }
+  }, [onOpenChange]);
 
   React.useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
-      if (onOpenChange) {
-        onOpenChange(false);
+      // If the state's dialogId matches this dialog's ID, close it.
+      if (event.state?.dialogId === dialogId.current) {
+        handleOpenChange(false);
       }
     };
 
     if (openProp) {
-      window.history.pushState({ dialog: "open" }, "");
+       // Push a new state with a unique ID for this dialog instance.
+      window.history.pushState({ dialog: "open", dialogId: dialogId.current }, "");
       window.addEventListener("popstate", onPopState);
     } else {
-      window.removeEventListener("popstate", onPopState);
-      // This is a bit tricky. We only want to go back if the dialog was closed NOT by the back button.
-      // A robust solution might need more state, but for now, we assume if it's closed while a dialog state exists, it was closed by other means.
-      if (window.history.state?.dialog === "open") {
-        // window.history.back(); // This can cause issues. A better way is to let the user navigate naturally.
+      // If the dialog is closing, and the current history state is for this dialog, go back.
+      if (window.history.state?.dialogId === dialogId.current) {
+        window.history.back();
       }
     }
 
-    // Cleanup on component unmount
     return () => {
       window.removeEventListener('popstate', onPopState);
     };
-  }, [openProp, onOpenChange]);
+  }, [openProp, handleOpenChange]);
 
-  const handleOpenChange = (open: boolean) => {
-    if (onOpenChange) {
-      onOpenChange(open);
-    }
-  };
 
   return <DialogPrimitive.Root open={openProp} onOpenChange={handleOpenChange} {...rest} />;
 };
