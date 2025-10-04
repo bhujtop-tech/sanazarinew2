@@ -504,7 +504,7 @@ export default function TourPackages() {
                   <div key={index}>
                       <Card className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
                         <div className="relative">
-                          <div className="relative h-[250px]">
+                          <div className="relative aspect-video w-full">
                             {pkg.offer && <div className="absolute top-3 right-3 bg-green-500/50 backdrop-blur-sm text-white text-xs font-bold px-2 py-0.5 rounded-full z-10">
                               {pkg.offer}
                             </div>}
@@ -559,5 +559,3 @@ export default function TourPackages() {
     </section>
   );
 }
-
-    

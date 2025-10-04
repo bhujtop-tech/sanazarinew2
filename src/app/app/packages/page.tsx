@@ -138,7 +138,7 @@ const otherPackages = [
     ],
     gallery: [
       'https://images.pexels.com/photos/13044427/pexels-photo-13044427.jpeg',
-      'https://images.pexels.com/photos/3633950/pexels-photo-3633950.jpeg',
+      'https://imagespexels.com/photos/3633950/pexels-photo-3633950.jpeg',
       'https://images.pexels.com/photos/2780309/pexels-photo-2780309.jpeg',
       'https://images.pexels.com/photos/2499271/pexels-photo-2499271.jpeg',
       'https://images.pexels.com/photos/4198186/pexels-photo-4198186.jpeg',
@@ -501,7 +501,7 @@ export default function TourPackagesPage() {
                       <div key={index}>
                           <Card className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
                             <div className="relative">
-                              <div className="relative h-[250px]">
+                              <div className="relative aspect-video w-full">
                                 {pkg.offer && <div className="absolute top-3 right-3 bg-green-500/50 backdrop-blur-sm text-white text-xs font-bold px-2 py-0.5 rounded-full z-10">
                                   {pkg.offer}
                                 </div>}
