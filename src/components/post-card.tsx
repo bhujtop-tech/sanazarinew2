@@ -31,7 +31,7 @@ const Poll = ({ post, onVote, isadmin }: { post: Post; onVote?: (postId: string,
     const totalVotes = post.poll.options.reduce((acc, option) => acc + (option.votes || 0), 0);
 
     return (
-        <div className="mt-4 space-y-3">
+        <div className="mt-3 space-y-3">
             <p className="font-semibold text-foreground">{post.poll.question}</p>
             <div className="space-y-2">
                 {post.poll.options.map((option, index) => {
@@ -79,7 +79,7 @@ const YouTubeEmbed = ({ url }: { url: string }) => {
   const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=0&controls=1&rel=0&loop=1&playlist=${videoId}`;
 
   return (
-    <div className="relative aspect-[4/3] w-full mt-4 rounded-lg overflow-hidden">
+    <div className="relative aspect-[4/3] w-full mt-3 rounded-lg overflow-hidden">
       <iframe
         src={embedUrl}
         frameBorder="0"
@@ -120,7 +120,7 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
 
   return (
     <Card className="w-full max-w-lg mx-auto shadow-lg rounded-2xl overflow-hidden border-none">
-      <div className="p-4 space-y-4">
+      <div className="p-3 space-y-3">
         <div className="flex items-center justify-between">
            <div className="flex items-center gap-3">
               <Avatar>
@@ -147,7 +147,7 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
          {post.youtubeUrl ? (
           <YouTubeEmbed url={post.youtubeUrl} />
          ) : post.imageUrl ? (
-            <div className="relative aspect-[4/3] w-full mt-4 rounded-lg overflow-hidden">
+            <div className="relative aspect-[4/3] w-full mt-3 rounded-lg overflow-hidden">
                 <Image
                 src={transformGoogleDriveUrl(post.imageUrl)}
                 alt={`Post by ${post.username}`}
@@ -161,7 +161,7 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
          {post.poll && <Poll post={post} onVote={onVote} isadmin={isadmin} />}
       </div>
       
-      <div className="p-4 pt-0">
+      <div className="px-3 pb-3">
         <Separator />
         <TooltipProvider>
         <div className="flex justify-between items-center mt-3">
