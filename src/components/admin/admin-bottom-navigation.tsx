@@ -1,8 +1,8 @@
+
 'use client';
 
 import Link from 'next/link';
 import {
-  Home,
   LayoutGrid,
   Bell,
   Map,
@@ -15,7 +15,6 @@ import { useSound } from '@/context/SoundProvider';
 import { logAnalyticsEvent } from '@/lib/analytics';
 
 const navItems = [
-  { label: 'Home', icon: Home, href: '/admin-rijvan', eventName: 'admin_nav_home' },
   { label: 'App', icon: LayoutGrid, href: '/admin-rijvan/app', eventName: 'admin_nav_app_dashboard' },
   { label: 'Notify', icon: Bell, href: '/admin-rijvan/notifications', eventName: 'admin_nav_notify' },
   { label: 'Trips', icon: Map, href: '/admin-rijvan/trips', eventName: 'admin_nav_trips' },
