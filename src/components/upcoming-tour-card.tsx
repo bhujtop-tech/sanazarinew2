@@ -96,7 +96,11 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                     <p className="text-sm font-medium text-muted-foreground">Seats Filled</p>
                     <p className="text-sm font-bold">{Math.round(seatProgress)}%</p>
                   </div>
-                  <Progress value={seatProgress} className="h-2" />
+                  <Progress 
+                    value={seatProgress} 
+                    className="h-2"
+                    indicatorClassName={isSoldOut ? 'bg-red-500' : ''}
+                  />
                    <div className="flex justify-between items-center mt-1 text-xs text-muted-foreground">
                         <span>{tour.bookedSeats} booked</span>
                         <span>{tour.totalSeats} total</span>
