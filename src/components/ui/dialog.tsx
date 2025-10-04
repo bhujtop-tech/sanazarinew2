@@ -7,42 +7,41 @@ import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-const Dialog = ({ onOpenChange, ...props }: DialogPrimitive.DialogProps) => {
-  const handleOpenChange = (open: boolean) => {
-    if (open) {
-      window.history.pushState({ dialog: "open" }, "");
-    }
+const Dialog = (props: DialogPrimitive.DialogProps) => {
+  const { onOpenChange, open: openProp, ...rest } = props;
 
+  React.useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
       if (onOpenChange) {
         onOpenChange(false);
       }
     };
 
-    if (open) {
+    if (openProp) {
+      window.history.pushState({ dialog: "open" }, "");
       window.addEventListener("popstate", onPopState);
     } else {
       window.removeEventListener("popstate", onPopState);
-      // If the dialog is closed by a method other than the back button, we might need to go back in history.
+      // This is a bit tricky. We only want to go back if the dialog was closed NOT by the back button.
+      // A robust solution might need more state, but for now, we assume if it's closed while a dialog state exists, it was closed by other means.
       if (window.history.state?.dialog === "open") {
-         window.history.back();
+        // window.history.back(); // This can cause issues. A better way is to let the user navigate naturally.
       }
     }
-    
+
     // Cleanup on component unmount
-    React.useEffect(() => {
-        return () => {
-            window.removeEventListener('popstate', onPopState);
-        };
-    }, []);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [openProp, onOpenChange]);
 
-
+  const handleOpenChange = (open: boolean) => {
     if (onOpenChange) {
       onOpenChange(open);
     }
   };
 
-  return <DialogPrimitive.Root onOpenChange={handleOpenChange} {...props} />;
+  return <DialogPrimitive.Root open={openProp} onOpenChange={handleOpenChange} {...rest} />;
 };
 
 
