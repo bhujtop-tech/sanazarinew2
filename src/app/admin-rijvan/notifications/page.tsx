@@ -143,23 +143,23 @@ const NotificationCard = ({ notification }: { notification: AppNotification }) =
     
     return (
         <Card>
-            <CardContent className="p-4 flex items-start justify-between gap-4">
-                <div className="flex items-start gap-4 flex-1">
-                    <div className="mt-1 bg-primary/10 text-primary p-2 rounded-full">
-                        <Bell className="w-5 h-5" />
+            <CardContent className="p-3 flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3 flex-1">
+                    <div className="mt-1 bg-primary/10 text-primary p-2 rounded-lg">
+                        <Bell className="w-4 h-4" />
                     </div>
-                    <div>
-                        <p className="font-bold">{notification.title}</p>
-                        <p className="text-sm text-muted-foreground">{notification.description}</p>
-                        <p className="text-xs text-muted-foreground mt-2">
+                    <div className="flex-1">
+                        <p className="font-bold text-sm">{notification.title}</p>
+                        <p className="text-xs text-muted-foreground">{notification.description}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
                            Sent {notification.timestamp ? formatDistanceToNow(notification.timestamp, { addSuffix: true }) : 'just now'}
                         </p>
                     </div>
                 </div>
-                 <div className="flex items-center gap-1">
+                 <div className="flex items-center -mr-2">
                     <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                         <DialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary h-8 w-8">
                                 <Edit className="w-4 h-4" />
                             </Button>
                         </DialogTrigger>
@@ -177,7 +177,7 @@ const NotificationCard = ({ notification }: { notification: AppNotification }) =
                     </Dialog>
                     <AlertDialog>
                         <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive h-8 w-8">
                                 <Trash2 className="w-4 h-4" />
                             </Button>
                         </AlertDialogTrigger>
