@@ -1,7 +1,6 @@
 
 'use client';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Image from 'next/image';
 import { ThemeToggle } from '../theme-toggle';
 import DashboardSwitch from './dashboard-switch';
@@ -17,16 +16,11 @@ export default function AdminHeader() {
                 width={98}
                 height={22}
             />
-            <span className="font-bold text-sm text-primary bg-primary/10 px-2 py-1 rounded-md">Admin</span>
         </div>
 
         <div className="flex items-center gap-2">
            <DashboardSwitch />
            <ThemeToggle />
-           <Avatar className="h-8 w-8">
-              <AvatarImage src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgsO6gOjcslFEFtLtTeqcVmqegXU7MBDFUlSVVXjibIvpg6GFIALdU5eTYBnw5jdJuxJAG753iL6cA0ZuaDsRJqN3rQwqEnqUqaSBuDuIkekZNJjJ0h2J5kQiJML8k5aWn4-LZUsXddFJyNiZNNwUv0liu0Ysiwdo4S-RYV7GJ0gtHSE5J0vYofs223NNU/s1434/1000296855.png" alt="@admin" />
-              <AvatarFallback>AR</AvatarFallback>
-            </Avatar>
         </div>
       </div>
     </header>
