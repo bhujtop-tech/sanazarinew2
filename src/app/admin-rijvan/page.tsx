@@ -105,35 +105,33 @@ export default function AdminAppDashboardPage() {
     let loadingStates: Record<string, boolean> = { trips: true, notifications: true, posts: true };
 
     const updateActivitiesAndStats = () => {
-        const allActivities = [
+        const allItems = [
             ...activityData.trips,
             ...activityData.notifications,
             ...activityData.posts,
         ];
         
-        allActivities.sort((a, b) => {
-          // Helper to get a valid Date object for sorting
-          const getTime = (item: any): number => {
+        const sortedItems = allItems.map(item => {
+            let sortDate: Date;
             if (item.type === 'trip') {
-              // Trips are sorted by their startDate string
-              return item.startDate ? new Date(item.startDate).getTime() : 0;
+                // Trip startDate is a string like 'YYYY-MM-DD'
+                sortDate = item.startDate ? new Date(item.startDate) : new Date(0);
+            } else {
+                // Post/Notification timestamp is Firestore Timestamp
+                const ts = item.timestamp;
+                if (ts instanceof Timestamp) {
+                    sortDate = ts.toDate();
+                } else if (ts instanceof Date) {
+                    sortDate = ts;
+                } else {
+                    sortDate = new Date(0); // Fallback
+                }
             }
-            // Posts and Notifications are sorted by their timestamp
-            const ts = item.timestamp;
-            if (ts instanceof Timestamp) {
-              return ts.toMillis();
-            }
-            if (ts instanceof Date) {
-              return ts.getTime();
-            }
-            return 0; // Fallback for invalid/missing timestamps
-          };
+            return { ...item, sortDate };
+        })
+        .sort((a, b) => b.sortDate.getTime() - a.sortDate.getTime());
 
-          return getTime(b) - getTime(a);
-        });
-
-
-        setActivities(allActivities);
+        setActivities(sortedItems);
         
         if(Object.values(loadingStates).every(s => !s)) {
             setIsLoading(false);
@@ -141,7 +139,7 @@ export default function AdminAppDashboardPage() {
     };
     
     unsubscribers.push(onSnapshot(collections.trips, (snapshot) => {
-        const tripsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'trip' } as ActivityItem));
+        const tripsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'trip' } as Trip));
         activityData.trips = tripsData;
         
         setStats(prev => ({
@@ -163,7 +161,7 @@ export default function AdminAppDashboardPage() {
                 id: doc.id,
                 type: 'notification',
                 timestamp: data.timestamp // Keep as is (can be Timestamp or null)
-            } as ActivityItem;
+            } as AppNotification;
         });
         activityData.notifications = notificationsData;
 
@@ -181,7 +179,7 @@ export default function AdminAppDashboardPage() {
                 id: doc.id,
                 type: 'post',
                 timestamp: data.timestamp // Keep as is (can be Timestamp or null)
-             } as ActivityItem;
+             } as Post;
         });
         activityData.posts = postsData;
 
