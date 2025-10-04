@@ -1,9 +1,9 @@
-
 'use client';
 
 import Link from 'next/link';
 import {
-  LayoutDashboard,
+  Home,
+  LayoutGrid,
   Bell,
   Map,
   Rss,
@@ -15,7 +15,8 @@ import { useSound } from '@/context/SoundProvider';
 import { logAnalyticsEvent } from '@/lib/analytics';
 
 const navItems = [
-  { label: 'Dashboard', icon: LayoutDashboard, href: '/admin-rijvan', eventName: 'admin_nav_dashboard' },
+  { label: 'Home', icon: Home, href: '/admin-rijvan', eventName: 'admin_nav_home' },
+  { label: 'App', icon: LayoutGrid, href: '/admin-rijvan/app', eventName: 'admin_nav_app_dashboard' },
   { label: 'Notify', icon: Bell, href: '/admin-rijvan/notifications', eventName: 'admin_nav_notify' },
   { label: 'Trips', icon: Map, href: '/admin-rijvan/trips', eventName: 'admin_nav_trips' },
   { label: 'Feed', icon: Rss, href: '/admin-rijvan/feed', eventName: 'admin_nav_feed' },
@@ -30,12 +31,17 @@ export default function AdminBottomNavigation() {
     playClickSound();
     logAnalyticsEvent(eventName, { from: 'admin_bottom_navigation' });
   };
+  
+  // Exclude 'CRM' from this main nav, as it has its own
+  const itemsToShow = navItems.filter(item => item.label !== 'CRM');
 
   return (
     <footer className="fixed bottom-0 z-50 w-full bg-background border-t">
-      <div className="grid h-16 grid-cols-5">
-        {navItems.map((item) => {
-          const isActive = pathname === item.href;
+      <div className="grid h-16" style={{ gridTemplateColumns: `repeat(${itemsToShow.length}, 1fr)`}}>
+        {itemsToShow.map((item) => {
+          // Special check for App Dashboard to highlight correctly
+          const isActive = (item.href === '/admin-rijvan/app' && pathname.startsWith('/admin-rijvan/app')) ||
+                         (item.href !== '/admin-rijvan/app' && pathname === item.href);
           return (
             <Link
               href={item.href}
@@ -57,7 +63,7 @@ export default function AdminBottomNavigation() {
                 )}>
                   <item.icon className="h-5 w-5" />
                 </div>
-                <span className={cn('text-xs', isActive ? 'font-semibold' : 'font-medium')}>
+                <span className={cn('text-[10px]', isActive ? 'font-semibold' : 'font-medium')}>
                   {item.label}
                 </span>
               </div>
