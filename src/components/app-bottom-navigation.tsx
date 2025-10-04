@@ -23,7 +23,7 @@ const navItems = [
   { label: 'Home', icon: Home, href: '/app', eventName: 'app_nav_home' },
   { label: 'Updates', icon: Rss, href: '/app/updates', eventName: 'app_nav_updates' },
   { label: 'Packages', icon: Package, href: '/app/packages', eventName: 'app_nav_packages' },
-  { label: 'Shop', icon: ShoppingBag, href: '#', isWip: true, eventName: 'app_nav_shop' },
+  { label: 'Shop', icon: ShoppingBag, href: '/app/shop', eventName: 'app_nav_shop' },
   { label: 'FAQ', icon: HelpCircle, href: '/app/faq', eventName: 'app_nav_faq' },
 ];
 
