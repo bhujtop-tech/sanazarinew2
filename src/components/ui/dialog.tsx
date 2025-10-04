@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -6,7 +7,44 @@ import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-const Dialog = DialogPrimitive.Root
+const Dialog = ({ onOpenChange, ...props }: DialogPrimitive.DialogProps) => {
+  const handleOpenChange = (open: boolean) => {
+    if (open) {
+      window.history.pushState({ dialog: "open" }, "");
+    }
+
+    const onPopState = (event: PopStateEvent) => {
+      if (onOpenChange) {
+        onOpenChange(false);
+      }
+    };
+
+    if (open) {
+      window.addEventListener("popstate", onPopState);
+    } else {
+      window.removeEventListener("popstate", onPopState);
+      // If the dialog is closed by a method other than the back button, we might need to go back in history.
+      if (window.history.state?.dialog === "open") {
+         window.history.back();
+      }
+    }
+    
+    // Cleanup on component unmount
+    React.useEffect(() => {
+        return () => {
+            window.removeEventListener('popstate', onPopState);
+        };
+    }, []);
+
+
+    if (onOpenChange) {
+      onOpenChange(open);
+    }
+  };
+
+  return <DialogPrimitive.Root onOpenChange={handleOpenChange} {...props} />;
+};
+
 
 const DialogTrigger = DialogPrimitive.Trigger
 
