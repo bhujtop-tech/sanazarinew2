@@ -6,7 +6,7 @@ import AppHeader from '@/components/app-header';
 import AppBottomNavigation from '@/components/app-bottom-navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, MessageCircle } from 'lucide-react';
+import { Loader2, MessageCircle, Plus, Minus } from 'lucide-react';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Product } from '@/lib/firebase/shop';
@@ -18,17 +18,22 @@ import { useSound } from '@/context/SoundProvider';
 
 const ProductCard = ({ product }: { product: Product }) => {
     const { playClickSound } = useSound();
+    const [quantity, setQuantity] = React.useState(1);
+
+    const handleQuantityChange = (amount: number) => {
+        setQuantity(prev => Math.max(1, prev + amount));
+    };
 
     const handleOrderClick = () => {
         playClickSound();
-        logAnalyticsEvent('order_on_whatsapp', { product_name: product.name });
-        const message = `Hello! I'm interested in ordering the product: *${product.name}*. Could you please provide more details?`;
+        logAnalyticsEvent('order_on_whatsapp', { product_name: product.name, quantity: quantity });
+        const message = `Hello! I'm interested in ordering the product: *${product.name}* (Quantity: ${quantity}). Could you please provide more details?`;
         const whatsappUrl = `https://wa.me/6355135992?text=${encodeURIComponent(message.trim())}`;
         window.open(whatsappUrl, '_blank');
     };
 
     return (
-        <Card className="flex flex-col overflow-hidden rounded-2xl shadow-lg h-full">
+        <Card className="flex flex-col overflow-hidden rounded-2xl shadow-lg h-full bg-card">
              <CardHeader className="p-0">
                  <div className="relative aspect-video w-full overflow-hidden">
                     <Image
@@ -43,7 +48,16 @@ const ProductCard = ({ product }: { product: Product }) => {
                 <CardTitle className="text-lg">{product.name}</CardTitle>
                 <CardDescription className="text-sm mt-2 line-clamp-3">{product.description}</CardDescription>
             </CardContent>
-            <CardFooter className="p-4 pt-0">
+            <CardFooter className="p-4 pt-0 flex flex-col items-stretch gap-3">
+                 <div className="flex items-center justify-between gap-4 rounded-lg bg-muted p-2">
+                    <Button variant="ghost" size="icon" onClick={() => handleQuantityChange(-1)} disabled={quantity <= 1}>
+                        <Minus className="h-4 w-4" />
+                    </Button>
+                    <span className="font-bold text-lg tabular-nums">{quantity}</span>
+                    <Button variant="ghost" size="icon" onClick={() => handleQuantityChange(1)}>
+                        <Plus className="h-4 w-4" />
+                    </Button>
+                </div>
                 <Button className="w-full" onClick={handleOrderClick}>
                     <MessageCircle className="mr-2 h-4 w-4" />
                     Order on WhatsApp
