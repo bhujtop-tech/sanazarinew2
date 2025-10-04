@@ -97,6 +97,19 @@ const YouTubeEmbed = ({ url }: { url: string }) => {
 export default function PostCard({ post, onVote, onReact, isadmin = false }: { post: Post; onVote?: (postId: string, optionIndex: number, post: Post) => void; onReact?: (postId: string, reaction: ReactionType, post: Post) => void; isadmin?: boolean }) {
   const { playClickSound } = useSound();
   const [userReaction, setUserReaction] = React.useState<ReactionType | null>(null);
+  const [isExpanded, setIsExpanded] = React.useState(false);
+  const [isClamped, setIsClamped] = React.useState(false);
+  const captionRef = React.useRef<HTMLParagraphElement>(null);
+  
+  React.useEffect(() => {
+    if (captionRef.current) {
+        // Check if the caption is overflowing its container (i.e., clamped)
+        if (captionRef.current.scrollHeight > captionRef.current.clientHeight) {
+            setIsClamped(true);
+        }
+    }
+  }, [post.caption]);
+
 
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -143,7 +156,23 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
           </div>
         </div>
         
-         {post.caption && <p className="text-sm">{post.caption}</p>}
+         {post.caption && (
+            <div>
+                 <p 
+                    ref={captionRef}
+                    className={cn("text-sm", !isExpanded && "line-clamp-3")}>
+                    {post.caption}
+                </p>
+                {isClamped && (
+                    <button 
+                        onClick={() => setIsExpanded(!isExpanded)}
+                        className="text-xs text-muted-foreground font-semibold mt-1"
+                    >
+                        {isExpanded ? 'Read less' : 'Read more...'}
+                    </button>
+                )}
+            </div>
+         )}
 
          {post.youtubeUrl ? (
           <YouTubeEmbed url={post.youtubeUrl} />
