@@ -76,8 +76,7 @@ const TransactionRow = ({ tx, accountName }: { tx: Transaction; accountName: str
     );
 }
 
-export default function AccountDetailsPage({ params }: { params: { id: string } }) {
-    const { id } = params;
+export default function AccountDetailsPage({ params: { id } }: { params: { id: string } }) {
     const [account, setAccount] = React.useState<PaymentAccount | null>(null);
     const [transactions, setTransactions] = React.useState<Transaction[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
@@ -218,6 +217,8 @@ export default function AccountDetailsPage({ params }: { params: { id: string } 
             </main>
         </div>
     );
+
+    
 
     
 
