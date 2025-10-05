@@ -8,6 +8,16 @@ import { Phone, MessageCircle, Mail, Heart, Instagram, Facebook, Youtube, Star, 
 import Image from 'next/image';
 import InstallButton from './install-button';
 import { logAnalyticsEvent } from '@/lib/analytics';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import CustomPackageForm from './custom-package-form';
+
 
 export default function Footer() {
   return (
@@ -57,13 +67,24 @@ export default function Footer() {
           </div>
 
           <div className="w-full max-w-sm space-y-4">
-            <Button asChild variant="outline" className="w-full bg-transparent border-white hover:bg-white hover:text-blue-900 text-white font-bold py-6 text-base rounded-xl"
-              onClick={() => logAnalyticsEvent('contact_whatsapp_footer')}>
-              <Link href="https://wa.me/6355135992?text=Hello!%20I'm%20interested%20in%20your%20tour%20packages%20and%20would%20like%20to%20get%20more%20information.%20I%20found%20you%20through%20your%20website." target="_blank">
-                <MessageCircle className="mr-2 h-5 w-5" />
-                WhatsApp Chat
-              </Link>
-            </Button>
+            <Dialog>
+                <DialogTrigger asChild>
+                    <Button variant="outline" className="w-full bg-transparent border-white hover:bg-white hover:text-blue-900 text-white font-bold py-6 text-base rounded-xl"
+                      onClick={() => logAnalyticsEvent('contact_whatsapp_footer')}>
+                      <MessageCircle className="mr-2 h-5 w-5" />
+                      WhatsApp Chat
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
+                    <div className="p-6">
+                        <DialogHeader>
+                            <DialogTitle>Request a Custom Tour</DialogTitle>
+                            <DialogDescription>Fill in your details below and our team will contact you on WhatsApp with a personalized quote.</DialogDescription>
+                        </DialogHeader>
+                        <CustomPackageForm />
+                    </div>
+                  </DialogContent>
+            </Dialog>
           </div>
           
           <div className="w-full max-w-sm space-y-4">
