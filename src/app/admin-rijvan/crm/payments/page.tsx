@@ -6,15 +6,182 @@ import AdminHeader from '@/components/admin/admin-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { PlusCircle, Loader2, IndianRupee, Trash2, ChevronRight } from 'lucide-react';
+import { PlusCircle, Loader2, IndianRupee, Trash2, ArrowLeft, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { PaymentAccount, deleteAccount } from '@/lib/firebase/payments';
-import { AccountForm } from '@/components/admin/payment-forms';
+import { PaymentAccount, Transaction, deleteAccount, deleteTransaction } from '@/lib/firebase/payments';
+import { AccountForm, TransactionForm } from '@/components/admin/payment-forms';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import CrmBottomNavigation from '@/components/admin/crm-bottom-navigation';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 import Link from 'next/link';
+
+
+const TransactionRow = ({ tx, accountName }: { tx: Transaction; accountName: string }) => {
+    const { toast } = useToast();
+    const isExpense = tx.type === 'expense';
+    
+     const handleDelete = async () => {
+        try {
+            await deleteTransaction(tx.id, tx.accountId, tx.amount, tx.type);
+            toast({
+                title: 'Transaction Deleted',
+                description: `The transaction has been successfully deleted and account balance updated.`,
+            });
+        } catch (error) {
+            toast({
+                title: 'Error',
+                description: 'Failed to delete transaction.',
+                variant: 'destructive',
+            });
+        }
+    };
+
+    return (
+        <div className="flex items-start justify-between gap-4 p-3 rounded-lg bg-muted/50">
+            <div className="flex items-start gap-3">
+                <div className={cn("mt-1 p-1.5 rounded-full", isExpense ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600')}>
+                    {isExpense ? <ArrowDownCircle className="w-5 h-5" /> : <ArrowUpCircle className="w-5 h-5" />}
+                </div>
+                <div className="flex-1">
+                    <p className="font-semibold text-sm">{tx.description}</p>
+                    <p className="text-xs text-muted-foreground">{accountName}</p>
+                     {tx.timestamp && <p className="text-xs text-muted-foreground mt-1">{format(tx.timestamp.toDate(), 'PP, p')}</p>}
+                </div>
+            </div>
+            <div className="text-right">
+                <p className={cn("font-bold text-base", isExpense ? 'text-red-600' : 'text-green-600')}>
+                    {isExpense ? '-' : '+'}₹{tx.amount.toLocaleString('en-IN')}
+                </p>
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground">
+                            <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Delete this transaction?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This will permanently delete this transaction and update the account balance. This action cannot be undone.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </div>
+        </div>
+    );
+}
+
+const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, children: React.ReactNode }) => {
+    const [transactions, setTransactions] = React.useState<Transaction[]>([]);
+    const [isLoading, setIsLoading] = React.useState(true);
+    const [isIncomeOpen, setIsIncomeOpen] = React.useState(false);
+    const [isExpenseOpen, setIsExpenseOpen] = React.useState(false);
+    const { toast } = useToast();
+
+     React.useEffect(() => {
+        setIsLoading(true);
+        const txQuery = query(
+            collection(db, 'transactions'),
+            where('accountId', '==', account.id),
+            orderBy('timestamp', 'desc')
+        );
+        
+        const unsubTransactions = onSnapshot(txQuery, (snapshot) => {
+            const allTransactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
+            setTransactions(allTransactions);
+            setIsLoading(false);
+        }, (error) => {
+          console.error("Error fetching transactions:", error);
+          toast({ title: 'Error', description: 'Could not fetch transactions.', variant: 'destructive'});
+          setIsLoading(false);
+        });
+        
+        return () => unsubTransactions();
+    }, [account.id, toast]);
+
+
+    return (
+        <Dialog>
+            <DialogTrigger asChild>{children}</DialogTrigger>
+            <DialogContent className="max-w-md w-[90%] h-[85vh] flex flex-col p-0 gap-0">
+                 <DialogHeader className="p-4 border-b">
+                    <DialogTitle className="truncate">{account.name}</DialogTitle>
+                    <DialogDescription className="truncate">{account.remarks}</DialogDescription>
+                 </DialogHeader>
+                <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                     <Card>
+                        <CardHeader>
+                            <CardDescription>Current Balance</CardDescription>
+                            <CardTitle className="text-4xl">₹{account.currentBalance.toLocaleString('en-IN')}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm text-muted-foreground">
+                                Initial Amount: ₹{account.initialAmount.toLocaleString('en-IN')}
+                            </p>
+                        </CardContent>
+                    </Card>
+                     <div className="grid grid-cols-2 gap-4">
+                        <Dialog open={isIncomeOpen} onOpenChange={setIsIncomeOpen}>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" className="bg-green-50 text-green-700 border-green-200 hover:bg-green-100 hover:text-green-800">
+                                    <PlusCircle className="mr-2 h-4 w-4" /> Cash In
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-sm w-[90%] rounded-2xl">
+                                <DialogHeader>
+                                    <DialogTitle>Add Income (Cash In)</DialogTitle>
+                                    <DialogDescription>Record a new income for "{account.name}".</DialogDescription>
+                                </DialogHeader>
+                                <TransactionForm accountId={account.id} type="income" onSave={() => setIsIncomeOpen(false)} />
+                            </DialogContent>
+                        </Dialog>
+                         <Dialog open={isExpenseOpen} onOpenChange={setIsExpenseOpen}>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" className="bg-red-50 text-red-700 border-red-200 hover:bg-red-100 hover:text-red-800">
+                                <PlusCircle className="mr-2 h-4 w-4" /> Cash Out
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-sm w-[90%] rounded-2xl">
+                                <DialogHeader>
+                                    <DialogTitle>Add Expense (Cash Out)</DialogTitle>
+                                    <DialogDescription>Record a new expense for "{account.name}".</DialogDescription>
+                                </DialogHeader>
+                                <TransactionForm accountId={account.id} type="expense" onSave={() => setIsExpenseOpen(false)} />
+                            </DialogContent>
+                        </Dialog>
+                    </div>
+
+                    <div>
+                        <h2 className="text-lg font-bold mb-2">Recent Transactions</h2>
+                        {isLoading ? (
+                             <div className="flex justify-center items-center py-8">
+                                <Loader2 className="h-8 w-8 animate-spin" />
+                            </div>
+                        ) : (
+                            <div className="space-y-3">
+                                {transactions.length > 0 ? (
+                                    transactions.map(tx => (
+                                        <TransactionRow key={tx.id} tx={tx} accountName={account.name} />
+                                    ))
+                                ) : (
+                                    <p className="text-muted-foreground text-center py-8">No transactions recorded yet.</p>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 const AccountCard = ({ account }: { account: PaymentAccount }) => {
     const { toast } = useToast();
@@ -38,44 +205,43 @@ const AccountCard = ({ account }: { account: PaymentAccount }) => {
     };
     
     return (
-        <Card className="hover:bg-card/95 transition-shadow">
-          <Link href={`/admin-rijvan/crm/payments/${account.id}`} className="contents">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <div>
-                    <CardTitle className="text-base font-bold truncate">{account.name}</CardTitle>
-                    <CardDescription>{account.remarks || 'No remarks'}</CardDescription>
-                </div>
-                <ChevronRight className="w-5 h-5 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-                <div className="flex justify-between items-center">
-                    <p className="text-2xl font-bold">₹{account.currentBalance.toLocaleString('en-IN')}</p>
-                    <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-destructive h-8 w-8" onClick={(e) => e.stopPropagation()}>
-                                <Trash2 className="w-4 h-4" />
-                            </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    This will permanently delete the account "{account.name}" and all its transactions. This action cannot be undone.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                </div>
-                 <p className="text-xs text-muted-foreground mt-1">
-                    Initial: ₹{account.initialAmount.toLocaleString('en-IN')}
-                </p>
-            </CardContent>
-           </Link>
-        </Card>
+        <AccountDetailsDialog account={account}>
+            <Card className="hover:bg-card/95 transition-shadow cursor-pointer">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <div>
+                        <CardTitle className="text-base font-bold truncate">{account.name}</CardTitle>
+                        <CardDescription>{account.remarks || 'No remarks'}</CardDescription>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex justify-between items-center">
+                        <p className="text-2xl font-bold">₹{account.currentBalance.toLocaleString('en-IN')}</p>
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="ghost" size="icon" className="text-destructive h-8 w-8" onClick={handleDelete}>
+                                    <Trash2 className="w-4 h-4" />
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        This will permanently delete the account "{account.name}" and all its transactions. This action cannot be undone.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                        Initial: ₹{account.initialAmount.toLocaleString('en-IN')}
+                    </p>
+                </CardContent>
+            </Card>
+        </AccountDetailsDialog>
     );
 };
 
