@@ -72,8 +72,8 @@ export default function HotelFollowUpChat({ hotel, onNewNote }: HotelFollowUpCha
   };
 
   return (
-    <div className="flex flex-col h-full bg-background">
-      <DialogHeader className="p-4 border-b">
+    <div className="flex flex-col h-full bg-background rounded-lg overflow-hidden">
+      <DialogHeader className="p-4 border-b shrink-0">
         <DialogTitle className="text-lg font-bold">Notes for {hotel.name}</DialogTitle>
         <p className="text-sm text-muted-foreground !mt-1">{sortedFollowUps.length} notes</p>
       </DialogHeader>
@@ -97,7 +97,7 @@ export default function HotelFollowUpChat({ hotel, onNewNote }: HotelFollowUpCha
         </div>
       </ScrollArea>
       
-      <div className="p-4 border-t bg-background">
+      <div className="p-4 border-t bg-background shrink-0">
         <div className="flex items-center gap-2">
           <Input
             value={newNote}
