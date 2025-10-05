@@ -8,7 +8,9 @@ export interface HomePageSettings {
   hero: {
     badgeText: string;
     title: string;
+    titleGradient: string;
     subtitle: string;
+    subtitleColor: string;
     paragraph: string;
     buttonText: string;
   };

@@ -116,29 +116,45 @@ export default function AdminSettingsPage() {
                         placeholder="e.g., 🥇 ⭐ INDIA'S #1..."
                     />
                  </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="hero-title">Main Title</Label>
-                    <Textarea 
-                        id="hero-title"
-                        value={settings.hero?.title || ''}
-                        onChange={(e) => handleInputChange('hero', 'title', e.target.value)}
-                        placeholder="e.g., Discover Incredible India"
-                    />
-                    <p className="text-sm text-muted-foreground">
-                        Use `<span>...</span>` tags for the gradient effect. For example: `Discover Incredible <span>India</span>`
-                    </p>
+                 <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="hero-title-normal">Title (Normal Part)</Label>
+                        <Input 
+                            id="hero-title-normal"
+                            value={settings.hero?.title || ''}
+                            onChange={(e) => handleInputChange('hero', 'title', e.target.value)}
+                            placeholder="e.g., Discover Incredible"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="hero-title-gradient">Title (Gradient Part)</Label>
+                        <Input 
+                            id="hero-title-gradient"
+                            value={settings.hero?.titleGradient || ''}
+                            onChange={(e) => handleInputChange('hero', 'titleGradient', e.target.value)}
+                            placeholder="e.g., India"
+                        />
+                    </div>
                  </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="hero-subtitle">Subtitle</Label>
-                    <Textarea 
-                        id="hero-subtitle"
-                        value={settings.hero?.subtitle || ''}
-                        onChange={(e) => handleInputChange('hero', 'subtitle', e.target.value)}
-                        placeholder="e.g., with Sanzari Tourism"
-                    />
-                     <p className="text-sm text-muted-foreground">
-                        Use `<span>...</span>` tags for the colored text effect. For example: `with <span>Sanzari</span> Tourism`
-                    </p>
+                 <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="hero-subtitle-normal">Subtitle (Normal Part)</Label>
+                        <Input 
+                            id="hero-subtitle-normal"
+                            value={settings.hero?.subtitle || ''}
+                            onChange={(e) => handleInputChange('hero', 'subtitle', e.target.value)}
+                            placeholder="e.g., with"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="hero-subtitle-color">Subtitle (Colored Part)</Label>
+                        <Input 
+                            id="hero-subtitle-color"
+                            value={settings.hero?.subtitleColor || ''}
+                            onChange={(e) => handleInputChange('hero', 'subtitleColor', e.target.value)}
+                            placeholder="e.g., Sanzari"
+                        />
+                    </div>
                  </div>
                  <div className="space-y-2">
                     <Label htmlFor="hero-paragraph">Introductory Paragraph</Label>

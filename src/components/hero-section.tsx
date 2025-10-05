@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Heart, Loader2 } from 'lucide-react';
@@ -83,8 +83,12 @@ export default function HeroSection() {
                         {settings.badgeText}
                         </h2>
                     </div>
-                    <h1 className="text-2xl md:text-6xl font-bold mt-4 drop-shadow-sm" dangerouslySetInnerHTML={{ __html: settings.title }} />
-                    <p className="text-xl md:text-4xl font-serif text-muted-foreground italic mt-2 drop-shadow-sm" dangerouslySetInnerHTML={{ __html: settings.subtitle }} />
+                    <h1 className="text-2xl md:text-6xl font-bold mt-4 drop-shadow-sm">
+                        {settings.title} <span>{settings.titleGradient}</span>
+                    </h1>
+                    <p className="text-xl md:text-4xl font-serif text-muted-foreground italic mt-2 drop-shadow-sm">
+                        {settings.subtitle} <span>{settings.subtitleColor}</span>
+                    </p>
                 </>
             ) : null}
         </div>
