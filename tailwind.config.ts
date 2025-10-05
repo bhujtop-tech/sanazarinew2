@@ -95,8 +95,8 @@ export default {
           '100%': { transform: 'rotate(-1.5deg) translate(2px, -2px)' },
         },
         'text-gradient': {
-          to: {
-            'background-position': '200% center',
+          'to': {
+            'background-position': '-200% center',
           },
         },
         shimmer: {
