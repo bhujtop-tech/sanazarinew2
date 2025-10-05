@@ -43,7 +43,7 @@ const TransactionRow = ({ tx, accountName }: { tx: Transaction; accountName: str
         <div className="flex items-start justify-between gap-4 p-3 rounded-lg bg-muted/50">
             <div className="flex items-start gap-3">
                 <div className={cn("mt-1 p-1.5 rounded-full", isExpense ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600')}>
-                    {isExpense ? <ArrowDownCircle className="w-5 h-5" /> : <ArrowUpCircle className="w-5 h-5" />}
+                    {isExpense ? <ArrowDownCircle className="w-4 h-4" /> : <ArrowUpCircle className="w-4 h-4" />}
                 </div>
                 <div className="flex-1">
                     <p className="font-semibold text-sm">{tx.description}</p>
@@ -92,13 +92,10 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
         const txQuery = query(
             collection(db, 'transactions'),
             where('accountId', '==', account.id),
-            // We will sort client-side to avoid needing a composite index
-            // orderBy('timestamp', 'desc')
         );
         
         const unsubTransactions = onSnapshot(txQuery, (snapshot) => {
             const allTransactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
-            // Sort client-side
             allTransactions.sort((a, b) => {
                 const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
                 const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
@@ -119,7 +116,7 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
     return (
         <Dialog>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent className="max-w-md w-[90%] h-[85vh] flex flex-col p-0 gap-0">
+            <DialogContent className="max-w-md w-[90%] h-[80vh] flex flex-col p-0 gap-0 rounded-2xl">
                  <DialogHeader className="p-4 border-b">
                     <DialogTitle className="truncate">{account.name}</DialogTitle>
                     <DialogDescription className="truncate">{account.remarks}</DialogDescription>
@@ -128,10 +125,10 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
                      <Card>
                         <CardHeader>
                             <CardDescription>Current Balance</CardDescription>
-                            <CardTitle className="text-4xl">₹{account.currentBalance.toLocaleString('en-IN')}</CardTitle>
+                            <CardTitle className="text-3xl">₹{account.currentBalance.toLocaleString('en-IN')}</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-xs text-muted-foreground">
                                 Initial Amount: ₹{account.initialAmount.toLocaleString('en-IN')}
                             </p>
                         </CardContent>
@@ -146,7 +143,6 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
                             <DialogContent className="max-w-xs w-[90%] rounded-2xl">
                                 <DialogHeader>
                                     <DialogTitle>Add Income (Cash In)</DialogTitle>
-                                    <DialogDescription>Record a new income for "{account.name}".</DialogDescription>
                                 </DialogHeader>
                                 <TransactionForm accountId={account.id} type="income" onSave={() => setIsIncomeOpen(false)} />
                             </DialogContent>
@@ -157,10 +153,9 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
                                 <PlusCircle className="mr-2 h-4 w-4" /> Cash Out
                                 </Button>
                             </DialogTrigger>
-                            <DialogContent className="max-w-xs w-[90%] rounded-2xl">
+                             <DialogContent className="max-w-xs w-[90%] rounded-2xl">
                                 <DialogHeader>
                                     <DialogTitle>Add Expense (Cash Out)</DialogTitle>
-                                    <DialogDescription>Record a new expense for "{account.name}".</DialogDescription>
                                 </DialogHeader>
                                 <TransactionForm accountId={account.id} type="expense" onSave={() => setIsExpenseOpen(false)} />
                             </DialogContent>
@@ -168,7 +163,7 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
                     </div>
 
                     <div>
-                        <h2 className="text-lg font-bold mb-2">Recent Transactions</h2>
+                        <h2 className="text-base font-bold mb-2">Recent Transactions</h2>
                         {isLoading ? (
                              <div className="flex justify-center items-center py-8">
                                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -331,6 +326,3 @@ export default function AdminPaymentsPage() {
         </div>
     );
 }
-
-
-    
