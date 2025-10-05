@@ -3,6 +3,8 @@
 
 import Image from 'next/image';
 import DashboardSwitch from './dashboard-switch';
+import { Button } from '../ui/button';
+import { Settings } from 'lucide-react';
 
 export default function AdminHeader() {
   return (
@@ -19,6 +21,9 @@ export default function AdminHeader() {
 
         <div className="flex items-center gap-2">
            <DashboardSwitch />
+            <Button variant="ghost" size="icon">
+              <Settings className="h-5 w-5" />
+            </Button>
         </div>
       </div>
     </header>
