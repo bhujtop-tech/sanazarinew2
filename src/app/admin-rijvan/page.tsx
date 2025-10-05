@@ -24,7 +24,7 @@ const StatCard = ({ title, value, icon, isLoading, isCurrency = false }: { title
                 {icon}
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">
+                <div className="text-xl font-bold">
                     {isCurrency ? `₹${value.toLocaleString('en-IN')}` : value}
                 </div>
             </CardContent>
