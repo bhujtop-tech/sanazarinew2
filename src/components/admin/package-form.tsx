@@ -36,6 +36,10 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
+const step1Fields: (keyof FormData)[] = ['name', 'subtitle', 'duration', 'groupSize', 'price', 'image', 'offer'];
+const step2Fields: (keyof FormData)[] = ['about', 'itinerary', 'specialNote'];
+const step3Fields: (keyof FormData)[] = ['gallery', 'inclusions', 'exclusions'];
+
 interface PackageFormProps {
     initialData?: Package;
     onSave: () => void;
@@ -78,6 +82,7 @@ const DynamicFieldArray = ({ control, name, label, buttonText, placeholder }: an
 export default function PackageForm({ initialData, onSave }: PackageFormProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [currentStep, setCurrentStep] = React.useState(1);
   
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -100,6 +105,17 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
 
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({ control: form.control, name: "itinerary" });
 
+  const handleNext = async () => {
+    const fieldsToValidate = currentStep === 1 ? step1Fields : step2Fields;
+    const isValid = await form.trigger(fieldsToValidate as any);
+    if (isValid) {
+      setCurrentStep(prev => prev + 1);
+    }
+  };
+
+  const handlePrevious = () => {
+    setCurrentStep(prev => prev - 1);
+  };
 
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
@@ -131,75 +147,102 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-6 py-4">
-        <div className="grid md:grid-cols-2 gap-4">
-            <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Package Name</FormLabel><FormControl><Input placeholder="e.g., Kashmir Paradise" {...field} /></FormControl><FormMessage /></FormItem> )} />
-            <FormField control={form.control} name="subtitle" render={({ field }) => ( <FormItem><FormLabel>Subtitle</FormLabel><FormControl><Input placeholder="e.g., A week in heaven" {...field} /></FormControl><FormMessage /></FormItem> )} />
-        </div>
-        <div className="grid md:grid-cols-3 gap-4">
-            <FormField control={form.control} name="duration" render={({ field }) => ( <FormItem><FormLabel>Duration</FormLabel><FormControl><Input placeholder="e.g., 5N / 6D" {...field} /></FormControl><FormMessage /></FormItem> )} />
-            <FormField control={form.control} name="groupSize" render={({ field }) => ( <FormItem><FormLabel>Group Size</FormLabel><FormControl><Input placeholder="e.g., Min. 4" {...field} /></FormControl><FormMessage /></FormItem> )} />
-            <FormField
-              control={form.control}
-              name="price"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Price</FormLabel>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
-                      ₹
-                    </span>
-                    <FormControl>
-                      <Input placeholder="13,499" className="pl-7" {...field} />
-                    </FormControl>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-        </div>
-        <FormField control={form.control} name="image" render={({ field }) => ( <FormItem><FormLabel>Main Image URL</FormLabel><FormControl><Input type="url" placeholder="https://example.com/main_image.jpg" {...field} /></FormControl><FormMessage /></FormItem> )} />
-        <FormField control={form.control} name="offer" render={({ field }) => ( <FormItem><FormLabel>Offer Text (Optional)</FormLabel><FormControl><Input placeholder="e.g., 20% OFF, Valid till..." {...field} /></FormControl><FormMessage /></FormItem> )} />
-        <FormField control={form.control} name="about" render={({ field }) => ( <FormItem><FormLabel>About the Tour</FormLabel><FormControl><Textarea placeholder="Describe the tour package..." {...field} rows={5} /></FormControl><FormMessage /></FormItem> )} />
-        <FormField control={form.control} name="specialNote" render={({ field }) => ( <FormItem><FormLabel>Special Note</FormLabel><FormControl><Textarea placeholder="e.g., Customisation available..." {...field} rows={3} /></FormControl><FormMessage /></FormItem> )} />
 
-        <Separator />
+        {currentStep === 1 && (
+          <div className="space-y-6">
+            <h3 className="text-xl font-bold">Step 1: Basic Info</h3>
+            <div className="grid md:grid-cols-2 gap-4">
+                <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Package Name</FormLabel><FormControl><Input placeholder="e.g., Kashmir Paradise" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField control={form.control} name="subtitle" render={({ field }) => ( <FormItem><FormLabel>Subtitle</FormLabel><FormControl><Input placeholder="e.g., A week in heaven" {...field} /></FormControl><FormMessage /></FormItem> )} />
+            </div>
+            <div className="grid md:grid-cols-3 gap-4">
+                <FormField control={form.control} name="duration" render={({ field }) => ( <FormItem><FormLabel>Duration</FormLabel><FormControl><Input placeholder="e.g., 5N / 6D" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField control={form.control} name="groupSize" render={({ field }) => ( <FormItem><FormLabel>Group Size</FormLabel><FormControl><Input placeholder="e.g., Min. 4" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField
+                  control={form.control}
+                  name="price"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Price</FormLabel>
+                      <div className="relative">
+                        <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
+                          ₹
+                        </span>
+                        <FormControl>
+                          <Input placeholder="13,499" className="pl-7" {...field} />
+                        </FormControl>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+            </div>
+            <FormField control={form.control} name="image" render={({ field }) => ( <FormItem><FormLabel>Main Image URL</FormLabel><FormControl><Input type="url" placeholder="https://example.com/main_image.jpg" {...field} /></FormControl><FormMessage /></FormItem> )} />
+            <FormField control={form.control} name="offer" render={({ field }) => ( <FormItem><FormLabel>Offer Text (Optional)</FormLabel><FormControl><Input placeholder="e.g., 20% OFF, Valid till..." {...field} /></FormControl><FormMessage /></FormItem> )} />
+          </div>
+        )}
 
-        <div className="space-y-4 rounded-lg border p-4">
-             <h3 className="text-lg font-medium">Itinerary</h3>
-             {itineraryFields.map((field, index) => (
-                <div key={field.id} className="space-y-3 rounded-md border p-3 relative">
-                    <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeItinerary(index)}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                    <div className="grid grid-cols-4 gap-4">
-                        <FormField control={form.control} name={`itinerary.${index}.day`} render={({ field }) => (<FormItem><FormLabel>Day</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                        <div className="col-span-3">
-                            <FormField control={form.control} name={`itinerary.${index}.title`} render={({ field }) => (<FormItem><FormLabel>Title</FormLabel><FormControl><Input placeholder="e.g., Arrival in Srinagar" {...field} /></FormControl><FormMessage /></FormItem>)} />
+        {currentStep === 2 && (
+            <div className="space-y-6">
+                <h3 className="text-xl font-bold">Step 2: Tour Details</h3>
+                <FormField control={form.control} name="about" render={({ field }) => ( <FormItem><FormLabel>About the Tour</FormLabel><FormControl><Textarea placeholder="Describe the tour package..." {...field} rows={5} /></FormControl><FormMessage /></FormItem> )} />
+                
+                <div className="space-y-4 rounded-lg border p-4">
+                     <h3 className="text-lg font-medium">Itinerary</h3>
+                     {itineraryFields.map((field, index) => (
+                        <div key={field.id} className="space-y-3 rounded-md border p-3 relative">
+                            <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeItinerary(index)}>
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                            <div className="grid grid-cols-4 gap-4">
+                                <FormField control={form.control} name={`itinerary.${index}.day`} render={({ field }) => (<FormItem><FormLabel>Day</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <div className="col-span-3">
+                                    <FormField control={form.control} name={`itinerary.${index}.title`} render={({ field }) => (<FormItem><FormLabel>Title</FormLabel><FormControl><Input placeholder="e.g., Arrival in Srinagar" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                </div>
+                            </div>
+                            <FormField control={form.control} name={`itinerary.${index}.details`} render={({ field }) => (<FormItem><FormLabel>Details</FormLabel><FormControl><Textarea placeholder="Describe the plan for the day..." {...field} /></FormControl><FormMessage /></FormItem>)} />
                         </div>
-                    </div>
-                    <FormField control={form.control} name={`itinerary.${index}.details`} render={({ field }) => (<FormItem><FormLabel>Details</FormLabel><FormControl><Textarea placeholder="Describe the plan for the day..." {...field} /></FormControl><FormMessage /></FormItem>)} />
+                     ))}
+                     <Button type="button" variant="secondary" size="sm" onClick={() => appendItinerary({ day: itineraryFields.length + 1, title: '', details: '' })}>
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add Day to Itinerary
+                    </Button>
                 </div>
-             ))}
-             <Button type="button" variant="secondary" size="sm" onClick={() => appendItinerary({ day: itineraryFields.length + 1, title: '', details: '' })}>
-                <PlusCircle className="mr-2 h-4 w-4" /> Add Day to Itinerary
+
+                <FormField control={form.control} name="specialNote" render={({ field }) => ( <FormItem><FormLabel>Special Note</FormLabel><FormControl><Textarea placeholder="e.g., Customisation available..." {...field} rows={3} /></FormControl><FormMessage /></FormItem> )} />
+            </div>
+        )}
+
+        {currentStep === 3 && (
+            <div className="space-y-6">
+                 <h3 className="text-xl font-bold">Step 3: Media & Policies</h3>
+                <DynamicFieldArray control={form.control} name="gallery" label="Image Gallery" buttonText="Add Image URL" placeholder="Image URL" />
+                <div className="grid md:grid-cols-2 gap-6">
+                    <DynamicFieldArray control={form.control} name="inclusions" label="Inclusions" buttonText="Add Inclusion" placeholder="Inclusion Item" />
+                    <DynamicFieldArray control={form.control} name="exclusions" label="Exclusions" buttonText="Add Exclusion" placeholder="Exclusion Item" />
+                </div>
+            </div>
+        )}
+
+        <div className="mt-8 flex justify-between">
+          {currentStep > 1 && (
+            <Button type="button" variant="outline" onClick={handlePrevious}>
+              Previous
             </Button>
+          )}
+          {currentStep < 3 && (
+            <Button type="button" onClick={handleNext} className="ml-auto">
+              Next
+            </Button>
+          )}
+          {currentStep === 3 && (
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (initialData ? 'Save Changes' : 'Add Package')}
+            </Button>
+          )}
         </div>
-
-        <Separator />
-        
-        <DynamicFieldArray control={form.control} name="gallery" label="Image Gallery" buttonText="Add Image URL" placeholder="Image URL" />
-        
-        <Separator />
-
-        <div className="grid md:grid-cols-2 gap-6">
-            <DynamicFieldArray control={form.control} name="inclusions" label="Inclusions" buttonText="Add Inclusion" placeholder="Inclusion Item" />
-            <DynamicFieldArray control={form.control} name="exclusions" label="Exclusions" buttonText="Add Exclusion" placeholder="Exclusion Item" />
-        </div>
-
-        <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
-          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (initialData ? 'Save Changes' : 'Add Package')}
-        </Button>
       </form>
     </Form>
   );
 }
+
+    
