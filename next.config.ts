@@ -10,6 +10,8 @@ const withPWA = require('next-pwa')({
 
 
 const nextConfig: NextConfig = {
+  output: 'export',
+  trailingSlash: true,
   /* config options here */
   typescript: {
     ignoreBuildErrors: true,
