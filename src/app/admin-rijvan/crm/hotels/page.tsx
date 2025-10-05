@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Loader2, Hotel, MoreVertical, Edit, Trash2, Phone, Search, Star } from 'lucide-react';
+import { PlusCircle, Loader2, Hotel, MoreVertical, Edit, Trash2, Phone, Search, Star, IndianRupee } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import CrmBottomNavigation from '@/components/admin/crm-bottom-navigation';
 import Image from 'next/image';
 import { transformGoogleDriveUrl } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 const HotelCard = ({ hotel }: { hotel: HotelType }) => {
     const { toast } = useToast();
@@ -44,7 +45,7 @@ const HotelCard = ({ hotel }: { hotel: HotelType }) => {
     return (
         <Card className="w-full">
             <CardContent className="p-3 flex gap-3">
-                 <div className="relative w-20 h-20 shrink-0">
+                 <div className="relative w-24 h-24 shrink-0">
                     <Image 
                         src={transformGoogleDriveUrl(hotel.imageUrl)} 
                         alt={hotel.name} 
@@ -53,9 +54,12 @@ const HotelCard = ({ hotel }: { hotel: HotelType }) => {
                     />
                  </div>
                  <div className="flex-1 flex flex-col justify-between">
-                    <div>
+                    <div className="flex flex-col gap-2">
                         <div className="flex justify-between items-start">
-                            <p className="font-bold text-base leading-tight">{hotel.name}</p>
+                            <div>
+                                <p className="font-bold text-base leading-tight">{hotel.name}</p>
+                                <p className="text-xs text-muted-foreground">{hotel.location}</p>
+                            </div>
                              <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
@@ -105,7 +109,15 @@ const HotelCard = ({ hotel }: { hotel: HotelType }) => {
                                 </DialogContent>
                             </Dialog>
                         </div>
-                        <p className="text-xs text-muted-foreground">{hotel.location}</p>
+                        
+                         {hotel.roomRates && hotel.roomRates.length > 0 && (
+                            <div className="flex items-center gap-2 text-xs bg-muted/50 p-1.5 rounded-md">
+                                <IndianRupee className="w-3.5 h-3.5 text-muted-foreground" />
+                                <span className="text-muted-foreground">{hotel.roomRates[0].roomType}:</span>
+                                <span className="font-semibold text-foreground">₹{hotel.roomRates[0].rate}</span>
+                            </div>
+                        )}
+
                     </div>
                     <div className="flex items-center justify-between mt-2">
                         <Badge variant="secondary" className="flex items-center gap-1">

@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { addHotel, updateHotel, Hotel as HotelType } from '@/lib/firebase/hotels';
-import { Loader2 } from 'lucide-react';
+import { Loader2, PlusCircle, Trash2 } from 'lucide-react';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -22,6 +22,10 @@ const formSchema = z.object({
   contactPerson: z.string().optional(),
   contactNumber: z.string().min(10, { message: 'Please enter a valid phone number.' }),
   notes: z.string().optional(),
+  roomRates: z.array(z.object({
+    roomType: z.string().min(3, { message: 'Room type is required.'}),
+    rate: z.string().min(2, { message: 'Rate is required.'}),
+  })).optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -45,20 +49,31 @@ export default function HotelForm({ initialData, onSave }: HotelFormProps) {
       contactPerson: initialData?.contactPerson || '',
       contactNumber: initialData?.contactNumber || '',
       notes: initialData?.notes || '',
+      roomRates: initialData?.roomRates || [{ roomType: '', rate: '' }],
     },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "roomRates",
   });
 
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
     try {
+      const hotelData = {
+        ...values,
+        roomRates: values.roomRates?.filter(rr => rr.roomType && rr.rate) || [],
+      };
+
       if (initialData?.id) {
-        await updateHotel(initialData.id, values);
+        await updateHotel(initialData.id, hotelData);
         toast({
           title: 'Hotel Updated!',
           description: `${values.name}'s details have been updated.`,
         });
       } else {
-        await addHotel(values);
+        await addHotel(hotelData);
         toast({
           title: 'Hotel Added!',
           description: `${values.name} has been added to your CRM.`,
@@ -144,6 +159,54 @@ export default function HotelForm({ initialData, onSave }: HotelFormProps) {
             </FormItem>
           )}
         />
+        
+        <div className="space-y-4 rounded-lg border p-4">
+            <h3 className="text-lg font-medium">Room Rates</h3>
+            {fields.map((field, index) => (
+                <div key={field.id} className="grid grid-cols-12 gap-2 items-end">
+                    <div className="col-span-5">
+                       <FormField
+                            control={form.control}
+                            name={`roomRates.${index}.roomType`}
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="text-xs">Room Type</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="e.g., Deluxe" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+                    <div className="col-span-5">
+                       <FormField
+                            control={form.control}
+                            name={`roomRates.${index}.rate`}
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="text-xs">Rate</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="e.g., 2500" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+                    <div className="col-span-2">
+                        <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                    </div>
+                </div>
+            ))}
+             <Button type="button" variant="secondary" size="sm" onClick={() => append({ roomType: '', rate: '' })}>
+                <PlusCircle className="mr-2 h-4 w-4" /> Add Room Rate
+            </Button>
+        </div>
+
+
         <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}
