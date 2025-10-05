@@ -5,14 +5,15 @@ import * as React from 'react';
 import AdminHeader from '@/components/admin/admin-header';
 import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bell, Loader2, MapPin, Rss, CheckCircle, Calendar, Users, Package, ShoppingBag, Building, Car } from 'lucide-react';
+import { Bell, Loader2, MapPin, Rss, CheckCircle, Calendar, Users, Package, ShoppingBag, Building, Car, IndianRupee } from 'lucide-react';
 import { collection, query, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Trip } from '@/lib/firebase/trips';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PaymentAccount } from '@/lib/firebase/payments';
 
 
-const StatCard = ({ title, value, icon, isLoading }: { title: string, value: number, icon: React.ReactNode, isLoading: boolean }) => {
+const StatCard = ({ title, value, icon, isLoading, isCurrency = false }: { title: string, value: number, icon: React.ReactNode, isLoading: boolean, isCurrency?: boolean }) => {
     if (isLoading) {
         return <Skeleton className="h-28 w-full" />;
     }
@@ -23,7 +24,9 @@ const StatCard = ({ title, value, icon, isLoading }: { title: string, value: num
                 {icon}
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{value}</div>
+                <div className="text-2xl font-bold">
+                    {isCurrency ? `₹${value.toLocaleString('en-IN')}` : value}
+                </div>
             </CardContent>
         </Card>
     )
@@ -42,6 +45,7 @@ export default function AdminAppDashboardPage() {
     totalShopProducts: 0,
     totalHotels: 0,
     totalCabs: 0,
+    totalBalance: 0,
   });
 
   React.useEffect(() => {
@@ -53,6 +57,7 @@ export default function AdminAppDashboardPage() {
         shopProducts: query(collection(db, 'shopProducts')),
         hotels: query(collection(db, 'hotels')),
         cabs: query(collection(db, 'cabs')),
+        paymentAccounts: query(collection(db, 'paymentAccounts')),
     };
 
     let loadingStates: Record<string, boolean> = { 
@@ -62,7 +67,8 @@ export default function AdminAppDashboardPage() {
         packages: true,
         shopProducts: true,
         hotels: true,
-        cabs: true
+        cabs: true,
+        paymentAccounts: true,
     };
     const unsubscribers: (() => void)[] = [];
 
@@ -119,6 +125,14 @@ export default function AdminAppDashboardPage() {
     unsubscribers.push(onSnapshot(collections.cabs, (snapshot) => {
         setStats(prev => ({ ...prev, totalCabs: snapshot.size }));
         loadingStates.cabs = false;
+        checkLoading();
+    }));
+
+    unsubscribers.push(onSnapshot(collections.paymentAccounts, (snapshot) => {
+        const accounts = snapshot.docs.map(doc => doc.data() as PaymentAccount);
+        const total = accounts.reduce((acc, account) => acc + account.currentBalance, 0);
+        setStats(prev => ({ ...prev, totalBalance: total }));
+        loadingStates.paymentAccounts = false;
         checkLoading();
     }));
 
@@ -189,6 +203,13 @@ export default function AdminAppDashboardPage() {
                 value={stats.totalCabs}
                 icon={<Car className="h-4 w-4 text-muted-foreground" />}
                 isLoading={isLoading}
+            />
+            <StatCard 
+                title="Available Balance"
+                value={stats.totalBalance}
+                icon={<IndianRupee className="h-4 w-4 text-muted-foreground" />}
+                isLoading={isLoading}
+                isCurrency
             />
         </div>
 
