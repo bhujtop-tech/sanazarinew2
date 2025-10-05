@@ -2,7 +2,6 @@
 'use client';
 
 import Image from 'next/image';
-import { ThemeToggle } from '../theme-toggle';
 import DashboardSwitch from './dashboard-switch';
 
 export default function AdminHeader() {
@@ -20,7 +19,6 @@ export default function AdminHeader() {
 
         <div className="flex items-center gap-2">
            <DashboardSwitch />
-           <ThemeToggle />
         </div>
       </div>
     </header>
