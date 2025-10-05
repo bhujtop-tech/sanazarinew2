@@ -21,10 +21,12 @@ import CrmBottomNavigation from '@/components/admin/crm-bottom-navigation';
 import Image from 'next/image';
 import { transformGoogleDriveUrl } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import HotelFollowUpChat from '@/components/admin/hotel-follow-up-chat';
 
 const HotelCard = ({ hotel }: { hotel: HotelType }) => {
     const { toast } = useToast();
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+    const [isFollowUpOpen, setIsFollowUpOpen] = React.useState(false);
     
     const handleDelete = async () => {
         try {
@@ -41,6 +43,13 @@ const HotelCard = ({ hotel }: { hotel: HotelType }) => {
             });
         }
     };
+    
+    const latestFollowUpNote = React.useMemo(() => {
+        if (!hotel.followUps || hotel.followUps.length === 0) {
+            return null;
+        }
+        return hotel.followUps[hotel.followUps.length - 1].note;
+    }, [hotel.followUps]);
     
     return (
         <Card className="w-full">
@@ -136,6 +145,20 @@ const HotelCard = ({ hotel }: { hotel: HotelType }) => {
                     </div>
                 )}
                  
+                 <Dialog open={isFollowUpOpen} onOpenChange={setIsFollowUpOpen}>
+                    <DialogTrigger asChild>
+                        {latestFollowUpNote && (
+                            <div className="text-sm text-muted-foreground bg-muted p-2 rounded-md cursor-pointer hover:bg-muted/80">
+                                <p className="font-medium text-xs">Latest Note:</p>
+                                <p className="whitespace-pre-wrap text-xs">{latestFollowUpNote}</p>
+                            </div>
+                        )}
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md w-[90%] rounded-2xl p-0 max-h-[90vh]">
+                        <HotelFollowUpChat hotel={hotel} onNewNote={() => {}} />
+                    </DialogContent>
+                </Dialog>
+
                  <div className="flex items-center gap-2 pt-2 border-t border-border">
                    <Button asChild size="sm" className="flex-1 bg-green-500 hover:bg-green-600">
                        <Link href={`https://wa.me/${hotel.contactNumber}`} target="_blank">
@@ -149,6 +172,16 @@ const HotelCard = ({ hotel }: { hotel: HotelType }) => {
                             Call
                        </Link>
                    </Button>
+                   <Dialog open={isFollowUpOpen} onOpenChange={setIsFollowUpOpen}>
+                     <DialogTrigger asChild>
+                       <Button variant="outline" size="sm">
+                            <MessageSquare className="mr-2 h-4 w-4"/> Notes
+                       </Button>
+                     </DialogTrigger>
+                     <DialogContent className="max-w-md w-[90%] rounded-2xl p-0 max-h-[90vh]">
+                        <HotelFollowUpChat hotel={hotel} onNewNote={() => {}} />
+                    </DialogContent>
+                   </Dialog>
                 </div>
             </CardContent>
         </Card>

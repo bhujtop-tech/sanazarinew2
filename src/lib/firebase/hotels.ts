@@ -1,6 +1,6 @@
 
 import { db } from '@/lib/firebase';
-import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, Timestamp, arrayUnion } from 'firebase/firestore';
 
 export interface RoomRate {
   roomType: string;
@@ -8,6 +8,11 @@ export interface RoomRate {
 }
 
 export type HotelCategory = '1-Star' | '2-Star' | '3-Star' | '4-Star' | '5-Star' | 'Other';
+
+export interface FollowUp {
+  note: string;
+  timestamp: Timestamp;
+}
 
 export interface Hotel {
   id: string;
@@ -19,6 +24,7 @@ export interface Hotel {
   contactNumber: string;
   notes?: string;
   roomRates: RoomRate[];
+  followUps: FollowUp[];
   timestamp: Timestamp;
 }
 
@@ -29,10 +35,11 @@ export type NewHotelData = Omit<Hotel, 'id' | 'timestamp'> & {
 const hotelsCollection = collection(db, 'hotels');
 
 // Add a new hotel
-export async function addHotel(hotelData: Omit<NewHotelData, 'timestamp'>): Promise<string> {
+export async function addHotel(hotelData: Omit<NewHotelData, 'timestamp' | 'followUps'>): Promise<string> {
   try {
     const dataToSave: NewHotelData = {
       ...hotelData,
+      followUps: [],
       timestamp: serverTimestamp(),
     };
     const docRef = await addDoc(hotelsCollection, dataToSave);
@@ -44,7 +51,7 @@ export async function addHotel(hotelData: Omit<NewHotelData, 'timestamp'>): Prom
 }
 
 // Update an existing hotel
-export async function updateHotel(hotelId: string, hotelData: Partial<Omit<Hotel, 'id' | 'timestamp'>>): Promise<void> {
+export async function updateHotel(hotelId: string, hotelData: Partial<Omit<Hotel, 'id' | 'timestamp' | 'followUps'>>): Promise<void> {
   try {
     const dataToUpdate = { ...hotelData };
     const hotelDoc = doc(db, 'hotels', hotelId);
@@ -52,6 +59,23 @@ export async function updateHotel(hotelId: string, hotelData: Partial<Omit<Hotel
   } catch (error) {
     console.error("Error updating hotel: ", error);
     throw new Error('Failed to update hotel');
+  }
+}
+
+// Add a new follow-up note to a hotel
+export async function addHotelFollowUp(hotelId: string, note: string) {
+  try {
+    const hotelDoc = doc(db, 'hotels', hotelId);
+    const newFollowUp: FollowUp = {
+      note,
+      timestamp: Timestamp.now(),
+    };
+    await updateDoc(hotelDoc, {
+      followUps: arrayUnion(newFollowUp)
+    });
+  } catch (error) {
+    console.error("Error adding hotel follow-up: ", error);
+    throw new Error('Failed to add hotel follow-up note');
   }
 }
 

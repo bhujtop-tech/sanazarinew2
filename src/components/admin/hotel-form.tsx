@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { addHotel, updateHotel, Hotel as HotelType } from '@/lib/firebase/hotels';
+import { addHotel, updateHotel, Hotel as HotelType, addHotelFollowUp } from '@/lib/firebase/hotels';
 import { Loader2, PlusCircle, Trash2 } from 'lucide-react';
 
 const formSchema = z.object({
@@ -26,6 +26,7 @@ const formSchema = z.object({
     roomType: z.string().min(3, { message: 'Room type is required.'}),
     rate: z.string().min(2, { message: 'Rate is required.'}),
   })).optional(),
+  newFollowUpNote: z.string().optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -38,6 +39,14 @@ interface HotelFormProps {
 export default function HotelForm({ initialData, onSave }: HotelFormProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  
+  const latestFollowUpNote = React.useMemo(() => {
+    if (!initialData?.followUps || initialData.followUps.length === 0) {
+      return '';
+    }
+    return initialData.followUps[initialData.followUps.length - 1].note;
+  }, [initialData?.followUps]);
+
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -50,6 +59,7 @@ export default function HotelForm({ initialData, onSave }: HotelFormProps) {
       contactNumber: initialData?.contactNumber || '',
       notes: initialData?.notes || '',
       roomRates: initialData?.roomRates || [{ roomType: '', rate: '' }],
+      newFollowUpNote: latestFollowUpNote,
     },
   });
 
@@ -61,19 +71,31 @@ export default function HotelForm({ initialData, onSave }: HotelFormProps) {
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
     try {
-      const hotelData = {
-        ...values,
+      const hotelData: Omit<HotelType, 'id' | 'timestamp' | 'followUps'> = {
+        name: values.name,
+        location: values.location,
+        imageUrl: values.imageUrl,
+        category: values.category,
+        contactPerson: values.contactPerson,
+        contactNumber: values.contactNumber,
+        notes: values.notes,
         roomRates: values.roomRates?.filter(rr => rr.roomType && rr.rate) || [],
       };
 
       if (initialData?.id) {
         await updateHotel(initialData.id, hotelData);
+         if (values.newFollowUpNote && values.newFollowUpNote !== latestFollowUpNote) {
+            await addHotelFollowUp(initialData.id, values.newFollowUpNote);
+        }
         toast({
           title: 'Hotel Updated!',
           description: `${values.name}'s details have been updated.`,
         });
       } else {
-        await addHotel(hotelData);
+        const newHotelId = await addHotel(hotelData);
+         if (values.newFollowUpNote) {
+          await addHotelFollowUp(newHotelId, values.newFollowUpNote);
+        }
         toast({
           title: 'Hotel Added!',
           description: `${values.name} has been added to your CRM.`,
@@ -235,6 +257,19 @@ export default function HotelForm({ initialData, onSave }: HotelFormProps) {
               )}
             />
         </div>
+        <FormField
+          control={form.control}
+          name="newFollowUpNote"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Follow-Up Note</FormLabel>
+              <FormControl>
+                <Textarea placeholder="e.g., Booked deluxe room for 2 nights..." {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <FormField
           control={form.control}
           name="notes"
