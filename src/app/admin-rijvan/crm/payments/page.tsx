@@ -91,13 +91,19 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
         setIsLoading(true);
         const txQuery = query(
             collection(db, 'transactions'),
-            where('accountId', '==', account.id)
+            where('accountId', '==', account.id),
+            // We will sort client-side to avoid needing a composite index
+            // orderBy('timestamp', 'desc')
         );
         
         const unsubTransactions = onSnapshot(txQuery, (snapshot) => {
             const allTransactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
             // Sort client-side
-            allTransactions.sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis());
+            allTransactions.sort((a, b) => {
+                const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
+                const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
+                return timeB - timeA;
+            });
             setTransactions(allTransactions);
             setIsLoading(false);
         }, (error) => {
@@ -137,7 +143,7 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
                                     <PlusCircle className="mr-2 h-4 w-4" /> Cash In
                                 </Button>
                             </DialogTrigger>
-                            <DialogContent className="max-w-sm w-[90%] rounded-2xl">
+                            <DialogContent className="max-w-xs w-[90%] rounded-2xl">
                                 <DialogHeader>
                                     <DialogTitle>Add Income (Cash In)</DialogTitle>
                                     <DialogDescription>Record a new income for "{account.name}".</DialogDescription>
@@ -151,7 +157,7 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
                                 <PlusCircle className="mr-2 h-4 w-4" /> Cash Out
                                 </Button>
                             </DialogTrigger>
-                            <DialogContent className="max-w-sm w-[90%] rounded-2xl">
+                            <DialogContent className="max-w-xs w-[90%] rounded-2xl">
                                 <DialogHeader>
                                     <DialogTitle>Add Expense (Cash Out)</DialogTitle>
                                     <DialogDescription>Record a new expense for "{account.name}".</DialogDescription>

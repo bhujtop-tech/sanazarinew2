@@ -100,8 +100,8 @@ export function AccountForm({ onSave }: { onSave: () => void }) {
 
 // Schema for Add Transaction Form
 const transactionFormSchema = z.object({
-  description: z.string().min(3, { message: 'Description is required.' }),
   amount: z.coerce.number().min(1, { message: 'Amount must be at least 1.' }),
+  description: z.string().min(3, { message: 'Description is required.' }),
 });
 
 type TransactionFormData = z.infer<typeof transactionFormSchema>;
@@ -140,6 +140,19 @@ export function TransactionForm({ accountId, type, onSave }: TransactionFormProp
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+        <FormField
+          control={form.control}
+          name="amount"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Amount</FormLabel>
+              <FormControl>
+                <Input type="number" placeholder="e.g., 12000" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
          <FormField
           control={form.control}
           name="description"
@@ -148,19 +161,6 @@ export function TransactionForm({ accountId, type, onSave }: TransactionFormProp
               <FormLabel>Description</FormLabel>
               <FormControl>
                 <Input placeholder={type === 'income' ? "e.g., Received from client" : "e.g., Paid for hotel booking"} {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-         <FormField
-          control={form.control}
-          name="amount"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Amount</FormLabel>
-              <FormControl>
-                <Input type="number" placeholder="e.g., 12000" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
