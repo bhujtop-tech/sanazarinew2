@@ -1,12 +1,15 @@
+
 "use client";
 
 import React from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Heart } from 'lucide-react';
+import { Heart, Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
+import { getHomePageSettings, HomePageSettings } from '@/lib/firebase/settings';
+import { Skeleton } from './ui/skeleton';
 
 const cardData = [
   {
@@ -45,33 +48,45 @@ const extendedCardData = cardData.concat(cardData);
 
 export default function HeroSection() {
   const autoplay = React.useRef(Autoplay({ delay: 5000, stopOnInteraction: false }));
+  const [settings, setSettings] = React.useState<HomePageSettings['hero'] | null>(null);
+  const [isLoading, setIsLoading] = React.useState(true);
   
   const [emblaRef] = useEmblaCarousel({ loop: true, align: 'start' }, [
     autoplay.current,
   ]);
+  
+  React.useEffect(() => {
+    async function fetchSettings() {
+      const fetchedSettings = await getHomePageSettings();
+      if (fetchedSettings) {
+        setSettings(fetchedSettings.hero);
+      }
+      setIsLoading(false);
+    }
+    fetchSettings();
+  }, []);
 
   return (
     <section className="w-full overflow-hidden">
       <div className="container mx-auto px-4 md:px-6 pt-12 md:pt-16">
         <div className="text-center mb-8">
-          <div className="inline-block rounded-full border px-4 py-2">
-            <h2 className="font-bold tracking-tight text-xs sm:text-base">
-              🥇 ⭐ INDIA'S #1 PREMIUM TOUR OPERATOR ⭐
-            </h2>
-          </div>
-          <h1 className="text-2xl md:text-6xl font-bold mt-4 drop-shadow-sm">
-            Discover Incredible{' '}
-            <span className="bg-gradient-to-r from-orange-500 via-white to-green-500 bg-clip-text text-transparent bg-[length:200%_auto] animate-text-gradient">
-              India
-            </span>
-          </h1>
-          <p className="text-xl md:text-4xl font-serif text-muted-foreground italic mt-2 drop-shadow-sm">
-            with{' '}
-            <span className="bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent bg-[length:200%_auto] animate-text-gradient">
-              Sanzari
-            </span>{' '}
-            Tourism
-          </p>
+            {isLoading ? (
+                <>
+                    <Skeleton className="h-10 w-96 max-w-full mx-auto" />
+                    <Skeleton className="h-16 w-[600px] max-w-full mx-auto mt-4" />
+                    <Skeleton className="h-12 w-[450px] max-w-full mx-auto mt-2" />
+                </>
+            ) : settings ? (
+                <>
+                    <div className="inline-block rounded-full border px-4 py-2">
+                        <h2 className="font-bold tracking-tight text-xs sm:text-base">
+                        {settings.badgeText}
+                        </h2>
+                    </div>
+                    <h1 className="text-2xl md:text-6xl font-bold mt-4 drop-shadow-sm" dangerouslySetInnerHTML={{ __html: settings.title }} />
+                    <p className="text-xl md:text-4xl font-serif text-muted-foreground italic mt-2 drop-shadow-sm" dangerouslySetInnerHTML={{ __html: settings.subtitle }} />
+                </>
+            ) : null}
         </div>
       </div>
       <div className="relative z-10 -mt-4">

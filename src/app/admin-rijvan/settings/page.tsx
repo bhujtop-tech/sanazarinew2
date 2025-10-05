@@ -11,55 +11,83 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
-
-// This component will manage the home page settings.
-// For now, it's a placeholder with UI elements.
-// In the future, you can connect this to Firestore to save and load the settings.
+import { getHomePageSettings, updateHomePageSettings, HomePageSettings } from '@/lib/firebase/settings';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
-  
-  // --- Hero Section State ---
-  const [heroBadgeText, setHeroBadgeText] = React.useState("🥇 ⭐ INDIA'S #1 PREMIUM TOUR OPERATOR ⭐");
-  const [heroTitle, setHeroTitle] = React.useState("Discover Incredible <span>India</span>");
-  const [heroSubtitle, setHeroSubtitle] = React.useState("with <span>Sanzari</span> Tourism");
-  const [heroParagraph, setHeroParagraph] = React.useState("Experience luxury travel with India's most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime.");
-  const [heroButtonText, setHeroButtonText] = React.useState("Book Your Tour now");
+  const [isFetching, setIsFetching] = React.useState(true);
+  const [settings, setSettings] = React.useState<Partial<HomePageSettings>>({});
 
-  // --- Why Choose Us Section State ---
-  const [wcuTitle, setWcuTitle] = React.useState("Why Choose Sanzari?");
-  const [wcuSubtitle, setWcuSubtitle] = React.useState("India's #1 premium tour operator, trusted by families since 1990.");
-  const [wcuFeature1Title, setWcuFeature1Title] = React.useState("35+ Years");
-  const [wcuFeature1Desc, setWcuFeature1Desc] = React.useState("Of Experience");
-  const [wcuFeature2Title, setWcuFeature2Title] = React.useState("50K+ Happy");
-  const [wcuFeature2Desc, setWcuFeature2Desc] = React.useState("Travelers");
-  const [wcuFeature3Title, setWcuFeature3Title] = React.useState("500+");
-  const [wcuFeature3Desc, setWcuFeature3Desc] = React.useState("Destinations");
-
-  // --- Footer Section State ---
-  const [footerYears, setFooterYears] = React.useState("35+");
-  const [footerTravelers, setFooterTravelers] = React.useState("50K+");
-  const [footerDestinations, setFooterDestinations] = React.useState("500+");
-  const [footerCtaTitle, setFooterCtaTitle] = React.useState("Ready for Your Dream Trip?");
-  const [footerCtaSubtitle1, setFooterCtaSubtitle1] = React.useState("Join 50,000+ happy travelers.");
-  const [footerCtaSubtitle2, setFooterCtaSubtitle2] = React.useState("Get instant quotes!");
-  const [footerButtonText, setFooterButtonText] = React.useState("WhatsApp Chat");
-  const [footerEmail, setFooterEmail] = React.useState("info@sanzaritourism.com");
-  const [footerCopyright, setFooterCopyright] = React.useState("© since 1990 Sanzari Tourism. Making Dreams Come True.");
-
-
-  const handleSave = () => {
-    setIsLoading(true);
-    // In a real scenario, you would save this data to Firestore.
-    setTimeout(() => {
+  React.useEffect(() => {
+    async function fetchSettings() {
+      try {
+        const fetchedSettings = await getHomePageSettings();
+        if (fetchedSettings) {
+          setSettings(fetchedSettings);
+        }
+      } catch (error) {
+        console.error(error);
         toast({
-            title: "Settings Saved!",
-            description: "Your home page content has been updated.",
+          title: "Error fetching settings",
+          description: "Could not load current settings from the database.",
+          variant: "destructive",
         });
-        setIsLoading(false);
-    }, 1500);
+      } finally {
+        setIsFetching(false);
+      }
+    }
+    fetchSettings();
+  }, [toast]);
+  
+
+  const handleInputChange = (section: keyof HomePageSettings, field: string, value: string) => {
+    setSettings(prev => ({
+        ...prev,
+        [section]: {
+            ...(prev[section] as object),
+            [field]: value,
+        },
+    }));
   };
+
+  const handleSave = async () => {
+    setIsLoading(true);
+    try {
+      await updateHomePageSettings(settings as HomePageSettings);
+      toast({
+        title: "Settings Saved!",
+        description: "Your home page content has been updated.",
+      });
+    } catch (error) {
+       toast({
+        title: "Error Saving Settings",
+        description: "Could not save settings to the database.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  if (isFetching) {
+    return (
+        <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
+            <AdminHeader />
+            <main className="flex-1 p-4 md:p-6 space-y-6">
+                <div className="flex items-center justify-between">
+                    <Skeleton className="h-8 w-48" />
+                    <Skeleton className="h-10 w-24" />
+                </div>
+                <Skeleton className="h-96 w-full" />
+                <Skeleton className="h-96 w-full" />
+                <Skeleton className="h-96 w-full" />
+            </main>
+             <AdminBottomNavigation />
+        </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
@@ -83,8 +111,8 @@ export default function AdminSettingsPage() {
                     <Label htmlFor="hero-badge">Badge Text</Label>
                     <Input 
                         id="hero-badge"
-                        value={heroBadgeText}
-                        onChange={(e) => setHeroBadgeText(e.target.value)}
+                        value={settings.hero?.badgeText || ''}
+                        onChange={(e) => handleInputChange('hero', 'badgeText', e.target.value)}
                         placeholder="e.g., 🥇 ⭐ INDIA'S #1..."
                     />
                  </div>
@@ -92,8 +120,8 @@ export default function AdminSettingsPage() {
                     <Label htmlFor="hero-title">Main Title</Label>
                     <Textarea 
                         id="hero-title"
-                        value={heroTitle}
-                        onChange={(e) => setHeroTitle(e.target.value)}
+                        value={settings.hero?.title || ''}
+                        onChange={(e) => handleInputChange('hero', 'title', e.target.value)}
                         placeholder="e.g., Discover Incredible India"
                     />
                     <p className="text-sm text-muted-foreground">
@@ -104,8 +132,8 @@ export default function AdminSettingsPage() {
                     <Label htmlFor="hero-subtitle">Subtitle</Label>
                     <Textarea 
                         id="hero-subtitle"
-                        value={heroSubtitle}
-                        onChange={(e) => setHeroSubtitle(e.target.value)}
+                        value={settings.hero?.subtitle || ''}
+                        onChange={(e) => handleInputChange('hero', 'subtitle', e.target.value)}
                         placeholder="e.g., with Sanzari Tourism"
                     />
                      <p className="text-sm text-muted-foreground">
@@ -116,8 +144,8 @@ export default function AdminSettingsPage() {
                     <Label htmlFor="hero-paragraph">Introductory Paragraph</Label>
                     <Textarea 
                         id="hero-paragraph"
-                        value={heroParagraph}
-                        onChange={(e) => setHeroParagraph(e.target.value)}
+                        value={settings.hero?.paragraph || ''}
+                        onChange={(e) => handleInputChange('hero', 'paragraph', e.target.value)}
                         placeholder="e.g., Experience luxury travel..."
                         rows={4}
                     />
@@ -126,8 +154,8 @@ export default function AdminSettingsPage() {
                     <Label htmlFor="hero-button">WhatsApp Button Text</Label>
                     <Input 
                         id="hero-button"
-                        value={heroButtonText}
-                        onChange={(e) => setHeroButtonText(e.target.value)}
+                        value={settings.hero?.buttonText || ''}
+                        onChange={(e) => handleInputChange('hero', 'buttonText', e.target.value)}
                         placeholder="e.g., Book Your Tour now"
                     />
                  </div>
@@ -142,32 +170,32 @@ export default function AdminSettingsPage() {
             <CardContent className="space-y-4">
                  <div className="space-y-2">
                     <Label>Section Title</Label>
-                    <Input value={wcuTitle} onChange={(e) => setWcuTitle(e.target.value)} />
+                    <Input value={settings.whyChooseUs?.title || ''} onChange={(e) => handleInputChange('whyChooseUs', 'title', e.target.value)} />
                  </div>
                  <div className="space-y-2">
                     <Label>Section Subtitle</Label>
-                    <Textarea value={wcuSubtitle} onChange={(e) => setWcuSubtitle(e.target.value)} />
+                    <Textarea value={settings.whyChooseUs?.subtitle || ''} onChange={(e) => handleInputChange('whyChooseUs', 'subtitle', e.target.value)} />
                  </div>
                  <div className="space-y-2 pt-2">
                     <h4 className="font-semibold text-sm">Features</h4>
                     <div className="grid grid-cols-2 gap-4 border p-4 rounded-md">
                         <div className="space-y-2">
                           <Label>Feature 1: Title</Label>
-                          <Input value={wcuFeature1Title} onChange={(e) => setWcuFeature1Title(e.target.value)} />
+                          <Input value={settings.whyChooseUs?.feature1Title || ''} onChange={(e) => handleInputChange('whyChooseUs', 'feature1Title', e.target.value)} />
                           <Label>Feature 1: Description</Label>
-                          <Input value={wcuFeature1Desc} onChange={(e) => setWcuFeature1Desc(e.target.value)} />
+                          <Input value={settings.whyChooseUs?.feature1Desc || ''} onChange={(e) => handleInputChange('whyChooseUs', 'feature1Desc', e.target.value)} />
                         </div>
                         <div className="space-y-2">
                           <Label>Feature 2: Title</Label>
-                          <Input value={wcuFeature2Title} onChange={(e) => setWcuFeature2Title(e.target.value)} />
+                          <Input value={settings.whyChooseUs?.feature2Title || ''} onChange={(e) => handleInputChange('whyChooseUs', 'feature2Title', e.target.value)} />
                           <Label>Feature 2: Description</Label>
-                          <Input value={wcuFeature2Desc} onChange={(e) => setWcuFeature2Desc(e.target.value)} />
+                          <Input value={settings.whyChooseUs?.feature2Desc || ''} onChange={(e) => handleInputChange('whyChooseUs', 'feature2Desc', e.target.value)} />
                         </div>
                          <div className="space-y-2 col-span-2">
                            <Label>Feature 3: Title</Label>
-                           <Input value={wcuFeature3Title} onChange={(e) => setWcuFeature3Title(e.target.value)} />
+                           <Input value={settings.whyChooseUs?.feature3Title || ''} onChange={(e) => handleInputChange('whyChooseUs', 'feature3Title', e.target.value)} />
                            <Label>Feature 3: Description</Label>
-                           <Input value={wcuFeature3Desc} onChange={(e) => setWcuFeature3Desc(e.target.value)} />
+                           <Input value={settings.whyChooseUs?.feature3Desc || ''} onChange={(e) => handleInputChange('whyChooseUs', 'feature3Desc', e.target.value)} />
                         </div>
                     </div>
                  </div>
@@ -186,15 +214,15 @@ export default function AdminSettingsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="space-y-2">
                           <Label>Years</Label>
-                          <Input value={footerYears} onChange={(e) => setFooterYears(e.target.value)} />
+                          <Input value={settings.footer?.years || ''} onChange={(e) => handleInputChange('footer', 'years', e.target.value)} />
                       </div>
                       <div className="space-y-2">
                           <Label>Travelers</Label>
-                          <Input value={footerTravelers} onChange={(e) => setFooterTravelers(e.target.value)} />
+                          <Input value={settings.footer?.travelers || ''} onChange={(e) => handleInputChange('footer', 'travelers', e.target.value)} />
                       </div>
                       <div className="space-y-2">
                           <Label>Destinations</Label>
-                          <Input value={footerDestinations} onChange={(e) => setFooterDestinations(e.target.value)} />
+                          <Input value={settings.footer?.destinations || ''} onChange={(e) => handleInputChange('footer', 'destinations', e.target.value)} />
                       </div>
                   </div>
                 </div>
@@ -203,15 +231,15 @@ export default function AdminSettingsPage() {
                   <div className="space-y-4">
                       <div className="space-y-2">
                           <Label>CTA Title</Label>
-                          <Input value={footerCtaTitle} onChange={(e) => setFooterCtaTitle(e.target.value)} />
+                          <Input value={settings.footer?.ctaTitle || ''} onChange={(e) => handleInputChange('footer', 'ctaTitle', e.target.value)} />
                       </div>
                        <div className="space-y-2">
                           <Label>CTA Subtitle 1</Label>
-                          <Input value={footerCtaSubtitle1} onChange={(e) => setFooterCtaSubtitle1(e.target.value)} />
+                          <Input value={settings.footer?.ctaSubtitle1 || ''} onChange={(e) => handleInputChange('footer', 'ctaSubtitle1', e.target.value)} />
                       </div>
                        <div className="space-y-2">
                           <Label>CTA Subtitle 2</Label>
-                          <Input value={footerCtaSubtitle2} onChange={(e) => setFooterCtaSubtitle2(e.target.value)} />
+                          <Input value={settings.footer?.ctaSubtitle2 || ''} onChange={(e) => handleInputChange('footer', 'ctaSubtitle2', e.target.value)} />
                       </div>
                   </div>
                 </div>
@@ -220,11 +248,11 @@ export default function AdminSettingsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                           <Label>Button Text</Label>
-                          <Input value={footerButtonText} onChange={(e) => setFooterButtonText(e.target.value)} />
+                          <Input value={settings.footer?.buttonText || ''} onChange={(e) => handleInputChange('footer', 'buttonText', e.target.value)} />
                       </div>
                       <div className="space-y-2">
                           <Label>Email Address</Label>
-                          <Input value={footerEmail} onChange={(e) => setFooterEmail(e.target.value)} />
+                          <Input value={settings.footer?.email || ''} onChange={(e) => handleInputChange('footer', 'email', e.target.value)} />
                       </div>
                   </div>
                 </div>
@@ -232,7 +260,7 @@ export default function AdminSettingsPage() {
                   <h4 className="font-semibold mb-2">Copyright</h4>
                   <div className="space-y-2">
                       <Label>Copyright Text</Label>
-                      <Textarea value={footerCopyright} onChange={(e) => setFooterCopyright(e.target.value)} />
+                      <Textarea value={settings.footer?.copyright || ''} onChange={(e) => handleInputChange('footer', 'copyright', e.target.value)} />
                   </div>
                 </div>
             </CardContent>
@@ -243,7 +271,3 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
-
-    
-
-    
