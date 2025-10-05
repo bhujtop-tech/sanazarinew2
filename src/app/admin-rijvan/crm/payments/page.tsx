@@ -103,7 +103,7 @@ const TransactionRow = ({ tx, accountName }: { tx: Transaction; accountName: str
                 <div className="flex-1">
                     <p className="font-semibold text-sm">{tx.description}</p>
                     <p className="text-xs text-muted-foreground">{accountName}</p>
-                     <p className="text-xs text-muted-foreground mt-1">{format(tx.timestamp.toDate(), 'PP, p')}</p>
+                     {tx.timestamp && <p className="text-xs text-muted-foreground mt-1">{format(tx.timestamp.toDate(), 'PP, p')}</p>}
                 </div>
             </div>
             <div className="text-right">
