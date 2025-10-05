@@ -25,6 +25,7 @@ export default function AdminSettingsPage() {
   const [heroTitle, setHeroTitle] = React.useState("Discover Incredible <span>India</span>");
   const [heroSubtitle, setHeroSubtitle] = React.useState("with <span>Sanzari</span> Tourism");
   const [heroParagraph, setHeroParagraph] = React.useState("Experience luxury travel with India's most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime.");
+  const [heroButtonText, setHeroButtonText] = React.useState("Book Your Tour now");
 
   // --- Why Choose Us Section State ---
   const [wcuTitle, setWcuTitle] = React.useState("Why Choose Sanzari?");
@@ -119,6 +120,15 @@ export default function AdminSettingsPage() {
                         onChange={(e) => setHeroParagraph(e.target.value)}
                         placeholder="e.g., Experience luxury travel..."
                         rows={4}
+                    />
+                 </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="hero-button">WhatsApp Button Text</Label>
+                    <Input 
+                        id="hero-button"
+                        value={heroButtonText}
+                        onChange={(e) => setHeroButtonText(e.target.value)}
+                        placeholder="e.g., Book Your Tour now"
                     />
                  </div>
             </CardContent>
@@ -233,5 +243,7 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
+
+    
 
     
