@@ -88,7 +88,7 @@
   }
    /* Rule for colored text in Hero subtitle */
   p>span {
-     @apply text-blue-600;
+     @apply bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent;
   }
 }
 
