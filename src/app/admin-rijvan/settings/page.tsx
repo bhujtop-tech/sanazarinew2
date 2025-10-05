@@ -32,6 +32,8 @@ export default function AdminSettingsPage() {
   const [footerCtaTitle, setFooterCtaTitle] = React.useState("Ready for Your Dream Trip?");
   const [footerCtaSubtitle1, setFooterCtaSubtitle1] = React.useState("Join 50,000+ happy travelers.");
   const [footerCtaSubtitle2, setFooterCtaSubtitle2] = React.useState("Get instant quotes!");
+  const [footerButtonText, setFooterButtonText] = React.useState("WhatsApp Chat");
+  const [footerEmail, setFooterEmail] = React.useState("info@sanzaritourism.com");
   const [footerCopyright, setFooterCopyright] = React.useState("© since 1990 Sanzari Tourism. Making Dreams Come True.");
 
 
@@ -139,6 +141,19 @@ export default function AdminSettingsPage() {
                        <div className="space-y-2">
                           <Label>CTA Subtitle 2</Label>
                           <Input value={footerCtaSubtitle2} onChange={(e) => setFooterCtaSubtitle2(e.target.value)} />
+                      </div>
+                  </div>
+                </div>
+                 <div>
+                  <h4 className="font-semibold mb-2">Contact Options</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                          <Label>Button Text</Label>
+                          <Input value={footerButtonText} onChange={(e) => setFooterButtonText(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                          <Label>Email Address</Label>
+                          <Input value={footerEmail} onChange={(e) => setFooterEmail(e.target.value)} />
                       </div>
                   </div>
                 </div>
