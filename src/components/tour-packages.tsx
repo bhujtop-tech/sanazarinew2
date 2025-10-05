@@ -166,7 +166,7 @@ const PackagePopup = ({
     exclusions: string[];
   }
 }) => (
-    <DialogContent className="max-w-md w-full max-h-[90vh] overflow-y-auto p-0 border-none rounded-2xl">
+    <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto p-0 border-none rounded-2xl">
        <DialogTitle className="sr-only">{pkg.name}</DialogTitle>
        <DialogDescription className="sr-only">Detailed information about the {pkg.name} tour package.</DialogDescription>
        
@@ -336,7 +336,7 @@ const PackagePopup = ({
 
 const PackageCardSkeleton = () => (
     <div className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
-        <Skeleton className="h-[250px] w-full" />
+        <Skeleton className="aspect-video w-full" />
         <div className="p-4 bg-card rounded-t-xl relative -mt-6">
             <div className="flex justify-between items-center">
                 <div>

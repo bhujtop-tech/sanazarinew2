@@ -7,36 +7,30 @@ import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-const DialogContext = React.createContext({
-  onOpenChange: (open: boolean) => {},
-  open: false,
-});
-
-
 const Dialog = (props: DialogPrimitive.DialogProps) => {
-  const { onOpenChange, open: openProp, ...rest } = props;
+  const { onOpenChange: onOpenChangeProp, open: openProp, ...rest } = props;
   const dialogId = React.useRef(`dialog-${Math.random().toString(36).substr(2, 9)}`);
-  
-  const handleOpenChange = React.useCallback((open: boolean) => {
-    if (onOpenChange) {
-      onOpenChange(open);
-    }
-  }, [onOpenChange]);
 
+  const onOpenChange = React.useCallback(
+    (open: boolean) => {
+      if (onOpenChangeProp) {
+        onOpenChangeProp(open);
+      }
+    },
+    [onOpenChangeProp]
+  );
+  
   React.useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
-      // If the state's dialogId matches this dialog's ID, close it.
       if (event.state?.dialogId === dialogId.current) {
-        handleOpenChange(false);
+        onOpenChange(false);
       }
     };
 
     if (openProp) {
-       // Push a new state with a unique ID for this dialog instance.
       window.history.pushState({ dialog: "open", dialogId: dialogId.current }, "");
       window.addEventListener("popstate", onPopState);
     } else {
-      // If the dialog is closing, and the current history state is for this dialog, go back.
       if (window.history.state?.dialogId === dialogId.current) {
         window.history.back();
       }
@@ -45,10 +39,10 @@ const Dialog = (props: DialogPrimitive.DialogProps) => {
     return () => {
       window.removeEventListener('popstate', onPopState);
     };
-  }, [openProp, handleOpenChange]);
+  }, [openProp, onOpenChange]);
 
 
-  return <DialogPrimitive.Root open={openProp} onOpenChange={handleOpenChange} {...rest} />;
+  return <DialogPrimitive.Root open={openProp} onOpenChange={onOpenChange} {...rest} />;
 };
 
 
