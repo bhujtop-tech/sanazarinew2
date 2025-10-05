@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { PlusCircle, Loader2, IndianRupee, Trash2, ArrowUpCircle, ArrowDownCircle, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { collection, query, onSnapshot } from 'firebase/firestore';
+import { collection, query, onSnapshot, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { PaymentAccount, Transaction, deleteAccount, deleteTransaction } from '@/lib/firebase/payments';
 import { AccountForm, TransactionForm } from '@/components/admin/payment-forms';
@@ -363,5 +363,3 @@ export default function AdminPaymentsPage() {
         </div>
     );
 }
-
-    
