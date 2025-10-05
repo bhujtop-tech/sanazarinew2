@@ -179,11 +179,11 @@ export default function AdminPaymentsPage() {
                     </div>
                 ) : (
                     <>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 gap-4">
                             {accounts.length > 0 ? (
                                 accounts.map(acc => <AccountCard key={acc.id} account={acc} />)
                             ) : (
-                                <Card className="col-span-2 text-center py-8">
+                                <Card className="col-span-1 text-center py-8">
                                     <CardContent>
                                         <IndianRupee className="mx-auto h-10 w-10 text-muted-foreground" />
                                         <p className="mt-4 text-sm text-muted-foreground">No payment accounts yet. Click "Add Account" to start.</p>
