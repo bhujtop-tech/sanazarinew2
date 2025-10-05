@@ -76,8 +76,7 @@ const TransactionRow = ({ tx, accountName }: { tx: Transaction; accountName: str
     );
 }
 
-export default function AccountDetailsPage({ params }: { params: { id: string } }) {
-    const { id } = params;
+export default function AccountDetailsPage({ params: { id } }: { params: { id: string } }) {
     const [account, setAccount] = React.useState<PaymentAccount | null>(null);
     const [transactions, setTransactions] = React.useState<Transaction[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
@@ -103,12 +102,13 @@ export default function AccountDetailsPage({ params }: { params: { id: string } 
         // Fetch transactions for this account
         const txQuery = query(
             collection(db, 'transactions'),
-            where('accountId', '==', id),
-            orderBy('timestamp', 'desc')
+            where('accountId', '==', id)
         );
         
         const unsubTransactions = onSnapshot(txQuery, (snapshot) => {
             const allTransactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
+            // Sort client-side
+            allTransactions.sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis());
             setTransactions(allTransactions);
             setIsLoading(false);
         }, (error) => {
@@ -217,5 +217,5 @@ export default function AccountDetailsPage({ params }: { params: { id: string } 
             </main>
         </div>
     );
-}
 
+    
