@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { PlusCircle, Loader2, Edit, Trash2, MoreVertical, Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { collection, query, orderBy, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Package, deletePackage, duplicatePackage } from '@/lib/firebase/packages';
 import PackageForm from '@/components/admin/package-form';
@@ -19,7 +19,7 @@ import Image from 'next/image';
 import { transformGoogleDriveUrl } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 
-const PackageCard = ({ pkg }: { pkg: Package }) => {
+const PackageCard = ({ pkg, onActionComplete }: { pkg: Package, onActionComplete: () => void }) => {
     const { toast } = useToast();
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
 
@@ -30,6 +30,7 @@ const PackageCard = ({ pkg }: { pkg: Package }) => {
                 title: 'Package Deleted',
                 description: 'The package has been successfully deleted.',
             });
+            onActionComplete();
         } catch (error) {
             toast({
                 title: 'Error',
@@ -46,6 +47,7 @@ const PackageCard = ({ pkg }: { pkg: Package }) => {
                 title: 'Package Duplicated',
                 description: `A copy of "${pkg.name}" has been created.`,
             });
+            onActionComplete();
         } catch (error) {
              toast({
                 title: 'Error',
@@ -53,6 +55,11 @@ const PackageCard = ({ pkg }: { pkg: Package }) => {
                 variant: 'destructive',
             });
         }
+    };
+    
+    const handleSave = () => {
+        setIsEditDialogOpen(false);
+        onActionComplete();
     };
 
     return (
@@ -122,7 +129,7 @@ const PackageCard = ({ pkg }: { pkg: Package }) => {
                                             <DialogTitle>Edit Package</DialogTitle>
                                             <DialogDescription>Update the details for the "{pkg.name}" package.</DialogDescription>
                                         </DialogHeader>
-                                        <PackageForm initialData={pkg} onSave={() => setIsEditDialogOpen(false)} />
+                                        <PackageForm initialData={pkg} onSave={handleSave} />
                                     </div>
                                 </DialogContent>
                             </Dialog>
@@ -144,29 +151,42 @@ export default function AdminPackagesPage() {
   const [packages, setPackages] = React.useState<Package[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
+  const { toast } = useToast();
+
+  const fetchPackages = React.useCallback(async () => {
+    setIsLoading(true);
+    try {
+        const packagesCollection = collection(db, 'packages');
+        const q = query(packagesCollection, orderBy('timestamp', 'desc'));
+        const querySnapshot = await getDocs(q);
+        const allPackages = querySnapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                ...data,
+            } as Package;
+        });
+        setPackages(allPackages);
+    } catch (error) {
+        console.error("Error fetching packages: ", error);
+        toast({
+            title: 'Error',
+            description: 'Failed to fetch packages. Please try refreshing the page.',
+            variant: 'destructive',
+        });
+    } finally {
+        setIsLoading(false);
+    }
+  }, [toast]);
 
   React.useEffect(() => {
-    setIsLoading(true);
-    const packagesCollection = collection(db, 'packages');
-    const q = query(packagesCollection, orderBy('timestamp', 'desc'));
-
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const allPackages = querySnapshot.docs.map(doc => {
-          const data = doc.data();
-          return {
-            id: doc.id,
-            ...data,
-          } as Package;
-      });
-      setPackages(allPackages);
-      setIsLoading(false);
-    }, (error) => {
-      console.error("Error fetching packages in real-time: ", error);
-      setIsLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
+    fetchPackages();
+  }, [fetchPackages]);
+  
+  const handleSave = () => {
+    setIsAddDialogOpen(false);
+    fetchPackages();
+  };
 
   const renderPackageList = () => {
     if (isLoading) {
@@ -177,7 +197,7 @@ export default function AdminPackagesPage() {
       );
     }
     if (packages.length > 0) {
-      return packages.map(p => <PackageCard key={p.id} pkg={p} />);
+      return packages.map(p => <PackageCard key={p.id} pkg={p} onActionComplete={fetchPackages} />);
     }
     return (
         <div className="text-center py-16">
@@ -210,7 +230,7 @@ export default function AdminPackagesPage() {
                             Fill in all the details for the new package.
                         </DialogDescription>
                     </DialogHeader>
-                    <PackageForm onSave={() => setIsAddDialogOpen(false)} />
+                    <PackageForm onSave={handleSave} />
                 </div>
             </DialogContent>
           </Dialog>
