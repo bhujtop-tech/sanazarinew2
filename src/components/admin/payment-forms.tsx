@@ -13,10 +13,12 @@ import { addAccount, addTransaction, PaymentAccount } from '@/lib/firebase/payme
 import { Loader2 } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '../ui/textarea';
 
 // Schema for Add Account Form
 const accountFormSchema = z.object({
   name: z.string().min(3, { message: 'Account name must be at least 3 characters.' }),
+  remarks: z.string().optional(),
   initialAmount: z.coerce.number().min(1, { message: 'Amount must be at least 1.' }),
 });
 
@@ -28,13 +30,13 @@ export function AccountForm({ onSave }: { onSave: () => void }) {
 
   const form = useForm<AccountFormData>({
     resolver: zodResolver(accountFormSchema),
-    defaultValues: { name: '', initialAmount: 0 },
+    defaultValues: { name: '', remarks: '', initialAmount: 0 },
   });
 
   async function onSubmit(values: AccountFormData) {
     setIsSubmitting(true);
     try {
-      await addAccount(values.name, values.initialAmount);
+      await addAccount(values.name, values.initialAmount, values.remarks || '');
       toast({
         title: 'Account Created!',
         description: `Account "${values.name}" has been created with an initial balance.`,
@@ -58,6 +60,19 @@ export function AccountForm({ onSave }: { onSave: () => void }) {
               <FormLabel>Account Name</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., Kashmir Private Package" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="remarks"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Payment Remarks</FormLabel>
+              <FormControl>
+                <Textarea placeholder="e.g., Customer Name, Booking ID" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -205,4 +220,3 @@ export function TransactionForm({ accounts, onSave }: TransactionFormProps) {
     </Form>
   );
 }
-

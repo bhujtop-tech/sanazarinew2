@@ -40,7 +40,7 @@ const AccountCard = ({ account }: { account: PaymentAccount }) => {
         <Card className="flex flex-col justify-between">
             <CardHeader className="pb-2">
                 <CardTitle className="text-base font-bold truncate">{account.name}</CardTitle>
-                <CardDescription>Current Balance</CardDescription>
+                <CardDescription>{account.remarks || 'Current Balance'}</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="flex justify-between items-center">

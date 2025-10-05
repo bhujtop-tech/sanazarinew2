@@ -5,6 +5,7 @@ import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, Timesta
 export interface PaymentAccount {
   id: string;
   name: string;
+  remarks?: string;
   initialAmount: number;
   currentBalance: number;
   timestamp: Timestamp;
@@ -23,9 +24,10 @@ const accountsCollection = collection(db, 'paymentAccounts');
 const transactionsCollection = collection(db, 'transactions');
 
 // Add a new Payment Account (e.g., a new tour package payment)
-export async function addAccount(name: string, initialAmount: number): Promise<void> {
+export async function addAccount(name: string, initialAmount: number, remarks: string): Promise<void> {
   const accountData = {
     name,
+    remarks,
     initialAmount,
     currentBalance: initialAmount,
     timestamp: serverTimestamp(),
