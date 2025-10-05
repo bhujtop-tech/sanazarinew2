@@ -76,6 +76,51 @@ export async function addTransaction(accountId: string, description: string, amo
     }
 }
 
+// Update a transaction and adjust the account balance
+export async function updateTransaction(
+  transactionId: string,
+  accountId: string,
+  newData: { description: string; amount: number }
+): Promise<void> {
+  const accountDocRef = doc(db, 'paymentAccounts', accountId);
+  const transactionDocRef = doc(db, 'transactions', transactionId);
+
+  try {
+    await runTransaction(db, async (transaction) => {
+      const transactionDoc = await transaction.get(transactionDocRef);
+      const accountDoc = await transaction.get(accountDocRef);
+
+      if (!transactionDoc.exists() || !accountDoc.exists()) {
+        throw "Transaction or Account does not exist!";
+      }
+
+      const oldTransactionData = transactionDoc.data() as Transaction;
+      const oldAmount = oldTransactionData.amount;
+      const transactionType = oldTransactionData.type;
+
+      // Calculate the difference to adjust the balance
+      const amountDifference = newData.amount - oldAmount;
+      
+      const oldBalance = accountDoc.data().currentBalance;
+      let newBalance;
+      if (transactionType === 'income') {
+        newBalance = oldBalance + amountDifference;
+      } else { // expense
+        newBalance = oldBalance - amountDifference;
+      }
+      
+      transaction.update(accountDocRef, { currentBalance: newBalance });
+      transaction.update(transactionDocRef, {
+        description: newData.description,
+        amount: newData.amount,
+      });
+    });
+  } catch (e) {
+    console.error("Transaction update failed: ", e);
+    throw new Error("Failed to update transaction.");
+  }
+}
+
 // Delete a Payment Account and all its transactions
 export async function deleteAccount(accountId: string): Promise<void> {
     const batch = writeBatch(db);
@@ -121,3 +166,5 @@ export async function deleteTransaction(transactionId: string, accountId: string
         throw new Error("Failed to delete transaction.");
     }
 }
+
+    

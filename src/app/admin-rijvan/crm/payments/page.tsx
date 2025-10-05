@@ -6,7 +6,7 @@ import AdminHeader from '@/components/admin/admin-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { PlusCircle, Loader2, IndianRupee, Trash2, ArrowLeft, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
+import { PlusCircle, Loader2, IndianRupee, Trash2, ArrowUpCircle, ArrowDownCircle, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -16,12 +16,11 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import CrmBottomNavigation from '@/components/admin/crm-bottom-navigation';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
-
 
 const TransactionRow = ({ tx, accountName }: { tx: Transaction; accountName: string }) => {
     const { toast } = useToast();
     const isExpense = tx.type === 'expense';
+    const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     
      const handleDelete = async () => {
         try {
@@ -55,25 +54,45 @@ const TransactionRow = ({ tx, accountName }: { tx: Transaction; accountName: str
                 <p className={cn("font-bold text-base", isExpense ? 'text-red-600' : 'text-green-600')}>
                     {isExpense ? '-' : '+'}₹{tx.amount.toLocaleString('en-IN')}
                 </p>
-                 <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground mt-0.5">
-                            <Trash2 className="w-3 h-3" />
-                        </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Delete this transaction?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This will permanently delete this transaction and update the account balance. This action cannot be undone.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
+                 <div className="flex items-center mt-0.5">
+                    <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                        <DialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground">
+                                <Edit className="w-3 h-3" />
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-xs w-[90%] rounded-2xl">
+                            <DialogHeader>
+                                <DialogTitle>Edit Transaction</DialogTitle>
+                            </DialogHeader>
+                            <TransactionForm 
+                                accountId={tx.accountId} 
+                                type={tx.type} 
+                                onSave={() => setIsEditDialogOpen(false)}
+                                initialData={tx}
+                            />
+                        </DialogContent>
+                    </Dialog>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground">
+                                <Trash2 className="w-3 h-3" />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Delete this transaction?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This will permanently delete this transaction and update the account balance. This action cannot be undone.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
             </div>
         </div>
     );
@@ -96,7 +115,6 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
         
         const unsubTransactions = onSnapshot(txQuery, (snapshot) => {
             const allTransactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
-            // Sort client-side to avoid needing a composite index
             allTransactions.sort((a, b) => {
                 const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
                 const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
@@ -143,7 +161,7 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
                             </DialogTrigger>
                             <DialogContent className="max-w-xs w-[90%] rounded-2xl">
                                 <DialogHeader>
-                                    <DialogTitle>Add Income (Cash In)</DialogTitle>
+                                    <DialogTitle>Add Income</DialogTitle>
                                 </DialogHeader>
                                 <TransactionForm accountId={account.id} type="income" onSave={() => setIsIncomeOpen(false)} />
                             </DialogContent>
@@ -156,7 +174,7 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
                             </DialogTrigger>
                              <DialogContent className="max-w-xs w-[90%] rounded-2xl">
                                 <DialogHeader>
-                                    <DialogTitle>Add Expense (Cash Out)</DialogTitle>
+                                    <DialogTitle>Add Expense</DialogTitle>
                                 </DialogHeader>
                                 <TransactionForm accountId={account.id} type="expense" onSave={() => setIsExpenseOpen(false)} />
                             </DialogContent>
@@ -327,3 +345,5 @@ export default function AdminPaymentsPage() {
         </div>
     );
 }
+
+    

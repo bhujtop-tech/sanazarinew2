@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { addAccount, addTransaction, PaymentAccount } from '@/lib/firebase/payments';
+import { addAccount, addTransaction, updateTransaction, PaymentAccount, Transaction } from '@/lib/firebase/payments';
 import { Loader2 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 
@@ -98,7 +98,7 @@ export function AccountForm({ onSave }: { onSave: () => void }) {
 }
 
 
-// Schema for Add Transaction Form
+// Schema for Add/Edit Transaction Form
 const transactionFormSchema = z.object({
   amount: z.coerce.number().min(1, { message: 'Amount must be at least 1.' }),
   description: z.string().min(3, { message: 'Description is required.' }),
@@ -110,32 +110,46 @@ interface TransactionFormProps {
     accountId: string;
     type: 'income' | 'expense';
     onSave: () => void;
+    initialData?: Transaction;
 }
 
-export function TransactionForm({ accountId, type, onSave }: TransactionFormProps) {
+export function TransactionForm({ accountId, type, onSave, initialData }: TransactionFormProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<TransactionFormData>({
     resolver: zodResolver(transactionFormSchema),
-    defaultValues: { description: '', amount: 0 },
+    defaultValues: {
+      description: initialData?.description || '',
+      amount: initialData?.amount || 0,
+    },
   });
 
   async function onSubmit(values: TransactionFormData) {
     setIsSubmitting(true);
     try {
-      await addTransaction(accountId, values.description, values.amount, type);
-      toast({
-        title: 'Transaction Added!',
-        description: 'The new transaction has been recorded and the account balance updated.',
-      });
+      if (initialData?.id) {
+        await updateTransaction(initialData.id, accountId, values);
+        toast({
+          title: 'Transaction Updated!',
+          description: 'The transaction has been successfully updated.',
+        });
+      } else {
+        await addTransaction(accountId, values.description, values.amount, type);
+        toast({
+          title: 'Transaction Added!',
+          description: 'The new transaction has been recorded and the account balance updated.',
+        });
+      }
       onSave();
-    } catch (error) {
-      toast({ title: 'Error', description: 'Failed to add transaction.', variant: 'destructive' });
+    } catch (error: any) {
+      toast({ title: 'Error', description: error.message || 'Failed to save transaction.', variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
     }
   }
+  
+  const isEditing = !!initialData;
 
   return (
     <Form {...form}>
@@ -167,9 +181,11 @@ export function TransactionForm({ accountId, type, onSave }: TransactionFormProp
           )}
         />
         <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
-          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : `Record ${type === 'income' ? 'Income' : 'Expense'}`}
+          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : isEditing ? 'Save Changes' : `Record ${type === 'income' ? 'Income' : 'Expense'}`}
         </Button>
       </form>
     </Form>
   );
 }
+
+    
