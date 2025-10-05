@@ -1,7 +1,19 @@
 
 import { db } from '@/lib/firebase';
 import { collection, addDoc, deleteDoc, doc, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore';
-import { transformGoogleDriveUrl } from '../utils';
+
+function transformGoogleDriveUrl(url: string): string {
+  if (!url || !url.includes('drive.google.com')) {
+    return url;
+  }
+  const regex = /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/;
+  const match = url.match(regex);
+  if (match && match[1]) {
+    const fileId = match[1];
+    return `https://lh3.googleusercontent.com/d/${fileId}`;
+  }
+  return url;
+}
 
 export interface Product {
   id: string;

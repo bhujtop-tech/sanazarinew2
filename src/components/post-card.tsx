@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Heart, MessageCircle, Send, ThumbsDown, ThumbsUp, Pin } from 'lucide-react';
 import { useSound } from '@/context/SoundProvider';
-import { cn, transformGoogleDriveUrl } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 import { Post } from '@/lib/firebase/posts';
 import { formatDistanceToNow } from 'date-fns';
@@ -181,7 +181,7 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
               <DialogTrigger asChild>
                 <div className="relative aspect-[4/3] w-full mt-3 rounded-lg overflow-hidden cursor-pointer">
                     <Image
-                    src={transformGoogleDriveUrl(post.imageUrl)}
+                    src={post.imageUrl}
                     alt={`Post by ${post.username}`}
                     fill
                     className="object-cover"
@@ -193,7 +193,7 @@ export default function PostCard({ post, onVote, onReact, isadmin = false }: { p
                   <DialogTitle className="sr-only">{`Post by ${post.username}`}</DialogTitle>
                   <DialogDescription className="sr-only">{post.caption}</DialogDescription>
                   <Image
-                      src={transformGoogleDriveUrl(post.imageUrl)}
+                      src={post.imageUrl}
                       alt={`Post by ${post.username}`}
                       width={1200}
                       height={800}

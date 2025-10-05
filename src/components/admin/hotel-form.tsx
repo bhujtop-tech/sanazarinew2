@@ -13,7 +13,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { addHotel, updateHotel, Hotel as HotelType } from '@/lib/firebase/hotels';
 import { Loader2 } from 'lucide-react';
-import { transformGoogleDriveUrl } from '@/lib/utils';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -51,16 +50,15 @@ export default function HotelForm({ initialData, onSave }: HotelFormProps) {
 
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
-    const dataToSave = { ...values, imageUrl: transformGoogleDriveUrl(values.imageUrl) };
     try {
       if (initialData?.id) {
-        await updateHotel(initialData.id, dataToSave);
+        await updateHotel(initialData.id, values);
         toast({
           title: 'Hotel Updated!',
           description: `${values.name}'s details have been updated.`,
         });
       } else {
-        await addHotel(dataToSave);
+        await addHotel(values);
         toast({
           title: 'Hotel Added!',
           description: `${values.name} has been added to your CRM.`,

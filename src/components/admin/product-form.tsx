@@ -12,7 +12,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { addProduct, updateProduct, Product } from '@/lib/firebase/shop';
 import { Loader2 } from 'lucide-react';
-import { transformGoogleDriveUrl } from '@/lib/utils';
 
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
@@ -43,20 +42,15 @@ export default function ProductForm({ initialData, onSave }: ProductFormProps) {
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
     
-    const finalValues = {
-        ...values,
-        imageUrl: transformGoogleDriveUrl(values.imageUrl)
-    };
-    
     try {
       if (initialData?.id) {
-          await updateProduct(initialData.id, finalValues);
+          await updateProduct(initialData.id, values);
            toast({
                 title: 'Product Updated!',
                 description: 'The product has been successfully updated.',
            });
       } else {
-          await addProduct(finalValues);
+          await addProduct(values);
           toast({
             title: 'Product Added!',
             description: 'Your new product has been added to the shop.',

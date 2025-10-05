@@ -12,7 +12,6 @@ import { db } from '@/lib/firebase';
 import { AppNotification } from '@/lib/firebase/notifications';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { transformGoogleDriveUrl } from '@/lib/utils';
 
 export default function AppHeader() {
   const [notifications, setNotifications] = React.useState<AppNotification[]>([]);

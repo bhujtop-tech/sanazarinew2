@@ -46,7 +46,6 @@ import {
 import { Trip } from '@/lib/firebase/trips';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { transformGoogleDriveUrl } from '@/lib/utils';
 
 
 const TrainFlightIcon = () => {
@@ -155,7 +154,7 @@ const LiveTripCard = ({ trip }: { trip: Trip }) => {
         {/* Header */}
         <div className="flex items-center gap-3">
           <Image
-            src={transformGoogleDriveUrl(trip.image)}
+            src={trip.image}
             alt={trip.title}
             width={56}
             height={56}

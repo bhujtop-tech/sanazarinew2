@@ -13,7 +13,6 @@ import { useSound } from '@/context/SoundProvider';
 import Image from 'next/image';
 import { Progress } from './ui/progress';
 import { Trip } from '@/lib/firebase/trips';
-import { transformGoogleDriveUrl } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 
 
@@ -71,7 +70,7 @@ export default function UpcomingTourCard({ tour }: UpcomingTourCardProps) {
                 <div className="flex items-center gap-3">
                      <div className="relative w-14 h-14">
                         <Image
-                            src={transformGoogleDriveUrl(tour.image)}
+                            src={tour.image}
                             alt={tour.title}
                             width={56}
                             height={56}
