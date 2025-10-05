@@ -5,7 +5,7 @@ import * as React from 'react';
 import AdminHeader from '@/components/admin/admin-header';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Users, Building, Car, IndianRupee } from 'lucide-react';
+import { Users, Building, Car, IndianRupee, ChevronRight } from 'lucide-react';
 import CrmBottomNavigation from '@/components/admin/crm-bottom-navigation';
 
 
@@ -54,18 +54,21 @@ export default function AdminCrmDashboardPage() {
           <p className="text-muted-foreground">Select a category to manage.</p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4">
           {crmSections.map((section) => (
             <Link href={section.href} key={section.title} className="contents">
               <Card className="hover:bg-card/90 hover:shadow-lg transition-all cursor-pointer">
-                <CardHeader>
-                  <div className={`p-3 rounded-lg ${section.color} w-fit ${section.iconColor}`}>
-                    {section.icon}
+                <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                  <div className="flex items-center gap-4">
+                    <div className={`p-3 rounded-lg ${section.color} w-fit ${section.iconColor}`}>
+                      {section.icon}
+                    </div>
+                    <div className="text-left">
+                      <CardTitle className="text-base font-bold">{section.title}</CardTitle>
+                      <CardDescription className="text-xs">{section.description}</CardDescription>
+                    </div>
                   </div>
-                  <div className="pt-2">
-                    <CardTitle className="text-base font-bold">{section.title}</CardTitle>
-                    <CardDescription className="text-xs">{section.description}</CardDescription>
-                  </div>
+                  <ChevronRight className="w-5 h-5 text-muted-foreground" />
                 </CardHeader>
               </Card>
             </Link>
