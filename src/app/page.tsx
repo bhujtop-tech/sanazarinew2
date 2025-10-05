@@ -59,7 +59,8 @@ export default function Home() {
   useEffect(() => {
     const fetchAllData = async () => {
         setIsLoading(true);
-        const dataPromises = [
+        // Using Promise.allSettled to ensure all fetches complete even if one fails
+        const results = await Promise.allSettled([
             getHomePageSettings(),
             new Promise<Trip[]>((resolve, reject) => {
                 const q = query(collection(db, 'trips'), orderBy('startDate', 'desc'));
@@ -75,18 +76,27 @@ export default function Home() {
                     reject
                 );
             }),
-        ];
+        ]);
 
-        try {
-            const [fetchedSettings, fetchedTrips, fetchedPackages] = await Promise.all(dataPromises);
-            setSettings(fetchedSettings as HomePageSettings);
-            setTrips(fetchedTrips as Trip[]);
-            setPackages(fetchedPackages as Package[]);
-        } catch (error) {
-            console.error("Error fetching home page data:", error);
-        } finally {
-            setIsLoading(false);
+        if (results[0].status === 'fulfilled') {
+            setSettings(results[0].value as HomePageSettings);
+        } else {
+            console.error("Error fetching settings:", results[0].reason);
         }
+        
+        if (results[1].status === 'fulfilled') {
+            setTrips(results[1].value as Trip[]);
+        } else {
+             console.error("Error fetching trips:", results[1].reason);
+        }
+
+        if (results[2].status === 'fulfilled') {
+            setPackages(results[2].value as Package[]);
+        } else {
+             console.error("Error fetching packages:", results[2].reason);
+        }
+
+        setIsLoading(false);
     }
 
     fetchAllData();
@@ -106,41 +116,43 @@ export default function Home() {
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-1">
-        <HeroSection settings={settings?.hero} />
+        {settings && <HeroSection settings={settings.hero} />}
 
-        <section className="bg-background">
-          <div className="container mx-auto px-4 py-8 text-center flex flex-col items-center">
-             {settings && <p 
-                className="max-w-3xl text-muted-foreground/90 md:text-lg"
-                dangerouslySetInnerHTML={{ __html: settings.hero.paragraph }}
-              />}
-            <div className="mt-6 flex flex-col items-center gap-4 w-full max-w-xs">
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button
-                      size="lg"
-                      className="w-full flex items-center gap-3 rounded-xl bg-green-500 px-8 py-3 font-bold text-white shadow-lg transition-transform hover:scale-105 hover:bg-green-600"
-                      onClick={() => logAnalyticsEvent('book_tour_form_open_home')}
-                    >
-                      <WhatsAppIcon className="h-6 w-6" />
-                      <span>{settings?.hero.buttonText}</span>
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
-                    <div className="p-6">
-                        <DialogHeader>
-                            <DialogTitle>Request a Custom Tour</DialogTitle>
-                            <DialogDescription>Fill in your details below and our team will contact you on WhatsApp with a personalized quote.</DialogDescription>
-                        </DialogHeader>
-                        <CustomPackageForm />
-                    </div>
-                  </DialogContent>
-                </Dialog>
+        {settings && (
+            <section className="bg-background">
+              <div className="container mx-auto px-4 py-8 text-center flex flex-col items-center">
+                 <p 
+                    className="max-w-3xl text-muted-foreground/90 md:text-lg"
+                    dangerouslySetInnerHTML={{ __html: settings.hero.paragraph }}
+                  />
+                <div className="mt-6 flex flex-col items-center gap-4 w-full max-w-xs">
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button
+                          size="lg"
+                          className="w-full flex items-center gap-3 rounded-xl bg-green-500 px-8 py-3 font-bold text-white shadow-lg transition-transform hover:scale-105 hover:bg-green-600"
+                          onClick={() => logAnalyticsEvent('book_tour_form_open_home')}
+                        >
+                          <WhatsAppIcon className="h-6 w-6" />
+                          <span>{settings.hero.buttonText}</span>
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
+                        <div className="p-6">
+                            <DialogHeader>
+                                <DialogTitle>Request a Custom Tour</DialogTitle>
+                                <DialogDescription>Fill in your details below and our team will contact you on WhatsApp with a personalized quote.</DialogDescription>
+                            </DialogHeader>
+                            <CustomPackageForm />
+                        </div>
+                      </DialogContent>
+                    </Dialog>
 
-                <InstallButton variant="outline" />
-            </div>
-          </div>
-        </section>
+                    <InstallButton variant="outline" />
+                </div>
+              </div>
+            </section>
+        )}
         
         <section className="bg-background">
            <div className="container mx-auto px-4 py-8">
@@ -179,9 +191,9 @@ export default function Home() {
         </section>
 
         <TourPackages packages={packages} />
-        <WhyChooseUs settings={settings?.whyChooseUs} />
+        {settings && <WhyChooseUs settings={settings.whyChooseUs} />}
       </main>
-      <Footer settings={settings?.footer} />
+      {settings && <Footer settings={settings.footer} />}
     </div>
   );
 }
