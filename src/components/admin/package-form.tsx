@@ -86,7 +86,7 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
       subtitle: initialData?.subtitle || '',
       duration: initialData?.duration || '',
       groupSize: initialData?.groupSize || '',
-      price: initialData?.price || '',
+      price: initialData?.price ? initialData.price.replace('₹', '') : '',
       image: initialData?.image || '',
       offer: initialData?.offer || '',
       about: initialData?.about || '',
@@ -106,6 +106,7 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
     try {
       const packageData = {
           ...values,
+          price: `₹${values.price}`,
           gallery: values.gallery.map(g => g.url),
           inclusions: values.inclusions.map(i => i.item),
           exclusions: values.exclusions.map(e => e.item),
@@ -137,7 +138,24 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
         <div className="grid md:grid-cols-3 gap-4">
             <FormField control={form.control} name="duration" render={({ field }) => ( <FormItem><FormLabel>Duration</FormLabel><FormControl><Input placeholder="e.g., 5N / 6D" {...field} /></FormControl><FormMessage /></FormItem> )} />
             <FormField control={form.control} name="groupSize" render={({ field }) => ( <FormItem><FormLabel>Group Size</FormLabel><FormControl><Input placeholder="e.g., Min. 4" {...field} /></FormControl><FormMessage /></FormItem> )} />
-            <FormField control={form.control} name="price" render={({ field }) => ( <FormItem><FormLabel>Price</FormLabel><FormControl><Input placeholder="e.g., ₹13,499" {...field} /></FormControl><FormMessage /></FormItem> )} />
+            <FormField
+              control={form.control}
+              name="price"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Price</FormLabel>
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
+                      ₹
+                    </span>
+                    <FormControl>
+                      <Input placeholder="13,499" className="pl-7" {...field} />
+                    </FormControl>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
         </div>
         <FormField control={form.control} name="image" render={({ field }) => ( <FormItem><FormLabel>Main Image URL</FormLabel><FormControl><Input type="url" placeholder="https://example.com/main_image.jpg" {...field} /></FormControl><FormMessage /></FormItem> )} />
         <FormField control={form.control} name="offer" render={({ field }) => ( <FormItem><FormLabel>Offer Text (Optional)</FormLabel><FormControl><Input placeholder="e.g., 20% OFF, Valid till..." {...field} /></FormControl><FormMessage /></FormItem> )} />
