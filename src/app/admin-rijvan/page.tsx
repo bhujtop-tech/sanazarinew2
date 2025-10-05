@@ -5,7 +5,7 @@ import * as React from 'react';
 import AdminHeader from '@/components/admin/admin-header';
 import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bell, Loader2, MapPin, Rss, CheckCircle, Calendar, Users } from 'lucide-react';
+import { Bell, Loader2, MapPin, Rss, CheckCircle, Calendar, Users, Package, ShoppingBag, Building, Car } from 'lucide-react';
 import { collection, query, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Trip } from '@/lib/firebase/trips';
@@ -38,6 +38,10 @@ export default function AdminAppDashboardPage() {
     completedTrips: 0,
     upcomingTrips: 0,
     totalNotifications: 0,
+    totalPackages: 0,
+    totalShopProducts: 0,
+    totalHotels: 0,
+    totalCabs: 0,
   });
 
   React.useEffect(() => {
@@ -45,9 +49,21 @@ export default function AdminAppDashboardPage() {
         trips: query(collection(db, 'trips')),
         notifications: query(collection(db, 'notifications')),
         posts: query(collection(db, 'posts')),
+        packages: query(collection(db, 'packages')),
+        shopProducts: query(collection(db, 'shopProducts')),
+        hotels: query(collection(db, 'hotels')),
+        cabs: query(collection(db, 'cabs')),
     };
 
-    let loadingStates: Record<string, boolean> = { trips: true, notifications: true, posts: true };
+    let loadingStates: Record<string, boolean> = { 
+        trips: true, 
+        notifications: true, 
+        posts: true,
+        packages: true,
+        shopProducts: true,
+        hotels: true,
+        cabs: true
+    };
     const unsubscribers: (() => void)[] = [];
 
     const checkLoading = () => {
@@ -81,6 +97,31 @@ export default function AdminAppDashboardPage() {
         loadingStates.posts = false;
         checkLoading();
     }));
+
+    unsubscribers.push(onSnapshot(collections.packages, (snapshot) => {
+        setStats(prev => ({ ...prev, totalPackages: snapshot.size }));
+        loadingStates.packages = false;
+        checkLoading();
+    }));
+
+    unsubscribers.push(onSnapshot(collections.shopProducts, (snapshot) => {
+        setStats(prev => ({ ...prev, totalShopProducts: snapshot.size }));
+        loadingStates.shopProducts = false;
+        checkLoading();
+    }));
+    
+    unsubscribers.push(onSnapshot(collections.hotels, (snapshot) => {
+        setStats(prev => ({ ...prev, totalHotels: snapshot.size }));
+        loadingStates.hotels = false;
+        checkLoading();
+    }));
+    
+    unsubscribers.push(onSnapshot(collections.cabs, (snapshot) => {
+        setStats(prev => ({ ...prev, totalCabs: snapshot.size }));
+        loadingStates.cabs = false;
+        checkLoading();
+    }));
+
 
     return () => {
       unsubscribers.forEach(unsub => unsub());
@@ -123,6 +164,30 @@ export default function AdminAppDashboardPage() {
                 title="Notifications"
                 value={stats.totalNotifications}
                 icon={<Bell className="h-4 w-4 text-muted-foreground" />}
+                isLoading={isLoading}
+            />
+            <StatCard 
+                title="Total Packages"
+                value={stats.totalPackages}
+                icon={<Package className="h-4 w-4 text-muted-foreground" />}
+                isLoading={isLoading}
+            />
+             <StatCard 
+                title="Shop Products"
+                value={stats.totalShopProducts}
+                icon={<ShoppingBag className="h-4 w-4 text-muted-foreground" />}
+                isLoading={isLoading}
+            />
+             <StatCard 
+                title="Hotels"
+                value={stats.totalHotels}
+                icon={<Building className="h-4 w-4 text-muted-foreground" />}
+                isLoading={isLoading}
+            />
+             <StatCard 
+                title="Cabs"
+                value={stats.totalCabs}
+                icon={<Car className="h-4 w-4 text-muted-foreground" />}
                 isLoading={isLoading}
             />
         </div>
