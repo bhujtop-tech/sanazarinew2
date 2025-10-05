@@ -218,11 +218,4 @@ export default function AccountDetailsPage({ params }: { params: { id: string } 
             </main>
         </div>
     );
-
-    
-
-    
-
-    
-
-    
+}
