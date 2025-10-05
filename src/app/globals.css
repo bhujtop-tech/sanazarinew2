@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -80,6 +81,14 @@
   }
   body {
     @apply text-foreground;
+  }
+  /* Rule for gradient text in Hero H1 */
+  h1 span {
+    @apply bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent;
+  }
+   /* Rule for colored text in Hero subtitle */
+  p>span {
+     @apply text-blue-600;
   }
 }
 
