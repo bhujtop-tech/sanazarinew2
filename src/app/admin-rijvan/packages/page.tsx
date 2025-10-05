@@ -7,17 +7,18 @@ import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { PlusCircle, Loader2, Edit, Trash2, MoreVertical, Copy } from 'lucide-react';
+import { PlusCircle, Loader2, Edit, Trash2, MoreVertical, Copy, Pin, PinOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Package, deletePackage, duplicatePackage } from '@/lib/firebase/packages';
+import { Package, deletePackage, duplicatePackage, setFeaturedPackage } from '@/lib/firebase/packages';
 import PackageForm from '@/components/admin/package-form';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import Image from 'next/image';
 import { transformGoogleDriveUrl } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 const PackageCard = ({ pkg, onActionComplete }: { pkg: Package, onActionComplete: () => void }) => {
     const { toast } = useToast();
@@ -56,6 +57,24 @@ const PackageCard = ({ pkg, onActionComplete }: { pkg: Package, onActionComplete
             });
         }
     };
+
+    const handleFeatureToggle = async () => {
+        try {
+            const newStatus = !pkg.isFeatured;
+            await setFeaturedPackage(pkg.id, newStatus);
+            toast({
+                title: `Package ${newStatus ? 'Featured' : 'Unfeatured'}`,
+                description: `"${pkg.name}" has been ${newStatus ? 'pinned as featured' : 'unpinned'}.`,
+            });
+            onActionComplete();
+        } catch (error) {
+            toast({
+                title: 'Error',
+                description: 'Failed to update feature status.',
+                variant: 'destructive',
+            });
+        }
+    };
     
     const handleSave = () => {
         setIsEditDialogOpen(false);
@@ -63,7 +82,7 @@ const PackageCard = ({ pkg, onActionComplete }: { pkg: Package, onActionComplete
     };
 
     return (
-        <Card className="w-full">
+        <Card className={cn("w-full transition-all", pkg.isFeatured && "border-primary border-2 shadow-primary/20")}>
             <CardContent className="p-3 flex gap-3">
                  <div className="relative w-24 h-24 shrink-0">
                     <Image 
@@ -72,6 +91,11 @@ const PackageCard = ({ pkg, onActionComplete }: { pkg: Package, onActionComplete
                         fill
                         className="rounded-md object-cover"
                     />
+                    {pkg.isFeatured && (
+                        <div className="absolute top-1 right-1 bg-primary text-primary-foreground p-1 rounded-full">
+                            <Pin className="h-3 w-3" />
+                        </div>
+                    )}
                  </div>
                  <div className="flex-1 flex flex-col justify-between">
                     <div>
@@ -88,6 +112,10 @@ const PackageCard = ({ pkg, onActionComplete }: { pkg: Package, onActionComplete
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
+                                        <DropdownMenuItem onClick={handleFeatureToggle}>
+                                            {pkg.isFeatured ? <PinOff className="mr-2 h-4 w-4" /> : <Pin className="mr-2 h-4 w-4" />}
+                                            <span>{pkg.isFeatured ? 'Unpin' : 'Pin as Featured'}</span>
+                                        </DropdownMenuItem>
                                         <DialogTrigger asChild>
                                             <DropdownMenuItem>
                                                 <Edit className="mr-2 h-4 w-4" />
@@ -157,7 +185,8 @@ export default function AdminPackagesPage() {
     setIsLoading(true);
     try {
         const packagesCollection = collection(db, 'packages');
-        const q = query(packagesCollection, orderBy('timestamp', 'desc'));
+        // Sort by featured status first, then by timestamp
+        const q = query(packagesCollection, orderBy('isFeatured', 'desc'), orderBy('timestamp', 'desc'));
         const querySnapshot = await getDocs(q);
         const allPackages = querySnapshot.docs.map(doc => {
             const data = doc.data();

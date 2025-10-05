@@ -1,6 +1,6 @@
 
 import { db } from '@/lib/firebase';
-import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, Timestamp, getDoc } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, Timestamp, getDoc, writeBatch, query, where, getDocs } from 'firebase/firestore';
 
 export interface ItineraryItem {
   day: number;
@@ -24,6 +24,7 @@ export interface Package {
   inclusions: string[];
   exclusions: string[];
   timestamp: Timestamp;
+  isFeatured?: boolean;
 }
 
 export type NewPackageData = Omit<Package, 'id' | 'timestamp'> & {
@@ -37,6 +38,7 @@ export async function addPackage(packageData: Omit<NewPackageData, 'timestamp'>)
   try {
     const dataToSave: NewPackageData = {
       ...packageData,
+      isFeatured: false, // Default to not featured
       timestamp: serverTimestamp(),
     };
     const docRef = await addDoc(packagesCollection, dataToSave);
@@ -57,6 +59,28 @@ export async function updatePackage(packageId: string, packageData: Partial<Omit
     throw new Error('Failed to update package');
   }
 }
+
+// Set a package as featured (and un-feature others)
+export async function setFeaturedPackage(packageId: string, featuredStatus: boolean): Promise<void> {
+    const batch = writeBatch(db);
+    
+    // 1. If we are setting a new package as featured, first un-feature all others.
+    if (featuredStatus) {
+        const q = query(packagesCollection, where("isFeatured", "==", true));
+        const querySnapshot = await getDocs(q);
+        querySnapshot.forEach((document) => {
+            batch.update(document.ref, { isFeatured: false });
+        });
+    }
+
+    // 2. Set the isFeatured status for the target package.
+    const packageDoc = doc(db, 'packages', packageId);
+    batch.update(packageDoc, { isFeatured: featuredStatus });
+
+    // 3. Commit the batch write.
+    await batch.commit();
+}
+
 
 // Delete a package
 export async function deletePackage(packageId: string): Promise<void> {
@@ -83,6 +107,7 @@ export async function duplicatePackage(packageId: string): Promise<string> {
 
     const duplicatedData = {
       ...originalData,
+      isFeatured: false, // Duplicates are never featured by default
       name: `[Copy] ${originalData.name}`,
     };
 

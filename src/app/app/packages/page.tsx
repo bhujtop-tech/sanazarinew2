@@ -249,8 +249,8 @@ export default function TourPackagesPage() {
     return () => unsubscribe();
   }, []);
 
-  const featuredPackage = packages.length > 0 ? packages[0] : null;
-  const otherPackages = packages.length > 1 ? packages.slice(1) : [];
+  const featuredPackage = packages.find(p => p.isFeatured) || (packages.length > 0 ? packages[0] : null);
+  const otherPackages = packages.filter(p => p.id !== featuredPackage?.id);
 
   return (
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">

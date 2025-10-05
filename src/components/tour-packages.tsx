@@ -248,8 +248,8 @@ export default function TourPackages() {
     return () => unsubscribe();
   }, []);
 
-  const featuredPackage = packages.length > 0 ? packages[0] : null;
-  const otherPackages = packages.length > 1 ? packages.slice(1) : [];
+  const featuredPackage = packages.find(p => p.isFeatured) || (packages.length > 0 ? packages[0] : null);
+  const otherPackages = packages.filter(p => p.id !== featuredPackage?.id);
 
   return (
     <section className="w-full py-12 md:py-16 lg:py-20 bg-background">
