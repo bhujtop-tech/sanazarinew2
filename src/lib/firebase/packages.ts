@@ -1,6 +1,7 @@
 
 import { db } from '@/lib/firebase';
 import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, Timestamp, getDoc, writeBatch, query, where, getDocs } from 'firebase/firestore';
+import { transformGoogleDriveUrl } from '../utils';
 
 export interface ItineraryItem {
   day: number;
@@ -39,6 +40,8 @@ export async function addPackage(packageData: Omit<NewPackageData, 'timestamp'>)
   try {
     const dataToSave: NewPackageData = {
       ...packageData,
+      image: transformGoogleDriveUrl(packageData.image),
+      gallery: packageData.gallery.map(transformGoogleDriveUrl),
       isFeatured: false, // Default to not featured
       timestamp: serverTimestamp(),
     };
@@ -53,8 +56,16 @@ export async function addPackage(packageData: Omit<NewPackageData, 'timestamp'>)
 // Update an existing package
 export async function updatePackage(packageId: string, packageData: Partial<Omit<Package, 'id' | 'timestamp'>>): Promise<void> {
   try {
+    const dataToUpdate = { ...packageData };
+    if (dataToUpdate.image) {
+        dataToUpdate.image = transformGoogleDriveUrl(dataToUpdate.image);
+    }
+    if (dataToUpdate.gallery) {
+        dataToUpdate.gallery = dataToUpdate.gallery.map(transformGoogleDriveUrl);
+    }
+    
     const packageDoc = doc(db, 'packages', packageId);
-    await updateDoc(packageDoc, packageData);
+    await updateDoc(packageDoc, dataToUpdate);
   } catch (error) {
     console.error("Error updating package: ", error);
     throw new Error('Failed to update package');

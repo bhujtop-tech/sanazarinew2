@@ -1,6 +1,7 @@
 
 import { db } from '@/lib/firebase';
 import { collection, addDoc, deleteDoc, doc, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore';
+import { transformGoogleDriveUrl } from '../utils';
 
 export interface Product {
   id: string;
@@ -21,6 +22,7 @@ export async function addProduct(productData: Omit<NewProductData, 'timestamp'>)
   try {
     const dataToSave: NewProductData = {
       ...productData,
+      imageUrl: transformGoogleDriveUrl(productData.imageUrl),
       timestamp: serverTimestamp(),
     };
     const docRef = await addDoc(shopCollection, dataToSave);
@@ -34,8 +36,12 @@ export async function addProduct(productData: Omit<NewProductData, 'timestamp'>)
 // Update an existing product
 export async function updateProduct(productId: string, productData: Partial<Omit<Product, 'id' | 'timestamp'>>) {
   try {
+    const dataToUpdate = { ...productData };
+    if (dataToUpdate.imageUrl) {
+        dataToUpdate.imageUrl = transformGoogleDriveUrl(dataToUpdate.imageUrl);
+    }
     const productDoc = doc(db, 'shopProducts', productId);
-    await updateDoc(productDoc, productData);
+    await updateDoc(productDoc, dataToUpdate);
   } catch (error) {
     console.error("Error updating product: ", error);
     throw new Error('Failed to update product');

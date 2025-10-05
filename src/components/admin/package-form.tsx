@@ -14,6 +14,7 @@ import { addPackage, updatePackage, Package } from '@/lib/firebase/packages';
 import { Loader2, PlusCircle, Trash2 } from 'lucide-react';
 import { Separator } from '../ui/separator';
 import { cn } from '@/lib/utils';
+import { transformGoogleDriveUrl } from '@/lib/utils';
 
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Package name is required.' }),
@@ -152,7 +153,8 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
       const packageData = {
           ...values,
           price: `₹${values.price}`,
-          gallery: values.gallery.map(g => g.url),
+          image: transformGoogleDriveUrl(values.image),
+          gallery: values.gallery.map(g => transformGoogleDriveUrl(g.url)),
           inclusions: values.inclusions.map(i => i.item),
           exclusions: values.exclusions.map(e => e.item),
       };

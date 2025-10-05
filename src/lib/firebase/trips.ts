@@ -1,6 +1,7 @@
 
 import { db } from '@/lib/firebase';
 import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where, orderBy } from 'firebase/firestore';
+import { transformGoogleDriveUrl } from '../utils';
 
 // Define the Trip type
 export interface Trip {
@@ -47,7 +48,11 @@ export async function getTrips(): Promise<Trip[]> {
 // Add a new trip
 export async function addTrip(tripData: NewTripData) {
   try {
-    const docRef = await addDoc(tripsCollection, tripData);
+    const dataToSave = {
+        ...tripData,
+        image: transformGoogleDriveUrl(tripData.image),
+    };
+    const docRef = await addDoc(tripsCollection, dataToSave);
     return docRef.id;
   } catch (error) {
     console.error("Error adding trip: ", error);
@@ -58,8 +63,12 @@ export async function addTrip(tripData: NewTripData) {
 // Update an existing trip
 export async function updateTrip(tripId: string, tripData: Partial<NewTripData>) {
   try {
+    const dataToUpdate = { ...tripData };
+    if (dataToUpdate.image) {
+        dataToUpdate.image = transformGoogleDriveUrl(dataToUpdate.image);
+    }
     const tripDoc = doc(db, 'trips', tripId);
-    await updateDoc(tripDoc, tripData);
+    await updateDoc(tripDoc, dataToUpdate);
   } catch (error) {
     console.error("Error updating trip: ", error);
     throw new Error('Failed to update trip');

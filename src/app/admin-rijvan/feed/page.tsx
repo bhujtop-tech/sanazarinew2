@@ -472,5 +472,3 @@ export default function AdminFeedPage() {
     </div>
   );
 }
-
-    

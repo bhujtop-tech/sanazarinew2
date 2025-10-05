@@ -113,7 +113,7 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
         finalImageUrl = transformGoogleDriveUrl(finalImageUrl);
     }
 
-    const dataToSave = {
+    const dataToSave: any = {
         ...defaultValues, // Ensure all fields have a default
         ...values, // Overwrite with form values
         image: finalImageUrl,

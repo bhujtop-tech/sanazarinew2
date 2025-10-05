@@ -1,6 +1,7 @@
 
 import { db } from '@/lib/firebase';
 import { collection, addDoc, deleteDoc, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { transformGoogleDriveUrl } from '../utils';
 
 // Define the Post type for the App
 export interface Post {
@@ -36,6 +37,7 @@ export async function addPost(postData: Omit<NewPostData, 'timestamp' | 'likes' 
   try {
     const dataToSave: NewPostData = {
       ...postData,
+      imageUrl: postData.imageUrl ? transformGoogleDriveUrl(postData.imageUrl) : undefined,
       likes: 20,
       loves: 0,
       dislikes: 0,
@@ -55,7 +57,11 @@ export async function addPost(postData: Omit<NewPostData, 'timestamp' | 'likes' 
 export async function updatePost(postId: string, dataToUpdate: Partial<Post>) {
   try {
     const postDoc = doc(db, 'posts', postId);
-    await updateDoc(postDoc, dataToUpdate);
+    const updateData = { ...dataToUpdate };
+    if (updateData.imageUrl) {
+        updateData.imageUrl = transformGoogleDriveUrl(updateData.imageUrl);
+    }
+    await updateDoc(postDoc, updateData);
   } catch (error) {
     console.error("Error updating post: ", error);
     throw new Error('Failed to update post');
