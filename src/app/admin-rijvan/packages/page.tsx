@@ -151,7 +151,7 @@ const PackageCard = ({ pkg, onActionComplete }: { pkg: Package, onActionComplete
                                         </AlertDialog>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
-                                 <DialogContent className="max-w-3xl w-[95%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
+                                 <DialogContent className="max-w-xl w-[95%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
                                     <div className="p-6">
                                         <DialogHeader>
                                             <DialogTitle>Edit Package</DialogTitle>
@@ -260,7 +260,7 @@ export default function AdminPackagesPage() {
                 Add New Package
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-3xl w-[95%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-xl w-[95%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
                 <div className="p-6">
                     <DialogHeader>
                         <DialogTitle>Add a New Tour Package</DialogTitle>

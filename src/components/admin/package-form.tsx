@@ -23,6 +23,7 @@ const formSchema = z.object({
   image: z.string().url({ message: 'A valid image URL is required.' }),
   offer: z.string().optional(),
   about: z.string().min(10, { message: 'About section is required.' }),
+  specialNote: z.string().optional(),
   itinerary: z.array(z.object({
     day: z.coerce.number().min(1),
     title: z.string().min(3),
@@ -89,6 +90,7 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
       image: initialData?.image || '',
       offer: initialData?.offer || '',
       about: initialData?.about || '',
+      specialNote: initialData?.specialNote || 'Customisation available. Rates may vary as per season and availability.',
       itinerary: initialData?.itinerary || [],
       gallery: initialData?.gallery.map(url => ({ url })) || [],
       inclusions: initialData?.inclusions.map(item => ({ item })) || [],
@@ -140,7 +142,8 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
         <FormField control={form.control} name="image" render={({ field }) => ( <FormItem><FormLabel>Main Image URL</FormLabel><FormControl><Input type="url" placeholder="https://example.com/main_image.jpg" {...field} /></FormControl><FormMessage /></FormItem> )} />
         <FormField control={form.control} name="offer" render={({ field }) => ( <FormItem><FormLabel>Offer Text (Optional)</FormLabel><FormControl><Input placeholder="e.g., 20% OFF, Valid till..." {...field} /></FormControl><FormMessage /></FormItem> )} />
         <FormField control={form.control} name="about" render={({ field }) => ( <FormItem><FormLabel>About the Tour</FormLabel><FormControl><Textarea placeholder="Describe the tour package..." {...field} rows={5} /></FormControl><FormMessage /></FormItem> )} />
-        
+        <FormField control={form.control} name="specialNote" render={({ field }) => ( <FormItem><FormLabel>Special Note</FormLabel><FormControl><Textarea placeholder="e.g., Customisation available..." {...field} rows={3} /></FormControl><FormMessage /></FormItem> )} />
+
         <Separator />
 
         <div className="space-y-4 rounded-lg border p-4">

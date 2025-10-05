@@ -25,6 +25,7 @@ export interface Package {
   exclusions: string[];
   timestamp: Timestamp;
   isFeatured?: boolean;
+  specialNote?: string;
 }
 
 export type NewPackageData = Omit<Package, 'id' | 'timestamp'> & {
