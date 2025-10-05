@@ -16,7 +16,6 @@ export default function Header() {
           alt="Sanzari Logo"
           width={98}
           height={22}
-          className="dark:invert"
         />
       </Link>
       <div className="flex items-center gap-2">
@@ -36,7 +35,6 @@ export default function Header() {
         </nav>
         <div className="flex items-center gap-2">
           <InstallButton />
-          <ThemeToggle />
         </div>
       </div>
     </header>
