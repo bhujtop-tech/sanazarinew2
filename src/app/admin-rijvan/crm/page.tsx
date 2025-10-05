@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -35,7 +36,7 @@ const crmSections = [
   },
   {
     title: 'Payments',
-    description: 'Track all payment notes.',
+    description: 'Track all payment accounts.',
     icon: <IndianRupee className="w-6 h-6" />,
     href: '/admin-rijvan/crm/payments',
     color: 'bg-purple-100 dark:bg-purple-900/30',
