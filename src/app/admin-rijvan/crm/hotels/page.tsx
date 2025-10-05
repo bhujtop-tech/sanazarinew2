@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Loader2, Hotel, MoreVertical, Edit, Trash2, Phone, Search, Star, IndianRupee } from 'lucide-react';
+import { PlusCircle, Loader2, Hotel, MoreVertical, Edit, Trash2, Phone, Search, Star, IndianRupee, MessageSquare } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -44,91 +44,111 @@ const HotelCard = ({ hotel }: { hotel: HotelType }) => {
     
     return (
         <Card className="w-full">
-            <CardContent className="p-3 flex gap-3">
-                 <div className="relative w-24 h-24 shrink-0">
-                    <Image 
-                        src={transformGoogleDriveUrl(hotel.imageUrl)} 
-                        alt={hotel.name} 
-                        fill
-                        className="rounded-md object-cover"
-                    />
-                 </div>
-                 <div className="flex-1 flex flex-col justify-between">
-                    <div className="flex flex-col gap-2">
-                        <div className="flex justify-between items-start">
-                            <div>
-                                <p className="font-bold text-base leading-tight">{hotel.name}</p>
-                                <p className="text-xs text-muted-foreground">{hotel.location}</p>
+            <CardContent className="p-3 flex flex-col gap-3">
+                 <div className="flex gap-3">
+                    <div className="relative w-24 h-24 shrink-0">
+                        <Image 
+                            src={transformGoogleDriveUrl(hotel.imageUrl)} 
+                            alt={hotel.name} 
+                            fill
+                            className="rounded-md object-cover"
+                        />
+                    </div>
+                    <div className="flex-1 flex flex-col justify-between">
+                        <div className="flex flex-col gap-2">
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <p className="font-bold text-base leading-tight">{hotel.name}</p>
+                                    <p className="text-xs text-muted-foreground">{hotel.location}</p>
+                                </div>
+                                <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="icon" className="h-7 w-7 -mr-2 -mt-1">
+                                                <MoreVertical className="h-4 w-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DialogTrigger asChild>
+                                                <DropdownMenuItem>
+                                                    <Edit className="mr-2 h-4 w-4" />
+                                                    <span>Edit</span>
+                                                </DropdownMenuItem>
+                                            </DialogTrigger>
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-red-500">
+                                                    <Trash2 className="mr-2 h-4 w-4" />
+                                                    <span>Delete</span>
+                                                </DropdownMenuItem>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This action cannot be undone. This will permanently delete {hotel.name}.
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+                                                            Delete
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                    <DialogContent className="max-w-md w-[90%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
+                                        <div className="p-6">
+                                            <DialogHeader>
+                                                <DialogTitle>Edit Hotel</DialogTitle>
+                                                <DialogDescription>Update the details for {hotel.name}.</DialogDescription>
+                                            </DialogHeader>
+                                            <HotelForm initialData={hotel} onSave={() => setIsEditDialogOpen(false)} />
+                                        </div>
+                                    </DialogContent>
+                                </Dialog>
                             </div>
-                             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-7 w-7 -mr-2 -mt-1">
-                                            <MoreVertical className="h-4 w-4" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                        <DialogTrigger asChild>
-                                            <DropdownMenuItem>
-                                                <Edit className="mr-2 h-4 w-4" />
-                                                <span>Edit</span>
-                                            </DropdownMenuItem>
-                                        </DialogTrigger>
-                                        <AlertDialog>
-                                            <AlertDialogTrigger asChild>
-                                            <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-red-500">
-                                                <Trash2 className="mr-2 h-4 w-4" />
-                                                <span>Delete</span>
-                                            </DropdownMenuItem>
-                                            </AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader>
-                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                    <AlertDialogDescription>
-                                                        This action cannot be undone. This will permanently delete {hotel.name}.
-                                                    </AlertDialogDescription>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                    <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
-                                                        Delete
-                                                    </AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
-                                        </AlertDialog>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                                 <DialogContent className="max-w-md w-[90%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
-                                    <div className="p-6">
-                                        <DialogHeader>
-                                            <DialogTitle>Edit Hotel</DialogTitle>
-                                            <DialogDescription>Update the details for {hotel.name}.</DialogDescription>
-                                        </DialogHeader>
-                                        <HotelForm initialData={hotel} onSave={() => setIsEditDialogOpen(false)} />
-                                    </div>
-                                </DialogContent>
-                            </Dialog>
                         </div>
-                        
-                         {hotel.roomRates && hotel.roomRates.length > 0 && (
-                            <div className="flex items-center gap-2 text-xs bg-muted/50 p-1.5 rounded-md">
-                                <IndianRupee className="w-3.5 h-3.5 text-muted-foreground" />
-                                <span className="text-muted-foreground">{hotel.roomRates[0].roomType}:</span>
-                                <span className="font-semibold text-foreground">₹{hotel.roomRates[0].rate}</span>
-                            </div>
-                        )}
+                         <div className="flex items-center justify-between mt-2">
+                            <Badge variant="secondary" className="flex items-center gap-1">
+                            {hotel.category} <Star className="h-3 w-3 text-yellow-500 fill-current" />
+                            </Badge>
+                        </div>
+                    </div>
+                 </div>
 
+                 {hotel.roomRates && hotel.roomRates.length > 0 && (
+                    <div className="bg-muted/50 p-2 rounded-md space-y-2">
+                        {hotel.roomRates.map((rate, index) => (
+                           <React.Fragment key={index}>
+                                <div className="flex justify-between items-center text-xs">
+                                    <div className="flex items-center gap-2">
+                                        <IndianRupee className="w-3.5 h-3.5 text-muted-foreground" />
+                                        <span className="text-muted-foreground">{rate.roomType}:</span>
+                                    </div>
+                                    <span className="font-semibold text-foreground">₹{rate.rate}</span>
+                                </div>
+                                {index < hotel.roomRates.length - 1 && <Separator className="bg-border/50"/>}
+                           </React.Fragment>
+                        ))}
                     </div>
-                    <div className="flex items-center justify-between mt-2">
-                        <Badge variant="secondary" className="flex items-center gap-1">
-                           {hotel.category} <Star className="h-3 w-3 text-yellow-500 fill-current" />
-                        </Badge>
-                         <Button asChild variant="outline" size="icon" className="h-8 w-8">
-                           <Link href={`tel:${hotel.contactNumber}`}>
-                               <Phone className="h-4 w-4"/>
-                           </Link>
-                       </Button>
-                    </div>
+                )}
+                 
+                 <div className="flex items-center gap-2 pt-2 border-t border-border">
+                   <Button asChild size="sm" className="flex-1 bg-green-500 hover:bg-green-600">
+                       <Link href={`https://wa.me/${hotel.contactNumber}`} target="_blank">
+                            <MessageSquare className="mr-2 h-4 w-4"/>
+                            WhatsApp
+                       </Link>
+                   </Button>
+                   <Button asChild variant="outline" size="sm" className="flex-1">
+                       <Link href={`tel:${hotel.contactNumber}`}>
+                           <Phone className="mr-2 h-4 w-4"/>
+                            Call
+                       </Link>
+                   </Button>
                 </div>
             </CardContent>
         </Card>
