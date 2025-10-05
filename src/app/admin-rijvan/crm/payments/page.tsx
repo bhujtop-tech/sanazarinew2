@@ -166,12 +166,23 @@ export default function AdminPaymentsPage() {
     const accountMap = React.useMemo(() => {
         return new Map(accounts.map(acc => [acc.id, acc.name]));
     }, [accounts]);
+    
+    const totalBalance = React.useMemo(() => {
+        return accounts.reduce((acc, account) => acc + account.currentBalance, 0);
+    }, [accounts]);
 
     return (
         <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
             <AdminHeader />
             <main className="flex-1 p-4 md:p-6 space-y-6">
-                <h1 className="text-2xl font-bold">Payments</h1>
+                <div className="flex justify-between items-center">
+                    <h1 className="text-2xl font-bold">Payments</h1>
+                     {!isLoading && (
+                        <div className="bg-primary/10 text-primary font-bold p-2 px-4 rounded-full">
+                           <span className="text-sm">Avl. Balance:</span> ₹{totalBalance.toLocaleString('en-IN')}
+                        </div>
+                    )}
+                </div>
                 
                 {isLoading ? (
                     <div className="flex justify-center items-center py-8">
