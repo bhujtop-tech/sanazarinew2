@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { addPackage, updatePackage, Package } from '@/lib/firebase/packages';
 import { Loader2, PlusCircle, Trash2 } from 'lucide-react';
 import { Separator } from '../ui/separator';
+import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Package name is required.' }),
@@ -79,6 +80,34 @@ const DynamicFieldArray = ({ control, name, label, buttonText, placeholder }: an
     );
 };
 
+const StepIndicator = ({ currentStep }: { currentStep: number }) => {
+    const steps = [1, 2, 3];
+    return (
+        <div className="flex items-center justify-center gap-4 mb-6">
+            {steps.map((step, index) => (
+                <React.Fragment key={step}>
+                    <div className="flex flex-col items-center gap-1">
+                        <div
+                            className={cn(
+                                'w-8 h-8 rounded-full flex items-center justify-center font-bold transition-all',
+                                currentStep === step
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-muted text-muted-foreground',
+                                currentStep > step && 'bg-green-500 text-white'
+                            )}
+                        >
+                            {currentStep > step ? '✓' : step}
+                        </div>
+                         <p className={cn("text-xs font-medium", currentStep === step ? 'text-primary' : 'text-muted-foreground')}>{`Step ${step}`}</p>
+                    </div>
+                    {index < steps.length - 1 && <div className="flex-1 h-0.5 bg-border mt-[-1rem]"></div>}
+                </React.Fragment>
+            ))}
+        </div>
+    );
+};
+
+
 export default function PackageForm({ initialData, onSave }: PackageFormProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -91,7 +120,7 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
       subtitle: initialData?.subtitle || '',
       duration: initialData?.duration || '',
       groupSize: initialData?.groupSize || '',
-      price: initialData?.price ? initialData.price.replace('₹', '') : '',
+      price: initialData?.price ? String(initialData.price).replace(/₹/g, '').trim() : '',
       image: initialData?.image || '',
       offer: initialData?.offer || '',
       about: initialData?.about || '',
@@ -147,10 +176,11 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-6 py-4">
+        
+        <StepIndicator currentStep={currentStep} />
 
         {currentStep === 1 && (
-          <div className="space-y-6">
-            <h3 className="text-xl font-bold">Step 1: Basic Info</h3>
+          <div className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Package Name</FormLabel><FormControl><Input placeholder="e.g., Kashmir Paradise" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="subtitle" render={({ field }) => ( <FormItem><FormLabel>Subtitle</FormLabel><FormControl><Input placeholder="e.g., A week in heaven" {...field} /></FormControl><FormMessage /></FormItem> )} />
@@ -183,8 +213,7 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
         )}
 
         {currentStep === 2 && (
-            <div className="space-y-6">
-                <h3 className="text-xl font-bold">Step 2: Tour Details</h3>
+            <div className="space-y-4">
                 <FormField control={form.control} name="about" render={({ field }) => ( <FormItem><FormLabel>About the Tour</FormLabel><FormControl><Textarea placeholder="Describe the tour package..." {...field} rows={5} /></FormControl><FormMessage /></FormItem> )} />
                 
                 <div className="space-y-4 rounded-lg border p-4">
@@ -194,9 +223,9 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
                             <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeItinerary(index)}>
                                 <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>
-                            <div className="grid grid-cols-4 gap-4">
+                             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                 <FormField control={form.control} name={`itinerary.${index}.day`} render={({ field }) => (<FormItem><FormLabel>Day</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                                <div className="col-span-3">
+                                <div className="md:col-span-3">
                                     <FormField control={form.control} name={`itinerary.${index}.title`} render={({ field }) => (<FormItem><FormLabel>Title</FormLabel><FormControl><Input placeholder="e.g., Arrival in Srinagar" {...field} /></FormControl><FormMessage /></FormItem>)} />
                                 </div>
                             </div>
@@ -213,29 +242,27 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
         )}
 
         {currentStep === 3 && (
-            <div className="space-y-6">
-                 <h3 className="text-xl font-bold">Step 3: Media & Policies</h3>
+            <div className="space-y-4">
                 <DynamicFieldArray control={form.control} name="gallery" label="Image Gallery" buttonText="Add Image URL" placeholder="Image URL" />
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid md:grid-cols-2 gap-4">
                     <DynamicFieldArray control={form.control} name="inclusions" label="Inclusions" buttonText="Add Inclusion" placeholder="Inclusion Item" />
                     <DynamicFieldArray control={form.control} name="exclusions" label="Exclusions" buttonText="Add Exclusion" placeholder="Exclusion Item" />
                 </div>
             </div>
         )}
 
-        <div className="mt-8 flex justify-between">
-          {currentStep > 1 && (
+        <div className="mt-6 flex justify-between">
+          {currentStep > 1 ? (
             <Button type="button" variant="outline" onClick={handlePrevious}>
               Previous
             </Button>
-          )}
-          {currentStep < 3 && (
-            <Button type="button" onClick={handleNext} className="ml-auto">
+          ) : <div />}
+          {currentStep < 3 ? (
+            <Button type="button" onClick={handleNext}>
               Next
             </Button>
-          )}
-          {currentStep === 3 && (
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+          ) : (
+            <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (initialData ? 'Save Changes' : 'Add Package')}
             </Button>
           )}
@@ -244,5 +271,3 @@ export default function PackageForm({ initialData, onSave }: PackageFormProps) {
     </Form>
   );
 }
-
-    
