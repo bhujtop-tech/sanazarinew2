@@ -185,16 +185,25 @@ export default function AdminPackagesPage() {
     setIsLoading(true);
     try {
         const packagesCollection = collection(db, 'packages');
-        // Sort by featured status first, then by timestamp
-        const q = query(packagesCollection, orderBy('isFeatured', 'desc'), orderBy('timestamp', 'desc'));
+        // Fetch sorted by timestamp only to avoid needing a composite index
+        const q = query(packagesCollection, orderBy('timestamp', 'desc'));
         const querySnapshot = await getDocs(q);
-        const allPackages = querySnapshot.docs.map(doc => {
+        
+        let allPackages = querySnapshot.docs.map(doc => {
             const data = doc.data();
             return {
                 id: doc.id,
                 ...data,
             } as Package;
         });
+
+        // Now, sort on the client-side to put featured items first
+        allPackages.sort((a, b) => {
+            if (a.isFeatured && !b.isFeatured) return -1;
+            if (!a.isFeatured && b.isFeatured) return 1;
+            return 0; // The rest are already sorted by timestamp
+        });
+
         setPackages(allPackages);
     } catch (error) {
         console.error("Error fetching packages: ", error);
