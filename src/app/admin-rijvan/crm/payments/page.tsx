@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { PlusCircle, Loader2, IndianRupee, Trash2, ArrowUpCircle, ArrowDownCircle, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { collection, query, orderBy, onSnapshot, where } from 'firebase/firestore';
+import { collection, query, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { PaymentAccount, Transaction, deleteAccount, deleteTransaction } from '@/lib/firebase/payments';
 import { AccountForm, TransactionForm } from '@/components/admin/payment-forms';
@@ -114,12 +114,12 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
         );
         
         const unsubTransactions = onSnapshot(txQuery, (snapshot) => {
-            const allTransactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
-            allTransactions.sort((a, b) => {
-                const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
-                const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
-                return timeB - timeA;
-            });
+            const allTransactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction))
+                .sort((a, b) => {
+                    const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
+                    const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
+                    return timeB - timeA;
+                });
             setTransactions(allTransactions);
             setIsLoading(false);
         }, (error) => {
@@ -207,6 +207,7 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
 
 const AccountCard = ({ account }: { account: PaymentAccount }) => {
     const { toast } = useToast();
+    const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
 
     const handleDelete = async (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -234,10 +235,21 @@ const AccountCard = ({ account }: { account: PaymentAccount }) => {
                         <CardTitle className="text-base font-bold truncate">{account.name}</CardTitle>
                         <CardDescription>{account.remarks || 'No remarks'}</CardDescription>
                     </div>
-                </CardHeader>
-                <CardContent>
-                    <div className="flex justify-between items-center">
-                        <p className="text-2xl font-bold">₹{account.currentBalance.toLocaleString('en-IN')}</p>
+                     <div className="flex items-center -mr-2">
+                        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                            <DialogTrigger asChild onClick={(e) => e.stopPropagation()}>
+                                <Button variant="ghost" size="icon" className="text-muted-foreground h-8 w-8">
+                                    <Edit className="w-4 h-4" />
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-sm w-[90%] rounded-2xl">
+                                <DialogHeader>
+                                    <DialogTitle>Edit Account</DialogTitle>
+                                    <DialogDescription>Update the details for "{account.name}".</DialogDescription>
+                                </DialogHeader>
+                                <AccountForm onSave={() => setIsEditDialogOpen(false)} initialData={account} />
+                            </DialogContent>
+                        </Dialog>
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
                                 <Button variant="ghost" size="icon" className="text-destructive h-8 w-8" onClick={(e) => { e.stopPropagation(); }}>
@@ -258,6 +270,11 @@ const AccountCard = ({ account }: { account: PaymentAccount }) => {
                             </AlertDialogContent>
                         </AlertDialog>
                     </div>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex justify-between items-center">
+                        <p className="text-2xl font-bold">₹{account.currentBalance.toLocaleString('en-IN')}</p>
+                    </div>
                     <p className="text-xs text-muted-foreground mt-1">
                         Initial: ₹{account.initialAmount.toLocaleString('en-IN')}
                     </p>
@@ -275,10 +292,11 @@ export default function AdminPaymentsPage() {
 
     React.useEffect(() => {
         setIsLoading(true);
-        const accQuery = query(collection(db, 'paymentAccounts'), orderBy('timestamp', 'desc'));
+        const accQuery = query(collection(db, 'paymentAccounts'));
 
         const unsubAccounts = onSnapshot(accQuery, (snapshot) => {
-            const allAccounts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as PaymentAccount));
+            const allAccounts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as PaymentAccount))
+                .sort((a, b) => (b.timestamp?.toMillis() || 0) - (a.timestamp?.toMillis() || 0));
             setAccounts(allAccounts);
             setIsLoading(false);
         }, (error) => {

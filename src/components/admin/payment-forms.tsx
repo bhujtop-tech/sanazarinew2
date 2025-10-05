@@ -9,39 +9,57 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { addAccount, addTransaction, updateTransaction, PaymentAccount, Transaction } from '@/lib/firebase/payments';
+import { addAccount, addTransaction, updateTransaction, PaymentAccount, Transaction, updateAccount } from '@/lib/firebase/payments';
 import { Loader2 } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 
-// Schema for Add Account Form
+// Schema for Add/Edit Account Form
 const accountFormSchema = z.object({
   name: z.string().min(3, { message: 'Account name must be at least 3 characters.' }),
   remarks: z.string().optional(),
-  initialAmount: z.coerce.number().min(0, { message: 'Amount must be 0 or more.' }),
+  initialAmount: z.coerce.number().min(0, { message: 'Amount must be 0 or more.' }).optional(),
 });
 
 type AccountFormData = z.infer<typeof accountFormSchema>;
 
-export function AccountForm({ onSave }: { onSave: () => void }) {
+interface AccountFormProps {
+    onSave: () => void;
+    initialData?: PaymentAccount;
+}
+
+export function AccountForm({ onSave, initialData }: AccountFormProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const isEditing = !!initialData;
 
   const form = useForm<AccountFormData>({
     resolver: zodResolver(accountFormSchema),
-    defaultValues: { name: '', remarks: '', initialAmount: 0 },
+    defaultValues: { 
+        name: initialData?.name || '', 
+        remarks: initialData?.remarks || '', 
+        initialAmount: initialData?.initialAmount || 0 
+    },
   });
 
   async function onSubmit(values: AccountFormData) {
     setIsSubmitting(true);
     try {
-      await addAccount(values.name, values.initialAmount, values.remarks || '');
-      toast({
-        title: 'Account Created!',
-        description: `Account "${values.name}" has been created with an initial balance.`,
-      });
+      if (isEditing && initialData) {
+        await updateAccount(initialData.id, { name: values.name, remarks: values.remarks });
+        toast({
+          title: 'Account Updated!',
+          description: `Account "${values.name}" has been updated.`,
+        });
+      } else {
+        await addAccount(values.name, values.initialAmount || 0, values.remarks || '');
+        toast({
+          title: 'Account Created!',
+          description: `Account "${values.name}" has been created.`,
+        });
+      }
       onSave();
     } catch (error) {
-      toast({ title: 'Error', description: 'Failed to create account.', variant: 'destructive' });
+      toast({ title: 'Error', description: `Failed to ${isEditing ? 'update' : 'create'} account.`, variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
     }
@@ -83,14 +101,15 @@ export function AccountForm({ onSave }: { onSave: () => void }) {
             <FormItem>
               <FormLabel>Initial Amount (Advance)</FormLabel>
               <FormControl>
-                <Input type="number" placeholder="e.g., 72000" {...field} />
+                <Input type="number" placeholder="e.g., 72000" {...field} disabled={isEditing} />
               </FormControl>
+               {isEditing && <p className="text-xs text-muted-foreground">Initial amount cannot be changed after creation.</p>}
               <FormMessage />
             </FormItem>
           )}
         />
         <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
-          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Create Account'}
+          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (isEditing ? 'Save Changes' : 'Create Account')}
         </Button>
       </form>
     </Form>
@@ -154,7 +173,7 @@ export function TransactionForm({ accountId, type, onSave, initialData }: Transa
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
-        <FormField
+         <FormField
           control={form.control}
           name="amount"
           render={({ field }) => (

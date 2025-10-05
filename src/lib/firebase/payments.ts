@@ -35,14 +35,30 @@ export async function addAccount(name: string, initialAmount: number, remarks: s
   const accountDocRef = await addDoc(accountsCollection, accountData);
   
   // Also create an initial income transaction
-  const transactionData = {
-      accountId: accountDocRef.id,
-      description: `Initial payment for ${name}`,
-      amount: initialAmount,
-      type: 'income',
-      timestamp: serverTimestamp(),
-  };
-  await addDoc(transactionsCollection, transactionData);
+  if (initialAmount > 0) {
+      const transactionData = {
+          accountId: accountDocRef.id,
+          description: `Initial payment for ${name}`,
+          amount: initialAmount,
+          type: 'income' as const,
+          timestamp: serverTimestamp(),
+      };
+      await addDoc(transactionsCollection, transactionData);
+  }
+}
+
+// Update a Payment Account's details (name, remarks)
+export async function updateAccount(accountId: string, newData: { name: string; remarks?: string }): Promise<void> {
+  const accountDocRef = doc(db, 'paymentAccounts', accountId);
+  try {
+    await updateDoc(accountDocRef, {
+      name: newData.name,
+      remarks: newData.remarks || '',
+    });
+  } catch (error) {
+    console.error("Error updating account: ", error);
+    throw new Error("Failed to update account details.");
+  }
 }
 
 // Add a new transaction (income or expense)
