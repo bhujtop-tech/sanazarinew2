@@ -84,7 +84,7 @@
   }
   /* Rule for gradient text in Hero H1 */
   h1 span {
-    @apply bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-orange-500 via-white to-green-600 bg-clip-text text-transparent;
   }
    /* Rule for colored text in Hero subtitle */
   p>span {
