@@ -1,6 +1,6 @@
 
 import { db } from '@/lib/firebase';
-import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, Timestamp, getDoc } from 'firebase/firestore';
 
 export interface ItineraryItem {
   day: number;
@@ -66,5 +66,31 @@ export async function deletePackage(packageId: string): Promise<void> {
   } catch (error) {
     console.error("Error deleting package: ", error);
     throw new Error('Failed to delete package');
+  }
+}
+
+// Duplicate a package
+export async function duplicatePackage(packageId: string): Promise<string> {
+  try {
+    const packageDocRef = doc(db, 'packages', packageId);
+    const packageSnap = await getDoc(packageDocRef);
+
+    if (!packageSnap.exists()) {
+      throw new Error("Package not found");
+    }
+
+    const originalData = packageSnap.data() as Omit<Package, 'id' | 'timestamp'>;
+
+    const duplicatedData = {
+      ...originalData,
+      name: `[Copy] ${originalData.name}`,
+    };
+
+    // Use the existing addPackage function which handles the timestamp
+    return await addPackage(duplicatedData);
+
+  } catch (error) {
+    console.error("Error duplicating package: ", error);
+    throw new Error('Failed to duplicate package');
   }
 }

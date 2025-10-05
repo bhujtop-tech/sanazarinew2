@@ -7,13 +7,13 @@ import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { PlusCircle, Loader2, Edit, Trash2, MoreVertical } from 'lucide-react';
+import { PlusCircle, Loader2, Edit, Trash2, MoreVertical, Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Package, deletePackage } from '@/lib/firebase/packages';
+import { Package, deletePackage, duplicatePackage } from '@/lib/firebase/packages';
 import PackageForm from '@/components/admin/package-form';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import Image from 'next/image';
 import { transformGoogleDriveUrl } from '@/lib/utils';
@@ -34,6 +34,22 @@ const PackageCard = ({ pkg }: { pkg: Package }) => {
             toast({
                 title: 'Error',
                 description: 'Failed to delete package.',
+                variant: 'destructive',
+            });
+        }
+    };
+    
+    const handleDuplicate = async () => {
+        try {
+            await duplicatePackage(pkg.id);
+            toast({
+                title: 'Package Duplicated',
+                description: `A copy of "${pkg.name}" has been created.`,
+            });
+        } catch (error) {
+             toast({
+                title: 'Error',
+                description: 'Failed to duplicate package.',
                 variant: 'destructive',
             });
         }
@@ -71,6 +87,11 @@ const PackageCard = ({ pkg }: { pkg: Package }) => {
                                                 <span>Edit</span>
                                             </DropdownMenuItem>
                                         </DialogTrigger>
+                                        <DropdownMenuItem onClick={handleDuplicate}>
+                                            <Copy className="mr-2 h-4 w-4" />
+                                            <span>Duplicate</span>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
                                             <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-red-500">
