@@ -12,7 +12,6 @@ import { db } from '@/lib/firebase';
 import { AppNotification } from '@/lib/firebase/notifications';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { ThemeToggle } from './theme-toggle';
 
 export default function AppHeader() {
   const [notifications, setNotifications] = React.useState<AppNotification[]>([]);
@@ -87,7 +86,6 @@ export default function AppHeader() {
         </div>
 
         <div className="flex items-center gap-1">
-          <ThemeToggle />
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="ghost" size="icon" className="relative" onClick={() => logAnalyticsEvent('open_notifications')}>
