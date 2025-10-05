@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -121,10 +122,10 @@ export default function AdminAppDashboardPage() {
                 const ts = item.timestamp;
                 if (ts instanceof Timestamp) {
                     sortDate = ts.toDate();
-                } else if (ts instanceof Date) {
+                } else if (ts instanceof Date) { // It might already be a Date object
                     sortDate = ts;
                 } else {
-                    sortDate = new Date(0); // Fallback
+                    sortDate = new Date(0); // Fallback for null/undefined timestamps
                 }
             }
             return { ...item, sortDate };
