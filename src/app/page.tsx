@@ -28,6 +28,7 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import { Trip } from '@/lib/firebase/trips';
+import { Package } from '@/lib/firebase/packages';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import UpcomingTourCard from '@/components/upcoming-tour-card';
@@ -51,39 +52,53 @@ const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export default function Home() {
   const [trips, setTrips] = useState<Trip[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [packages, setPackages] = useState<Package[]>([]);
   const [settings, setSettings] = useState<HomePageSettings | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchData() {
+    const fetchAllData = async () => {
         setIsLoading(true);
-        try {
-            const tripsCollection = collection(db, 'trips');
-            const q = query(tripsCollection, orderBy('startDate', 'desc'));
-            
-            const fetchedSettings = await getHomePageSettings();
-            setSettings(fetchedSettings);
-            
-            const unsubscribe = onSnapshot(q, (querySnapshot) => {
-              const allTrips = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-              } as Trip));
-              setTrips(allTrips);
-            }, (error) => {
-                console.error("Error fetching trips in real-time: ", error);
-            });
+        const dataPromises = [
+            getHomePageSettings(),
+            new Promise<Trip[]>((resolve, reject) => {
+                const q = query(collection(db, 'trips'), orderBy('startDate', 'desc'));
+                const unsubscribe = onSnapshot(q, 
+                    (snapshot) => resolve(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Trip))),
+                    reject
+                );
+            }),
+             new Promise<Package[]>((resolve, reject) => {
+                const q = query(collection(db, 'packages'), orderBy('timestamp', 'desc'));
+                const unsubscribe = onSnapshot(q, 
+                    (snapshot) => resolve(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Package))),
+                    reject
+                );
+            }),
+        ];
 
-            return () => unsubscribe();
+        try {
+            const [fetchedSettings, fetchedTrips, fetchedPackages] = await Promise.all(dataPromises);
+            setSettings(fetchedSettings as HomePageSettings);
+            setTrips(fetchedTrips as Trip[]);
+            setPackages(fetchedPackages as Package[]);
         } catch (error) {
-            console.error("Error in initial data fetch: ", error);
+            console.error("Error fetching home page data:", error);
         } finally {
             setIsLoading(false);
         }
     }
 
-    fetchData();
+    fetchAllData();
   }, []);
+
+  if (isLoading) {
+    return (
+        <div className="flex min-h-screen items-center justify-center">
+            <Loader2 className="h-12 w-12 animate-spin" />
+        </div>
+    );
+  }
 
   const upcomingTours = trips.filter(t => t.status === 'upcoming');
 
@@ -91,18 +106,14 @@ export default function Home() {
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-1">
-        <HeroSection />
+        <HeroSection settings={settings?.hero} />
 
         <section className="bg-background">
           <div className="container mx-auto px-4 py-8 text-center flex flex-col items-center">
-            {isLoading ? (
-                <Skeleton className="h-6 w-full max-w-3xl" />
-            ) : settings ? (
-                <p 
-                    className="max-w-3xl text-muted-foreground/90 md:text-lg"
-                    dangerouslySetInnerHTML={{ __html: settings.hero.paragraph }}
-                />
-            ) : null}
+             {settings && <p 
+                className="max-w-3xl text-muted-foreground/90 md:text-lg"
+                dangerouslySetInnerHTML={{ __html: settings.hero.paragraph }}
+              />}
             <div className="mt-6 flex flex-col items-center gap-4 w-full max-w-xs">
                 <Dialog>
                   <DialogTrigger asChild>
@@ -110,10 +121,9 @@ export default function Home() {
                       size="lg"
                       className="w-full flex items-center gap-3 rounded-xl bg-green-500 px-8 py-3 font-bold text-white shadow-lg transition-transform hover:scale-105 hover:bg-green-600"
                       onClick={() => logAnalyticsEvent('book_tour_form_open_home')}
-                      disabled={isLoading}
                     >
-                      {isLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <WhatsAppIcon className="h-6 w-6" />}
-                      <span>{isLoading ? "Loading..." : settings?.hero.buttonText}</span>
+                      <WhatsAppIcon className="h-6 w-6" />
+                      <span>{settings?.hero.buttonText}</span>
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
@@ -142,11 +152,7 @@ export default function Home() {
                   Join our upcoming group tours and make new memories.
                 </p>
             </div>
-            {isLoading ? (
-                <div className="flex justify-center items-center h-48">
-                  <Loader2 className="h-8 w-8 animate-spin" />
-                </div>
-              ) : upcomingTours.length > 0 ? (
+            {upcomingTours.length > 0 ? (
                 <Carousel
                     className="w-full max-w-4xl mx-auto"
                     opts={{
@@ -172,10 +178,10 @@ export default function Home() {
           </div>
         </section>
 
-        <TourPackages />
-        <WhyChooseUs />
+        <TourPackages packages={packages} />
+        <WhyChooseUs settings={settings?.whyChooseUs} />
       </main>
-      <Footer />
+      <Footer settings={settings?.footer} />
     </div>
   );
 }

@@ -1,10 +1,10 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Phone, MessageCircle, Mail, Heart, Instagram, Facebook, Youtube, Star, Download, Loader2 } from 'lucide-react';
+import { Phone, MessageCircle, Mail, Heart, Instagram, Facebook, Youtube, Star, Download } from 'lucide-react';
 import Image from 'next/image';
 import InstallButton from './install-button';
 import { logAnalyticsEvent } from '@/lib/analytics';
@@ -17,24 +17,14 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import CustomPackageForm from './custom-package-form';
-import { getHomePageSettings, HomePageSettings } from '@/lib/firebase/settings';
+import type { HomePageSettings } from '@/lib/firebase/settings';
 import { Skeleton } from './ui/skeleton';
 
+type FooterProps = {
+  settings: HomePageSettings['footer'] | null | undefined;
+}
 
-export default function Footer() {
-  const [settings, setSettings] = useState<HomePageSettings['footer'] | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchSettings() {
-      const fetchedSettings = await getHomePageSettings();
-      if (fetchedSettings) {
-        setSettings(fetchedSettings.footer);
-      }
-      setIsLoading(false);
-    }
-    fetchSettings();
-  }, []);
+export default function Footer({ settings }: FooterProps) {
 
   return (
     <footer className="bg-gradient-to-b from-blue-900 to-blue-950 text-white rounded-t-2xl">
@@ -54,19 +44,7 @@ export default function Footer() {
             <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
           </div>
           
-          {isLoading ? (
-            <div className="w-full max-w-md text-center space-y-3">
-              <Skeleton className="h-7 w-32 mx-auto" />
-              <div className="grid grid-cols-3 gap-8 py-4">
-                <div><Skeleton className="h-7 w-12 mx-auto" /><Skeleton className="h-5 w-10 mx-auto mt-1" /></div>
-                <div><Skeleton className="h-7 w-12 mx-auto" /><Skeleton className="h-5 w-10 mx-auto mt-1" /></div>
-                <div><Skeleton className="h-7 w-12 mx-auto" /><Skeleton className="h-5 w-14 mx-auto mt-1" /></div>
-              </div>
-              <Skeleton className="h-9 w-64 mx-auto" />
-              <Skeleton className="h-6 w-52 mx-auto" />
-              <Skeleton className="h-6 w-48 mx-auto" />
-            </div>
-          ) : settings ? (
+          {settings ? (
             <>
               <div className="text-center space-y-3">
                 <div className="flex items-center justify-center gap-2 text-yellow-400">
@@ -154,7 +132,7 @@ export default function Footer() {
           
           <div className="border-t border-gray-700 w-full my-8"></div>
 
-          {isLoading ? <Skeleton className="h-5 w-80" /> : (
+          {settings && (
             <p className="text-xs text-gray-400">
                 {settings?.copyright}
             </p>

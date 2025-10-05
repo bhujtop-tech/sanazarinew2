@@ -20,8 +20,6 @@ import Link from 'next/link';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import PackageBookingForm from './package-booking-form';
 import { Skeleton } from './ui/skeleton';
-import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import { Package } from '@/lib/firebase/packages';
 
 
@@ -226,27 +224,11 @@ const PackageCardSkeleton = () => (
     </div>
 );
 
+type TourPackagesProps = {
+    packages: Package[];
+}
 
-export default function TourPackages() {
-  const [packages, setPackages] = React.useState<Package[]>([]);
-  const [isLoading, setIsLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    setIsLoading(true);
-    const packagesCollection = collection(db, 'packages');
-    const q = query(packagesCollection, orderBy('timestamp', 'desc'));
-
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const allPackages = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Package));
-      setPackages(allPackages);
-      setIsLoading(false);
-    }, (error) => {
-      console.error("Error fetching packages: ", error);
-      setIsLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
+export default function TourPackages({ packages }: TourPackagesProps) {
 
   const featuredPackage = packages.find(p => p.isFeatured) || (packages.length > 0 ? packages[0] : null);
   const otherPackages = packages.filter(p => p.id !== featuredPackage?.id);
@@ -265,37 +247,7 @@ export default function TourPackages() {
           </div>
         </div>
         
-        {isLoading ? (
-             <div className="max-w-lg mx-auto">
-                <Card className="shadow-xl rounded-3xl bg-card border-none overflow-hidden">
-                    <Skeleton className="h-[400px] w-full" />
-                    <div className="p-6 bg-card rounded-t-3xl relative -mt-8">
-                        <div className="flex justify-between items-center">
-                            <div>
-                                <Skeleton className="h-5 w-32 mb-2" />
-                                <Skeleton className="h-3 w-24" />
-                            </div>
-                            <Skeleton className="h-9 w-24 rounded-md" />
-                        </div>
-                        <Separator className="my-4" />
-                         <div className="grid grid-cols-3 gap-4 text-center">
-                            <div>
-                                <Skeleton className="h-5 w-16 mx-auto mb-1" />
-                                <Skeleton className="h-3 w-14 mx-auto" />
-                            </div>
-                            <div>
-                                <Skeleton className="h-5 w-10 mx-auto mb-1" />
-                                <Skeleton className="h-3 w-16 mx-auto" />
-                            </div>
-                            <div>
-                                <Skeleton className="h-5 w-20 mx-auto mb-1" />
-                                <Skeleton className="h-3 w-20 mx-auto" />
-                            </div>
-                        </div>
-                    </div>
-                </Card>
-             </div>
-        ) : featuredPackage ? (
+        {featuredPackage ? (
              <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none overflow-hidden">
               <div className="relative">
                 <div className="relative h-[400px]">
@@ -363,9 +315,7 @@ export default function TourPackages() {
             </h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {isLoading ? (
-                Array.from({ length: 6 }).map((_, index) => <PackageCardSkeleton key={index} />)
-            ) : otherPackages.length > 0 ? (
+            {otherPackages.length > 0 ? (
                 otherPackages.map((pkg, index) => (
                   <div key={index}>
                       <Card className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
