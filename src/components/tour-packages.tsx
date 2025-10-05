@@ -26,7 +26,7 @@ import { Package } from '@/lib/firebase/packages';
 
 
 const PackagePopup = ({ pkg }: { pkg: Package }) => (
-    <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto p-0 border-none rounded-2xl">
+    <DialogContent className="max-w-md w-[90%] max-h-[85vh] overflow-y-auto p-0 border-none rounded-2xl">
        <DialogTitle className="sr-only">{pkg.name}</DialogTitle>
        <DialogDescription className="sr-only">Detailed information about the {pkg.name} tour package.</DialogDescription>
        
@@ -171,7 +171,7 @@ const PackagePopup = ({ pkg }: { pkg: Package }) => (
         <div className="p-4 bg-background/80 backdrop-blur-sm border-t sticky bottom-0 space-y-2">
             <Dialog>
                 <DialogTrigger asChild>
-                    <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl h-12"
+                    <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl h-10"
                     onClick={() => logAnalyticsEvent('book_package_whatsapp', { package_name: pkg.name })}>
                         <MessageCircle className="w-5 h-5 mr-2"/> Book Now
                     </Button>
@@ -189,7 +189,7 @@ const PackagePopup = ({ pkg }: { pkg: Package }) => (
                 </DialogContent>
             </Dialog>
             <DialogClose asChild>
-                <Button size="lg" variant="secondary" className="w-full rounded-xl h-12 bg-red-500/10 text-red-500 hover:bg-red-500/20">Close</Button>
+                <Button size="lg" variant="secondary" className="w-full rounded-xl h-10 bg-red-500/10 text-red-500 hover:bg-red-500/20">Close</Button>
             </DialogClose>
         </div>
       </div>
