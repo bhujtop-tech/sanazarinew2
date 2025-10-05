@@ -21,6 +21,7 @@ export default function AdminSettingsPage() {
   const [isLoading, setIsLoading] = React.useState(false);
   
   // --- Hero Section State ---
+  const [heroBadgeText, setHeroBadgeText] = React.useState("🥇 ⭐ INDIA'S #1 PREMIUM TOUR OPERATOR ⭐");
   const [heroTitle, setHeroTitle] = React.useState("Discover Incredible <span>India</span>");
   const [heroSubtitle, setHeroSubtitle] = React.useState("with <span>Sanzari</span> Tourism");
   const [heroParagraph, setHeroParagraph] = React.useState("Experience luxury travel with India's most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime.");
@@ -77,6 +78,15 @@ export default function AdminSettingsPage() {
                 <CardDescription>Update the main heading, subheading, and paragraph on the home page.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+                 <div className="space-y-2">
+                    <Label htmlFor="hero-badge">Badge Text</Label>
+                    <Input 
+                        id="hero-badge"
+                        value={heroBadgeText}
+                        onChange={(e) => setHeroBadgeText(e.target.value)}
+                        placeholder="e.g., 🥇 ⭐ INDIA'S #1..."
+                    />
+                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="hero-title">Main Title</Label>
                     <Textarea 
@@ -223,3 +233,5 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
+
+    
