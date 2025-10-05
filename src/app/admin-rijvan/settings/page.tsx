@@ -20,14 +20,24 @@ export default function AdminSettingsPage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
   
-  // Placeholder state for home page content
+  // --- Hero Section State ---
   const [heroTitle, setHeroTitle] = React.useState("Discover Incredible <span>India</span>");
   const [heroSubtitle, setHeroSubtitle] = React.useState("with <span>Sanzari</span> Tourism");
+  const [heroParagraph, setHeroParagraph] = React.useState("Experience luxury travel with India's most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime.");
+
+  // --- Footer Section State ---
+  const [footerYears, setFooterYears] = React.useState("35+");
+  const [footerTravelers, setFooterTravelers] = React.useState("50K+");
+  const [footerDestinations, setFooterDestinations] = React.useState("500+");
+  const [footerCtaTitle, setFooterCtaTitle] = React.useState("Ready for Your Dream Trip?");
+  const [footerCtaSubtitle1, setFooterCtaSubtitle1] = React.useState("Join 50,000+ happy travelers.");
+  const [footerCtaSubtitle2, setFooterCtaSubtitle2] = React.useState("Get instant quotes!");
+  const [footerCopyright, setFooterCopyright] = React.useState("© since 1990 Sanzari Tourism. Making Dreams Come True.");
+
 
   const handleSave = () => {
     setIsLoading(true);
     // In a real scenario, you would save this data to Firestore.
-    // For example: await db.collection('settings').doc('homePage').set({ heroTitle, heroSubtitle });
     setTimeout(() => {
         toast({
             title: "Settings Saved!",
@@ -52,7 +62,7 @@ export default function AdminSettingsPage() {
         <Card>
             <CardHeader>
                 <CardTitle>Hero Section</CardTitle>
-                <CardDescription>Update the main heading and subheading on the home page.</CardDescription>
+                <CardDescription>Update the main heading, subheading, and paragraph on the home page.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                  <div className="space-y-2">
@@ -79,14 +89,67 @@ export default function AdminSettingsPage() {
                         Use `<span>...</span>` tags for the colored text effect. For example: `with <span>Sanzari</span> Tourism`
                     </p>
                  </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="hero-paragraph">Introductory Paragraph</Label>
+                    <Textarea 
+                        id="hero-paragraph"
+                        value={heroParagraph}
+                        onChange={(e) => setHeroParagraph(e.target.value)}
+                        placeholder="e.g., Experience luxury travel..."
+                        rows={4}
+                    />
+                 </div>
             </CardContent>
         </Card>
 
-         <Card>
+        <Card>
             <CardHeader>
-                <CardTitle>More sections coming soon...</CardTitle>
-                <CardDescription>Functionality to edit other parts of the home page will be added here.</CardDescription>
+                <CardTitle>Footer Section</CardTitle>
+                <CardDescription>Update the content displayed in the website footer.</CardDescription>
             </CardHeader>
+            <CardContent className="space-y-6">
+                <div>
+                  <h4 className="font-semibold mb-2">Statistics</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                          <Label>Years</Label>
+                          <Input value={footerYears} onChange={(e) => setFooterYears(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                          <Label>Travelers</Label>
+                          <Input value={footerTravelers} onChange={(e) => setFooterTravelers(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                          <Label>Destinations</Label>
+                          <Input value={footerDestinations} onChange={(e) => setFooterDestinations(e.target.value)} />
+                      </div>
+                  </div>
+                </div>
+                 <div>
+                  <h4 className="font-semibold mb-2">Call to Action Text</h4>
+                  <div className="space-y-4">
+                      <div className="space-y-2">
+                          <Label>CTA Title</Label>
+                          <Input value={footerCtaTitle} onChange={(e) => setFooterCtaTitle(e.target.value)} />
+                      </div>
+                       <div className="space-y-2">
+                          <Label>CTA Subtitle 1</Label>
+                          <Input value={footerCtaSubtitle1} onChange={(e) => setFooterCtaSubtitle1(e.target.value)} />
+                      </div>
+                       <div className="space-y-2">
+                          <Label>CTA Subtitle 2</Label>
+                          <Input value={footerCtaSubtitle2} onChange={(e) => setFooterCtaSubtitle2(e.target.value)} />
+                      </div>
+                  </div>
+                </div>
+                 <div>
+                  <h4 className="font-semibold mb-2">Copyright</h4>
+                  <div className="space-y-2">
+                      <Label>Copyright Text</Label>
+                      <Textarea value={footerCopyright} onChange={(e) => setFooterCopyright(e.target.value)} />
+                  </div>
+                </div>
+            </CardContent>
         </Card>
 
       </main>
