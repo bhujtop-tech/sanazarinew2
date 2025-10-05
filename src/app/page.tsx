@@ -97,11 +97,12 @@ export default function Home() {
           <div className="container mx-auto px-4 py-8 text-center flex flex-col items-center">
             {isLoading ? (
                 <Skeleton className="h-6 w-full max-w-3xl" />
-            ) : (
-                <p className="max-w-3xl text-muted-foreground/90 md:text-lg">
-                    {settings?.hero.paragraph}
-                </p>
-            )}
+            ) : settings ? (
+                <p 
+                    className="max-w-3xl text-muted-foreground/90 md:text-lg"
+                    dangerouslySetInnerHTML={{ __html: settings.hero.paragraph }}
+                />
+            ) : null}
             <div className="mt-6 flex flex-col items-center gap-4 w-full max-w-xs">
                 <Dialog>
                   <DialogTrigger asChild>
