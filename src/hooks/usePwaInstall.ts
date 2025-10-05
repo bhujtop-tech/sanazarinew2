@@ -19,7 +19,7 @@ export const usePwaInstall = () => {
   useEffect(() => {
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
-      setInstallPrompt(event as BeforeInstallAosdPromptEvent);
+      setInstallPrompt(event as BeforeInstallPromptEvent);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -65,4 +65,5 @@ export const usePwaInstall = () => {
 
   return { canInstall, handleInstall };
 };
+
 
