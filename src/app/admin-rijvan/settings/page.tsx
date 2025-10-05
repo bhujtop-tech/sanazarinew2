@@ -25,6 +25,16 @@ export default function AdminSettingsPage() {
   const [heroSubtitle, setHeroSubtitle] = React.useState("with <span>Sanzari</span> Tourism");
   const [heroParagraph, setHeroParagraph] = React.useState("Experience luxury travel with India's most trusted tour operator. Premium accommodations, expert guides, and memories that last a lifetime.");
 
+  // --- Why Choose Us Section State ---
+  const [wcuTitle, setWcuTitle] = React.useState("Why Choose Sanzari?");
+  const [wcuSubtitle, setWcuSubtitle] = React.useState("India's #1 premium tour operator, trusted by families since 1990.");
+  const [wcuFeature1Title, setWcuFeature1Title] = React.useState("35+ Years");
+  const [wcuFeature1Desc, setWcuFeature1Desc] = React.useState("Of Experience");
+  const [wcuFeature2Title, setWcuFeature2Title] = React.useState("50K+ Happy");
+  const [wcuFeature2Desc, setWcuFeature2Desc] = React.useState("Travelers");
+  const [wcuFeature3Title, setWcuFeature3Title] = React.useState("500+");
+  const [wcuFeature3Desc, setWcuFeature3Desc] = React.useState("Destinations");
+
   // --- Footer Section State ---
   const [footerYears, setFooterYears] = React.useState("35+");
   const [footerTravelers, setFooterTravelers] = React.useState("50K+");
@@ -103,6 +113,47 @@ export default function AdminSettingsPage() {
                  </div>
             </CardContent>
         </Card>
+        
+        <Card>
+            <CardHeader>
+                <CardTitle>Why Choose Us Section</CardTitle>
+                <CardDescription>Update the "Why Choose Sanzari?" section content.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                 <div className="space-y-2">
+                    <Label>Section Title</Label>
+                    <Input value={wcuTitle} onChange={(e) => setWcuTitle(e.target.value)} />
+                 </div>
+                 <div className="space-y-2">
+                    <Label>Section Subtitle</Label>
+                    <Textarea value={wcuSubtitle} onChange={(e) => setWcuSubtitle(e.target.value)} />
+                 </div>
+                 <div className="space-y-2 pt-2">
+                    <h4 className="font-semibold text-sm">Features</h4>
+                    <div className="grid grid-cols-2 gap-4 border p-4 rounded-md">
+                        <div className="space-y-2">
+                          <Label>Feature 1: Title</Label>
+                          <Input value={wcuFeature1Title} onChange={(e) => setWcuFeature1Title(e.target.value)} />
+                          <Label>Feature 1: Description</Label>
+                          <Input value={wcuFeature1Desc} onChange={(e) => setWcuFeature1Desc(e.target.value)} />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Feature 2: Title</Label>
+                          <Input value={wcuFeature2Title} onChange={(e) => setWcuFeature2Title(e.target.value)} />
+                          <Label>Feature 2: Description</Label>
+                          <Input value={wcuFeature2Desc} onChange={(e) => setWcuFeature2Desc(e.target.value)} />
+                        </div>
+                         <div className="space-y-2 col-span-2">
+                           <Label>Feature 3: Title</Label>
+                           <Input value={wcuFeature3Title} onChange={(e) => setWcuFeature3Title(e.target.value)} />
+                           <Label>Feature 3: Description</Label>
+                           <Input value={wcuFeature3Desc} onChange={(e) => setWcuFeature3Desc(e.target.value)} />
+                        </div>
+                    </div>
+                 </div>
+            </CardContent>
+        </Card>
+
 
         <Card>
             <CardHeader>
