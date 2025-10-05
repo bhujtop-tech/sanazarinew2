@@ -21,8 +21,8 @@ export default function AdminSettingsPage() {
   const [isLoading, setIsLoading] = React.useState(false);
   
   // Placeholder state for home page content
-  const [heroTitle, setHeroTitle] = React.useState("Discover Incredible India");
-  const [heroSubtitle, setHeroSubtitle] = React.useState("with Sanzari Tourism");
+  const [heroTitle, setHeroTitle] = React.useState("Discover Incredible <span>India</span>");
+  const [heroSubtitle, setHeroSubtitle] = React.useState("with <span>Sanzari</span> Tourism");
 
   const handleSave = () => {
     setIsLoading(true);
@@ -64,7 +64,7 @@ export default function AdminSettingsPage() {
                         placeholder="e.g., Discover Incredible India"
                     />
                     <p className="text-sm text-muted-foreground">
-                        Use `<span>...</span>` tags for the gradient effect. For example: `<span>India</span>`
+                        Use `<span>...</span>` tags for the gradient effect. For example: `Discover Incredible <span>India</span>`
                     </p>
                  </div>
                  <div className="space-y-2">
@@ -76,7 +76,7 @@ export default function AdminSettingsPage() {
                         placeholder="e.g., with Sanzari Tourism"
                     />
                      <p className="text-sm text-muted-foreground">
-                        Use `<span>...</span>` tags for the colored text effect. For example: `<span>Sanzari</span>`
+                        Use `<span>...</span>` tags for the colored text effect. For example: `with <span>Sanzari</span> Tourism`
                     </p>
                  </div>
             </CardContent>
