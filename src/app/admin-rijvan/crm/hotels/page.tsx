@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Loader2, Hotel, MoreVertical, Edit, Trash2, Phone, Search, Star, IndianRupee, MessageSquare } from 'lucide-react';
+import { PlusCircle, Loader2, Hotel, MoreVertical, Edit, Trash2, Phone, Search, Star, IndianRupee, MessageSquare, BedDouble } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -134,7 +134,7 @@ const HotelCard = ({ hotel }: { hotel: HotelType }) => {
                            <React.Fragment key={index}>
                                 <div className="flex justify-between items-center text-xs">
                                     <div className="flex items-center gap-2">
-                                        <IndianRupee className="w-3.5 h-3.5 text-muted-foreground" />
+                                        <BedDouble className="w-3.5 h-3.5 text-muted-foreground" />
                                         <span className="text-muted-foreground">{rate.roomType}:</span>
                                     </div>
                                     <span className="font-semibold text-foreground">₹{rate.rate}</span>
