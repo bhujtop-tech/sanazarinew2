@@ -1,23 +1,23 @@
+
 {
+  "theme_color": "#2563eb",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/app/",
   "name": "Sanzari Tourism",
   "short_name": "Sanzari",
-  "description": "Experience luxury travel with Sanzari Tourism, India's most trusted tour operator since 1990. We offer premium tour packages for Kashmir, Goa, Himachal, and more.",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "description": "Premium Tour Operator for Kashmir, Goa, Himachal and more.",
   "icons": [
     {
       "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgDC1nNIzU_aozAf6mY3wTyUHYyMKIgty65qsr4ctQjOdtHjbNmqp9UejazDqgChsD9_tYEybLuVx14pSjh7X-DCThfmXYolDFcdNnp4Thbf2-3l0svUkvN0IQjKWUSRYjqv5FCQzzhwi_g1pft-XYwL3-w_l7p7CQMJ5kj-Aq9BK1Xj9pemt-l_Vt1vNc/s192/1000294289.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
       "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgDC1nNIzU_aozAf6mY3wTyUHYyMKIgty65qsr4ctQjOdtHjbNmqp9UejazDqgChsD9_tYEybLuVx14pSjh7X-DCThfmXYolDFcdNnp4Thbf2-3l0svUkvN0IQjKWUSRYjqv5FCQzzhwi_g1pft-XYwL3-w_l7p7CQMJ5kj-Aq9BK1Xj9pemt-l_Vt1vNc/s512/1000294289.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
