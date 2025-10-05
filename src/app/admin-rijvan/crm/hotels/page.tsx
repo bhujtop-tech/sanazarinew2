@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Loader2, Hotel, MoreVertical, Edit, Trash2, Phone, Search, Star, IndianRupee, MessageSquare, BedDouble } from 'lucide-react';
+import { PlusCircle, Loader2, Hotel, MoreVertical, Edit, Trash2, Phone, Search, Star, IndianRupee, MessageSquare, BedDouble, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -68,7 +68,6 @@ const HotelCard = ({ hotel }: { hotel: HotelType }) => {
                             <div className="flex justify-between items-start">
                                 <div>
                                     <p className="font-bold text-base leading-tight">{hotel.name}</p>
-                                    <p className="text-xs text-muted-foreground">{hotel.location}</p>
                                 </div>
                                 <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                                     <DropdownMenu>
@@ -120,10 +119,14 @@ const HotelCard = ({ hotel }: { hotel: HotelType }) => {
                                 </Dialog>
                             </div>
                         </div>
-                         <div className="flex items-center justify-between mt-2">
+                         <div className="flex items-center gap-4 mt-1">
                             <Badge variant="secondary" className="flex items-center gap-1">
-                            {hotel.category} <Star className="h-3 w-3 text-yellow-500 fill-current" />
+                                {hotel.category} <Star className="h-3 w-3 text-yellow-500 fill-current" />
                             </Badge>
+                             <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                <MapPin className="h-3 w-3" />
+                                <span>{hotel.location}</span>
+                            </div>
                         </div>
                     </div>
                  </div>
