@@ -255,7 +255,7 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
             name="adults"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>No. of Adults</FormLabel>
+                <FormLabel>Adults</FormLabel>
                 <FormControl>
                   <Input type="number" {...field} />
                 </FormControl>
@@ -268,7 +268,7 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
             name="children"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>No. of Children</FormLabel>
+                <FormLabel>Children</FormLabel>
                 <FormControl>
                   <Input type="number" {...field} />
                 </FormControl>

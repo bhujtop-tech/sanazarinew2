@@ -190,7 +190,7 @@ export default function CabBookingForm() {
                         mode="single"
                         selected={field.value}
                         onSelect={(date) => {
-                            field.onChange(date);
+                            if(date) field.onChange(date);
                             setIsPickupCalendarOpen(false);
                         }}
                         disabled={(date) => date < new Date()}
@@ -232,7 +232,7 @@ export default function CabBookingForm() {
                         mode="single"
                         selected={field.value}
                         onSelect={(date) => {
-                            field.onChange(date);
+                            if(date) field.onChange(date);
                             setIsDropoffCalendarOpen(false);
                         }}
                         disabled={(date) => date < new Date() || (form.getValues().pickupDate && date < form.getValues().pickupDate)}

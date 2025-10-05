@@ -197,7 +197,7 @@ export default function BusBookingForm() {
                             mode="single"
                             selected={field.value}
                             onSelect={(date) => {
-                                field.onChange(date);
+                                if(date) field.onChange(date);
                                 setIsJourneyCalendarOpen(false);
                             }}
                             disabled={(date) => date < new Date()}
@@ -239,7 +239,7 @@ export default function BusBookingForm() {
                             mode="single"
                             selected={field.value}
                             onSelect={(date) => {
-                                field.onChange(date);
+                                if(date) field.onChange(date);
                                 setIsArrivalCalendarOpen(false);
                             }}
                             disabled={(date) => date < new Date() || (form.getValues().journeyDate && date < form.getValues().journeyDate)}
@@ -252,7 +252,7 @@ export default function BusBookingForm() {
                 )}
             />
         </div>
-
+        <div className="grid grid-cols-2 gap-4">
         <FormField
             control={form.control}
             name="busCapacity"
@@ -284,15 +284,15 @@ export default function BusBookingForm() {
             name="totalMembers"
             render={({ field }) => (
             <FormItem>
-                <FormLabel>Total Member Group</FormLabel>
+                <FormLabel>Total Members</FormLabel>
                 <FormControl>
-                <Input type="number" placeholder="e.g., 40, 50, 60" {...field} />
+                <Input type="number" placeholder="e.g., 40, 50" {...field} />
                 </FormControl>
                 <FormMessage />
             </FormItem>
             )}
         />
-        
+        </div>
         <FormField
           control={form.control}
           name="requirements"
