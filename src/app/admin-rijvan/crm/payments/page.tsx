@@ -40,25 +40,25 @@ const TransactionRow = ({ tx, accountName }: { tx: Transaction; accountName: str
     };
 
     return (
-        <div className="flex items-start justify-between gap-4 p-3 rounded-lg bg-muted/50">
-            <div className="flex items-start gap-3">
-                <div className={cn("mt-1 p-1.5 rounded-full", isExpense ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600')}>
+        <div className="flex items-start justify-between gap-4 p-2.5 rounded-lg border bg-muted/30">
+            <div className="flex items-center gap-3">
+                <div className={cn("p-1.5 rounded-full", isExpense ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600')}>
                     {isExpense ? <ArrowDownCircle className="w-4 h-4" /> : <ArrowUpCircle className="w-4 h-4" />}
                 </div>
                 <div className="flex-1">
-                    <p className="font-semibold text-sm">{tx.description}</p>
+                    <p className="font-semibold text-sm leading-tight">{tx.description}</p>
                     <p className="text-xs text-muted-foreground">{accountName}</p>
-                     {tx.timestamp && <p className="text-xs text-muted-foreground mt-1">{format(tx.timestamp.toDate(), 'PP, p')}</p>}
+                     {tx.timestamp && <p className="text-xs text-muted-foreground mt-0.5">{format(tx.timestamp.toDate(), 'PP, p')}</p>}
                 </div>
             </div>
-            <div className="text-right">
+            <div className="text-right flex flex-col items-end">
                 <p className={cn("font-bold text-base", isExpense ? 'text-red-600' : 'text-green-600')}>
                     {isExpense ? '-' : '+'}₹{tx.amount.toLocaleString('en-IN')}
                 </p>
                  <AlertDialog>
                     <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground">
-                            <Trash2 className="w-3.5 h-3.5" />
+                        <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground mt-0.5">
+                            <Trash2 className="w-3 h-3" />
                         </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
@@ -96,6 +96,7 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
         
         const unsubTransactions = onSnapshot(txQuery, (snapshot) => {
             const allTransactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
+            // Sort client-side to avoid needing a composite index
             allTransactions.sort((a, b) => {
                 const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
                 const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
@@ -116,7 +117,7 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
     return (
         <Dialog>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent className="max-w-md w-[90%] h-[80vh] flex flex-col p-0 gap-0 rounded-2xl">
+            <DialogContent className="max-w-md w-[90%] h-[85vh] flex flex-col p-0 gap-0 rounded-2xl">
                  <DialogHeader className="p-4 border-b">
                     <DialogTitle className="truncate">{account.name}</DialogTitle>
                     <DialogDescription className="truncate">{account.remarks}</DialogDescription>
