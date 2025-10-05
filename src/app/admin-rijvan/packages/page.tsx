@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { PlusCircle, Loader2, Edit, Trash2, MoreVertical, Copy, Pin, PinOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { collection, query, orderBy, getDocs } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Package, deletePackage, duplicatePackage, setFeaturedPackage } from '@/lib/firebase/packages';
 import PackageForm from '@/components/admin/package-form';
@@ -181,49 +181,49 @@ export default function AdminPackagesPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
   const { toast } = useToast();
 
-  const fetchPackages = React.useCallback(async () => {
+  React.useEffect(() => {
     setIsLoading(true);
-    try {
-        const packagesCollection = collection(db, 'packages');
-        // Fetch sorted by timestamp only to avoid needing a composite index
-        const q = query(packagesCollection, orderBy('timestamp', 'desc'));
-        const querySnapshot = await getDocs(q);
-        
-        let allPackages = querySnapshot.docs.map(doc => {
-            const data = doc.data();
-            return {
-                id: doc.id,
-                ...data,
-            } as Package;
-        });
+    const packagesCollection = collection(db, 'packages');
+    const q = query(packagesCollection, orderBy('timestamp', 'desc'));
 
-        // Now, sort on the client-side to put featured items first
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        let allPackages = querySnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        } as Package));
+
+        // Sort on the client-side to put featured items first
         allPackages.sort((a, b) => {
             if (a.isFeatured && !b.isFeatured) return -1;
             if (!a.isFeatured && b.isFeatured) return 1;
-            return 0; // The rest are already sorted by timestamp
+            // The rest are already sorted by timestamp from the query
+            return 0; 
         });
 
         setPackages(allPackages);
-    } catch (error) {
-        console.error("Error fetching packages: ", error);
+        setIsLoading(false);
+    }, (error) => {
+        console.error("Error fetching packages in real-time: ", error);
         toast({
             title: 'Error',
-            description: 'Failed to fetch packages. Please try refreshing the page.',
+            description: 'Failed to fetch packages. Please try again.',
             variant: 'destructive',
         });
-    } finally {
         setIsLoading(false);
-    }
-  }, [toast]);
+    });
 
-  React.useEffect(() => {
-    fetchPackages();
-  }, [fetchPackages]);
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
+  }, [toast]);
   
-  const handleSave = () => {
+  const handleActionComplete = () => {
+    // With onSnapshot, we don't need to manually refetch.
+    // The dialog closing is handled by the onSave in the form itself.
+  };
+  
+  const handleAddDialogSave = () => {
     setIsAddDialogOpen(false);
-    fetchPackages();
+    // No refetch needed here either
   };
 
   const renderPackageList = () => {
@@ -235,7 +235,7 @@ export default function AdminPackagesPage() {
       );
     }
     if (packages.length > 0) {
-      return packages.map(p => <PackageCard key={p.id} pkg={p} onActionComplete={fetchPackages} />);
+      return packages.map(p => <PackageCard key={p.id} pkg={p} onActionComplete={handleActionComplete} />);
     }
     return (
         <div className="text-center py-16">
@@ -268,7 +268,7 @@ export default function AdminPackagesPage() {
                             Fill in all the details for the new package.
                         </DialogDescription>
                     </DialogHeader>
-                    <PackageForm onSave={handleSave} />
+                    <PackageForm onSave={handleAddDialogSave} />
                 </div>
             </DialogContent>
           </Dialog>
@@ -283,3 +283,4 @@ export default function AdminPackagesPage() {
     </div>
   );
 }
+
