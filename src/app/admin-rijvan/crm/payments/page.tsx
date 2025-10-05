@@ -87,15 +87,17 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
     const { toast } = useToast();
 
      React.useEffect(() => {
+        if (!account.id) return;
         setIsLoading(true);
         const txQuery = query(
             collection(db, 'transactions'),
-            where('accountId', '==', account.id),
-            orderBy('timestamp', 'desc')
+            where('accountId', '==', account.id)
         );
         
         const unsubTransactions = onSnapshot(txQuery, (snapshot) => {
             const allTransactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
+            // Sort client-side
+            allTransactions.sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis());
             setTransactions(allTransactions);
             setIsLoading(false);
         }, (error) => {
@@ -218,7 +220,7 @@ const AccountCard = ({ account }: { account: PaymentAccount }) => {
                         <p className="text-2xl font-bold">₹{account.currentBalance.toLocaleString('en-IN')}</p>
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
-                                <Button variant="ghost" size="icon" className="text-destructive h-8 w-8" onClick={handleDelete}>
+                                <Button variant="ghost" size="icon" className="text-destructive h-8 w-8" onClick={(e) => { e.stopPropagation(); }}>
                                     <Trash2 className="w-4 h-4" />
                                 </Button>
                             </AlertDialogTrigger>
@@ -323,3 +325,6 @@ export default function AdminPaymentsPage() {
         </div>
     );
 }
+
+
+    
