@@ -3,24 +3,202 @@
 
 import * as React from 'react';
 import AdminHeader from '@/components/admin/admin-header';
-import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Construction } from 'lucide-react';
 import AdminBottomNavigation from '@/components/admin/admin-bottom-navigation';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { PlusCircle, Loader2, Edit, Trash2, MoreVertical } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Package, deletePackage } from '@/lib/firebase/packages';
+import PackageForm from '@/components/admin/package-form';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import Image from 'next/image';
+import { transformGoogleDriveUrl } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
+
+const PackageCard = ({ pkg }: { pkg: Package }) => {
+    const { toast } = useToast();
+    const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+
+    const handleDelete = async () => {
+        try {
+            await deletePackage(pkg.id);
+            toast({
+                title: 'Package Deleted',
+                description: 'The package has been successfully deleted.',
+            });
+        } catch (error) {
+            toast({
+                title: 'Error',
+                description: 'Failed to delete package.',
+                variant: 'destructive',
+            });
+        }
+    };
+
+    return (
+        <Card className="w-full">
+            <CardContent className="p-3 flex gap-3">
+                 <div className="relative w-24 h-24 shrink-0">
+                    <Image 
+                        src={transformGoogleDriveUrl(pkg.image)} 
+                        alt={pkg.name} 
+                        fill
+                        className="rounded-md object-cover"
+                    />
+                 </div>
+                 <div className="flex-1 flex flex-col justify-between">
+                    <div>
+                        <div className="flex justify-between items-start">
+                             <div>
+                                <p className="font-bold text-base leading-tight">{pkg.name}</p>
+                                <p className="text-xs text-muted-foreground">{pkg.subtitle}</p>
+                             </div>
+                             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-7 w-7 -mr-2 -mt-1">
+                                            <MoreVertical className="h-4 w-4" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DialogTrigger asChild>
+                                            <DropdownMenuItem>
+                                                <Edit className="mr-2 h-4 w-4" />
+                                                <span>Edit</span>
+                                            </DropdownMenuItem>
+                                        </DialogTrigger>
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                            <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-red-500">
+                                                <Trash2 className="mr-2 h-4 w-4" />
+                                                <span>Delete</span>
+                                            </DropdownMenuItem>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        This action cannot be undone. This will permanently delete the "{pkg.name}" package.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+                                                        Delete
+                                                    </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                                 <DialogContent className="max-w-3xl w-[95%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
+                                    <div className="p-6">
+                                        <DialogHeader>
+                                            <DialogTitle>Edit Package</DialogTitle>
+                                            <DialogDescription>Update the details for the "{pkg.name}" package.</DialogDescription>
+                                        </DialogHeader>
+                                        <PackageForm initialData={pkg} onSave={() => setIsEditDialogOpen(false)} />
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
+                        </div>
+                    </div>
+                    <div className="flex items-center justify-between mt-2">
+                        <div className="flex items-center gap-2">
+                            <Badge variant="secondary">{pkg.duration}</Badge>
+                            <Badge variant="outline">{pkg.price}</Badge>
+                        </div>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    );
+};
 
 export default function AdminPackagesPage() {
+  const [packages, setPackages] = React.useState<Package[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsLoading(true);
+    const packagesCollection = collection(db, 'packages');
+    const q = query(packagesCollection, orderBy('timestamp', 'desc'));
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const allPackages = querySnapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            ...data,
+          } as Package;
+      });
+      setPackages(allPackages);
+      setIsLoading(false);
+    }, (error) => {
+      console.error("Error fetching packages in real-time: ", error);
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const renderPackageList = () => {
+    if (isLoading) {
+      return (
+        <div className="flex justify-center items-center py-8">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      );
+    }
+    if (packages.length > 0) {
+      return packages.map(p => <PackageCard key={p.id} pkg={p} />);
+    }
+    return (
+        <div className="text-center py-16">
+            <h3 className="mt-4 text-lg font-semibold">No Packages Found</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+                Click "Add New Package" to create your first tour package.
+            </p>
+        </div>
+    );
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
       <AdminHeader />
-      <main className="flex-1 p-4 md:p-6 flex items-center justify-center">
-        <Card className="w-full max-w-md text-center">
-          <CardHeader>
-            <div className="mx-auto bg-blue-100 dark:bg-blue-900/30 p-4 rounded-full w-fit mb-4">
-                <Construction className="w-12 h-12 text-blue-500" />
-            </div>
-            <CardTitle className="text-2xl font-bold">Coming Soon!</CardTitle>
-            <CardDescription>This section for Package Management is currently under construction. Please check back later.</CardDescription>
-          </CardHeader>
-        </Card>
+      <main className="flex-1 p-4 md:p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold">Manage Packages</h1>
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add New Package
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-3xl w-[95%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
+                <div className="p-6">
+                    <DialogHeader>
+                        <DialogTitle>Add a New Tour Package</DialogTitle>
+                        <DialogDescription>
+                            Fill in all the details for the new package.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <PackageForm onSave={() => setIsAddDialogOpen(false)} />
+                </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <div className="space-y-4">
+            {renderPackageList()}
+        </div>
+
       </main>
       <AdminBottomNavigation />
     </div>
