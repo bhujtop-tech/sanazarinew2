@@ -47,10 +47,10 @@ const cardData = [
 const extendedCardData = cardData.concat(cardData);
 
 type HeroSectionProps = {
-  settings: HomePageSettings['hero'] | null | undefined;
+  settings?: HomePageSettings['hero'] | null | undefined;
 };
 
-export default function HeroSection({ settings }: HeroSectionProps) {
+export default function HeroSection({ settings = null }: HeroSectionProps) {
   const autoplay = React.useRef(Autoplay({ delay: 5000, stopOnInteraction: false }));
   
   const [emblaRef] = useEmblaCarousel({ loop: true, align: 'start' }, [
@@ -87,7 +87,7 @@ export default function HeroSection({ settings }: HeroSectionProps) {
                 className="embla__slide-hero"
               >
                 <Card className="relative overflow-hidden rounded-2xl border-none mt-4 shadow-lg hover:shadow-2xl transition-shadow duration-300 bg-card">
-                  <div className="aspect-square">
+                  <div className="aspect-[9/14] w-full relative">
                      <Image
                         src={item.imageUrl}
                         alt={item.altText}

@@ -19,7 +19,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, Loader2 } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -33,6 +33,8 @@ import {
 import { Textarea } from './ui/textarea';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import React from 'react';
+import { saveLead } from '@/lib/firebase/leads';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -60,6 +62,8 @@ type FormData = z.infer<typeof formSchema>;
 export default function CabBookingForm() {
   const [isPickupCalendarOpen, setIsPickupCalendarOpen] = React.useState(false);
   const [isDropoffCalendarOpen, setIsDropoffCalendarOpen] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const { toast } = useToast();
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -73,30 +77,60 @@ export default function CabBookingForm() {
     },
   });
 
-  function onSubmit(values: FormData) {
-    logAnalyticsEvent('form_submit_cab_book', {
-        cab_type: values.cabType,
-    });
-    const formattedPickupDate = format(values.pickupDate, 'P');
-    const formattedDropoffDate = format(values.dropoffDate, 'P');
-    
-    const message = `
-*Cab Booking Request*
+  async function onSubmit(values: FormData) {
+    setIsSubmitting(true);
+    try {
+        logAnalyticsEvent('form_submit_cab_book', {
+            cab_type: values.cabType,
+        });
 
-*Name:* ${values.name}
-*WhatsApp Number:* ${values.whatsappNumber}
+        // 1. SAVE TO CRM
+        await saveLead({
+            name: values.name,
+            phone: values.whatsappNumber,
+            location: `${values.fromLocation} to ${values.toLocation}`,
+            pax: 0,
+            days: 0,
+            category: 'Cab Only',
+            interests: [values.cabType],
+            source: 'cab_booking',
+            notes: (values.requirements || '') + ` (Pickup: ${format(values.pickupDate, 'P')}, Drop: ${format(values.dropoffDate, 'P')})`,
+        });
 
-*From Location:* ${values.fromLocation}
-*To Location:* ${values.toLocation}
+        const formattedPickupDate = format(values.pickupDate, 'P');
+        const formattedDropoffDate = format(values.dropoffDate, 'P');
+        
+        const message = `
+🌟 *NEW CAB BOOKING REQUEST - SANZARI TOURISM* 🌟
+-------------------------------------------
 
-*Pickup Date:* ${formattedPickupDate}
-*Drop-off Date:* ${formattedDropoffDate}
-*Cab Type:* ${values.cabType}
-*Other Requirements:* ${values.requirements || 'None'}
-    `;
+👤 *Customer Details:*
+• *Name:* ${values.name}
+• *WhatsApp:* ${values.whatsappNumber}
 
-    const whatsappUrl = `https://wa.me/6355135992?text=${encodeURIComponent(message.trim())}`;
-    window.open(whatsappUrl, '_blank');
+🚕 *Journey Details:*
+• *Pickup Location:* 📍 ${values.fromLocation}
+• *Drop-off Location:* 🏁 ${values.toLocation}
+• *Pickup Date:* 📅 ${formattedPickupDate}
+• *Drop-off Date:* 📅 ${formattedDropoffDate}
+• *Vehicle Category:* 🚗 ${values.cabType}
+
+✏️ *Special Requirements / Instructions:*
+${values.requirements || 'None'}
+
+-------------------------------------------
+Please check driver/cab availability and share the quote. Thank you! 🙏
+        `;
+
+        const whatsappUrl = `https://wa.me/916355135992?text=${encodeURIComponent(message.trim())}`;
+        window.open(whatsappUrl, '_blank');
+        
+        toast({ title: "Inquiry Saved", description: "Lead captured. Opening WhatsApp..." });
+    } catch (e) {
+        toast({ title: "Error", variant: "destructive", description: "Failed to save inquiry." });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (
@@ -109,7 +143,7 @@ export default function CabBookingForm() {
             <FormItem>
               <FormLabel>Full Name</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your name" {...field} />
+                <Input placeholder="Enter your name" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -123,7 +157,7 @@ export default function CabBookingForm() {
             <FormItem>
               <FormLabel>WhatsApp Number</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="Enter your WhatsApp number" {...field} />
+                <Input type="tel" placeholder="Enter your WhatsApp number" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -138,7 +172,7 @@ export default function CabBookingForm() {
                 <FormItem>
                   <FormLabel>From Location</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Bhuj" {...field} />
+                    <Input placeholder="e.g., Bhuj" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -151,7 +185,7 @@ export default function CabBookingForm() {
                 <FormItem>
                   <FormLabel>To Location</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Ahmedabad" {...field} />
+                    <Input placeholder="e.g., Ahmedabad" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -171,6 +205,7 @@ export default function CabBookingForm() {
                     <FormControl>
                         <Button
                         variant={'outline'}
+                        disabled={isSubmitting}
                         className={cn(
                             'w-full pl-3 text-left font-normal',
                             !field.value && 'text-muted-foreground'
@@ -213,6 +248,7 @@ export default function CabBookingForm() {
                     <FormControl>
                         <Button
                         variant={'outline'}
+                        disabled={isSubmitting}
                         className={cn(
                             'w-full pl-3 text-left font-normal',
                             !field.value && 'text-muted-foreground'
@@ -252,7 +288,7 @@ export default function CabBookingForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Cab Type</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select cab type" />
@@ -280,6 +316,7 @@ export default function CabBookingForm() {
                 <Textarea
                   placeholder="e.g., specific places to visit, special requests, etc."
                   {...field}
+                  disabled={isSubmitting}
                 />
               </FormControl>
               <FormMessage />
@@ -287,7 +324,16 @@ export default function CabBookingForm() {
           )}
         />
 
-        <Button type="submit" className="w-full">Book Cab</Button>
+        <Button type="submit" className="w-full h-11 rounded-xl font-bold" disabled={isSubmitting}>
+            {isSubmitting ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Please wait...
+                </>
+            ) : (
+                'Confirm Cab Booking'
+            )}
+        </Button>
       </form>
     </Form>
   );

@@ -9,48 +9,37 @@ import {
   Rss,
   Package,
   ShoppingBag,
+  Users,
+  Calculator,
+  Car,
+  Building
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
 import { useSound } from '@/context/SoundProvider';
 import { logAnalyticsEvent } from '@/lib/analytics';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import { Construction } from 'lucide-react';
+import React from 'react';
 
-const ComingSoonPopup = () => (
-  <DialogContent className="sm:max-w-[425px] rounded-2xl">
-    <DialogHeader className="items-center text-center">
-      <div className="bg-foreground text-background rounded-full p-3 w-fit">
-        <Construction className="h-8 w-8" />
-      </div>
-      <DialogTitle className="text-2xl font-bold pt-2">Feature Coming Soon!</DialogTitle>
-      <DialogDescription>
-        We are working hard to bring this feature to you. Stay tuned!
-      </DialogDescription>
-    </DialogHeader>
-  </DialogContent>
-);
-
-
-const navItems = [
+const appItems = [
   { label: 'App', icon: LayoutGrid, href: '/admin-rijvan' },
   { label: 'Notify', icon: Bell, href: '/admin-rijvan/notifications' },
   { label: 'Trips', icon: Map, href: '/admin-rijvan/trips' },
   { label: 'Feed', icon: Rss, href: '/admin-rijvan/feed' },
-  { label: 'Packages', icon: Package, href: '/admin-rijvan/packages', isWip: false },
-  { label: 'Shop', icon: ShoppingBag, href: '/admin-rijvan/shop', isWip: false },
+];
+
+const crmItems = [
+  { label: 'Leads', icon: Users, href: '/admin-rijvan/crm' },
+  { label: 'Cust.', icon: Users, href: '/admin-rijvan/crm/customers' },
+  { label: 'Quote', icon: Calculator, href: '/admin-rijvan/crm/quote-generator' },
+  { label: 'Cabs', icon: Car, href: '/admin-rijvan/crm/cabs' },
 ];
 
 export default function AdminBottomNavigation() {
   const pathname = usePathname();
   const { playClickSound } = useSound();
+
+  const isCrmView = pathname.startsWith('/admin-rijvan/crm');
+  const activeItems = isCrmView ? crmItems : appItems;
 
   const handleNavClick = (eventName?: string) => {
     playClickSound();
@@ -60,53 +49,35 @@ export default function AdminBottomNavigation() {
   };
   
   return (
-    <footer className="fixed bottom-0 z-50 w-full bg-background border-t">
-      <div className="grid h-16" style={{ gridTemplateColumns: `repeat(${navItems.length}, 1fr)`}}>
-        {navItems.map((item) => {
-          const isActive = pathname === item.href;
-
-          const NavItemContent = (
-             <div
-              className={cn(
-                'flex flex-col items-center justify-center gap-1 text-sm cursor-pointer h-full',
-                isActive ? 'text-primary font-bold' : 'text-muted-foreground',
-              )}
-              onClick={() => handleNavClick(item.label)}
-            >
-              <div className={cn(
-                'flex items-center justify-center rounded-full p-3 transition-colors',
-                 isActive && 'bg-primary/10'
-              )}>
-                <item.icon className="h-5 w-5" />
-              </div>
-              <span className={cn('text-[10px]', isActive ? 'font-semibold' : 'font-medium')}>
+    <nav className="lg:hidden fixed bottom-6 left-4 right-4 h-20 bg-background/80 backdrop-blur-xl border border-white/20 rounded-[2.5rem] shadow-2xl z-50 flex items-center justify-around px-2 max-w-[calc(100vw-2rem)] overflow-hidden">
+      {activeItems.map((item) => {
+        const isActive = pathname === item.href;
+        
+        const NavItemContent = (
+          <div className={cn(
+             "flex flex-col items-center justify-center transition-all duration-300 h-full",
+             isActive ? "scale-110 -translate-y-1" : "opacity-60"
+          )} onClick={() => handleNavClick(item.label)}>
+            <div className={cn(
+              "p-2.5 rounded-2xl transition-all",
+              isActive ? "bg-primary text-primary-content shadow-lg shadow-primary/20" : "text-muted-foreground"
+            )}>
+              <item.icon className="h-5 w-5" />
+            </div>
+            {isActive && (
+              <span className="text-[10px] font-bold mt-1 text-primary">
                 {item.label}
               </span>
-            </div>
-          );
+            )}
+          </div>
+        );
 
-          if (item.isWip) {
-              return (
-                 <Dialog key={item.label}>
-                    <DialogTrigger asChild>
-                        {NavItemContent}
-                    </DialogTrigger>
-                    <ComingSoonPopup />
-                </Dialog>
-              )
-          }
-
-          return (
-            <Link
-              href={item.href}
-              key={item.label}
-              className="contents"
-            >
-              {NavItemContent}
-            </Link>
-          );
-        })}
-      </div>
-    </footer>
+        return (
+          <Link key={item.label} href={item.href} className="relative h-full flex flex-col justify-center">
+            {NavItemContent}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

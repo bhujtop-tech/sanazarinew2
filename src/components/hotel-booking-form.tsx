@@ -20,7 +20,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, Loader2 } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -34,6 +34,8 @@ import {
 import { Textarea } from './ui/textarea';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import React from 'react';
+import { saveLead } from '@/lib/firebase/leads';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -60,8 +62,10 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 export default function HotelBookingForm() {
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isCheckInCalendarOpen, setIsCheckInCalendarOpen] = React.useState(false);
   const [isCheckOutCalendarOpen, setIsCheckOutCalendarOpen] = React.useState(false);
+  const { toast } = useToast();
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -76,33 +80,64 @@ export default function HotelBookingForm() {
     },
   });
 
-  function onSubmit(values: FormData) {
-    logAnalyticsEvent('form_submit_hotel_book', {
-        location: values.location,
-        hotel_type: values.hotelType,
-    });
+  async function onSubmit(values: FormData) {
+    setIsSubmitting(true);
+    try {
+        logAnalyticsEvent('form_submit_hotel_book', {
+            location: values.location,
+            hotel_type: values.hotelType,
+        });
 
-    const formattedCheckIn = format(values.checkInDate, 'P');
-    const formattedCheckOut = format(values.checkOutDate, 'P');
-    
-    const message = `
-*Hotel Booking Request*
+        // 1. SAVE TO CRM
+        await saveLead({
+            name: values.name,
+            phone: values.whatsappNumber,
+            location: values.location,
+            pax: values.adults + (values.children || 0),
+            days: 0,
+            category: 'Hotel Only',
+            interests: [values.hotelType || '2star'],
+            source: 'hotel_booking',
+            notes: (values.requirements || '') + ` (Check-in: ${format(values.checkInDate, 'P')}, Check-out: ${format(values.checkOutDate, 'P')})`,
+        });
 
-*Name:* ${values.name}
-*WhatsApp Number:* ${values.whatsappNumber}
+        const formattedCheckIn = format(values.checkInDate, 'P');
+        const formattedCheckOut = format(values.checkOutDate, 'P');
+        
+        const message = `
+🌟 *NEW HOTEL INQUIRY - SANZARI TOURISM* 🌟
+-------------------------------------------
 
-*Location:* ${values.location}
-*Check-in:* ${formattedCheckIn}
-*Check-out:* ${formattedCheckOut}
-*Guests:*
-  - *Adults:* ${values.adults}
-  - *Children:* ${values.children || 0}
-*Hotel Preference:* ${values.hotelType}
-*Other Requirements:* ${values.requirements || 'None'}
-    `;
+👤 *Customer Details:*
+• *Name:* ${values.name}
+• *WhatsApp:* ${values.whatsappNumber}
 
-    const whatsappUrl = `https://wa.me/6355135992?text=${encodeURIComponent(message.trim())}`;
-    window.open(whatsappUrl, '_blank');
+🏨 *Hotel & Stay Preferences:*
+• *Destination:* 📍 ${values.location}
+• *Check-in Date:* 📅 ${formattedCheckIn}
+• *Check-out Date:* 📅 ${formattedCheckOut}
+• *Hotel Category:* ⭐ ${values.hotelType}
+
+👥 *Guests:*
+• *Adults:* ${values.adults}
+• *Children:* ${values.children || 0}
+
+✏️ *Special Requirements / Notes:*
+${values.requirements || 'None'}
+
+-------------------------------------------
+Please check availability and share a custom quote. Thank you! 🙏
+        `;
+
+        const whatsappUrl = `https://wa.me/916355135992?text=${encodeURIComponent(message.trim())}`;
+        window.open(whatsappUrl, '_blank');
+        
+        toast({ title: "Inquiry Saved", description: "Lead captured. Opening WhatsApp..." });
+    } catch (e) {
+        toast({ title: "Error", variant: "destructive", description: "Failed to save inquiry." });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (
@@ -115,7 +150,7 @@ export default function HotelBookingForm() {
             <FormItem>
               <FormLabel>Full Name</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your name" {...field} />
+                <Input placeholder="Enter your name" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -129,7 +164,7 @@ export default function HotelBookingForm() {
             <FormItem>
               <FormLabel>WhatsApp Number</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="Enter your WhatsApp number" {...field} />
+                <Input type="tel" placeholder="Enter your WhatsApp number" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -143,7 +178,7 @@ export default function HotelBookingForm() {
             <FormItem>
               <FormLabel>City or Location</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Srinagar, Manali" {...field} />
+                <Input placeholder="e.g., Srinagar, Manali" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -162,6 +197,7 @@ export default function HotelBookingForm() {
                     <FormControl>
                       <Button
                         variant={'outline'}
+                        disabled={isSubmitting}
                         className={cn(
                           'w-full pl-3 text-left font-normal',
                           !field.value && 'text-muted-foreground'
@@ -204,6 +240,7 @@ export default function HotelBookingForm() {
                     <FormControl>
                       <Button
                         variant={'outline'}
+                        disabled={isSubmitting}
                         className={cn(
                           'w-full pl-3 text-left font-normal',
                           !field.value && 'text-muted-foreground'
@@ -245,7 +282,7 @@ export default function HotelBookingForm() {
               <FormItem>
                 <FormLabel>Adults</FormLabel>
                 <FormControl>
-                  <Input type="number" {...field} />
+                  <Input type="number" {...field} disabled={isSubmitting} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -258,10 +295,10 @@ export default function HotelBookingForm() {
               <FormItem>
                 <FormLabel>Children</FormLabel>
                 <FormControl>
-                  <Input type="number" {...field} />
+                  <Input type="number" {...field} disabled={isSubmitting} />
                 </FormControl>
                 <FormDescription className="text-xs">
-                  (Age > 5)
+                  (Age &gt; 5)
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -275,7 +312,7 @@ export default function HotelBookingForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Hotel Preference</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select hotel type" />
@@ -303,6 +340,7 @@ export default function HotelBookingForm() {
                 <Textarea
                   placeholder="e.g., Need a room with a view, special requests etc."
                   {...field}
+                  disabled={isSubmitting}
                 />
               </FormControl>
               <FormMessage />
@@ -310,7 +348,16 @@ export default function HotelBookingForm() {
           )}
         />
 
-        <Button type="submit" className="w-full">Find Hotels</Button>
+        <Button type="submit" className="w-full h-11 rounded-xl font-bold" disabled={isSubmitting}>
+             {isSubmitting ? (
+                 <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Please wait...
+                 </>
+             ) : (
+                 'Find Best Hotels'
+             )}
+        </Button>
       </form>
     </Form>
   );

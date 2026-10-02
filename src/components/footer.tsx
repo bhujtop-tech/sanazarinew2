@@ -21,7 +21,7 @@ import type { HomePageSettings } from '@/lib/firebase/settings';
 import { Skeleton } from './ui/skeleton';
 
 type FooterProps = {
-  settings: HomePageSettings['footer'] | null | undefined;
+  settings?: HomePageSettings['footer'] | null | undefined;
 }
 
 export default function Footer({ settings }: FooterProps) {

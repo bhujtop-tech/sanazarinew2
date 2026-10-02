@@ -79,7 +79,7 @@ export default function AdminAppDashboardPage() {
     };
     
     unsubscribers.push(onSnapshot(collections.trips, (snapshot) => {
-        const tripsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'trip' } as Trip));
+        const tripsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'trip' } as unknown as Trip));
         
         setStats(prev => ({
             ...prev,
@@ -144,70 +144,78 @@ export default function AdminAppDashboardPage() {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
+    <div className="flex flex-col min-h-screen bg-muted/20 pb-20 lg:pb-10">
       <AdminHeader />
-      <main className="flex-1 p-4 md:p-6 space-y-6">
-        <h1 className="text-2xl font-bold">App Dashboard</h1>
+      <main className="flex-1 p-4 md:p-8 space-y-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <h1 className="text-3xl font-black tracking-tight">App Dashboard</h1>
+                <p className="text-muted-foreground font-medium">Overview of your tourism operations.</p>
+            </div>
+             <div className="text-xs font-bold text-muted-foreground bg-background/50 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/20 shadow-sm">
+                Last updated: {new Date().toLocaleTimeString()}
+             </div>
+        </div>
 
-        <div className="grid gap-4 grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             <StatCard 
                 title="Total Posts"
                 value={stats.totalPosts}
-                icon={<Rss className="h-4 w-4 text-muted-foreground" />}
+                icon={<Rss className="h-4 w-4 text-primary" />}
                 isLoading={isLoading}
             />
             <StatCard 
                 title="Live Trips"
                 value={stats.liveTrips}
-                icon={<MapPin className="h-4 w-4 text-muted-foreground" />}
+                icon={<MapPin className="h-4 w-4 text-green-500" />}
                 isLoading={isLoading}
             />
             <StatCard 
                 title="Completed Trips"
                 value={stats.completedTrips}
-                icon={<CheckCircle className="h-4 w-4 text-muted-foreground" />}
+                icon={<CheckCircle className="h-4 w-4 text-blue-500" />}
                 isLoading={isLoading}
             />
             <StatCard 
                 title="Upcoming Trips"
                 value={stats.upcomingTrips}
-                icon={<Calendar className="h-4 w-4 text-muted-foreground" />}
+                icon={<Calendar className="h-4 w-4 text-orange-500" />}
                 isLoading={isLoading}
             />
             <StatCard 
                 title="Notifications"
                 value={stats.totalNotifications}
-                icon={<Bell className="h-4 w-4 text-muted-foreground" />}
+                icon={<Bell className="h-4 w-4 text-purple-500" />}
                 isLoading={isLoading}
             />
             <StatCard 
                 title="Total Packages"
                 value={stats.totalPackages}
-                icon={<Package className="h-4 w-4 text-muted-foreground" />}
+                icon={<Package className="h-4 w-4 text-cyan-500" />}
                 isLoading={isLoading}
             />
              <StatCard 
                 title="Shop Products"
                 value={stats.totalShopProducts}
-                icon={<ShoppingBag className="h-4 w-4 text-muted-foreground" />}
+                icon={<ShoppingBag className="h-4 w-4 text-pink-500" />}
                 isLoading={isLoading}
             />
              <StatCard 
                 title="Hotels"
                 value={stats.totalHotels}
-                icon={<Building className="h-4 w-4 text-muted-foreground" />}
+                icon={<Building className="h-4 w-4 text-amber-500" />}
                 isLoading={isLoading}
             />
              <StatCard 
                 title="Cabs"
                 value={stats.totalCabs}
-                icon={<Car className="h-4 w-4 text-muted-foreground" />}
+                icon={<Car className="h-4 w-4 text-slate-500" />}
                 isLoading={isLoading}
             />
             <StatCard 
                 title="Available Balance"
                 value={stats.totalBalance}
-                icon={<IndianRupee className="h-4 w-4 text-muted-foreground" />}
+                icon={<IndianRupee className="h-4 w-4 text-emerald-500" />}
                 isLoading={isLoading}
                 isCurrency
             />

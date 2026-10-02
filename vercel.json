@@ -1,0 +1,14 @@
+{
+  "redirects": [
+    {
+      "source": "/shop",
+      "destination": "/app/shop/",
+      "permanent": true
+    },
+    {
+      "source": "/shop/",
+      "destination": "/app/shop/",
+      "permanent": true
+    }
+  ]
+}

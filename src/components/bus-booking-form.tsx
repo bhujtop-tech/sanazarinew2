@@ -19,7 +19,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, Loader2 } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -33,6 +33,8 @@ import {
 import { Textarea } from './ui/textarea';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import React from 'react';
+import { saveLead } from '@/lib/firebase/leads';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -61,6 +63,8 @@ type FormData = z.infer<typeof formSchema>;
 export default function BusBookingForm() {
   const [isJourneyCalendarOpen, setIsJourneyCalendarOpen] = React.useState(false);
   const [isArrivalCalendarOpen, setIsArrivalCalendarOpen] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const { toast } = useToast();
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -75,35 +79,64 @@ export default function BusBookingForm() {
     },
   });
 
-  function onSubmit(values: FormData) {
-    logAnalyticsEvent('form_submit_bus_rent', {
-        bus_capacity: values.busCapacity,
-        pickup: values.pickup,
-        destination: values.destination,
-        total_members: values.totalMembers,
-    });
-    const formattedJourneyDate = format(values.journeyDate, 'P');
-    const formattedArrivalDate = format(values.arrivalDate, 'P');
-    
-    const message = `
-*Full Bus Rental Request*
+  async function onSubmit(values: FormData) {
+    setIsSubmitting(true);
+    try {
+        logAnalyticsEvent('form_submit_bus_rent', {
+            bus_capacity: values.busCapacity,
+            pickup: values.pickup,
+            destination: values.destination,
+            total_members: values.totalMembers,
+        });
 
-*Name:* ${values.name}
-*WhatsApp Number:* ${values.whatsappNumber}
+        // 1. SAVE TO CRM
+        await saveLead({
+            name: values.name,
+            phone: values.whatsappNumber,
+            location: `${values.pickup} to ${values.destination}`,
+            pax: values.totalMembers,
+            days: 0,
+            category: 'Bus Rental',
+            interests: [values.busCapacity],
+            source: 'app',
+            notes: (values.requirements || '') + ` (Capacity: ${values.busCapacity}, Journey: ${format(values.journeyDate, 'P')})`,
+        });
 
-*Pick Up:* ${values.pickup}
-*To Destination:* ${values.destination}
+        const formattedJourneyDate = format(values.journeyDate, 'P');
+        const formattedArrivalDate = format(values.arrivalDate, 'P');
+        
+        const message = `
+🌟 *NEW BUS RENTAL INQUIRY - SANZARI TOURISM* 🌟
+-------------------------------------------
 
-*Journey Date:* ${formattedJourneyDate}
-*Arrival Date:* ${formattedArrivalDate}
+👤 *Customer Details:*
+• *Name:* ${values.name}
+• *WhatsApp:* ${values.whatsappNumber}
 
-*Bus Capacity:* ${values.busCapacity}
-*Total Member Group:* ${values.totalMembers}
-*Special Requirements:* ${values.requirements || 'None'}
-    `;
+🚌 *Rental & Route Preferences:*
+• *Pickup Point:* 📍 ${values.pickup}
+• *Destination Point:* 🏁 ${values.destination}
+• *Journey Start Date:* 📅 ${formattedJourneyDate}
+• *Journey Return Date:* 📅 ${formattedArrivalDate}
+• *Bus Capacity Selection:* 🚍 ${values.busCapacity}
+• *Group Size (Pax):* 👥 ${values.totalMembers} Passengers
 
-    const whatsappUrl = `https://wa.me/6355135992?text=${encodeURIComponent(message.trim())}`;
-    window.open(whatsappUrl, '_blank');
+✏️ *Special Requirements / Route Stops:*
+${values.requirements || 'None'}
+
+-------------------------------------------
+Please check bus availability and share rental pricing. Thank you! 🙏
+        `;
+
+        const whatsappUrl = `https://wa.me/916355135992?text=${encodeURIComponent(message.trim())}`;
+        window.open(whatsappUrl, '_blank');
+        
+        toast({ title: "Inquiry Saved", description: "Lead captured. Opening WhatsApp..." });
+    } catch (e) {
+        toast({ title: "Error", variant: "destructive", description: "Failed to save inquiry." });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (
@@ -116,7 +149,7 @@ export default function BusBookingForm() {
             <FormItem>
               <FormLabel>Full Name</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your name" {...field} />
+                <Input placeholder="Enter your name" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -130,7 +163,7 @@ export default function BusBookingForm() {
             <FormItem>
               <FormLabel>WhatsApp Number</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="Enter your WhatsApp number" {...field} />
+                <Input type="tel" placeholder="Enter your WhatsApp number" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -145,7 +178,7 @@ export default function BusBookingForm() {
                 <FormItem>
                   <FormLabel>Pick Up</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Bhuj" {...field} />
+                    <Input placeholder="e.g., Bhuj" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -158,7 +191,7 @@ export default function BusBookingForm() {
                 <FormItem>
                   <FormLabel>To Destination</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Mandvi" {...field} />
+                    <Input placeholder="e.g., Mandvi" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -178,6 +211,7 @@ export default function BusBookingForm() {
                         <FormControl>
                             <Button
                             variant={'outline'}
+                            disabled={isSubmitting}
                             className={cn(
                                 'w-full pl-3 text-left font-normal',
                                 !field.value && 'text-muted-foreground'
@@ -220,6 +254,7 @@ export default function BusBookingForm() {
                         <FormControl>
                             <Button
                             variant={'outline'}
+                            disabled={isSubmitting}
                             className={cn(
                                 'w-full pl-3 text-left font-normal',
                                 !field.value && 'text-muted-foreground'
@@ -259,7 +294,7 @@ export default function BusBookingForm() {
             render={({ field }) => (
                 <FormItem>
                 <FormLabel>Bus Capacity</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
                     <FormControl>
                     <SelectTrigger>
                         <SelectValue placeholder="Select bus capacity" />
@@ -286,7 +321,7 @@ export default function BusBookingForm() {
             <FormItem>
                 <FormLabel>Total Members</FormLabel>
                 <FormControl>
-                <Input type="number" placeholder="e.g., 40, 50" {...field} />
+                <Input type="number" placeholder="e.g., 40, 50" {...field} disabled={isSubmitting} />
                 </FormControl>
                 <FormMessage />
             </FormItem>
@@ -303,6 +338,7 @@ export default function BusBookingForm() {
                 <Textarea
                   placeholder="e.g., specific route, stops, etc."
                   {...field}
+                  disabled={isSubmitting}
                 />
               </FormControl>
               <FormMessage />
@@ -310,7 +346,16 @@ export default function BusBookingForm() {
           )}
         />
 
-        <Button type="submit" className="w-full">Request to Rent Bus</Button>
+        <Button type="submit" className="w-full h-11 rounded-xl font-bold" disabled={isSubmitting}>
+            {isSubmitting ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Please wait...
+                </>
+            ) : (
+                'Request to Rent Bus'
+            )}
+        </Button>
       </form>
     </Form>
   );

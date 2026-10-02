@@ -35,6 +35,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <title>Sanzari Tourism - Premium Tour Operator</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
         <meta name="description" content="Experience luxury travel with Sanzari Tourism, India's most trusted tour operator since 1990. We offer premium tour packages for Kashmir, Goa, Himachal, and more. Premium accommodations, expert guides, and memories that last a lifetime." />
         <meta name="keywords" content="Sanzari Tourism, Sanjari Tour, sanjari, Sanzari tour packages, Sanjari travel, Kashmir tour package, Goa tour, Himachal tour, Manali tour, India travel, premium tour operator, luxury travel India, trusted travel agency" />
         <meta name="author" content="Sanzari Tourism" />
@@ -60,8 +61,7 @@ export default function RootLayout({
           <ThemeProvider
             attribute="class"
             defaultTheme="light"
-            enableSystem={false}
-            forcedTheme="light"
+            enableSystem={true}
             disableTransitionOnChange
           >
             {children}

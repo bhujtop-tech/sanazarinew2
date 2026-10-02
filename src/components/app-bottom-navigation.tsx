@@ -19,7 +19,15 @@ import React from 'react';
 import { collection, query, onSnapshot, where, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
-const navItems = [
+interface NavItem {
+  label: string;
+  icon: React.ComponentType<any>;
+  href: string;
+  eventName: string;
+  isWip?: boolean;
+}
+
+const navItems: NavItem[] = [
   { label: 'Home', icon: Home, href: '/app', eventName: 'app_nav_home' },
   { label: 'Updates', icon: Rss, href: '/app/updates', eventName: 'app_nav_updates' },
   { label: 'Packages', icon: Package, href: '/app/packages', eventName: 'app_nav_packages' },

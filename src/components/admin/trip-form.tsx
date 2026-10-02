@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { logAnalyticsEvent } from '@/lib/analytics';
-import { addTrip, updateTrip, Trip } from '@/lib/firebase/trips';
+import { addTrip, updateTrip, Trip, NewTripData } from '@/lib/firebase/trips';
 import { Loader2 } from 'lucide-react';
 import React from 'react';
 import { Checkbox } from '@/components/ui/checkbox';

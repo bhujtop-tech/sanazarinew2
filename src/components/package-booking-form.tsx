@@ -72,24 +72,30 @@ export default function PackageBookingForm({ tourName }: PackageBookingFormProps
     if (values.travelPreference === 'train') travelPrefText = 'Train';
 
     const message = `
-*Tour Package Booking: ${tourName}*
+🌟 *NEW TOUR PACKAGE INQUIRY - SANZARI TOURISM* 🌟
+-------------------------------------------
 
-*Name:* ${values.name}
-*WhatsApp Number:* ${values.whatsappNumber}
+👤 *Customer Details:*
+• *Name:* ${values.name}
+• *WhatsApp:* ${values.whatsappNumber}
 
-*Guests:*
-  - *Adults:* ${values.adults}
-  - *Children:* ${values.children || 0}
+🗺️ *Package Details:*
+• *Package Name:* 🚩 ${tourName}
+• *Hotel Preference:* ⭐ ${values.hotelType}
+• *Travel Preference (Flight/Train):* ✈️ ${travelPrefText}
 
-*Preferences:*
-  - *Hotel:* ${values.hotelType}
-  - *Travel (Flight/Train):* ${travelPrefText}
+👥 *Group Composition:*
+• *Adults:* ${values.adults}
+• *Children:* ${values.children || 0}
 
-*Specific Requirements:*
+✏️ *Specific Requirements:*
 ${values.requirements || 'None'}
+
+-------------------------------------------
+Please review my selection and share pricing details. Thank you! 🙏
     `;
 
-    const whatsappUrl = `https://wa.me/6355135992?text=${encodeURIComponent(message.trim())}`;
+    const whatsappUrl = `https://wa.me/916355135992?text=${encodeURIComponent(message.trim())}`;
     window.open(whatsappUrl, '_blank');
   }
 
@@ -148,7 +154,7 @@ ${values.requirements || 'None'}
                   <Input type="number" {...field} />
                 </FormControl>
                 <FormDescription className="text-xs">
-                  (Age > 5)
+                  (Age &gt; 5)
                 </FormDescription>
                 <FormMessage />
               </FormItem>

@@ -9,15 +9,19 @@ export interface PaymentAccount {
   initialAmount: number;
   currentBalance: number;
   timestamp: Timestamp;
+  archived?: boolean;
 }
 
 export interface Transaction {
     id: string;
     accountId: string;
+    customerName?: string;
+    paymentMode?: 'online' | 'offline';
     description: string;
     amount: number;
     type: 'income' | 'expense';
     timestamp: Timestamp;
+    relatedTransactionId?: string;
 }
 
 const accountsCollection = collection(db, 'paymentAccounts');
@@ -39,6 +43,8 @@ export async function addAccount(name: string, initialAmount: number, remarks: s
       const transactionData = {
           accountId: accountDocRef.id,
           description: `Initial payment for ${name}`,
+          customerName: 'Initial Account Setup',
+          paymentMode: 'offline' as const,
           amount: initialAmount,
           type: 'income' as const,
           timestamp: serverTimestamp(),
@@ -62,7 +68,15 @@ export async function updateAccount(accountId: string, newData: { name: string; 
 }
 
 // Add a new transaction (income or expense)
-export async function addTransaction(accountId: string, description: string, amount: number, type: 'income' | 'expense'): Promise<void> {
+export async function addTransaction(
+  accountId: string, 
+  description: string, 
+  amount: number, 
+  type: 'income' | 'expense',
+  customerName?: string,
+  paymentMode?: 'online' | 'offline',
+  relatedTransactionId?: string
+): Promise<void> {
     const accountDocRef = doc(db, 'paymentAccounts', accountId);
 
     try {
@@ -83,6 +97,9 @@ export async function addTransaction(accountId: string, description: string, amo
                 description,
                 amount,
                 type,
+                customerName: customerName || '',
+                paymentMode: paymentMode || 'offline',
+                relatedTransactionId: relatedTransactionId || '',
                 timestamp: serverTimestamp(),
             });
         });
@@ -96,7 +113,7 @@ export async function addTransaction(accountId: string, description: string, amo
 export async function updateTransaction(
   transactionId: string,
   accountId: string,
-  newData: { description: string; amount: number }
+  newData: { description: string; amount: number; customerName?: string; paymentMode?: 'online' | 'offline'; relatedTransactionId?: string }
 ): Promise<void> {
   const accountDocRef = doc(db, 'paymentAccounts', accountId);
   const transactionDocRef = doc(db, 'transactions', transactionId);
@@ -129,6 +146,9 @@ export async function updateTransaction(
       transaction.update(transactionDocRef, {
         description: newData.description,
         amount: newData.amount,
+        customerName: newData.customerName || '',
+        paymentMode: newData.paymentMode || 'offline',
+        relatedTransactionId: newData.relatedTransactionId || '',
       });
     });
   } catch (e) {
@@ -182,5 +202,17 @@ export async function deleteTransaction(transactionId: string, accountId: string
         throw new Error("Failed to delete transaction.");
     }
 }
+
+// Archive or unarchive a Payment Account
+export async function archiveAccount(accountId: string, archived: boolean = true): Promise<void> {
+  const accountDocRef = doc(db, 'paymentAccounts', accountId);
+  try {
+    await updateDoc(accountDocRef, { archived });
+  } catch (error) {
+    console.error("Error archiving account: ", error);
+    throw new Error("Failed to archive account.");
+  }
+}
+
 
     

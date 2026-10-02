@@ -20,7 +20,16 @@ export interface Product {
   name: string;
   description: string;
   imageUrl: string;
+  price?: number;
+  quantity?: number;
+  weight?: number;
+  unit?: string;
+  tag?: string;
+  category?: string;
+  isFeatured?: boolean;
   timestamp: Timestamp;
+  purchasePrice?: number;
+  itemCode?: string;
 }
 
 export type NewProductData = Omit<Product, 'id' | 'timestamp'> & {
@@ -70,3 +79,85 @@ export async function deleteProduct(productId: string) {
     throw new Error('Failed to delete product');
   }
 }
+
+// Dynamically managed shop categories
+export interface Category {
+  id: string;
+  name: string;
+  timestamp?: Timestamp;
+}
+
+export const DEFAULT_CATEGORIES = [
+  'Spices & Herbs',
+  'Dry Fruits',
+  'Apparel & Shawls',
+  'Handicrafts',
+  'Souvenirs & Decor',
+  'Travel Essentials'
+];
+
+// Add a dynamic category
+export async function addCategory(categoryName: string) {
+  try {
+    const categoryCollection = collection(db, 'shopCategories');
+    const docRef = await addDoc(categoryCollection, {
+      name: categoryName,
+      timestamp: serverTimestamp(),
+    });
+    return docRef.id;
+  } catch (error) {
+    console.error("Error adding category: ", error);
+    throw new Error('Failed to add category');
+  }
+}
+
+// Delete a category
+export async function deleteCategory(categoryId: string) {
+  try {
+    const categoryDoc = doc(db, 'shopCategories', categoryId);
+    await deleteDoc(categoryDoc);
+  } catch (error) {
+    console.error("Error deleting category: ", error);
+    throw new Error('Failed to delete category');
+  }
+}
+
+// Shop Transactions ledger types and helpers
+export interface ShopTransaction {
+  id: string;
+  type: 'sell' | 'purchase' | 'expense';
+  customerName: string;
+  amount: number;
+  date: string; // YYYY-MM-DD
+  remarks?: string;
+  tags?: string[];
+  timestamp?: Timestamp;
+}
+
+// Add a transaction record
+export async function addShopTransaction(data: Omit<ShopTransaction, 'id' | 'timestamp'>) {
+  try {
+    const transactionCollection = collection(db, 'shopTransactions');
+    const docRef = await addDoc(transactionCollection, {
+      ...data,
+      timestamp: serverTimestamp(),
+    });
+    return docRef.id;
+  } catch (error) {
+    console.error("Error adding transaction record: ", error);
+    throw new Error('Failed to add transaction');
+  }
+}
+
+// Delete a transaction record
+export async function deleteShopTransaction(transactionId: string) {
+  try {
+    const transactionDoc = doc(db, 'shopTransactions', transactionId);
+    await deleteDoc(transactionDoc);
+  } catch (error) {
+    console.error("Error deleting transaction record: ", error);
+    throw new Error('Failed to delete transaction');
+  }
+}
+
+

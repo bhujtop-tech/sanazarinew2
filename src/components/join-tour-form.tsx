@@ -17,6 +17,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from './ui/textarea';
 import { logAnalyticsEvent } from '@/lib/analytics';
+import React from 'react';
+import { saveLead } from '@/lib/firebase/leads';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -39,6 +43,8 @@ interface JoinTourFormProps {
 }
 
 export default function JoinTourForm({ tourName, totalSeats, bookedSeats }: JoinTourFormProps) {
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const { toast } = useToast();
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -50,28 +56,67 @@ export default function JoinTourForm({ tourName, totalSeats, bookedSeats }: Join
     },
   });
 
-  function onSubmit(values: FormData) {
-    logAnalyticsEvent('form_submit_join_tour', {
-        tour_name: tourName,
-        adults: values.adults,
-    });
-    const message = `
-*Upcoming Tour Joining Request*
+  async function onSubmit(values: FormData) {
+    setIsSubmitting(true);
+    try {
+        logAnalyticsEvent('form_submit_join_tour', {
+            tour_name: tourName,
+            adults: values.adults,
+        });
 
-*Tour Name:* ${tourName}
-*Seats Status:* ${bookedSeats}/${totalSeats} Filled
+        // 1. SAVE LEAD TO CRM
+        await saveLead({
+            name: values.name,
+            phone: values.whatsappNumber,
+            location: tourName, // Use tour name as location for upcoming tour inquiries
+            pax: values.adults + (values.children || 0),
+            days: 0,
+            category: 'Group Tour',
+            interests: [tourName],
+            source: 'app',
+            notes: (values.requirements || '') + ` (Adults: ${values.adults}, Kids: ${values.children}) [Request to Join: ${tourName}]`,
+        });
 
-*Name:* ${values.name}
-*WhatsApp Number:* ${values.whatsappNumber}
+        const message = `
+🌟 *NEW GROUP TOUR BOOKING - SANZARI TOURISM* 🌟
+-------------------------------------------
 
-*Group Size:*
-  - *Adults:* ${values.adults}
-  - *Children:* ${values.children || 0}
-*Other Requirements:* ${values.requirements || 'None'}
-    `;
+👤 *Customer Details:*
+• *Name:* ${values.name}
+• *WhatsApp:* ${values.whatsappNumber}
 
-    const whatsappUrl = `https://wa.me/6355135992?text=${encodeURIComponent(message.trim())}`;
-    window.open(whatsappUrl, '_blank');
+🗺️ *Tour Information:*
+• *Tour Name:* 🚩 ${tourName}
+• *Current Booking Status:* 📊 ${bookedSeats}/${totalSeats} Seats Filled
+
+👥 *Group Composition:*
+• *Adults:* ${values.adults}
+• *Children:* ${values.children || 0}
+
+✏️ *Special Requirements / Notes:*
+${values.requirements || 'None'}
+
+-------------------------------------------
+Please confirm my slot and share reservation details. Thank you! 🙏
+        `;
+
+        const whatsappUrl = `https://wa.me/916355135992?text=${encodeURIComponent(message.trim())}`;
+        window.open(whatsappUrl, '_blank');
+
+        toast({
+            title: 'Lead Saved',
+            description: 'Your inquiry is now in our CRM. Opening WhatsApp...',
+        });
+    } catch (error) {
+        console.error("Error saving upcoming lead:", error);
+        toast({
+            title: 'Error',
+            description: 'Could not save lead to CRM. Please try again.',
+            variant: 'destructive',
+        });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (
@@ -84,7 +129,7 @@ export default function JoinTourForm({ tourName, totalSeats, bookedSeats }: Join
             <FormItem>
               <FormLabel>Full Name</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your name" {...field} />
+                <Input placeholder="Enter your name" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -98,7 +143,7 @@ export default function JoinTourForm({ tourName, totalSeats, bookedSeats }: Join
             <FormItem>
               <FormLabel>WhatsApp Number</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="Enter your WhatsApp number" {...field} />
+                <Input type="tel" placeholder="Enter your WhatsApp number" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -113,7 +158,7 @@ export default function JoinTourForm({ tourName, totalSeats, bookedSeats }: Join
               <FormItem>
                 <FormLabel>Adults</FormLabel>
                 <FormControl>
-                  <Input type="number" {...field} />
+                  <Input type="number" {...field} disabled={isSubmitting} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -126,10 +171,10 @@ export default function JoinTourForm({ tourName, totalSeats, bookedSeats }: Join
               <FormItem>
                 <FormLabel>Children</FormLabel>
                 <FormControl>
-                  <Input type="number" {...field} />
+                  <Input type="number" {...field} disabled={isSubmitting} />
                 </FormControl>
                 <FormDescription className="text-xs">
-                  (Age > 5)
+                  (Age &gt; 5)
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -147,6 +192,7 @@ export default function JoinTourForm({ tourName, totalSeats, bookedSeats }: Join
                 <Textarea
                   placeholder="e.g., specific needs, requests, etc."
                   {...field}
+                  disabled={isSubmitting}
                 />
               </FormControl>
               <FormMessage />
@@ -154,7 +200,16 @@ export default function JoinTourForm({ tourName, totalSeats, bookedSeats }: Join
           )}
         />
 
-        <Button type="submit" className="w-full">Request to Join</Button>
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
+            {isSubmitting ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Please wait...
+                </>
+            ) : (
+                'Request to Join'
+            )}
+        </Button>
       </form>
     </Form>
   );

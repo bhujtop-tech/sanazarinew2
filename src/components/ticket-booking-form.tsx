@@ -92,21 +92,29 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
 
 
     const message = `
-*${ticketTypeName} Booking Request*
+🌟 *NEW TICKET BOOKING INQUIRY - SANZARI TOURISM* 🌟
+-------------------------------------------
 
-*Name:* ${values.name}
-*WhatsApp Number:* ${values.whatsappNumber}
+👤 *Customer Details:*
+• *Name:* ${values.name}
+• *WhatsApp:* ${values.whatsappNumber}
 
-*From:* ${values.from}
-*To:* ${values.to}
-*Travel Date:* ${formattedDate}
-*Passengers:*
-  - *Adults:* ${values.adults}
-  - *Children:* ${values.children || 0}
-*Class/Bus Type:* ${values.classPreference || 'Any'}
+🎫 *Travel Details:*
+• *Ticket Type:* 🎫 ${ticketTypeName}
+• *From:* 🛫 ${values.from}
+• *To:* 🛬 ${values.to}
+• *Travel Date:* 📅 ${formattedDate}
+• *Class Preference:* ⭐ ${values.classPreference || 'Standard / Any'}
+
+👥 *Passengers:*
+• *Adults:* ${values.adults}
+• *Children:* ${values.children || 0}
+
+-------------------------------------------
+Please check availability and send flight/train/bus options. Thank you! 🙏
     `;
 
-    const whatsappUrl = `https://wa.me/6355135992?text=${encodeURIComponent(message.trim())}`;
+    const whatsappUrl = `https://wa.me/916355135992?text=${encodeURIComponent(message.trim())}`;
     window.open(whatsappUrl, '_blank');
   }
 
@@ -273,7 +281,7 @@ export default function TicketBookingForm({ ticketType = 'flight' }: TicketBooki
                   <Input type="number" {...field} />
                 </FormControl>
                 <FormDescription className="text-xs">
-                  (Age > 5)
+                  (Age &gt; 5)
                 </FormDescription>
                 <FormMessage />
               </FormItem>

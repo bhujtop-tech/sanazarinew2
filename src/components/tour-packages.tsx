@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from 'next/image';
@@ -16,12 +15,120 @@ import {
 } from '@/components/ui/dialog';
 import { MapPin, Heart, MessageCircle, CheckCircle, XCircle, Info, Sparkles, X } from 'lucide-react';
 import * as React from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import PackageBookingForm from './package-booking-form';
 import { Skeleton } from './ui/skeleton';
 import { Package } from '@/lib/firebase/packages';
 
+// Reusable stateful image components with fade-in animation to solve choppy loading
+
+const StatefulImage = ({
+  src,
+  alt,
+  fill,
+  priority,
+  sizes,
+  className,
+  ...props
+}: any) => {
+  const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = React.useRef<HTMLImageElement>(null);
+
+  React.useEffect(() => {
+    if (imgRef.current?.complete) {
+      setIsLoaded(true);
+    }
+  }, []);
+
+  return (
+    <Image
+      ref={imgRef}
+      src={src || 'https://images.unsplash.com/photo-1570129476815-ba368ac77013?w=500&auto=format&fit=crop&q=60'} // fallback high-res placeholder if src is missing
+      alt={alt || 'Tour destination'}
+      fill={fill}
+      priority={priority}
+      sizes={sizes}
+      onLoad={() => setIsLoaded(true)}
+      onError={() => setIsLoaded(true)} // prevent permanent opacity-0 on error
+      className={`${className} transition-all duration-700 ease-out ${
+        isLoaded ? 'opacity-100 blur-0 scale-100' : 'opacity-0 blur-sm scale-105'
+      }`}
+      {...props}
+    />
+  );
+};
+
+const PopupImage = ({ src, alt }: { src: string; alt: string }) => {
+  return (
+    <div className="relative h-[250px] w-full shrink-0 bg-muted/30">
+      <StatefulImage
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-w-768px) 100vw, 450px"
+        className="object-cover"
+      />
+    </div>
+  );
+};
+
+const GalleryImage = ({ src, alt, hint }: { src: string; alt: string; hint: string }) => {
+  return (
+    <div className="aspect-square relative rounded-xl overflow-hidden cursor-pointer bg-muted/20">
+      <StatefulImage
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-w-640px) 80px, 120px"
+        className="object-cover hover:scale-105"
+        data-ai-hint={hint}
+      />
+    </div>
+  );
+};
+
+const FeaturedImage = ({ src, alt, hint, offer }: { src: string; alt: string; hint?: string; offer?: string }) => {
+  return (
+    <div className="relative h-[400px] bg-muted/30 w-full overflow-hidden">
+      {offer && (
+        <div className="absolute top-4 right-4 bg-green-500/80 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full z-10 shadow-md">
+            {offer}
+        </div>
+      )}
+      <StatefulImage
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-w-768px) 100vw, 600px"
+        priority
+        className="object-cover hover:scale-105"
+        data-ai-hint={hint}
+      />
+    </div>
+  );
+};
+
+const CardImage = ({ src, alt, hint, offer }: { src: string; alt: string; hint?: string; offer?: string }) => {
+  return (
+    <div className="relative aspect-video w-full overflow-hidden bg-muted/20">
+      {offer && (
+        <div className="absolute top-3 right-3 bg-green-500/80 backdrop-blur-sm text-white text-xs font-bold px-2 py-0.5 rounded-full z-10 shadow-sm">
+          {offer}
+        </div>
+      )}
+      <StatefulImage
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-w-640px) 100vw, (max-w-1024px) 50vw, 380px"
+        className="object-cover hover:scale-105"
+        data-ai-hint={hint}
+      />
+    </div>
+  );
+};
 
 const PackagePopup = ({ pkg }: { pkg: Package }) => (
     <DialogContent className="max-w-md w-[90%] max-h-[85vh] overflow-y-auto p-0 border-none rounded-2xl">
@@ -34,14 +141,7 @@ const PackagePopup = ({ pkg }: { pkg: Package }) => (
       </DialogClose>
       
       <div className="bg-background flex-1 flex flex-col rounded-2xl overflow-hidden">
-        <div className="relative h-[250px] w-full shrink-0">
-           <Image
-              src={pkg.image}
-              alt={pkg.name}
-              fill
-              className="object-cover"
-            />
-        </div>
+        <PopupImage src={pkg.image} alt={pkg.name} />
         
         <div className="flex-1 overflow-y-auto">
           <div className="p-6 space-y-6">
@@ -98,14 +198,8 @@ const PackagePopup = ({ pkg }: { pkg: Package }) => (
                     {pkg.gallery.map((src, i) => (
                       <Dialog key={i}>
                         <DialogTrigger asChild>
-                          <div className="aspect-square relative rounded-xl overflow-hidden cursor-pointer">
-                            <Image
-                              src={src}
-                              alt={`Gallery image ${i + 1}`}
-                              fill
-                              className="object-cover"
-                              data-ai-hint={pkg.name}
-                            />
+                          <div>
+                            <GalleryImage src={src} alt={`Gallery image ${i + 1}`} hint={pkg.name} />
                           </div>
                         </DialogTrigger>
                         <DialogContent className="p-0 max-w-3xl w-full bg-transparent border-none">
@@ -225,10 +319,10 @@ const PackageCardSkeleton = () => (
 );
 
 type TourPackagesProps = {
-    packages: Package[];
+    packages?: Package[];
 }
 
-export default function TourPackages({ packages }: TourPackagesProps) {
+export default function TourPackages({ packages = [] }: TourPackagesProps) {
 
   const featuredPackage = packages.find(p => p.isFeatured) || (packages.length > 0 ? packages[0] : null);
   const otherPackages = packages.filter(p => p.id !== featuredPackage?.id);
@@ -250,20 +344,12 @@ export default function TourPackages({ packages }: TourPackagesProps) {
         {featuredPackage ? (
              <Card className="max-w-lg mx-auto shadow-xl rounded-3xl bg-card border-none overflow-hidden">
               <div className="relative">
-                <div className="relative h-[400px]">
-                  {featuredPackage.offer && (
-                    <div className="absolute top-4 right-4 bg-green-500/50 backdrop-blur-sm text-white text-sm font-bold px-3 py-1 rounded-full z-10">
-                        {featuredPackage.offer}
-                    </div>
-                  )}
-                  <Image
-                    src={featuredPackage.image}
-                    alt={featuredPackage.name}
-                    fill
-                    className="object-cover"
-                    data-ai-hint={featuredPackage.imageHint}
-                  />
-                </div>
+                <FeaturedImage 
+                  src={featuredPackage.image} 
+                  alt={featuredPackage.name} 
+                  hint={featuredPackage.imageHint} 
+                  offer={featuredPackage.offer} 
+                />
                 <div className="p-6 bg-card rounded-t-3xl relative -mt-8">
                   <div className="flex justify-between items-center">
                     <div>
@@ -320,18 +406,12 @@ export default function TourPackages({ packages }: TourPackagesProps) {
                   <div key={index}>
                       <Card className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
                         <div className="relative">
-                          <div className="relative aspect-video w-full">
-                            {pkg.offer && <div className="absolute top-3 right-3 bg-green-500/50 backdrop-blur-sm text-white text-xs font-bold px-2 py-0.5 rounded-full z-10">
-                              {pkg.offer}
-                            </div>}
-                            <Image
-                              src={pkg.image}
-                              alt={pkg.name}
-                              fill
-                              className="object-cover"
-                              data-ai-hint={pkg.imageHint}
-                            />
-                          </div>
+                          <CardImage 
+                            src={pkg.image} 
+                            alt={pkg.name} 
+                            hint={pkg.imageHint} 
+                            offer={pkg.offer} 
+                          />
                           <div className="p-4 bg-card rounded-t-xl relative -mt-6">
                             <div className="flex justify-between items-center">
                               <div>
@@ -377,3 +457,4 @@ export default function TourPackages({ packages }: TourPackagesProps) {
     </section>
   );
 }
+

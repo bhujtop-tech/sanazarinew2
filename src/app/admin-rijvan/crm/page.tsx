@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Users, Building, Car, IndianRupee, ChevronRight } from 'lucide-react';
 import CrmBottomNavigation from '@/components/admin/crm-bottom-navigation';
+import { cn } from '@/lib/utils';
 
 
 const crmSections = [
@@ -46,36 +47,40 @@ const crmSections = [
 
 export default function AdminCrmDashboardPage() {
   return (
-    <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
+    <div className="flex flex-col min-h-screen bg-muted/20 pb-20 lg:pb-10">
       <AdminHeader />
-      <main className="flex-1 p-4 md:p-6">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold">CRM Dashboard</h1>
-          <p className="text-muted-foreground">Select a category to manage.</p>
+      <main className="flex-1 p-4 md:p-8 space-y-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <h1 className="text-3xl font-black tracking-tight tracking-tight">CRM Dashboard</h1>
+                <p className="text-muted-foreground font-medium">Manage leads and vendor relationships.</p>
+            </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {crmSections.map((section) => (
             <Link href={section.href} key={section.title} className="contents">
-              <Card className="hover:bg-card/90 hover:shadow-lg transition-all cursor-pointer">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                  <div className="flex items-center gap-4">
-                    <div className={`p-3 rounded-lg ${section.color} w-fit ${section.iconColor}`}>
+              <Card className="hover:bg-card/90 transition-all cursor-pointer border-white/10 rounded-[1.5rem] shadow-sm hover:shadow-xl hover:shadow-primary/5 group">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 p-6">
+                  <div className="flex items-center gap-5">
+                    <div className={cn("p-4 rounded-2xl w-fit transition-transform group-hover:scale-110", section.color, section.iconColor)}>
                       {section.icon}
                     </div>
                     <div className="text-left">
-                      <CardTitle className="text-base font-bold">{section.title}</CardTitle>
-                      <CardDescription className="text-xs">{section.description}</CardDescription>
+                      <CardTitle className="text-xl font-black">{section.title}</CardTitle>
+                      <CardDescription className="text-sm font-medium">{section.description}</CardDescription>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                  <ChevronRight className="w-6 h-6 text-muted-foreground group-hover:text-primary transition-colors" />
                 </CardHeader>
               </Card>
             </Link>
           ))}
         </div>
       </main>
-      <CrmBottomNavigation />
+      <div className="lg:hidden">
+        <CrmBottomNavigation />
+      </div>
     </div>
   );
 }

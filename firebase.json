@@ -6,6 +6,18 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
+    ],
+    "redirects": [
+      {
+        "source": "/shop",
+        "destination": "/app/shop/",
+        "type": 301
+      },
+      {
+        "source": "/shop/",
+        "destination": "/app/shop/",
+        "type": 301
+      }
     ]
   },
   "firestore": {

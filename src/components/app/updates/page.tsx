@@ -85,7 +85,7 @@ export default function UpdatesPage() {
 
   const handleReaction = async (postId: string, reactionType: ReactionType, currentPost: Post) => {
     const reactedPosts = JSON.parse(localStorage.getItem('reactedPosts') || '{}');
-    const userPreviousReaction = reactedPosts[postId];
+    const userPreviousReaction = reactedPosts[postId] as ReactionType | undefined;
 
     const updates: Partial<Post> = {};
 

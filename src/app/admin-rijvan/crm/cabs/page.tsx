@@ -246,26 +246,29 @@ export default function AdminCabsPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-muted/40 pb-24">
+    <div className="flex flex-col min-h-screen bg-muted/20 pb-20 lg:pb-10">
       <AdminHeader />
-      <main className="flex-1 p-4 md:p-6">
-        <div className="mb-4 space-y-4">
-             <h1 className="text-2xl font-bold">Cab Vendors</h1>
-            <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input 
-                    placeholder="Search by name or location..."
-                    className="pl-10"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
-            </div>
-            <div>
+      <main className="flex-1 p-4 md:p-8 space-y-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+             <div>
+                <h1 className="text-3xl font-black tracking-tight tracking-tight">Cab Vendors</h1>
+                <p className="text-muted-foreground font-medium">Manage your transport partners.</p>
+             </div>
+             <div className="flex flex-col md:flex-row gap-3 md:w-auto w-full">
+                <div className="relative md:w-80 w-full">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                        placeholder="Search by name or location..."
+                        className="pl-10 h-11 rounded-xl bg-background border-white/10"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                </div>
                  <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
                     <DialogTrigger asChild>
-                      <Button className="w-full">
+                      <Button className="h-11 rounded-xl px-6 font-bold shadow-lg shadow-primary/20">
                         <PlusCircle className="mr-2 h-4 w-4" />
-                        Add Cab Vendor
+                        Add Vendor
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-md w-[90%] rounded-2xl p-0 max-h-[90vh] overflow-y-auto">
@@ -283,12 +286,14 @@ export default function AdminCabsPage() {
             </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
             {renderCabList()}
         </div>
 
       </main>
-      <CrmBottomNavigation />
+      <div className="lg:hidden">
+        <CrmBottomNavigation />
+      </div>
     </div>
   );
 }

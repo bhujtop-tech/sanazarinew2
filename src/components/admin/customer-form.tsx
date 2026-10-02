@@ -12,14 +12,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { addCustomer, updateCustomer, Customer, addFollowUp } from '@/lib/firebase/crm';
-import { CalendarIcon, Loader2 } from 'lucide-react';
-import { Separator } from '../ui/separator';
-import { Label } from '../ui/label';
+import { CalendarIcon, Loader2, User, Phone, MapPin, Map, Users, Calendar as CalendarIconLucide, Info, Heart, IndianRupee, Share2 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
 import { Timestamp } from 'firebase/firestore';
 
 const formSchema = z.object({
@@ -31,10 +30,12 @@ const formSchema = z.object({
   travelDate: z.date().optional().nullable(),
   travelMode: z.enum(['Group', 'Private', 'Train', 'Flight']),
   members: z.string().min(1, { message: 'Number of members is required.' }),
-  status: z.enum(['New', 'Contacted', 'Converted', 'Lost']),
+  status: z.enum(['New', 'Contacted', 'Converted', 'Lost', 'Confirmed', 'Completed']),
   followUpNeeded: z.enum(['Yes', 'No']),
-  newFollowUpNote: z.string().optional(), // New field for adding one note
-  notes: z.string().optional(),
+  tripType: z.enum(['Family', 'Honeymoon', 'Friends', 'Corporate', 'Solo']),
+  budget: z.string().optional(),
+  source: z.enum(['Instagram', 'Google', 'WhatsApp', 'Facebook', 'Referral', 'Other']),
+  newFollowUpNote: z.string().optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -48,7 +49,6 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = React.useState(false);
-  const pasteRef = React.useRef<HTMLTextAreaElement>(null);
   
   const latestFollowUpNote = React.useMemo(() => {
     if (!initialData?.followUps || initialData.followUps.length === 0) {
@@ -70,44 +70,15 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
       members: initialData?.members || '',
       status: initialData?.status || 'New',
       followUpNeeded: initialData?.followUpNeeded ? 'Yes' : 'No',
-      newFollowUpNote: latestFollowUpNote, // Display the latest note here
-      notes: initialData?.notes || '',
+      tripType: (initialData as any)?.tripType || 'Family',
+      budget: (initialData as any)?.budget || '',
+      source: (initialData as any)?.source || 'WhatsApp',
+      newFollowUpNote: latestFollowUpNote,
     },
   });
 
-  const handlePaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    event.preventDefault();
-    const pastedText = event.clipboardData.getData('text');
-    parseAndFillForm(pastedText);
-    if(pasteRef.current) {
-        pasteRef.current.value = '';
-    }
-  };
-
-  const parseAndFillForm = (text: string) => {
-    let name = '';
-    let whatsappNumber = '';
-
-    const nameMatch = text.match(/\*Name:\*\s*(.*)/);
-    if (nameMatch) name = nameMatch[1].trim();
-      
-    const numberMatch = text.match(/\*WhatsApp Number:\*\s*(.*)/);
-    if (numberMatch) whatsappNumber = numberMatch[1].trim();
-
-    form.setValue('name', name, { shouldValidate: true });
-    form.setValue('whatsappNumber', whatsappNumber, { shouldValidate: true });
-    form.setValue('notes', text); // Store the full text in notes for reference
-
-    toast({
-        title: "Form Auto-filled",
-        description: "Name and WhatsApp Number parsed.",
-    });
-  };
-
   async function onSubmit(values: FormData) {
     setIsSubmitting(true);
-    
-    // Data for the main customer document (excluding notes)
     const customerDataToSave = {
       name: values.name,
       whatsappNumber: values.whatsappNumber,
@@ -119,42 +90,28 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
       members: values.members,
       status: values.status,
       followUpNeeded: values.followUpNeeded === 'Yes',
-      notes: values.notes,
+      tripType: values.tripType,
+      budget: values.budget,
+      source: values.source,
     };
 
     try {
       if (initialData?.id) {
-        // This is an existing customer
-        await updateCustomer(initialData.id, customerDataToSave);
-        
-        // Check if a new follow-up note was added/changed
+        await updateCustomer(initialData.id, customerDataToSave as any);
         if (values.newFollowUpNote && values.newFollowUpNote !== latestFollowUpNote) {
             await addFollowUp(initialData.id, values.newFollowUpNote);
         }
-
-        toast({
-          title: 'Customer Updated!',
-          description: `${values.name}'s details have been updated.`,
-        });
+        toast({ title: 'Lead Updated' });
       } else {
-        // This is a new customer
-        const newCustomerId = await addCustomer(customerDataToSave);
+        const newCustomerId = await addCustomer(customerDataToSave as any);
         if (values.newFollowUpNote) {
           await addFollowUp(newCustomerId, values.newFollowUpNote);
         }
-        toast({
-          title: 'Customer Added!',
-          description: `${values.name} has been added to your CRM.`,
-        });
+        toast({ title: 'New Lead Generated' });
       }
       onSave();
     } catch (error) {
-      console.error('Failed to save customer:', error);
-      toast({
-        title: 'Error',
-        description: `Failed to save customer. Please try again.`,
-        variant: 'destructive',
-      });
+      toast({ title: 'Error', variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
     }
@@ -162,172 +119,150 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-1">
         
-        {!initialData && (
-          <>
-            <div className="space-y-2">
-              <Label htmlFor="paste-area">Paste WhatsApp Inquiry</Label>
-              <Textarea
-                id="paste-area"
-                ref={pasteRef}
-                placeholder="Paste the full WhatsApp inquiry text here to auto-fill Name and Number."
-                onPaste={handlePaste}
-                className="mt-1"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <Separator className="flex-1"/>
-              <span className="text-xs text-muted-foreground">OR FILL MANUALLY</span>
-              <Separator className="flex-1"/>
-            </div>
-          </>
-        )}
-        
-        <div className="grid grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Customer Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., John Doe" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="whatsappNumber"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>WhatsApp Number</FormLabel>
-                  <FormControl>
-                    <Input type="tel" placeholder="e.g., 91xxxxxxxxxx" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-        </div>
-
-        <FormField
-            control={form.control}
-            name="interestedTour"
-            render={({ field }) => (
-            <FormItem>
-                <FormLabel>Interested Tour</FormLabel>
-                <FormControl>
-                <Input placeholder="e.g., Kashmir, Himachal" {...field} />
-                </FormControl>
-                <FormMessage />
-            </FormItem>
-            )}
-        />
-        
-        <div className="grid grid-cols-2 gap-4">
+        {/* SECTION 1: PERSONAL & CONTACT */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-2 border-b border-slate-50">
             <FormField
                 control={form.control}
-                name="interestLevel"
+                name="name"
                 render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Interest Level</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormItem className="space-y-1">
+                        <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><User className="h-3 w-3 text-primary" /> Name</FormLabel>
                         <FormControl>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select interest level" />
-                        </SelectTrigger>
+                            <Input placeholder="Full Name" {...field} className="h-9 text-xs font-bold border-slate-100 rounded-lg bg-slate-50/50" />
                         </FormControl>
-                        <SelectContent>
-                            <SelectItem value="Low">Low</SelectItem>
-                            <SelectItem value="Mid">Mid</SelectItem>
-                            <SelectItem value="High">High</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <FormMessage />
+                        <FormMessage className="text-[10px]" />
                     </FormItem>
                 )}
             />
             <FormField
-              control={form.control}
-              name="travelDate"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>Travel Date</FormLabel>
-                  <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={'outline'}
-                          className={cn(
-                            'w-full pl-3 text-left font-normal',
-                            !field.value && 'text-muted-foreground'
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, 'PPP')
-                          ) : (
-                            <span>Pick a date</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value || undefined}
-                        onSelect={(date) => {
-                            field.onChange(date);
-                            setIsCalendarOpen(false);
-                        }}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
+                control={form.control}
+                name="whatsappNumber"
+                render={({ field }) => (
+                    <FormItem className="space-y-1">
+                        <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><Phone className="h-3 w-3 text-primary" /> WhatsApp</FormLabel>
+                        <FormControl>
+                            <Input type="tel" placeholder="91xxxx" {...field} className="h-9 text-xs font-bold border-slate-100 rounded-lg bg-slate-50/50" />
+                        </FormControl>
+                        <FormMessage className="text-[10px]" />
+                    </FormItem>
+                )}
             />
         </div>
-        
-        <FormField
-            control={form.control}
-            name="travelMode"
-            render={({ field }) => (
-                <FormItem>
-                <FormLabel>Travel Mode</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Select travel mode" />
-                    </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                        <SelectItem value="Group">Group</SelectItem>
-                        <SelectItem value="Private">Private</SelectItem>
-                        <SelectItem value="Train">Train</SelectItem>
-                        <SelectItem value="Flight">Flight</SelectItem>
-                    </SelectContent>
-                </Select>
-                <FormMessage />
-                </FormItem>
-            )}
-        />
-        
-        <div className="grid grid-cols-2 gap-4">
+
+        {/* SECTION 2: TRIP ESSENTIALS */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <FormField
+                control={form.control}
+                name="interestedTour"
+                render={({ field }) => (
+                    <FormItem className="space-y-1">
+                        <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><MapPin className="h-3 w-3 text-primary" /> Destination</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. Kashmir" {...field} className="h-9 text-xs font-bold border-slate-100 rounded-lg" />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="tripType"
+                render={({ field }) => (
+                    <FormItem className="space-y-1">
+                        <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><Heart className="h-3 w-3 text-rose-500" /> Trip Type</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                                <SelectTrigger className="h-9 text-xs bg-white font-bold rounded-lg border-slate-100">
+                                    <SelectValue placeholder="Trip Type" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="Family" className="text-xs font-bold">Family</SelectItem>
+                                <SelectItem value="Honeymoon" className="text-xs font-bold text-rose-600">Honeymoon</SelectItem>
+                                <SelectItem value="Friends" className="text-xs font-bold">Friends</SelectItem>
+                                <SelectItem value="Corporate" className="text-xs font-bold">Corporate</SelectItem>
+                                <SelectItem value="Solo" className="text-xs font-bold">Solo</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+             <FormField
+                control={form.control}
+                name="travelMode"
+                render={({ field }) => (
+                    <FormItem className="space-y-1">
+                        <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><Users className="h-3 w-3 text-primary" /> Travel Mode</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                                <SelectTrigger className="h-9 text-xs bg-white font-bold rounded-lg border-slate-100">
+                                    <SelectValue placeholder="Mode" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="Group" className="text-xs font-bold">Group</SelectItem>
+                                <SelectItem value="Private" className="text-xs font-bold">Private</SelectItem>
+                                <SelectItem value="Train" className="text-xs font-bold">Train</SelectItem>
+                                <SelectItem value="Flight" className="text-xs font-bold">Flight</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="travelDate"
+                render={({ field }) => (
+                    <FormItem className="flex flex-col space-y-1">
+                        <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><CalendarIconLucide className="h-3 w-3 text-primary" /> Travel Date</FormLabel>
+                        <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                            <PopoverTrigger asChild>
+                            <FormControl>
+                                <Button
+                                    variant={'outline'}
+                                    className={cn(
+                                        'h-9 w-full pl-3 text-left text-xs font-bold bg-white rounded-lg border-slate-100',
+                                        !field.value && 'text-muted-foreground'
+                                    )}
+                                >
+                                {field.value ? format(field.value, 'dd MMM yyyy') : <span>Pick Date</span>}
+                                <CalendarIcon className="ml-auto h-3 w-3 opacity-40 text-primary" />
+                                </Button>
+                            </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={field.value || undefined}
+                                onSelect={(date) => {
+                                    field.onChange(date);
+                                    setIsCalendarOpen(false);
+                                }}
+                                initialFocus
+                            />
+                            </PopoverContent>
+                        </Popover>
+                    </FormItem>
+                )}
+            />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-2 border-b border-slate-50">
              <FormField
                 control={form.control}
                 name="members"
                 render={({ field }) => (
-                <FormItem>
-                    <FormLabel>Members</FormLabel>
+                <FormItem className="space-y-1">
+                    <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><Users className="h-3 w-3 text-primary" /> Pax Count</FormLabel>
                     <FormControl>
-                    <Input placeholder="e.g., 4 or 4m-5m" {...field} />
+                        <Input placeholder="e.g. 4" {...field} className="h-9 text-xs font-bold border-slate-100 rounded-lg" />
                     </FormControl>
-                    <FormMessage />
                 </FormItem>
                 )}
             />
@@ -335,99 +270,146 @@ export default function CustomerForm({ initialData, onSave }: CustomerFormProps)
                 control={form.control}
                 name="location"
                 render={({ field }) => (
-                <FormItem>
-                    <FormLabel>Village/City</FormLabel>
+                <FormItem className="space-y-1">
+                    <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><Map className="h-3 w-3 text-primary" /> City/Village</FormLabel>
                     <FormControl>
-                    <Input placeholder="e.g., Bhuj" {...field} />
+                        <Input placeholder="Location" {...field} className="h-9 text-xs font-bold border-slate-100 rounded-lg" />
                     </FormControl>
-                    <FormMessage />
                 </FormItem>
                 )}
             />
         </div>
 
-        <FormField
-          control={form.control}
-          name="status"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Lead Status</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                  <SelectTrigger>
-                      <SelectValue placeholder="Select lead status" />
-                  </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                      <SelectItem value="New">New</SelectItem>
-                      <SelectItem value="Contacted">Contacted</SelectItem>
-                      <SelectItem value="Converted">Converted</SelectItem>
-                      <SelectItem value="Lost">Lost</SelectItem>
-                  </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {/* SECTION 3: MARKETING & STATUS */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+             <FormField
+                control={form.control}
+                name="budget"
+                render={({ field }) => (
+                    <FormItem className="space-y-1">
+                        <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><IndianRupee className="h-3 w-3 text-emerald-600" /> Approx Budget</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. 50,000" {...field} className="h-9 text-xs font-bold border-emerald-100 rounded-lg bg-emerald-50/20" />
+                        </FormControl>
+                    </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="source"
+                render={({ field }) => (
+                    <FormItem className="space-y-1">
+                        <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><Share2 className="h-3 w-3 text-indigo-500" /> Inquiry Source</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                                <SelectTrigger className="h-9 text-xs bg-white font-bold rounded-lg border-indigo-100">
+                                    <SelectValue placeholder="Source" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="Instagram" className="text-xs font-bold text-pink-600">Instagram</SelectItem>
+                                <SelectItem value="Google" className="text-xs font-bold text-blue-600">Google</SelectItem>
+                                <SelectItem value="WhatsApp" className="text-xs font-bold text-emerald-600">WhatsApp</SelectItem>
+                                <SelectItem value="Facebook" className="text-xs font-bold text-indigo-600">Facebook</SelectItem>
+                                <SelectItem value="Referral" className="text-xs font-bold text-amber-600">Referral</SelectItem>
+                                <SelectItem value="Other" className="text-xs font-bold">Other</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </FormItem>
+                )}
+            />
+        </div>
 
-        <FormField
-            control={form.control}
-            name="followUpNeeded"
-            render={({ field }) => (
-                <FormItem className="space-y-3">
-                <FormLabel>Follow-Up Needed?</FormLabel>
-                <FormControl>
-                    <RadioGroup
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                    className="flex items-center space-x-4"
-                    >
-                    <FormItem className="flex items-center space-x-2 space-y-0">
-                        <FormControl>
-                        <RadioGroupItem value="Yes" />
-                        </FormControl>
-                        <FormLabel className="font-normal">Yes</FormLabel>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+             <FormField
+                control={form.control}
+                name="interestLevel"
+                render={({ field }) => (
+                    <FormItem className="space-y-1">
+                        <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><Info className="h-3 w-3 text-primary" /> Interest</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                                <SelectTrigger className="h-9 text-xs bg-white font-bold rounded-lg">
+                                    <SelectValue placeholder="Interest" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="Low" className="text-xs font-bold">Low</SelectItem>
+                                <SelectItem value="Mid" className="text-xs font-bold text-emerald-600">Mid</SelectItem>
+                                <SelectItem value="High" className="text-xs font-bold text-red-600">High</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </FormItem>
-                    <FormItem className="flex items-center space-x-2 space-y-0">
+                )}
+            />
+             <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                    <FormItem className="space-y-1">
+                    <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Master Status</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
-                        <RadioGroupItem value="No" />
+                        <SelectTrigger className="h-9 text-xs bg-black text-white font-bold rounded-lg border-none">
+                            <SelectValue placeholder="Status" />
+                        </SelectTrigger>
                         </FormControl>
-                        <FormLabel className="font-normal">No</FormLabel>
+                        <SelectContent>
+                            <SelectItem value="New" className="text-xs font-bold">New</SelectItem>
+                            <SelectItem value="Contacted" className="text-xs font-bold">Contacted</SelectItem>
+                            <SelectItem value="Converted" className="text-xs font-bold">Converted</SelectItem>
+                            <SelectItem value="Confirmed" className="text-xs font-bold text-emerald-600">Confirmed</SelectItem>
+                            <SelectItem value="Completed" className="text-xs font-bold text-slate-500">Completed</SelectItem>
+                            <SelectItem value="Lost" className="text-xs font-bold text-red-600">Lost</SelectItem>
+                        </SelectContent>
+                    </Select>
                     </FormItem>
-                    </RadioGroup>
-                </FormControl>
-                <FormMessage />
+                )}
+            />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 pt-2">
+            <FormField
+                    control={form.control}
+                    name="followUpNeeded"
+                    render={({ field }) => (
+                        <FormItem className="flex items-center justify-between bg-slate-50 p-2 rounded-xl">
+                            <FormLabel className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Follow-Up Alert?</FormLabel>
+                            <FormControl>
+                                <RadioGroup
+                                    onValueChange={field.onChange}
+                                    defaultValue={field.value}
+                                    className="flex items-center space-x-4"
+                                >
+                                    <div className="flex items-center space-x-1.5">
+                                        <RadioGroupItem value="Yes" id="r-yes" className="h-3.5 w-3.5" />
+                                        <Label htmlFor="r-yes" className="font-bold text-[10px] cursor-pointer">YES</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-1.5">
+                                        <RadioGroupItem value="No" id="r-no" className="h-3.5 w-3.5" />
+                                        <Label htmlFor="r-no" className="font-bold text-[10px] cursor-pointer text-slate-400">NO</Label>
+                                    </div>
+                                </RadioGroup>
+                            </FormControl>
+                        </FormItem>
+                    )}
+                />
+            <FormField
+                control={form.control}
+                name="newFollowUpNote"
+                render={({ field }) => (
+                <FormItem className="space-y-1">
+                    <FormLabel className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Admin Remarks / Latest Update</FormLabel>
+                    <FormControl>
+                        <Textarea placeholder="Write something..." {...field} className="min-h-[50px] text-xs font-bold resize-none focus-visible:ring-emerald-500 rounded-xl" />
+                    </FormControl>
                 </FormItem>
-            )}
-        />
-        <FormField
-            control={form.control}
-            name="newFollowUpNote"
-            render={({ field }) => (
-            <FormItem>
-                <FormLabel>Follow-Up Notes</FormLabel>
-                <FormControl>
-                <Textarea placeholder="e.g., Called on 5th July, needs a call back..." {...field} />
-                </FormControl>
-                <FormMessage />
-            </FormItem>
-            )}
-        />
-        <FormField
-            control={form.control}
-            name="notes"
-            render={({ field }) => (
-            <FormItem>
-                <FormLabel>Original Inquiry Notes</FormLabel>
-                <FormControl>
-                <Textarea placeholder="Original pasted inquiry will appear here..." {...field} />
-                </FormControl>
-                <FormMessage />
-            </FormItem>
-            )}
-        />
-        <Button type="submit" className="w-full mt-4" disabled={isSubmitting}>
-          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (initialData ? 'Save Changes' : 'Add Customer')}
+                )}
+            />
+        </div>
+
+        <Button type="submit" className="w-full h-11 text-[11px] font-black uppercase tracking-[0.2em] bg-primary text-white shadow-2xl hover:bg-black rounded-xl transition-all" disabled={isSubmitting}>
+          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (initialData ? 'Update Pipeline Record' : 'Commit New Lead')}
         </Button>
       </form>
     </Form>

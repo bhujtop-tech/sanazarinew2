@@ -2,7 +2,7 @@
 import { db } from '@/lib/firebase';
 import { collection, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, Timestamp, arrayUnion } from 'firebase/firestore';
 
-export type CustomerStatus = 'New' | 'Contacted' | 'Converted' | 'Lost';
+export type CustomerStatus = 'New' | 'Contacted' | 'Converted' | 'Lost' | 'Confirmed' | 'Completed';
 export type InterestLevel = 'Low' | 'Mid' | 'High';
 export type TravelMode = 'Group' | 'Private' | 'Train' | 'Flight';
 
@@ -31,6 +31,18 @@ export interface Customer {
   followUps: FollowUp[];
   notes?: string; // General notes from original inquiry
   timestamp: Timestamp;
+
+  // Management
+  folderId?: string;
+  source: 'app' | 'manual' | 'ai_quotation';
+  paymentDetails?: {
+    totalAmount: number;
+    advancePaid: number;
+    balanceDue: number;
+    dueDate?: any;
+    status: 'pending' | 'partially_paid' | 'fully_paid';
+  };
+  nextFollowUpDate?: Timestamp | null;
 }
 
 export type NewCustomerData = Omit<Customer, 'id' | 'timestamp'> & {

@@ -34,6 +34,9 @@ import {
 import { Textarea } from './ui/textarea';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import React from 'react';
+import { saveLead } from '@/lib/firebase/leads';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -61,6 +64,8 @@ type FormData = z.infer<typeof formSchema>;
 
 export default function CustomPackageForm() {
   const [isCalendarOpen, setIsCalendarOpen] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const { toast } = useToast();
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -77,35 +82,74 @@ export default function CustomPackageForm() {
     },
   });
 
-  function onSubmit(values: FormData) {
-    logAnalyticsEvent('form_submit_custom_package', {
-        destination: values.destination,
-        days: values.days,
-        adults: values.adults,
-        hotel_type: values.hotelType,
-    });
+  async function onSubmit(values: FormData) {
+    setIsSubmitting(true);
+    try {
+        logAnalyticsEvent('form_submit_custom_package', {
+            destination: values.destination,
+            days: values.days,
+            adults: values.adults,
+            hotel_type: values.hotelType,
+        });
 
-    const formattedDate = format(values.travelDate, 'P');
-    
-    const message = `
-*Custom Tour Package Request*
+        // 1. SAVE LEAD TO FIRESTORE BEFORE WHATSAPP
+        await saveLead({
+            name: values.name,
+            phone: values.whatsappNumber,
+            location: values.destination,
+            pax: values.adults + (values.children || 0),
+            days: values.days,
+            category: values.hotelType || '2star',
+            interests: [values.cabType || 'sedan'],
+            source: 'custom_package' as const,
+            notes: (values.requirements || '') + ` (Adults: ${values.adults}, Kids: ${values.children})`,
+        });
 
-*Name:* ${values.name}
-*WhatsApp Number:* ${values.whatsappNumber}
+        const formattedDate = format(values.travelDate, 'P');
+        
+        const message = `
+🌟 *NEW CUSTOM TOUR PACKAGE INQUIRY - SANZARI TOURISM* 🌟
+-------------------------------------------
 
-*Destination:* ${values.destination}
-*Travel Date:* ${formattedDate}
-*Duration:* ${values.days} Days / ${values.nights} Nights
-*Group Size:*
-  - *Adults:* ${values.adults}
-  - *Children:* ${values.children || 0}
-*Hotel Preference:* ${values.hotelType}
-*Cab Type:* ${values.cabType}
-*Other Requirements:* ${values.requirements || 'None'}
-    `;
+👤 *Customer Details:*
+• *Name:* ${values.name}
+• *WhatsApp:* ${values.whatsappNumber}
 
-    const whatsappUrl = `https://wa.me/6355135992?text=${encodeURIComponent(message.trim())}`;
-    window.open(whatsappUrl, '_blank');
+🗺️ *Custom Itinerary Preferences:*
+• *Destination:* 📍 ${values.destination}
+• *Travel Date:* 📅 ${formattedDate}
+• *Duration:* ⏱️ ${values.days} Days / ${values.nights} Nights
+• *Hotel Preference:* ⭐ ${values.hotelType}
+• *Cab Type:* 🚗 ${values.cabType}
+
+👥 *Group Composition:*
+• *Adults:* ${values.adults}
+• *Children:* ${values.children || 0}
+
+✏️ *Special Requirements:*
+${values.requirements || 'None'}
+
+-------------------------------------------
+Please design a customized tour package itinerary and share pricing. Thank you! 🙏
+        `;
+
+        const whatsappUrl = `https://wa.me/916355135992?text=${encodeURIComponent(message.trim())}`;
+        window.open(whatsappUrl, '_blank');
+        
+        toast({
+            title: 'Lead Captured',
+            description: 'Your request has been saved. Opening WhatsApp...',
+        });
+    } catch (error) {
+        console.error("Lead save error:", error);
+        toast({
+            title: 'Error',
+            description: 'Failed to capture lead. Please try again.',
+            variant: 'destructive',
+        });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (
@@ -249,7 +293,7 @@ export default function CustomPackageForm() {
                   <Input type="number" {...field} />
                 </FormControl>
                  <FormDescription className="text-xs">
-                  (Age > 5)
+                  (Age &gt; 5)
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -323,7 +367,16 @@ export default function CustomPackageForm() {
         />
 
 
-        <Button type="submit" className="w-full">Get a Quote</Button>
+        <Button type="submit" className="w-full h-11 rounded-xl font-bold" disabled={isSubmitting}>
+             {isSubmitting ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving Your Request...
+                </>
+             ) : (
+                'Get a Personalized Quote'
+             )}
+        </Button>
       </form>
     </Form>
   );
