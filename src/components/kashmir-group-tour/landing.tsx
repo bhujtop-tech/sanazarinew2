@@ -108,7 +108,7 @@ function useToday() {
 
 function useNextDeparture() {
   const today = useToday();
-  return today ? DEPARTURES.find((iso) => toDate(iso) >= today) : undefined;
+  return today ? DEPARTURES.find((iso) => toDate(iso) > today) : undefined;
 }
 
 function track(name: string, params: Record<string, string> = {}) {
@@ -248,9 +248,19 @@ function Nav() {
 
 /* ---------- Hero ---------- */
 
-// 1 minute horizontal hero video (Gujarati voice, made 26 Nov 2026).
-const HERO_VIDEO = '/videos/kashmir-group-tour-hero.mp4';
-const HERO_POSTER = '/videos/kashmir-group-tour-hero-poster.jpg';
+// Kashmir photos for the hero slideshow (Wikimedia Commons, saved locally).
+const HERO_SLIDES = ['/images/hero/kashmir-winter.jpg', '/images/hero/sonamarg.jpg', '/images/hero/pahalgam.jpg', '/images/hero/dal-lake.jpg'];
+
+// Index of the current slide, moving on every few seconds (stays put for reduced motion).
+function useSlideshow(count: number, ms = 5000) {
+  const [i, setI] = React.useState(0);
+  React.useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => setI((x) => (x + 1) % count), ms);
+    return () => window.clearInterval(id);
+  }, [count, ms]);
+  return i;
+}
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
 
 // Compact reel card: a muted preview that plays while on screen, tap for full screen with sound.
@@ -324,7 +334,8 @@ function HeroDates() {
   const { t, lang, locale } = useLang();
   const now = useNow();
   const today = now === null ? null : new Date(new Date(now).setHours(0, 0, 0, 0));
-  const next = today ? DEPARTURES.find((iso) => toDate(iso) >= today) : undefined;
+  // The next group is the first date still ahead of us; a group leaving today counts as gone.
+  const next = now !== null ? DEPARTURES.find((iso) => toDate(iso).getTime() > now) : undefined;
   const ms = now !== null && next ? Math.max(0, toDate(next).getTime() - now) : null;
   const parts =
     ms === null
@@ -359,7 +370,7 @@ function HeroDates() {
       <ul className="mt-2 grid grid-cols-4 gap-2">
         {DEPARTURES.map((iso) => {
           const d = toDate(iso);
-          const isPast = today ? d < today : false;
+          const isPast = today ? d <= today : false;
           const isNext = iso === next;
           const label = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
           return (
@@ -394,99 +405,37 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
   const { t, lang } = useLang();
   const lines = lang === 'en' ? ['Kashmir in winter,', 'with a group from Bhuj'] : ['શિયાળામાં કાશ્મીર,', 'ભુજથી ગ્રુપ સાથે'];
   const parallaxRef = useParallax();
-  // "watching" plays the 1 minute hero video with sound, full size inside the hero.
-  const [watching, setWatching] = React.useState(false);
-  const watchRef = React.useRef<HTMLVideoElement>(null);
-  const startWatching = () => {
-    setWatching(true);
-    track('kashmir_tour_hero_video_play');
-    requestAnimationFrame(() => {
-      const v = watchRef.current;
-      if (!v) return;
-      v.currentTime = 0;
-      v.muted = false;
-      v.play().catch(() => {});
-    });
-  };
+  const slide = useSlideshow(HERO_SLIDES.length);
 
   return (
     <section id="top" className="relative px-2 pt-24 md:px-4 md:pt-28">
       <div id="top-sentinel" className="absolute inset-x-0 top-0 h-8" aria-hidden="true" />
 
-      <div className="relative mx-auto flex min-h-[calc(100svh-104px)] max-w-[1400px] flex-col overflow-hidden rounded-3xl bg-[#0f2a20] md:min-h-[680px]">
-        <div ref={parallaxRef} className={cn('absolute inset-0 will-change-transform transition-opacity duration-500', watching && 'opacity-0')}>
-          {/* Phones: the vertical tour reel. Larger screens: the 1 minute horizontal hero video. Both muted. */}
-          <video
-            src={REEL_SRC}
-            poster={REEL_POSTER}
-            muted
-            loop
-            playsInline
-            autoPlay
-            preload="metadata"
-            aria-hidden="true"
-            className="absolute inset-0 h-[115%] w-full object-cover object-[50%_40%] md:hidden"
-          />
-          <video
-            src={HERO_VIDEO}
-            poster={HERO_POSTER}
-            muted
-            loop
-            playsInline
-            autoPlay
-            preload="metadata"
-            aria-hidden="true"
-            className="absolute inset-0 hidden h-[115%] w-full scale-105 object-cover blur-[3px] md:block"
-          />
-        </div>
-        <div className={cn('absolute inset-0 bg-black/50 transition-opacity duration-500', watching && 'opacity-0')} aria-hidden="true" />
-        {!watching && <Snowfall density={1.4} />}
-
-        {/* Watch with sound: the full video, letterboxed, with controls. */}
-        {watching && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black duration-500 animate-in fade-in">
-            <video
-              ref={watchRef}
-              src={HERO_VIDEO}
-              poster={HERO_POSTER}
-              playsInline
-              controls
-              onEnded={() => setWatching(false)}
-              aria-label={t({ en: 'Kashmir group tour, 1 minute video', gu: 'કાશ્મીર ગ્રુપ ટૂર, 1 મિનિટનો વિડિયો' })}
-              className="h-full w-full object-contain"
-            />
-            <button
-              type="button"
-              onClick={() => setWatching(false)}
-              className="tap absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[#0f2a20]"
-              aria-label={t({ en: 'Close video', gu: 'વિડિયો બંધ કરો' })}
-            >
-              <X weight="bold" className="h-5 w-5" />
-            </button>
+      <div className="relative mx-auto flex min-h-[calc(100svh-104px)] max-w-[1400px] flex-col overflow-hidden rounded-3xl bg-[#0f2a20] md:min-h-[720px]">
+        <div ref={parallaxRef} className="absolute inset-0 will-change-transform">
+          {/* Kashmir photos that slowly change, each with a gentle zoom. The tour reel stays in its card below. */}
+          <div className="absolute inset-0" aria-hidden="true">
+            {HERO_SLIDES.map((src, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={src}
+                src={src}
+                alt=""
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchPriority={i === 0 ? 'high' : 'auto'}
+                className={cn(
+                  'kgt-slide absolute inset-0 h-[115%] w-full object-cover transition-opacity duration-[1600ms] ease-out',
+                  i === slide ? 'opacity-100' : 'opacity-0'
+                )}
+                data-active={i === slide}
+              />
+            ))}
           </div>
-        )}
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/20" aria-hidden="true" />
+        <Snowfall density={1.4} />
 
-        <button
-          type="button"
-          onClick={startWatching}
-          className={cn(
-            'tap kgt-rise absolute right-3 top-3 z-10 inline-flex items-center gap-2 rounded-full bg-white/90 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-[#0f2a20] backdrop-blur md:right-6 md:top-6',
-            watching && 'hidden'
-          )}
-          style={delay(300)}
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <Play weight="fill" className="h-4 w-4" />
-          </span>
-          {t({ en: 'Watch 1 min video with sound', gu: '1 મિનિટનો વિડિયો અવાજ સાથે જુઓ' })}
-        </button>
-
-        <div
-          className={cn(
-            'relative mt-auto grid gap-6 p-4 pb-4 text-white transition-opacity duration-300 md:p-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-end lg:gap-12 lg:p-16',
-            watching && 'pointer-events-none opacity-0'
-          )}
-        >
+        <div className="relative mt-auto grid gap-6 p-4 pb-4 text-white md:p-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-end lg:gap-12 lg:p-16">
           <div>
           <p className="kgt-rise inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium backdrop-blur-md" style={delay(100)}>
             <span className="h-2 w-2 rounded-full bg-[#25D366]" aria-hidden="true" />
@@ -657,7 +606,7 @@ function Dates() {
                 <ul className="mt-4 space-y-2">
                   {dates.map((iso) => {
                     const d = toDate(iso);
-                    const isPast = today ? d < today : false;
+                    const isPast = today ? d <= today : false;
                     const isNext = iso === next;
                     const label = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
                     return (

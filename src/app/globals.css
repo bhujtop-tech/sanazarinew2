@@ -299,6 +299,17 @@ html {
 .kgt-hero-img {
   animation: kgt-settle 1600ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* Hero slideshow: the visible photo zooms in slowly while it is on screen. */
+.kgt-slide[data-active='true'] {
+  animation: kgt-zoom 7000ms linear both;
+}
+@keyframes kgt-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kgt-slide[data-active='true'] { animation: none; }
+}
 .kgt-rise {
   animation: kgt-up 800ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
 }
