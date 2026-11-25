@@ -479,22 +479,9 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
         </div>
       </div>
 
-      {/* Proof and reel, right under the photo */}
-      <div className="mx-auto mt-2 grid max-w-[1400px] gap-2 md:mt-4 md:grid-cols-[minmax(0,1fr)_400px] md:gap-4">
-        <dl className={cn(card, 'grid grid-cols-3 gap-2 p-4 md:p-6')}>
-          <div>
-            <dt className="text-xs text-black/50">{t({ en: 'Trip', gu: 'ટ્રીપ' })}</dt>
-            <dd className="mt-1 text-base font-semibold md:text-xl">{t({ en: '9 days', gu: '9 દિવસ' })}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-black/50">{t({ en: 'Departures', gu: 'પ્રસ્થાન' })}</dt>
-            <dd className="mt-1 text-base font-semibold md:text-xl">{t({ en: '7 groups', gu: '7 ગ્રુપ' })}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-black/50">{t({ en: 'Trusted since', gu: 'વિશ્વાસ' })}</dt>
-            <dd className="mt-1 text-base font-semibold md:text-xl">{t({ en: '1990', gu: '1990થી' })}</dd>
-          </div>
-        </dl>
+      {/* Tour at a glance and the reel, right under the photo */}
+      <div className="mx-auto mt-2 grid max-w-[1400px] gap-2 md:mt-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-4">
+        <Facts />
         <ReelCard onOpen={onOpenReel} />
       </div>
     </section>
@@ -503,37 +490,30 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
 
 /* ---------- Quick facts ---------- */
 
-const FACTS: { icon: React.ElementType; value: L; label: L }[] = [
-  { icon: CalendarBlank, value: { en: '9 days', gu: '9 દિવસ' }, label: { en: 'Bhuj to Bhuj', gu: 'ભુજથી ભુજ' } },
-  { icon: Mountains, value: { en: '15 places', gu: '15 જગ્યા' }, label: { en: 'Srinagar to Pahalgam', gu: 'શ્રીનગરથી પહેલગામ' } },
-  { icon: Moon, value: { en: '5 nights', gu: '5 રાત' }, label: { en: 'Hotels and houseboat', gu: 'હોટલ અને હાઉસબોટ' } },
-  { icon: ForkKnife, value: { en: 'Breakfast + dinner', gu: 'નાસ્તો + જમવાનું' }, label: { en: 'Every day of the stay', gu: 'રોકાણ દરમિયાન રોજ' } },
+const FACTS: { icon: React.ElementType; value: L; label: L; tint: string }[] = [
+  { icon: CalendarBlank, value: { en: '9 days', gu: '9 દિવસ' }, label: { en: 'Bhuj to Bhuj', gu: 'ભુજથી ભુજ' }, tint: 'bg-emerald-100 text-emerald-700' },
+  { icon: Mountains, value: { en: '15 places', gu: '15 જગ્યા' }, label: { en: 'Srinagar to Pahalgam', gu: 'શ્રીનગરથી પહેલગામ' }, tint: 'bg-sky-100 text-sky-700' },
+  { icon: Moon, value: { en: '5 nights', gu: '5 રાત' }, label: { en: 'Hotels and houseboat', gu: 'હોટલ અને હાઉસબોટ' }, tint: 'bg-indigo-100 text-indigo-700' },
+  { icon: ForkKnife, value: { en: '2 meals a day', gu: 'રોજ 2 ટાઈમ જમવાનું' }, label: { en: 'Breakfast and dinner', gu: 'નાસ્તો અને રાતનું જમવાનું' }, tint: 'bg-amber-100 text-amber-700' },
 ];
 
+// Tour at a glance: four tinted tiles, 2 x 2 on phones and in a row on larger screens.
 function Facts() {
   const { t } = useLang();
   return (
-    <section aria-label={t({ en: 'Tour at a glance', gu: 'ટૂર એક નજરે' })} className="px-4 md:px-8">
-      <Reveal className="mx-auto max-w-6xl">
-        <ul className={cn(card, 'grid grid-cols-2 md:grid-cols-4')}>
-          {FACTS.map(({ icon: Icon, value, label }, i) => (
-            <li
-              key={value.en}
-              className={cn(
-                'flex flex-col gap-2 p-4 md:p-6',
-                i % 2 === 1 && 'border-l border-black/[0.06]',
-                i >= 2 && 'border-t border-black/[0.06] md:border-t-0',
-                i === 2 && 'md:border-l'
-              )}
-            >
-              <Icon className="h-6 w-6 text-primary" />
-              <span className="text-lg font-bold md:text-xl">{t(value)}</span>
-              <span className="text-sm text-black/50">{t(label)}</span>
-            </li>
-          ))}
-        </ul>
-      </Reveal>
-    </section>
+    <ul aria-label={t({ en: 'Tour at a glance', gu: 'ટૂર એક નજરે' })} className={cn(card, 'grid grid-cols-2 gap-2 p-2 md:grid-cols-4')}>
+      {FACTS.map(({ icon: Icon, value, label, tint }, i) => (
+        <Reveal as="li" key={value.en} delay={i * 60} className="flex items-center gap-3 rounded-2xl bg-black/[0.025] p-3 md:flex-col md:items-start md:gap-4 md:p-5">
+          <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl md:h-12 md:w-12', tint)}>
+            <Icon weight="duotone" className="h-6 w-6" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-base font-bold leading-tight md:text-xl">{t(value)}</span>
+            <span className="mt-1 block text-xs text-black/50 md:text-sm">{t(label)}</span>
+          </span>
+        </Reveal>
+      ))}
+    </ul>
   );
 }
 
@@ -566,7 +546,8 @@ function Dates() {
   const next = useNextDeparture();
   const daysToNext = today && next ? Math.round((toDate(next).getTime() - today.getTime()) / 86400000) : null;
 
-  const months = ['2026-10', '2026-11', '2026-12'];
+  const upcoming = today ? DEPARTURES.filter((iso) => toDate(iso) > today) : DEPARTURES;
+  const gone = today ? DEPARTURES.filter((iso) => toDate(iso) <= today) : [];
 
   const sub =
     daysToNext === null
@@ -596,62 +577,63 @@ function Dates() {
           />
         </Reveal>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {months.map((month, m) => {
-            const dates = DEPARTURES.filter((d) => d.startsWith(month));
-            const name = toDate(`${month}-01`).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+        {/* Upcoming groups as big tickets; groups that already left sit in one quiet line. */}
+        <ul className="mt-10 grid gap-3 md:grid-cols-3 md:gap-4">
+          {upcoming.map((iso, i) => {
+            const d = toDate(iso);
+            const isNext = iso === next;
+            const days = today ? Math.round((d.getTime() - today.getTime()) / 86400000) : null;
+            const label = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
             return (
-              <Reveal key={month} delay={m * 80} className={cn(card, 'p-4 md:p-6')}>
-                <p className="text-sm font-semibold text-black/50">{name}</p>
-                <ul className="mt-4 space-y-2">
-                  {dates.map((iso) => {
-                    const d = toDate(iso);
-                    const isPast = today ? d <= today : false;
-                    const isNext = iso === next;
-                    const label = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-                    return (
-                      <li key={iso}>
-                        <a
-                          href={isPast ? undefined : waLink(` Date: ${label}`)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-disabled={isPast}
-                          onClick={() => track('kashmir_tour_whatsapp', { from: 'date', date: iso })}
-                          className={cn(
-                            'tap flex items-center justify-between rounded-2xl p-3 pl-4',
-                            isNext ? 'bg-primary text-primary-foreground' : 'bg-black/[0.03] hover:bg-black/[0.06]',
-                            isPast && 'pointer-events-none opacity-40'
-                          )}
-                        >
-                          <span className="flex items-baseline gap-2">
-                            <span className={cn('text-2xl font-bold', isPast && 'line-through')}>
-                              {d.toLocaleDateString('en-IN', { day: '2-digit' })}
-                            </span>
-                            <span className={cn('text-sm', isNext ? 'text-primary-foreground/75' : 'text-black/50')}>
-                              {d.toLocaleDateString(locale, { weekday: 'long' })}
-                            </span>
-                          </span>
-                          <span
-                            className={cn(
-                              'rounded-full px-3 py-1 text-xs font-semibold',
-                              isNext ? 'bg-white text-primary' : isPast ? 'text-black/50' : 'bg-white text-black ring-1 ring-black/[0.06]'
-                            )}
-                          >
-                            {isPast
-                              ? t({ en: 'Left', gu: 'નીકળી ગયું' })
-                              : isNext
-                                ? t({ en: 'Next group', gu: 'આગળનું ગ્રુપ' })
-                                : t({ en: 'Ask for seats', gu: 'સીટ પૂછો' })}
-                          </span>
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
+              <Reveal as="li" key={iso} delay={i * 80}>
+                <a
+                  href={waLink(` Date: ${label}`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => track('kashmir_tour_whatsapp', { from: 'date', date: iso })}
+                  className={cn(
+                    'tap group flex h-full items-stretch overflow-hidden rounded-3xl ring-1 transition-shadow duration-300 hover:shadow-lg hover:shadow-black/10',
+                    isNext ? 'bg-primary text-primary-foreground ring-primary' : 'bg-white ring-black/[0.06]'
+                  )}
+                >
+                  <span className={cn('flex w-24 shrink-0 flex-col items-center justify-center py-5 md:w-28', isNext ? 'bg-black/15' : 'bg-primary/[0.06] text-primary')}>
+                    <span className="text-4xl font-bold leading-none md:text-5xl">{d.getDate()}</span>
+                    <span className="mt-1 text-sm font-semibold uppercase tracking-wide">{d.toLocaleDateString(locale, { month: 'short' })}</span>
+                  </span>
+                  <span className={cn('flex min-w-0 flex-1 flex-col justify-center gap-1 border-l border-dashed p-4 md:p-5', isNext ? 'border-white/30' : 'border-black/10')}>
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className={cn('text-base font-bold md:text-lg')}>{d.toLocaleDateString(locale, { weekday: 'long' })}</span>
+                      {isNext && (
+                        <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-primary">{t({ en: 'Next group', gu: 'આગળનું ગ્રુપ' })}</span>
+                      )}
+                    </span>
+                    {days !== null && (
+                      <span className={cn('text-sm', isNext ? 'text-primary-foreground/75' : 'text-black/50')}>
+                        {t({ en: `Leaves Bhuj in ${days} days`, gu: `${days} દિવસમાં ભુજથી નીકળશે` })}
+                      </span>
+                    )}
+                    <span className={cn('mt-2 inline-flex items-center gap-1.5 text-sm font-semibold', isNext ? 'text-white' : 'text-primary')}>
+                      <WhatsappLogo weight="fill" className="h-4 w-4" />
+                      {t({ en: 'Ask for seats', gu: 'સીટ પૂછો' })}
+                      <ArrowRight weight="bold" className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                    </span>
+                  </span>
+                </a>
               </Reveal>
             );
           })}
-        </div>
+        </ul>
+
+        {gone.length > 0 && (
+          <Reveal className="mt-4 flex flex-wrap items-center gap-2 text-sm text-black/50">
+            <span className="font-semibold">{t({ en: 'Already left:', gu: 'નીકળી ગયેલા ગ્રુપ:' })}</span>
+            {gone.map((iso) => (
+              <span key={iso} className="rounded-full bg-black/[0.04] px-3 py-1 line-through decoration-black/30">
+                {toDate(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
+              </span>
+            ))}
+          </Reveal>
+        )}
       </div>
     </section>
   );
@@ -1229,7 +1211,6 @@ export default function KashmirGroupTourLanding() {
         <Nav />
         <main id="main">
           <Hero onOpenReel={() => setReelOpen(true)} />
-          <Facts />
           <Dates />
           <Tagline />
           <JourneyMap lang={lang} />
