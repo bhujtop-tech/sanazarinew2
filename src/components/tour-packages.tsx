@@ -21,9 +21,20 @@ import { logAnalyticsEvent } from '@/lib/analytics';
 import PackageBookingForm from './package-booking-form';
 import { Skeleton } from './ui/skeleton';
 import { Package } from '@/lib/firebase/packages';
+import PackageDetail from './package-detail';
 
 // Reusable stateful image components with fade-in animation to solve choppy loading
 
+// Pexels serves 6000px+ originals by default; ask for a web-sized copy instead.
+const sizedImageUrl = (url?: string) => {
+  if (url && url.includes("images.pexels.com") && !url.includes("?")) {
+    return `${url}?auto=compress&cs=tinysrgb&w=1200`;
+  }
+  return url;
+};
+
+// Image that fades in once loaded. Starts visible if the browser already has it, and
+// falls back to visible after a short delay so a missed onLoad never leaves it hidden.
 const StatefulImage = ({
   src,
   alt,
@@ -34,27 +45,25 @@ const StatefulImage = ({
   ...props
 }: any) => {
   const [isLoaded, setIsLoaded] = useState(false);
-  const imgRef = React.useRef<HTMLImageElement>(null);
 
   React.useEffect(() => {
-    if (imgRef.current?.complete) {
-      setIsLoaded(true);
-    }
+    const timer = setTimeout(() => setIsLoaded(true), 1500);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
     <Image
-      ref={imgRef}
-      src={src || 'https://images.unsplash.com/photo-1570129476815-ba368ac77013?w=500&auto=format&fit=crop&q=60'} // fallback high-res placeholder if src is missing
-      alt={alt || 'Tour destination'}
+      ref={(img: HTMLImageElement | null) => {
+        if (img?.complete && img.naturalWidth > 0) setIsLoaded(true);
+      }}
+      src={sizedImageUrl(src) || "https://images.unsplash.com/photo-1570129476815-ba368ac77013?w=500&auto=format&fit=crop&q=60"}
+      alt={alt || "Tour destination"}
       fill={fill}
       priority={priority}
       sizes={sizes}
       onLoad={() => setIsLoaded(true)}
-      onError={() => setIsLoaded(true)} // prevent permanent opacity-0 on error
-      className={`${className} transition-all duration-700 ease-out ${
-        isLoaded ? 'opacity-100 blur-0 scale-100' : 'opacity-0 blur-sm scale-105'
-      }`}
+      onError={() => setIsLoaded(true)}
+      className={`${className} transition-opacity duration-500 ease-out ${isLoaded ? "opacity-100" : "opacity-0"}`}
       {...props}
     />
   );
@@ -130,163 +139,7 @@ const CardImage = ({ src, alt, hint, offer }: { src: string; alt: string; hint?:
   );
 };
 
-const PackagePopup = ({ pkg }: { pkg: Package }) => (
-    <DialogContent className="max-w-md w-[90%] max-h-[85vh] overflow-y-auto p-0 border-none rounded-2xl">
-       <DialogTitle className="sr-only">{pkg.name}</DialogTitle>
-       <DialogDescription className="sr-only">Detailed information about the {pkg.name} tour package.</DialogDescription>
-       
-       <DialogClose className="absolute right-4 top-4 z-50 rounded-full p-2 bg-background/60 text-foreground/80 backdrop-blur-sm opacity-80 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-        <X className="h-5 w-5" />
-        <span className="sr-only">Close</span>
-      </DialogClose>
-      
-      <div className="bg-background flex-1 flex flex-col rounded-2xl overflow-hidden">
-        <PopupImage src={pkg.image} alt={pkg.name} />
-        
-        <div className="flex-1 overflow-y-auto">
-          <div className="p-6 space-y-6">
-              <div className="flex justify-between items-start">
-                  <div>
-                      <h2 className="text-2xl font-bold">{pkg.name}</h2>
-                      <div className="flex items-center text-muted-foreground mt-1">
-                          <MapPin className="w-4 h-4 mr-1.5"/>
-                          <p>{pkg.subtitle}</p>
-                      </div>
-                  </div>
-                  <Button variant="ghost" size="icon" className="rounded-full bg-black/10">
-                      <Heart className="w-5 h-5 text-red-500 fill-current"/>
-                  </Button>
-              </div>
-
-              <div className="bg-blue-100/50 dark:bg-blue-900/20 grid grid-cols-3 gap-4 text-center p-4 rounded-2xl">
-                  <div>
-                      <p className="text-xs text-muted-foreground">Duration</p>
-                      <p className="font-bold text-lg">{pkg.duration}</p>
-                  </div>
-                  <div>
-                      <p className="text-xs text-muted-foreground">Group Size</p>
-                      <p className="font-bold text-lg">{pkg.groupSize}</p>
-                  </div>
-                  <div>
-                      <p className="text-xs text-muted-foreground">Price</p>
-                      <p className="font-bold text-lg">{pkg.price}</p>
-                  </div>
-              </div>
-              
-              {pkg.offer && (
-                <div className="bg-yellow-100/50 dark:bg-yellow-500/10 border-l-4 border-yellow-500 text-yellow-800 dark:text-yellow-300 p-4 rounded-r-lg" role="alert">
-                    <div className="flex items-center">
-                    <Sparkles className="h-5 w-5 mr-3" />
-                    <p className="text-sm font-semibold">{pkg.offer}</p>
-                    </div>
-                </div>
-              )}
-              
-              <div>
-                  <h3 className="font-bold mb-2">About the tour</h3>
-                  <p className="text-muted-foreground text-sm whitespace-pre-line">
-                    {pkg.about}
-                  </p>
-              </div>
-
-              <div>
-                  <div className="flex justify-between items-center mb-2">
-                      <h3 className="font-bold">Gallery</h3>
-                      <Link href="#" className="text-sm font-medium text-primary">See all &gt;</Link>
-                  </div>
-                  <div className="grid grid-cols-4 gap-2">
-                    {pkg.gallery.map((src, i) => (
-                      <Dialog key={i}>
-                        <DialogTrigger asChild>
-                          <div>
-                            <GalleryImage src={src} alt={`Gallery image ${i + 1}`} hint={pkg.name} />
-                          </div>
-                        </DialogTrigger>
-                        <DialogContent className="p-0 max-w-3xl w-full bg-transparent border-none">
-                            <DialogTitle className="sr-only">{`Gallery image ${i + 1}`}</DialogTitle>
-                            <DialogDescription className="sr-only">{`Full size view of gallery image ${i + 1}`}</DialogDescription>
-                            <Image
-                                src={src}
-                                alt={`Gallery image ${i + 1}`}
-                                width={1200}
-                                height={800}
-                                className="object-contain rounded-lg"
-                            />
-                        </DialogContent>
-                      </Dialog>
-                    ))}
-                  </div>
-              </div>
-              
-              <div>
-                  <h3 className="font-bold mb-4">Itinerary</h3>
-                  <div className="relative flex flex-col gap-y-4">
-                    <div className="absolute left-3 top-2 bottom-2 w-0.5 bg-border"></div>
-                    {pkg.itinerary.map((item) => (
-                      <div key={item.day} className="relative pl-8">
-                        <div className="absolute left-3 top-1 w-2.5 h-2.5 bg-primary rounded-full -translate-x-1/2"></div>
-                        <p className="font-bold whitespace-pre-line">Day {item.day}: {item.title}</p>
-                        <p className="text-sm text-muted-foreground whitespace-pre-line">{item.details}</p>
-                      </div>
-                    ))}
-                  </div>
-              </div>
-              
-               <div>
-                  <h3 className="font-bold mb-4">What's Included & Excluded</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                          <h4 className="font-semibold flex items-center gap-2"><CheckCircle className="w-5 h-5 text-green-500" /> Inclusions</h4>
-                          <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 pl-2">
-                              {pkg.inclusions.map((item, i) => <li key={i}>{item}</li>)}
-                          </ul>
-                      </div>
-                      <div className="space-y-2">
-                           <h4 className="font-semibold flex items-center gap-2"><XCircle className="w-5 h-5 text-red-500" /> Exclusions</h4>
-                          <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 pl-2">
-                            {pkg.exclusions.map((item, i) => <li key={i}>{item}</li>)}
-                          </ul>
-                      </div>
-                  </div>
-                  <div className="mt-6 bg-blue-100/50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
-                    <h4 className="font-bold flex items-center gap-2 mb-2">
-                      <Info className="w-5 h-5 text-blue-600 dark:text-blue-400" /> Special Note:
-                    </h4>
-                    <p className="text-sm text-muted-foreground pl-1">
-                      {pkg.specialNote || 'Customisation available. Rates may vary as per season and availability.'}
-                    </p>
-                  </div>
-              </div>
-          </div>
-        </div>
-
-        <div className="p-4 bg-background/80 backdrop-blur-sm border-t sticky bottom-0 space-y-2">
-            <Dialog>
-                <DialogTrigger asChild>
-                    <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl h-10"
-                    onClick={() => logAnalyticsEvent('book_package_whatsapp', { package_name: pkg.name })}>
-                        <MessageCircle className="w-5 h-5 mr-2"/> Book Now
-                    </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-md w-[90%] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
-                    <div className="p-6">
-                        <DialogHeader>
-                            <DialogTitle>Book "{pkg.name}"</DialogTitle>
-                            <DialogDescription>
-                                Fill in your details below and we'll confirm your booking on WhatsApp.
-                            </DialogDescription>
-                        </DialogHeader>
-                        <PackageBookingForm tourName={pkg.name} />
-                    </div>
-                </DialogContent>
-            </Dialog>
-            <DialogClose asChild>
-                <Button size="lg" variant="secondary" className="w-full rounded-xl h-10 bg-red-500/10 text-red-500 hover:bg-red-500/20">Close</Button>
-            </DialogClose>
-        </div>
-      </div>
-    </DialogContent>
-);
+export const PackagePopup = ({ pkg }: { pkg: Package }) => <PackageDetail pkg={pkg} />;
 
 const PackageCardSkeleton = () => (
     <div className="shadow-lg rounded-2xl bg-card border-none overflow-hidden h-full flex flex-col">
@@ -328,7 +181,7 @@ export default function TourPackages({ packages = [] }: TourPackagesProps) {
   const otherPackages = packages.filter(p => p.id !== featuredPackage?.id);
 
   return (
-    <section className="w-full py-12 md:py-16 lg:py-20 bg-background">
+    <section id="packages" className="w-full scroll-mt-20 py-12 md:py-16 lg:py-20 bg-background">
       <div className="container mx-auto px-4 md:px-6">
         <div className="flex flex-col items-center space-y-4 text-center mb-12">
           <div className="space-y-2">

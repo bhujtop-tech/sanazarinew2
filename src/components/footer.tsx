@@ -27,14 +27,14 @@ type FooterProps = {
 export default function Footer({ settings }: FooterProps) {
 
   return (
-    <footer className="bg-gradient-to-b from-blue-900 to-blue-950 text-white rounded-t-2xl">
+    <footer id="contact" className="scroll-mt-20 bg-gradient-to-b from-blue-900 to-blue-950 text-white rounded-t-2xl">
       <div className="container mx-auto px-6 py-12">
         <div className="flex flex-col items-center text-center space-y-8">
           
           <div className="relative overflow-hidden rounded-lg">
             <Link href="#" className="flex items-center gap-2 transition-transform duration-300 hover:scale-110">
               <Image
-                src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgb2hsMMGFAbVujgXcuCG5g_d_Wq59OlGyYEJp3FrfG0_6nonogUTn5IplpkCW6rv3r402TTO_Vu7HkH2n-B945vBb9YWT87FS4zVWJLwL06JOWjz2HKwkDUbfX6QnTsPxynQh5UzpNpxRWp4ULFV13OkD8RrNxJWdSWkMwzMLag4oI1GK7Fxr3oCd6lSU/s615/1000294286.png"
+                src="/images/sanzari-logo.png"
                 alt="Sanzari Logo"
                 width={160}
                 height={36}

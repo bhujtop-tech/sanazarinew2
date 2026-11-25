@@ -11,7 +11,7 @@ import Autoplay from 'embla-carousel-autoplay';
 import type { HomePageSettings } from '@/lib/firebase/settings';
 import { Skeleton } from './ui/skeleton';
 
-const cardData = [
+export const heroPhotos = [
   {
     id: 1,
     imageUrl: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiPs4afb8fpgP_fiUKrCmD5Rzk1P5ohCne4Z5M2314amQthyLWepuHQgfKg6CQL0IjsBKfowm-crT_jRPgtYd6JtT5CFj7Hop5wfuk1Z1kZGC5e6WSSMpj1I2G1w1tmOwzTA6qB5E49ZkiciOPSbEHt0w0H580ZyZMx8AehbQGvQTPKV1tgKE1fYXeRLy4/s320/10.jpg',
@@ -44,7 +44,7 @@ const cardData = [
   },
 ];
 
-const extendedCardData = cardData.concat(cardData);
+const extendedCardData = heroPhotos.concat(heroPhotos);
 
 type HeroSectionProps = {
   settings?: HomePageSettings['hero'] | null | undefined;

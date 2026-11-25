@@ -4,8 +4,8 @@ Aap apne mobile par project ko check karne ke liye niche wale kaur steps follow 
 
 ## 1. Local Network Access (Wi-Fi) 🚀
 Mene server ko **0.0.0.0** par bind kar diya hai, taaki mobile aapko block na kare.
-- **Link**: [http://192.168.31.210:9002](http://192.168.31.210:9002)
-- **Status**: Running on all interfaces.
+- **Link**: [http://10.22.87.36:9002](http://10.22.87.36:9002)
+- **Status**: Running on all interfaces (0.0.0.0:9002).
 
 ## 2. Global Public Link (Bina Wi-Fi ke check karein) 🌐
 Agar Wi-Fi par abhi bhi "Site can't be reached" aa raha hai, toh yeh link use karein:
@@ -27,4 +27,4 @@ Agar aap chahte hain ki yeh hamesha ke liye internet pe live ho jaye (Global):
 ---
 
 ### 🔥 Responsive Updates
-Admin Sidebar ab mobile me **Floating Button** ban chuka hai, taaki users ko poora dashboard clean dikhe. Check karein: [http://192.168.31.210:9002/admin-rijvan](http://192.168.31.210:9002/admin-rijvan)
+Admin Sidebar ab mobile me **Floating Button** ban chuka hai, taaki users ko poora dashboard clean dikhe. Check karein: [http://10.22.87.36:9002/admin-rijvan](http://10.22.87.36:9002/admin-rijvan)

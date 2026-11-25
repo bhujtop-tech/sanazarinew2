@@ -8,6 +8,10 @@ import { ThemeProvider } from "@/components/theme-provider";
 import React, { useState, useEffect } from 'react';
 import Preloader from '@/components/preloader';
 import { SoundProvider } from '@/context/SoundProvider';
+import { usePathname } from 'next/navigation';
+
+// Landing pages designed for light mode only.
+const LIGHT_ONLY = ['/kashmirgrouptour'];
 
 // export const metadata: Metadata = {
 //   title: "Create Next App",
@@ -20,6 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const [loading, setLoading] = useState(true);
+  const pathname = usePathname();
 
   useEffect(() => {
     // Simulate a loading time. 
@@ -35,7 +40,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <title>Sanzari Tourism - Premium Tour Operator</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover" />
         <meta name="description" content="Experience luxury travel with Sanzari Tourism, India's most trusted tour operator since 1990. We offer premium tour packages for Kashmir, Goa, Himachal, and more. Premium accommodations, expert guides, and memories that last a lifetime." />
         <meta name="keywords" content="Sanzari Tourism, Sanjari Tour, sanjari, Sanzari tour packages, Sanjari travel, Kashmir tour package, Goa tour, Himachal tour, Manali tour, India travel, premium tour operator, luxury travel India, trusted travel agency" />
         <meta name="author" content="Sanzari Tourism" />
@@ -51,8 +56,11 @@ export default function RootLayout({
         <meta name="google-site-verification" content="NV6wZ06zmIGSgTCBfDgLBlV4coN1B44VlQ5P512CDo4" />
         
         <link rel="icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgDC1nNIzU_aozAf6mY3wTyUHYyMKIgty65qsr4ctQjOdtHjbNmqp9UejazDqgChsD9_tYEybLuVx14pSjh7X-DCThfmXYolDFcdNnp4Thbf2-3l0svUkvN0IQjKWUSRYjqv5FCQzzhwi_g1pft-XYwL3-w_l7p7CQMJ5kj-Aq9BK1Xj9pemt-l_Vt1vNc/s565/1000294289.png" type="image/png" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Hind+Vadodara:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#2563eb" />
+        <meta name="theme-color" content="#035E43" />
         <link rel="apple-touch-icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgDC1nNIzU_aozAf6mY3wTyUHYyMKIgty65qsr4ctQjOdtHjbNmqp9UejazDqgChsD9_tYEybLuVx14pSjh7X-DCThfmXYolDFcdNnp4Thbf2-3l0svUkvN0IQjKWUSRYjqv5FCQzzhwi_g1pft-XYwL3-w_l7p7CQMJ5kj-Aq9BK1Xj9pemt-l_Vt1vNc/s565/1000294289.png" />
       </head>
       <body>
@@ -63,6 +71,7 @@ export default function RootLayout({
             defaultTheme="light"
             enableSystem={true}
             disableTransitionOnChange
+            forcedTheme={LIGHT_ONLY.includes(pathname) ? 'light' : undefined}
           >
             {children}
             <Toaster />
