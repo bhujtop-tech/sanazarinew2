@@ -737,6 +737,55 @@ function Stays() {
   );
 }
 
+/* ---------- What to pack ---------- */
+
+const PACKING: { img: string; name: L }[] = [
+  { img: 'thermal', name: { en: 'Thermals', gu: 'થર્મલ' } },
+  { img: 'jacket-shawl', name: { en: 'Jacket and shawl', gu: 'જેકેટ અને શાલ' } },
+  { img: 'gloves-cap-muffler', name: { en: 'Gloves, cap, muffler', gu: 'હાથમોજાં, ટોપી, મફલર' } },
+  { img: 'woolen-socks', name: { en: 'Woollen socks', gu: 'ઊનનાં મોજાં' } },
+  { img: 'grip-shoes', name: { en: 'Shoes with grip', gu: 'ગ્રિપવાળા બૂટ' } },
+  { img: 'sunglasses', name: { en: 'Sunglasses', gu: 'સનગ્લાસ' } },
+  { img: 'cold-cream-lip-balm', name: { en: 'Cold cream, lip balm', gu: 'કોલ્ડ ક્રીમ, લિપ બામ' } },
+  { img: 'id-card-sim', name: { en: 'ID card, postpaid SIM', gu: 'ID કાર્ડ, પોસ્ટપેઇડ સિમ' } },
+  { img: 'medicines', name: { en: 'Your medicines', gu: 'તમારી દવાઓ' } },
+  { img: 'trolley-bag', name: { en: 'Trolley bag', gu: 'ટ્રોલી બેગ' } },
+  { img: 'blankets', name: { en: 'Light blanket for the train', gu: 'ટ્રેન માટે હળવો ધાબળો' } },
+  { img: 'kids-winter-clothes', name: { en: 'Warm clothes for kids', gu: 'બાળકો માટે ગરમ કપડાં' } },
+];
+
+function Packing() {
+  const { t } = useLang();
+  return (
+    <section id="packing" aria-labelledby="packing-title" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
+      <div className="mx-auto max-w-6xl">
+        <Reveal>
+          <Heading
+            id="packing-title"
+            eyebrow={{ en: 'What to pack', gu: 'શું સાથે લાવવું' }}
+            title={{ en: 'Pack for the snow', gu: 'બરફ માટે તૈયારી' }}
+            sub={t({
+              en: 'Kashmir in winter goes below zero. Bring these and you will be warm all trip.',
+              gu: 'શિયાળામાં કાશ્મીરમાં ઠંડી શૂન્યથી નીચે જાય છે. આ વસ્તુઓ સાથે લાવો તો આખી ટૂરમાં ગરમ રહેશો.',
+            })}
+          />
+        </Reveal>
+        <ul className="mt-10 grid grid-cols-3 gap-3 md:grid-cols-6 md:gap-4">
+          {PACKING.map((p, i) => (
+            <Reveal as="li" key={p.img} delay={(i % 6) * 50}>
+              <div className={cn(card, 'flex h-full flex-col items-center p-3 text-center md:p-4')}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/images/packing/${p.img}.png`} alt="" loading="lazy" className="aspect-square w-full object-contain" />
+                <p className="mt-2 text-xs font-semibold leading-snug md:text-sm">{t(p.name)}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- Places ---------- */
 
 // Gujarati versions of the place lists in ROUTE, same order.
@@ -1166,6 +1215,7 @@ export default function KashmirGroupTourLanding() {
           <Stays />
           <Places />
           <Price />
+          <Packing />
           <Faq />
           <Book />
         </main>
