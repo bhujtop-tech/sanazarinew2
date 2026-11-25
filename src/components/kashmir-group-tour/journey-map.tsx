@@ -29,7 +29,7 @@ type Stop = {
   lat: number;
   // how you leave this stop
   mode: Mode;
-  // camera zoom while at this stop
+  // camera zoom while at this stop; 0 means "fit all of India in the card"
   zoom: number;
   image?: string;
   label: 'left' | 'right' | 'above' | 'below';
@@ -37,7 +37,7 @@ type Stop = {
 
 // The station in Rajasthan is a placeholder until the team confirms which one the group uses.
 const STOPS: Stop[] = [
-  { name: { en: 'Bhuj', gu: 'ભુજ' }, note: { en: 'Day 1. The group leaves Bhuj by AC sleeper bus.', gu: 'દિવસ 1. ગ્રુપ AC સ્લીપર બસમાં ભુજથી નીકળે છે.' }, lon: 69.67, lat: 23.25, mode: 'bus', zoom: 1.25, label: 'below' },
+  { name: { en: 'Bhuj', gu: 'ભુજ' }, note: { en: 'Day 1. The group leaves Bhuj by AC sleeper bus.', gu: 'દિવસ 1. ગ્રુપ AC સ્લીપર બસમાં ભુજથી નીકળે છે.' }, lon: 69.67, lat: 23.25, mode: 'bus', zoom: 0, label: 'below' },
   { name: { en: 'Rajasthan', gu: 'રાજસ્થાન' }, note: { en: 'Off the bus and onto the train north.', gu: 'બસમાંથી ઉતરીને ઉત્તર તરફની ટ્રેનમાં.' }, lon: 72.78, lat: 24.48, mode: 'train', zoom: 1.25, label: 'right' },
   { name: { en: 'Chandigarh', gu: 'ચંડીગઢ' }, note: { en: 'The train runs on through Chandigarh towards Jammu.', gu: 'ટ્રેન ચંડીગઢ થઈને જમ્મુ તરફ આગળ વધે છે.' }, lon: 76.78, lat: 30.73, mode: 'train', zoom: 1.7, label: 'right' },
   { name: { en: 'Jammu', gu: 'જમ્મુ' }, note: { en: 'Off the train and into the tempo traveller up to Srinagar.', gu: 'ટ્રેનમાંથી ઉતરીને ટેમ્પો ટ્રાવેલરમાં શ્રીનગર.' }, lon: 74.86, lat: 32.73, mode: 'van', zoom: 2.6, image: ROUTE[0].image, label: 'left' },
@@ -46,7 +46,7 @@ const STOPS: Stop[] = [
   { name: { en: 'Gulmarg', gu: 'ગુલમર્ગ' }, note: { en: 'A full day in the snow.', gu: 'બરફમાં આખો દિવસ.' }, lon: 74.38, lat: 34.05, mode: 'van', zoom: 9, image: ROUTE[5].image, label: 'left' },
   { name: { en: 'Pahalgam', gu: 'પહેલગામ' }, note: { en: '1 night. Kesar valley, Apple valley and the bat factory on the way.', gu: '1 રાત. રસ્તામાં કેસર વેલી, એપલ વેલી અને બેટ ફેક્ટરી.' }, lon: 75.32, lat: 34.01, mode: 'van', zoom: 9, image: ROUTE[7].image, label: 'right' },
   { name: { en: 'Jammu', gu: 'જમ્મુ' }, note: { en: '1 night in Jammu, then the train home through Chandigarh.', gu: 'જમ્મુમાં 1 રાત, પછી ચંડીગઢ થઈને ઘર તરફ ટ્રેન.' }, lon: 74.86, lat: 32.73, mode: 'train', zoom: 2.6, image: ROUTE[8].image, label: 'left' },
-  { name: { en: 'Bhuj', gu: 'ભુજ' }, note: { en: 'Day 9. Train to Rajasthan, bus to Bhuj, home with your group.', gu: 'દિવસ 9. રાજસ્થાન સુધી ટ્રેન, પછી બસમાં ભુજ, ગ્રુપ સાથે ઘરે.' }, lon: 69.67, lat: 23.25, mode: 'home', zoom: 1.25, label: 'below' },
+  { name: { en: 'Bhuj', gu: 'ભુજ' }, note: { en: 'Day 9. Train to Rajasthan, bus to Bhuj, home with your group.', gu: 'દિવસ 9. રાજસ્થાન સુધી ટ્રેન, પછી બસમાં ભુજ, ગ્રુપ સાથે ઘરે.' }, lon: 69.67, lat: 23.25, mode: 'home', zoom: 0, label: 'below' },
 ];
 
 // Places drawn on the map (Jammu and Bhuj appear twice in the trip).
@@ -85,6 +85,11 @@ const SNOWY = new Set(['Jammu and Kashmir', 'Himachal Pradesh', 'Uttaranchal']);
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
+// Size and middle of mainland India in map units (Kashmir at the top to Kanyakumari),
+// with a little room around it, and the zoom below which the camera frames all of it.
+const INDIA = { w: 1000, h: 1150, cx: 528, cy: 560 };
+const OVERVIEW_UNTIL = 1.25;
+
 export default function JourneyMap({ lang }: { lang: Lang }) {
   const t = (l: L) => l[lang];
   const sectionRef = React.useRef<HTMLElement>(null);
@@ -117,7 +122,7 @@ export default function JourneyMap({ lang }: { lang: Lang }) {
     legRefs.current.forEach((p, i) => stopsAt.push(stopsAt[i] + (p?.getTotalLength() ?? 0)));
     done.style.strokeDasharray = `${total} ${total}`;
 
-    const cam = { x: P[0].x, y: P[0].y, z: STOPS[0].zoom };
+    const cam = { x: INDIA.cx, y: INDIA.cy, z: 1 };
     let frame = 0;
     let visible = false;
     let first = true;
@@ -138,14 +143,21 @@ export default function JourneyMap({ lang }: { lang: Lang }) {
       const f = Math.min(1, Math.max(0, (along - stopsAt[leg]) / legLen));
       // zoom eases between the stops at each end of the leg
       const eased = f * f * (3 - 2 * f);
-      const targetZ = lerp(STOPS[leg].zoom, STOPS[leg + 1].zoom, eased);
+      // Zoom that shows the whole of India in the card, used at Bhuj (start and end).
+      const fit = Math.min(view.offsetWidth / INDIA.w, view.offsetHeight / INDIA.h);
+      const zoomOf = (z: number) => (z === 0 ? fit : z);
+      const targetZ = lerp(zoomOf(STOPS[leg].zoom), zoomOf(STOPS[leg + 1].zoom), eased);
+      // Zoomed out, the camera looks at the middle of India; zoomed in, it follows the group.
+      const wide = Math.min(1, Math.max(0, (OVERVIEW_UNTIL - targetZ) / (OVERVIEW_UNTIL - fit)));
+      const tx = lerp(at.x, INDIA.cx, wide);
+      const ty = lerp(at.y, INDIA.cy, wide);
 
       const k = first ? 1 : 0.14;
       first = false;
-      cam.x = lerp(cam.x, at.x, k);
-      cam.y = lerp(cam.y, at.y, k);
+      cam.x = lerp(cam.x, tx, k);
+      cam.y = lerp(cam.y, ty, k);
       cam.z = lerp(cam.z, targetZ, k);
-      const tilt = Math.min(45, 20 + (cam.z - 1) * 4);
+      const tilt = Math.min(45, Math.max(8, 20 + (cam.z - 1) * 4));
 
       // Zoom happens inside the SVG so lines and text stay sharp; CSS only tilts the plane.
       const cx = plane.offsetWidth * 0.5;
@@ -171,7 +183,7 @@ export default function JourneyMap({ lang }: { lang: Lang }) {
         setMoving(isMoving);
       }
 
-      const settled = Math.abs(cam.x - at.x) < 0.05 && Math.abs(cam.y - at.y) < 0.05 && Math.abs(cam.z - targetZ) < 0.002;
+      const settled = Math.abs(cam.x - tx) < 0.05 && Math.abs(cam.y - ty) < 0.05 && Math.abs(cam.z - targetZ) < 0.002;
       frame = visible && !settled ? requestAnimationFrame(step) : 0;
     };
 

@@ -248,9 +248,6 @@ function Nav() {
 
 /* ---------- Hero ---------- */
 
-// Real winter photo from Wikimedia Commons ("Kashmir Winter Trek"); standard thumbnail widths only.
-const HERO_PHOTO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Kashmir_Winter_Trek.jpg';
-const heroSrc = (w: number) => `${HERO_PHOTO}/${w}px-Kashmir_Winter_Trek.jpg`;
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
 
 // Compact reel card: a muted preview that plays while on screen, tap for full screen with sound.
@@ -401,17 +398,20 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
 
       <div className="relative mx-auto flex min-h-[calc(100svh-104px)] max-w-[1400px] flex-col overflow-hidden rounded-3xl bg-[#0f2a20] md:min-h-[680px]">
         <div ref={parallaxRef} className="absolute inset-0 will-change-transform">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={heroSrc(1280)}
-          srcSet={`${heroSrc(500)} 500w, ${heroSrc(960)} 960w, ${heroSrc(1280)} 1280w`}
-          sizes="100vw"
-          alt={t({ en: 'Snow covered pine forest and mountains in Kashmir', gu: 'કાશ્મીરમાં બરફથી ઢંકાયેલા પાઈનના જંગલ અને પહાડ' })}
-          fetchPriority="high"
-          className="kgt-hero-img absolute inset-0 h-[115%] w-full object-cover object-[50%_40%]"
+        {/* The tour reel plays behind the hero, muted, like the first version of this page. */}
+        <video
+          src={REEL_SRC}
+          poster={REEL_POSTER}
+          muted
+          loop
+          playsInline
+          autoPlay
+          preload="auto"
+          aria-label={t({ en: 'Kashmir group tour video', gu: 'કાશ્મીર ગ્રુપ ટૂરનો વિડિયો' })}
+          className="absolute inset-0 h-[115%] w-full object-cover object-[50%_40%]"
         />
         </div>
-        <div className="absolute inset-0 bg-black/40" aria-hidden="true" />
+        <div className="absolute inset-0 bg-black/50" aria-hidden="true" />
         <Snowfall density={1.4} />
 
         <div className="relative mt-auto grid gap-6 p-4 pb-4 text-white md:p-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-end lg:gap-12 lg:p-16">
