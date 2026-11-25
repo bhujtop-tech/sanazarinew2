@@ -287,10 +287,16 @@ function ReelCard({ onOpen }: { onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className={cn(card, 'tap group flex w-full items-center gap-4 p-2 pr-4 text-left')}
+      className={cn(
+        card,
+        // Phones: one tall 9:16 card, video fills it, title and play button over the bottom.
+        'tap group relative block aspect-[9/16] w-full overflow-hidden bg-black text-left',
+        // Larger screens: a compact row with a small preview.
+        'md:flex md:aspect-auto md:items-center md:gap-4 md:bg-white md:p-2 md:pr-4'
+      )}
       aria-label={t({ en: 'Play the Kashmir tour reel with sound', gu: 'અવાજ સાથે કાશ્મીર ટૂરનો વિડિયો જુઓ' })}
     >
-      <span className="relative block aspect-[9/16] w-16 shrink-0 overflow-hidden rounded-2xl bg-black md:w-20">
+      <span className="absolute inset-0 block overflow-hidden bg-black md:relative md:inset-auto md:aspect-[9/16] md:w-20 md:shrink-0 md:rounded-2xl">
         <video
           ref={videoRef}
           className="h-full w-full object-cover"
@@ -304,14 +310,20 @@ function ReelCard({ onOpen }: { onOpen: () => void }) {
           aria-hidden="true"
         />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-base font-semibold">{t({ en: 'The whole trip in 2 minutes', gu: '2 મિનિટમાં આખી ટ્રીપ' })}</span>
-        <span className="mt-1 flex items-center gap-1 text-sm text-black/50">
-          <SpeakerSimpleSlash className="h-3.5 w-3.5 shrink-0" /> {t({ en: 'Tap to watch with sound', gu: 'અવાજ સાથે જોવા ટેપ કરો' })}
+      {/* phones: dark fade so the text reads on top of the video */}
+      <span className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/80 to-transparent md:hidden" aria-hidden="true" />
+      <span className="absolute inset-x-0 bottom-0 flex items-center gap-4 p-5 md:static md:flex md:min-w-0 md:flex-1 md:p-0">
+        <span className="min-w-0 flex-1">
+          <span className="block text-xl font-bold text-white md:text-base md:font-semibold md:text-black">
+            {t({ en: 'The whole trip in 2 minutes', gu: '2 મિનિટમાં આખી ટ્રીપ' })}
+          </span>
+          <span className="mt-1 flex items-center gap-1 text-sm text-white/75 md:text-black/50">
+            <SpeakerSimpleSlash className="h-3.5 w-3.5 shrink-0" /> {t({ en: 'Tap to watch with sound', gu: 'અવાજ સાથે જોવા ટેપ કરો' })}
+          </span>
         </span>
-      </span>
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-300 group-hover:scale-105">
-        <Play weight="fill" className="h-5 w-5" />
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-black/30 transition-transform duration-300 group-hover:scale-105 md:h-12 md:w-12 md:shadow-none">
+          <Play weight="fill" className="h-6 w-6 md:h-5 md:w-5" />
+        </span>
       </span>
     </button>
   );
