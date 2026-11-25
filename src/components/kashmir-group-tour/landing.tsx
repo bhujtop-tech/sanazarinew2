@@ -248,6 +248,9 @@ function Nav() {
 
 /* ---------- Hero ---------- */
 
+// 1 minute horizontal hero video (Gujarati voice, made 26 Nov 2026).
+const HERO_VIDEO = '/videos/kashmir-group-tour-hero.mp4';
+const HERO_POSTER = '/videos/kashmir-group-tour-hero-poster.jpg';
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
 
 // Compact reel card: a muted preview that plays while on screen, tap for full screen with sound.
@@ -391,30 +394,99 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
   const { t, lang } = useLang();
   const lines = lang === 'en' ? ['Kashmir in winter,', 'with a group from Bhuj'] : ['શિયાળામાં કાશ્મીર,', 'ભુજથી ગ્રુપ સાથે'];
   const parallaxRef = useParallax();
+  // "watching" plays the 1 minute hero video with sound, full size inside the hero.
+  const [watching, setWatching] = React.useState(false);
+  const watchRef = React.useRef<HTMLVideoElement>(null);
+  const startWatching = () => {
+    setWatching(true);
+    track('kashmir_tour_hero_video_play');
+    requestAnimationFrame(() => {
+      const v = watchRef.current;
+      if (!v) return;
+      v.currentTime = 0;
+      v.muted = false;
+      v.play().catch(() => {});
+    });
+  };
 
   return (
     <section id="top" className="relative px-2 pt-24 md:px-4 md:pt-28">
       <div id="top-sentinel" className="absolute inset-x-0 top-0 h-8" aria-hidden="true" />
 
       <div className="relative mx-auto flex min-h-[calc(100svh-104px)] max-w-[1400px] flex-col overflow-hidden rounded-3xl bg-[#0f2a20] md:min-h-[680px]">
-        <div ref={parallaxRef} className="absolute inset-0 will-change-transform">
-        {/* The tour reel plays behind the hero, muted, like the first version of this page. */}
-        <video
-          src={REEL_SRC}
-          poster={REEL_POSTER}
-          muted
-          loop
-          playsInline
-          autoPlay
-          preload="auto"
-          aria-label={t({ en: 'Kashmir group tour video', gu: 'કાશ્મીર ગ્રુપ ટૂરનો વિડિયો' })}
-          className="absolute inset-0 h-[115%] w-full object-cover object-[50%_40%]"
-        />
+        <div ref={parallaxRef} className={cn('absolute inset-0 will-change-transform transition-opacity duration-500', watching && 'opacity-0')}>
+          {/* Phones: the vertical tour reel. Larger screens: the 1 minute horizontal hero video. Both muted. */}
+          <video
+            src={REEL_SRC}
+            poster={REEL_POSTER}
+            muted
+            loop
+            playsInline
+            autoPlay
+            preload="metadata"
+            aria-hidden="true"
+            className="absolute inset-0 h-[115%] w-full object-cover object-[50%_40%] md:hidden"
+          />
+          <video
+            src={HERO_VIDEO}
+            poster={HERO_POSTER}
+            muted
+            loop
+            playsInline
+            autoPlay
+            preload="metadata"
+            aria-hidden="true"
+            className="absolute inset-0 hidden h-[115%] w-full scale-105 object-cover blur-[3px] md:block"
+          />
         </div>
-        <div className="absolute inset-0 bg-black/50" aria-hidden="true" />
-        <Snowfall density={1.4} />
+        <div className={cn('absolute inset-0 bg-black/50 transition-opacity duration-500', watching && 'opacity-0')} aria-hidden="true" />
+        {!watching && <Snowfall density={1.4} />}
 
-        <div className="relative mt-auto grid gap-6 p-4 pb-4 text-white md:p-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-end lg:gap-12 lg:p-16">
+        {/* Watch with sound: the full video, letterboxed, with controls. */}
+        {watching && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black duration-500 animate-in fade-in">
+            <video
+              ref={watchRef}
+              src={HERO_VIDEO}
+              poster={HERO_POSTER}
+              playsInline
+              controls
+              onEnded={() => setWatching(false)}
+              aria-label={t({ en: 'Kashmir group tour, 1 minute video', gu: 'કાશ્મીર ગ્રુપ ટૂર, 1 મિનિટનો વિડિયો' })}
+              className="h-full w-full object-contain"
+            />
+            <button
+              type="button"
+              onClick={() => setWatching(false)}
+              className="tap absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[#0f2a20]"
+              aria-label={t({ en: 'Close video', gu: 'વિડિયો બંધ કરો' })}
+            >
+              <X weight="bold" className="h-5 w-5" />
+            </button>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={startWatching}
+          className={cn(
+            'tap kgt-rise absolute right-3 top-3 z-10 inline-flex items-center gap-2 rounded-full bg-white/90 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-[#0f2a20] backdrop-blur md:right-6 md:top-6',
+            watching && 'hidden'
+          )}
+          style={delay(300)}
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <Play weight="fill" className="h-4 w-4" />
+          </span>
+          {t({ en: 'Watch 1 min video with sound', gu: '1 મિનિટનો વિડિયો અવાજ સાથે જુઓ' })}
+        </button>
+
+        <div
+          className={cn(
+            'relative mt-auto grid gap-6 p-4 pb-4 text-white transition-opacity duration-300 md:p-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-end lg:gap-12 lg:p-16',
+            watching && 'pointer-events-none opacity-0'
+          )}
+        >
           <div>
           <p className="kgt-rise inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium backdrop-blur-md" style={delay(100)}>
             <span className="h-2 w-2 rounded-full bg-[#25D366]" aria-hidden="true" />
