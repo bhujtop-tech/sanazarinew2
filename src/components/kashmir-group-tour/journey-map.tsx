@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { ROUTE } from '@/components/kashmir-winter-tour';
 import { STATES, project } from './india-map';
 import { NEIGHBOURS } from './neighbour-map';
+import { INDIA_OUTLINE } from './india-outline';
 import { Snowfall } from './snowfall';
 
 // Scroll-driven "3D map" of the trip: a tilted map plane, a camera that follows the group
@@ -87,7 +88,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 // Size and middle of mainland India in map units (Kashmir at the top to Kanyakumari),
 // with a little room around it, and the zoom below which the camera frames all of it.
-const INDIA = { w: 1000, h: 1150, cx: 528, cy: 560 };
+const INDIA = { w: 1000, h: 1150, cx: 528, cy: 545 };
 const OVERVIEW_UNTIL = 1.25;
 
 export default function JourneyMap({ lang }: { lang: Lang }) {
@@ -241,13 +242,22 @@ export default function JourneyMap({ lang }: { lang: Lang }) {
               {NEIGHBOURS.map((s) => (
                 <path key={s.name} d={s.d} fill="#ecebe6" stroke="#dcd8cf" strokeLinejoin="round" style={{ strokeWidth: 'calc(1px / var(--z))' }} />
               ))}
-              {/* land */}
+              {/* India's official outline (all of Jammu & Kashmir and Ladakh) under the states, snowy in the far north */}
+              <defs>
+                <clipPath id="kgt-north">
+                  <rect x="-100" y="-100" width="2000" height="285" />
+                </clipPath>
+              </defs>
+              <path d={INDIA_OUTLINE} fill="#f7f5f0" stroke="#cfc8bb" strokeLinejoin="round" style={{ strokeWidth: 'calc(1.5px / var(--z))' }} />
+              <path d={INDIA_OUTLINE} fill="#f4f8fb" clipPath="url(#kgt-north)" />
+              {/* states */}
               {STATES.map((s) => (
                 <path
                   key={s.name}
                   d={s.d}
                   fill={SNOWY.has(s.name) ? '#f4f8fb' : '#f7f5f0'}
-                  stroke="#d9d4ca"
+                  // This data set stops Jammu & Kashmir at the Line of Control; its edge must not read as a border.
+                  stroke={s.name === 'Jammu and Kashmir' ? 'none' : '#d9d4ca'}
                   strokeLinejoin="round"
                   style={{ strokeWidth: 'calc(1px / var(--z))' }}
                 />
