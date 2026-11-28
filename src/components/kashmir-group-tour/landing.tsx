@@ -16,6 +16,10 @@ import {
   CalendarBlank,
   WhatsappLogo,
   SpeakerSimpleSlash,
+  CaretLeft,
+  CaretRight,
+  Pause,
+  Quotes,
 } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 import { logAnalyticsEvent } from '@/lib/analytics';
@@ -835,7 +839,7 @@ function Places() {
       </div>
       <ol className="no-scrollbar mt-10 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 md:mx-auto md:grid md:max-w-6xl md:grid-cols-3 md:overflow-visible md:px-8">
         {ROUTE.map((stop, i) => (
-          <li key={stop.title} className="w-[78%] shrink-0 snap-start sm:w-[45%] md:w-auto">
+          <li key={stop.title} className="w-[72%] shrink-0 snap-start sm:w-[45%] md:w-auto">
             <Reveal delay={(i % 3) * 60} className="h-full">
               <TiltCard className="h-full overflow-hidden rounded-3xl bg-[hsl(var(--home-bg))] p-2">
               <div className="relative">
@@ -885,6 +889,237 @@ const INCLUDED: L[] = [
   { en: 'Breakfast and dinner every day', gu: 'રોજ સવારનો નાસ્તો અને રાતનું જમવાનું' },
   { en: 'Tempo traveller for all sightseeing in Kashmir', gu: 'કાશ્મીરમાં ફરવા માટે ટેમ્પો ટ્રાવેલર' },
 ];
+
+/* ---------- Guest feedback ---------- */
+
+// Four short clips cut from the guest feedback video filmed on a Kashmir group tour.
+const FEEDBACK: { id: string; length: string; title: L; summary: L }[] = [
+  {
+    id: 'feedback-1',
+    length: '0:40',
+    title: { en: 'It felt like home', gu: 'ઘર જેવું લાગ્યું' },
+    summary: {
+      en: 'The tour was great fun and breakfast and dinner tasted like home. Her family will choose Sanzari again for the next trip.',
+      gu: 'ટૂરમાં ખૂબ મજા આવી અને નાસ્તો-જમવાનું ઘર જેવું લાગ્યું. આગળની ટ્રીપ પણ તેમનો પરિવાર સાંઝરી સાથે જ કરશે.',
+    },
+  },
+  {
+    id: 'feedback-2',
+    length: '0:16',
+    title: { en: 'Safe for the whole family', gu: 'આખા પરિવાર માટે સલામત' },
+    summary: {
+      en: 'He felt safe and looked after the whole way, and asks other families to come along with Rizwan bhai.',
+      gu: 'આખી ટ્રીપમાં સલામત અને નિશ્ચિંત લાગ્યું. બીજા પરિવારોને પણ રિઝવાન ભાઈ સાથે આવવાનું કહે છે.',
+    },
+  },
+  {
+    id: 'feedback-3',
+    length: '1:16',
+    title: { en: 'Far less extra spending than we feared', gu: 'ધાર્યા કરતાં ઘણો ઓછો વધારાનો ખર્ચ' },
+    summary: {
+      en: 'Friends warned that Kashmir costs a lot on top of the package. Thanks to Rizwan bhai’s contacts at every stop, his family of four stayed well within budget.',
+      gu: 'મિત્રોએ કહ્યું હતું કે પેકેજ ઉપરાંત કાશ્મીરમાં ઘણો ખર્ચ થાય. દરેક જગ્યાએ રિઝવાન ભાઈના સંપર્કને લીધે ચાર જણના પરિવારનું બજેટ સચવાઈ ગયું.',
+    },
+  },
+  {
+    id: 'feedback-4',
+    length: '0:37',
+    title: { en: 'Go at least once', gu: 'એક વાર જરૂર જાઓ' },
+    summary: {
+      en: 'A great experience, from the places to the night on the houseboat. He says everyone should do this trip with Rizwan bhai at least once.',
+      gu: 'જગ્યાઓથી લઈને હાઉસબોટની રાત સુધી બહુ સરસ અનુભવ. તે કહે છે કે દરેકે રિઝવાન ભાઈ સાથે આ ટ્રીપ એક વાર જરૂર કરવી.',
+    },
+  },
+];
+
+function FeedbackCard({
+  item,
+  playing,
+  onPlay,
+  onStop,
+}: {
+  item: (typeof FEEDBACK)[number];
+  playing: boolean;
+  onPlay: () => void;
+  onStop: () => void;
+}) {
+  const { t } = useLang();
+  const videoRef = React.useRef<HTMLVideoElement>(null);
+
+  // Only one clip plays at a time; the parent decides which.
+  React.useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (playing) {
+      video.muted = false;
+      video.play().catch(() => onStop());
+    } else {
+      video.pause();
+    }
+  }, [playing, onStop]);
+
+  // Stop when the card scrolls out of view.
+  React.useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !playing) return;
+    const observer = new IntersectionObserver(([entry]) => !entry.isIntersecting && onStop(), { threshold: 0.2 });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [playing, onStop]);
+
+  return (
+    <article className={cn(card, 'flex h-full flex-col overflow-hidden p-2')}>
+      <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-black">
+        <video
+          ref={videoRef}
+          className="h-full w-full object-cover"
+          src={`/videos/feedback/${item.id}.mp4`}
+          poster={`/videos/feedback/${item.id}-poster.jpg`}
+          playsInline
+          preload="none"
+          controls={playing}
+          onEnded={onStop}
+          onPause={() => playing && onStop()}
+        />
+        {!playing && (
+          <button
+            type="button"
+            onClick={onPlay}
+            className="tap group absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 via-transparent to-transparent p-4 text-left"
+            aria-label={`${t({ en: 'Play with sound', gu: 'અવાજ સાથે જુઓ' })}: ${t(item.title)}`}
+          >
+            <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-black shadow-lg shadow-black/30 transition-transform duration-300 group-hover:scale-105">
+              <Play weight="fill" className="h-7 w-7 translate-x-0.5" />
+            </span>
+            <span className="rounded-full bg-black/40 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md self-start">{item.length}</span>
+          </button>
+        )}
+        {playing && (
+          <button
+            type="button"
+            onClick={onStop}
+            className="tap absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md"
+            aria-label={t({ en: 'Pause', gu: 'રોકો' })}
+          >
+            <Pause weight="fill" className="h-5 w-5" />
+          </button>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-2 pt-4 md:p-3 md:pt-4">
+        <Quotes weight="fill" className="h-5 w-5 text-primary" aria-hidden="true" />
+        <h3 className="mt-2 text-lg font-bold leading-snug">{t(item.title)}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-black/60">{t(item.summary)}</p>
+      </div>
+    </article>
+  );
+}
+
+function Feedback() {
+  const { t } = useLang();
+  const [playing, setPlaying] = React.useState<string | null>(null);
+  const [active, setActive] = React.useState(0);
+  const listRef = React.useRef<HTMLUListElement>(null);
+  const stop = React.useCallback(() => setPlaying(null), []);
+
+  // Track which card sits at the left edge, for the dots and arrows.
+  React.useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const items = Array.from(list.children) as HTMLElement[];
+      const left = list.scrollLeft;
+      let best = 0;
+      items.forEach((el, i) => {
+        if (Math.abs(el.offsetLeft - list.offsetLeft - left) < Math.abs(items[best].offsetLeft - list.offsetLeft - left)) best = i;
+      });
+      setActive(best);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    list.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      list.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  const go = (i: number) => {
+    const list = listRef.current;
+    const el = list?.children[Math.max(0, Math.min(FEEDBACK.length - 1, i))] as HTMLElement | undefined;
+    if (!list || !el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    list.scrollTo({ left: el.offsetLeft - list.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+  };
+
+  const arrow = 'tap flex h-11 w-11 items-center justify-center rounded-full bg-white ring-1 ring-black/[0.08] transition-opacity duration-300 disabled:opacity-30';
+
+  return (
+    <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-24 py-16 md:py-24">
+      <div className="mx-auto max-w-6xl px-4 md:px-8">
+        <Reveal className="flex items-end justify-between gap-6">
+          <Heading
+            id="reviews-title"
+            eyebrow={{ en: 'Guest feedback', gu: 'મહેમાનોના અનુભવ' }}
+            title={{ en: 'Hear it from our guests', gu: 'અમારા મહેમાનો શું કહે છે' }}
+            gu="અમારા મહેમાનો શું કહે છે"
+            sub={t({
+              en: 'Real guests from a Sanzari Kashmir group, filmed on the trip. Tap a video to watch with sound.',
+              gu: 'સાંઝરીના કાશ્મીર ગ્રુપના સાચા મહેમાનો, ટ્રીપ દરમિયાન રેકોર્ડ કરેલું. અવાજ સાથે જોવા વિડિયો પર ટેપ કરો.',
+            })}
+          />
+          <div className="hidden shrink-0 gap-2 sm:flex lg:hidden">
+            <button type="button" className={arrow} onClick={() => go(active - 1)} disabled={active === 0} aria-label={t({ en: 'Previous', gu: 'પાછળ' })}>
+              <CaretLeft weight="bold" className="h-5 w-5" />
+            </button>
+            <button type="button" className={arrow} onClick={() => go(active + 1)} disabled={active >= FEEDBACK.length - 1} aria-label={t({ en: 'Next', gu: 'આગળ' })}>
+              <CaretRight weight="bold" className="h-5 w-5" />
+            </button>
+          </div>
+        </Reveal>
+      </div>
+
+      <ul
+        ref={listRef}
+        className="no-scrollbar mx-auto mt-10 flex max-w-6xl snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 md:scroll-px-8 md:px-8"
+        aria-label={t({ en: 'Guest feedback videos', gu: 'મહેમાનોના વિડિયો' })}
+      >
+        {FEEDBACK.map((item, i) => (
+          <Reveal as="li" key={item.id} delay={i * 60} className="w-[72%] shrink-0 snap-start sm:w-[calc(50%-8px)] lg:w-[calc(25%-12px)]">
+            <FeedbackCard
+              item={item}
+              playing={playing === item.id}
+              onStop={stop}
+              onPlay={() => {
+                setPlaying(item.id);
+                go(i);
+                track('kashmir_tour_feedback_play', { clip: item.id });
+              }}
+            />
+          </Reveal>
+        ))}
+      </ul>
+
+      {/* Dots for phones and tablets; on wide screens all four cards fit. */}
+      <div className="mt-6 flex justify-center gap-2 lg:hidden">
+        {FEEDBACK.map((item, i) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => go(i)}
+            aria-label={`${i + 1} / ${FEEDBACK.length}`}
+            aria-current={active === i}
+            className="tap flex h-6 items-center px-1"
+          >
+            <span className={cn('block h-2 rounded-full transition-all duration-300', ease, active === i ? 'w-6 bg-black' : 'w-2 bg-black/20')} />
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 function Price() {
   const { t, lang } = useLang();
@@ -1228,6 +1463,7 @@ export default function KashmirGroupTourLanding() {
           <JourneyMap lang={lang} />
           <Stays />
           <Places />
+          <Feedback />
           <Price />
           <Packing />
           <Faq />
