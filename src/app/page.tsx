@@ -38,6 +38,7 @@ import PackagesShowcase from '@/components/home/packages-showcase';
 import TaglineReveal from '@/components/home/tagline-reveal';
 import Snowfall from '@/components/home/snowfall';
 import JourneyMap from '@/components/kashmir-group-tour/journey-map';
+import { Feedback } from '@/components/kashmir-group-tour/landing';
 import { Reveal } from '@/components/home/reveal';
 import { UpcomingTours, AboutSection, HomeFooter, MobileTabBar } from '@/components/home/home-sections';
 import { Loader2, RefreshCw, WifiOff, AlertTriangle, Star, Sparkles, ChevronRight, ShoppingBag, ArrowRight } from 'lucide-react';
@@ -218,6 +219,7 @@ export default function Home() {
         <Reveal>
           <PackagesShowcase packages={packages} />
         </Reveal>
+        <Feedback page="home" />
         <Reveal>
           <UpcomingTours tours={upcomingTours} />
         </Reveal>
