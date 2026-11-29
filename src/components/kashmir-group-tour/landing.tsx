@@ -1014,7 +1014,8 @@ function FeedbackCard({
   );
 }
 
-function Feedback() {
+// Also shown on the homepage; `page` tags the analytics event with where it was played.
+export function Feedback({ page = 'kashmirgrouptour' }: { page?: string } = {}) {
   const { t } = useLang();
   const [playing, setPlaying] = React.useState<string | null>(null);
   const [active, setActive] = React.useState(0);
@@ -1095,7 +1096,7 @@ function Feedback() {
               onPlay={() => {
                 setPlaying(item.id);
                 go(i);
-                track('kashmir_tour_feedback_play', { clip: item.id });
+                logAnalyticsEvent('kashmir_tour_feedback_play', { page, clip: item.id });
               }}
             />
           </Reveal>
