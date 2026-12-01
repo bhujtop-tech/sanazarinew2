@@ -11,16 +11,26 @@ import java.util.Locale;
 public final class Data {
     private Data() {}
 
-    public static final String[] DEPARTURES = {
+    // Texts that can be changed live from app-content.json
+    public static String HERO_KICKER = "KASHMIR GROUP TOUR · BHUJ SE";
+    public static String HERO_TITLE = "Snow, Dal Lake aur Gulmarg";
+    public static String HERO_SUB = "9 din · 15 jagah · Breakfast + dinner · Houseboat";
+    public static String PRICE_FROM = "₹13,999";
+    public static String COUPLE_NOTE = "Couple ke liye private room: ₹3,000 extra per couple.";
+    public static String BANNER_TEXT = "";   // offer / announcement strip on Home, empty = hidden
+    public static String BANNER_LINK = "";   // optional link for the banner
+    public static String BOOK_MESSAGE = "Hi Sanzari Tourism, mane Kashmir Group Tour 2026 (Bhuj thi) ma seat book karvi che.";
+
+    public static String[] DEPARTURES = {
             "2026-10-24", "2026-11-05", "2026-11-15", "2026-11-26", "2026-12-05", "2026-12-15", "2026-12-26"};
 
-    public static final String[] HERO = {
+    public static String[] HERO = {
             "asset:hero/kashmir-winter.jpg", "asset:hero/dal-lake.jpg", "asset:hero/sonamarg.jpg", "asset:hero/pahalgam.jpg"};
-    public static final String[] HERO_CAPTION = {"Kashmir in winter", "Dal Lake", "Sonamarg", "Pahalgam"};
+    public static String[] HERO_CAPTION = {"Kashmir in winter", "Dal Lake", "Sonamarg", "Pahalgam"};
 
     static String wiki(String p) { return "https://upload.wikimedia.org/wikipedia/commons/thumb/" + p; }
 
-    public static final String[][] ROUTE = {
+    public static String[][] ROUTE = {
             // title, places, image, stay
             {"Bhuj to Jammu", "AC sleeper bus, then train via Chandigarh", wiki("c/cc/Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg/500px-Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg"), ""},
             {"Srinagar", "City tour, Shankaracharya Temple, Hazratbal", wiki("a/ad/Shankaracharya_Temple%2C_Srinagar_and_views_around_-_vrvvkbjk2k23iph_%2867%29.jpg/500px-Shankaracharya_Temple%2C_Srinagar_and_views_around_-_vrvvkbjk2k23iph_%2867%29.jpg"), "2 nights"},
@@ -33,12 +43,12 @@ public final class Data {
             {"Jammu, then home", "Night in Jammu, train and bus back to Bhuj", wiki("c/c2/Bahu_Fort%2C_Jammu.jpg/500px-Bahu_Fort%2C_Jammu.jpg"), "1 night"},
     };
 
-    public static final String[][] PLANS = {
+    public static String[][] PLANS = {
             {"Sleeper class", "₹13,999", "Sleeper class train, Bhuj to Jammu and back"},
             {"3AC", "₹15,999", "3AC train, Bhuj to Jammu and back"},
     };
 
-    public static final String[] INCLUDED = {
+    public static String[] INCLUDED = {
             "AC sleeper bus between Bhuj and the train",
             "Train both ways (Sleeper or 3AC)",
             "2 nights Srinagar, 1 night Dal Lake houseboat",
@@ -47,17 +57,17 @@ public final class Data {
             "Tempo traveller for all sightseeing in Kashmir",
     };
 
-    public static final String[] NOT_INCLUDED = {
+    public static String[] NOT_INCLUDED = {
             "Shikara", "Gondola", "Horse ride", "Union cab", "Garden entry", "Shopping", "Personal expenses"};
 
-    public static final String[][] STAYS = {
+    public static String[][] STAYS = {
             {"2 nights", "Srinagar", "Hotel, deluxe 4 bed rooms", "1"},
             {"1 night", "Dal Lake houseboat", "Deluxe houseboat on the lake", "3"},
             {"1 night", "Pahalgam", "Hotel in Pahalgam", "7"},
             {"1 night", "Jammu", "Rest before the train home", "8"},
     };
 
-    public static final String[][] PACKING = {
+    public static String[][] PACKING = {
             {"thermal", "Thermals"}, {"jacket-shawl", "Jacket and shawl"}, {"gloves-cap-muffler", "Gloves, cap, muffler"},
             {"woolen-socks", "Woollen socks"}, {"grip-shoes", "Shoes with grip"}, {"sunglasses", "Sunglasses"},
             {"cold-cream-lip-balm", "Cold cream, lip balm"}, {"id-card-sim", "ID card, postpaid SIM"},
@@ -65,7 +75,7 @@ public final class Data {
             {"kids-winter-clothes", "Warm clothes for kids"},
     };
 
-    public static final String[][] FAQ = {
+    public static String[][] FAQ = {
             {"Tour kahan se shuru hota hai?", "Bhuj se. Group AC sleeper bus se Rajasthan jaata hai, phir train se Chandigarh hote hue Jammu. Hamara office 210 Laxmi Chambers, New Station Road, Bhuj me hai."},
             {"₹13,999 aur ₹15,999 me kya fark hai?", "Sirf train ka class. ₹13,999 sleeper class hai aur ₹15,999 3AC. Hotel, houseboat, khana aur Kashmir me tempo traveller dono me same hai."},
             {"Couple ko alag room mil sakta hai?", "Haan. Private couple room ₹3,000 extra per couple. Baaki rooms deluxe 4 bed rooms hain jo group me share hote hain."},
@@ -75,14 +85,14 @@ public final class Data {
             {"Seat kaise book kare?", "WhatsApp karo 63551 35992 pe ya call karo 78746 35992 pe, apni date aur kitne log hain bata do. Seat WhatsApp pe confirm hoti hai."},
     };
 
-    public static final String[][] FEEDBACK = {
+    public static String[][] FEEDBACK = {
             {"feedback-1", "0:40", "It felt like home"},
             {"feedback-2", "0:16", "Safe for the whole family"},
             {"feedback-3", "1:16", "Far less extra spending than we feared"},
             {"feedback-4", "0:37", "Go at least once"},
     };
 
-    public static final String[] TOURS_FOR_ENQUIRY = {
+    public static String[] TOURS_FOR_ENQUIRY = {
             "Kashmir Group Tour (Bhuj)", "Kashmir Private Package", "Ladakh", "Himachal", "Goa", "Rajasthan", "Other"};
 
     // ---------- dates ----------

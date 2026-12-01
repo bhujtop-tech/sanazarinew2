@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("sanzari", MODE_PRIVATE);
+        Live.applyCached(this);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(U.BG));
 
         LinearLayout root = U.col(this);
@@ -80,6 +81,24 @@ public class MainActivity extends Activity {
         int start = state != null ? state.getInt("tab", 0) : 0;
         if (getIntent() != null && getIntent().getIntExtra("tab", -1) >= 0) start = getIntent().getIntExtra("tab", 0);
         show(start);
+
+        // live content + update check
+        Live.refresh(this, new Runnable() { public void run() { rebuildPages(); } });
+        Live.checkForUpdate(this, false);
+    }
+
+    /** New content arrived: rebuild screens in place, keep the open tab. */
+    void rebuildPages() {
+        tickers.clear();
+        tripTickers.clear();
+        pkgListeners.clear();
+        for (int i = 0; i < pages.length; i++) {
+            if (pages[i] != null) content.removeView(pages[i]);
+            pages[i] = null;
+        }
+        int c = current;
+        current = -1;
+        show(c < 0 ? 0 : c);
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); out.putInt("tab", current); }
@@ -231,6 +250,7 @@ public class MainActivity extends Activity {
         big.setPadding(dp(20), dp(2), dp(20), dp(14));
         c.addView(big);
 
+        if (Data.BANNER_TEXT.length() > 0) c.addView(banner());
         c.addView(heroCard());
         c.addView(quickActions());
 
@@ -288,6 +308,24 @@ public class MainActivity extends Activity {
         return scroller(c);
     }
 
+    View banner() {
+        LinearLayout b = U.row(this);
+        b.setBackground(U.ripple(U.round(U.GOLD_LIGHT, U.dp(this, 16)), 0x22E0A526));
+        b.setPadding(dp(14), dp(12), dp(14), dp(12));
+        b.addView(U.icon(this, R.drawable.ic_star, U.GOLD, 20));
+        TextView t = U.text(this, Data.BANNER_TEXT, 14, 0xFF78350F, U.BOLD);
+        t.setPadding(dp(10), 0, 0, 0);
+        b.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        if (Data.BANNER_LINK.length() > 0) {
+            b.addView(U.text(this, "→", 18, 0xFF78350F, U.BOLD));
+            b.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { U.open(MainActivity.this, Data.BANNER_LINK); }
+            });
+        }
+        b.setLayoutParams(U.lpm(this, -1, -2, 16, 0, 16, 14));
+        return b;
+    }
+
     String greeting() {
         int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         String name = prefs.getString("trip_name", "");
@@ -340,13 +378,13 @@ public class MainActivity extends Activity {
 
         LinearLayout bottom = U.col(this);
         bottom.setPadding(dp(20), dp(20), dp(20), dp(20));
-        TextView kicker = U.text(this, "KASHMIR GROUP TOUR · BHUJ SE", 12, U.GOLD, U.BOLD);
+        TextView kicker = U.text(this, Data.HERO_KICKER, 12, U.GOLD, U.BOLD);
         kicker.setLetterSpacing(0.08f);
         bottom.addView(kicker);
-        TextView title = U.text(this, "Snow, Dal Lake aur Gulmarg", 28, Color.WHITE, U.BOLD);
+        TextView title = U.text(this, Data.HERO_TITLE, 28, Color.WHITE, U.BOLD);
         title.setPadding(0, dp(6), 0, 0);
         bottom.addView(title);
-        TextView sub = U.text(this, "9 din · 15 jagah · Breakfast + dinner · Houseboat", 14, 0xE6FFFFFF, U.REGULAR);
+        TextView sub = U.text(this, Data.HERO_SUB, 14, 0xE6FFFFFF, U.REGULAR);
         sub.setPadding(0, dp(4), 0, dp(14));
         bottom.addView(sub);
         U.shadow(kicker); U.shadow(title); U.shadow(sub);
@@ -389,13 +427,13 @@ public class MainActivity extends Activity {
         TextView book = U.button(this, "Seat book karo", U.WA, Color.WHITE, R.drawable.ic_chat);
         book.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                U.whatsapp(MainActivity.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane Kashmir Group Tour 2026 (Bhuj thi) ma seat book karvi che.");
+                U.whatsapp(MainActivity.this, U.WA_OFFICE, Data.BOOK_MESSAGE);
             }
         });
         btns.addView(book, new LinearLayout.LayoutParams(0, -2, 1.2f));
         View g = new View(this);
         btns.addView(g, new LinearLayout.LayoutParams(dp(10), 1));
-        TextView det = U.button(this, "₹13,999 se", Color.WHITE, U.INK, 0);
+        TextView det = U.button(this, Data.PRICE_FROM + " se", Color.WHITE, U.INK, 0);
         det.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(MainActivity.this, KashmirActivity.class)); }
         });
@@ -649,7 +687,7 @@ public class MainActivity extends Activity {
         kt.addView(U.text(this, "Bhuj se · 9 din · 15 jagah · Train + houseboat", 13.5f, 0xE6FFFFFF, U.REGULAR));
         LinearLayout pr = U.row(this);
         pr.setPadding(0, dp(10), 0, 0);
-        pr.addView(U.text(this, "₹13,999", 24, Color.WHITE, U.BOLD));
+        pr.addView(U.text(this, Data.PRICE_FROM, 24, Color.WHITE, U.BOLD));
         pr.addView(U.text(this, "  per person se", 13, 0xCCFFFFFF, U.REGULAR));
         kt.addView(pr);
         U.shadow(kt);
@@ -1230,8 +1268,14 @@ public class MainActivity extends Activity {
         web.setPadding(0, dp(24), 0, 0);
         web.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.open(MainActivity.this, U.SITE); } });
         c.addView(web);
-        TextView ver = U.small(this, "App version 2.0");
+        String vn = "";
+        try { vn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) {}
+        TextView ver = U.small(this, "App version " + vn + " · Update check karo");
         ver.setGravity(Gravity.CENTER);
+        ver.setPadding(0, dp(6), 0, dp(6));
+        ver.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Live.checkForUpdate(MainActivity.this, true); }
+        });
         c.addView(ver);
         return scroller(c);
     }

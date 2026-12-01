@@ -38,7 +38,7 @@ public class KashmirActivity extends DetailBase {
             plans.addView(w, new LinearLayout.LayoutParams(0, -1, 1));
         }
         body.addView(plans);
-        TextView couple = U.small(this, "Couple ke liye private room: ₹3,000 extra per couple.");
+        TextView couple = U.small(this, Data.COUPLE_NOTE);
         couple.setPadding(dp(20), dp(6), dp(20), 0);
         body.addView(couple);
 
@@ -157,7 +157,7 @@ public class KashmirActivity extends DetailBase {
             public void onClick(View v) { U.call(KashmirActivity.this, U.PHONE_OFFICE); }
         }, "Seat book karo", new View.OnClickListener() {
             public void onClick(View v) {
-                U.whatsapp(KashmirActivity.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane Kashmir Group Tour 2026 (Bhuj thi) ma seat book karvi che.");
+                U.whatsapp(KashmirActivity.this, U.WA_OFFICE, Data.BOOK_MESSAGE);
             }
         });
     }

@@ -19,3 +19,11 @@ KS=/path/to/sanzari-release-key.jks KS_PASS=... VERSION_CODE=2 VERSION_NAME=1.1 
 
 The signing key is NOT in this repo. Keep it safe: every future update must be signed
 with the same key. Update departure dates and prices in `Data.java`, then bump VERSION_CODE when building.
+
+## Live updates (no reinstall)
+
+- `public/app-content.json`: dates, prices, hero texts and photos, route, FAQ, offer banner (`bannerText`, `bannerLink`).
+  Edit it and merge to `main`; the app picks it up on next open (cached for offline use).
+- `public/app-update.json` + `public/downloads/sanzari-tourism.apk`: for code changes, build a new APK with a higher
+  `VERSION_CODE`, replace the APK, bump `versionCode` in the JSON. Installed apps show "Naya update aaya hai" and update in one tap.
+- Customer download link: https://sanzaritourism.com/downloads/sanzari-tourism.apk
