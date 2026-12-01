@@ -33,3 +33,12 @@ Neither signing key is in this repo. Keep both safe.
 - A downloaded bundle that fails to start twice is marked bad and the app falls back to the bundle built into the APK.
 - Bundles may only use resources that exist in the installed shell (`res/`); new images should come from the web or `asset:` paths.
 - Customer download link: https://sanzaritourism.com/downloads/sanzari-tourism.apk
+
+## Kutch bus timetable
+
+The Bus screen (Home > "Kutch bus timetable") reads `public/bus/kutch.json`. A copy is packed inside every OTA bundle so it works offline; the app downloads newer copies from the website.
+
+To refresh the timings:
+1. `node tools/bus/scrape.js tools/bus/pairs.json $BUS_WORK/pw/oprs.json DD-MM-YYYY` searches GSRTC's own online booking site (gsrtc.in) for each town pair (needs Playwright and access to gsrtc.in).
+2. Save the GSRTC timetable pages for Bhuj from gsrtc.shivrajsinh.in (`bhuj-st-bus-tracker`, `bhuj-mandvi-bus`, `bhuj-gandhidham-bus`, `ahmedabad-bhuj-bus`) into `$BUS_WORK`, as `merge.py` expects. Those pages also list local buses that cannot be booked online.
+3. `python3 tools/bus/merge.py ../public/bus/kutch.json`, then merge to main. Phones pick it up on the next open of the Bus screen, without an OTA.
