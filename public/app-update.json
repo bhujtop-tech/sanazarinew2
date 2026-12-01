@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "3.0",
+  "versionCode": 4,
+  "versionName": "4.0",
   "apkUrl": "/downloads/sanzari-tourism.apk",
   "force": false,
-  "notes": "Live updates: dates, price aur offers ab bina install ke badlenge."
+  "notes": "Naya OTA system: ab app ka design aur features bhi bina install ke update honge."
 }

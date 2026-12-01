@@ -10,7 +10,7 @@ import android.widget.TextView;
 import org.json.JSONObject;
 
 /** Native page for a package from the website's Firestore "packages" list. */
-public class PackageActivity extends DetailBase {
+public class PackageScreen extends DetailBase {
 
     @Override
     void build() {
@@ -26,7 +26,7 @@ public class PackageActivity extends DetailBase {
         // key facts
         LinearLayout facts = U.row(this);
         facts.setPadding(dp(10), dp(16), dp(10), 0);
-        if (p.price.length() > 0) facts.addView(fact("Price", MainActivity.price(p.price), true), new LinearLayout.LayoutParams(0, -1, 1));
+        if (p.price.length() > 0) facts.addView(fact("Price", MainScreen.price(p.price), true), new LinearLayout.LayoutParams(0, -1, 1));
         if (p.duration.length() > 0) facts.addView(fact("Duration", p.duration, false), new LinearLayout.LayoutParams(0, -1, 1));
         if (p.groupSize.length() > 0) facts.addView(fact("Group", p.groupSize, false), new LinearLayout.LayoutParams(0, -1, 1));
         body.addView(facts);
@@ -83,10 +83,10 @@ public class PackageActivity extends DetailBase {
         }
 
         actions("Call", new View.OnClickListener() {
-            public void onClick(View v) { U.call(PackageActivity.this, U.PHONE_OFFICE); }
+            public void onClick(View v) { U.call(PackageScreen.this, U.PHONE_OFFICE); }
         }, "Enquire karo", new View.OnClickListener() {
             public void onClick(View v) {
-                U.whatsapp(PackageActivity.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane \"" + p.name + "\" package ni details joiye che.");
+                U.whatsapp(PackageScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane \"" + p.name + "\" package ni details joiye che.");
             }
         });
     }

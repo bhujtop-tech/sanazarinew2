@@ -1,6 +1,6 @@
 package com.sanzaritourism.app;
 
-import android.app.Activity;
+import com.sanzaritourism.shell.Screen;
 import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -34,7 +34,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
-public class MainActivity extends Activity {
+public class MainScreen extends Screen {
     static final String[] TAB_LABELS = {"Home", "Tours", "My Trip", "Contact"};
     static final int[] TAB_ICONS = {R.drawable.ic_home, R.drawable.ic_explore, R.drawable.ic_bag, R.drawable.ic_call};
 
@@ -64,8 +64,8 @@ public class MainActivity extends Activity {
     SharedPreferences prefs;
 
     @Override
-    protected void onCreate(Bundle state) {
-        super.onCreate(state);
+    public void onCreate(Bundle state) {
+        getActivity().setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         prefs = getSharedPreferences("sanzari", MODE_PRIVATE);
         Live.applyCached(this);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(U.BG));
@@ -85,6 +85,26 @@ public class MainActivity extends Activity {
         // live content + update check
         Live.refresh(this, new Runnable() { public void run() { rebuildPages(); } });
         Live.checkForUpdate(this, false);
+        checkBundle(new Runnable() { public void run() { askRestart(); } }, null);
+    }
+
+    /** A new app design/code bundle was downloaded: offer to open it now. */
+    void askRestart() {
+        if (isFinishing()) return;
+        new android.app.AlertDialog.Builder(getActivity())
+                .setTitle("App update ready ✨")
+                .setMessage("Naya update download ho gaya hai. Abhi dekhna hai?")
+                .setPositiveButton("Haan, abhi", new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) { restartApp(); }
+                })
+                .setNegativeButton("Baad me", null)
+                .show();
+    }
+
+    void checkUpdatesNow() {
+        Toast.makeText(this, "Update check ho raha hai…", Toast.LENGTH_SHORT).show();
+        checkBundle(new Runnable() { public void run() { askRestart(); } },
+                new Runnable() { public void run() { Live.checkForUpdate(MainScreen.this, true); } });
     }
 
     /** New content arrived: rebuild screens in place, keep the open tab. */
@@ -101,9 +121,9 @@ public class MainActivity extends Activity {
         show(c < 0 ? 0 : c);
     }
 
-    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); out.putInt("tab", current); }
-    @Override protected void onResume() { super.onResume(); ui.removeCallbacks(tick); ui.post(tick); }
-    @Override protected void onPause() { super.onPause(); ui.removeCallbacks(tick); }
+    @Override public void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); out.putInt("tab", current); }
+    @Override public void onResume() { super.onResume(); ui.removeCallbacks(tick); ui.post(tick); }
+    @Override public void onPause() { super.onPause(); ui.removeCallbacks(tick); }
 
     @Override
     public void onBackPressed() {
@@ -233,12 +253,12 @@ public class MainActivity extends Activity {
         View sp = new View(this);
         top.addView(sp, new LinearLayout.LayoutParams(0, 1, 1));
         top.addView(circleAction(R.drawable.ic_call, U.GREEN_LIGHT, U.GREEN, new View.OnClickListener() {
-            public void onClick(View v) { U.call(MainActivity.this, U.PHONE_OFFICE); }
+            public void onClick(View v) { U.call(MainScreen.this, U.PHONE_OFFICE); }
         }));
         View gap = new View(this);
         top.addView(gap, new LinearLayout.LayoutParams(dp(10), 1));
         top.addView(circleAction(R.drawable.ic_chat, U.WA, Color.WHITE, new View.OnClickListener() {
-            public void onClick(View v) { U.whatsapp(MainActivity.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane tour ni details joiye che."); }
+            public void onClick(View v) { U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane tour ni details joiye che."); }
         }));
         c.addView(top);
 
@@ -278,8 +298,8 @@ public class MainActivity extends Activity {
             public void run() {
                 pkSection.removeAllViews();
                 if (packages == null || packages.isEmpty()) return;
-                pkSection.addView(U.section(MainActivity.this, "Aur packages", "Private aur family tours"));
-                LinearLayout row = U.row(MainActivity.this);
+                pkSection.addView(U.section(MainScreen.this, "Aur packages", "Private aur family tours"));
+                LinearLayout row = U.row(MainScreen.this);
                 int n = 0;
                 for (Fire.Pkg p : packages) { if (n++ >= 8) break; row.addView(packageCardSmall(p)); }
                 pkSection.addView(hscroll(row));
@@ -319,7 +339,7 @@ public class MainActivity extends Activity {
         if (Data.BANNER_LINK.length() > 0) {
             b.addView(U.text(this, "→", 18, 0xFF78350F, U.BOLD));
             b.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) { U.open(MainActivity.this, Data.BANNER_LINK); }
+                public void onClick(View v) { U.open(MainScreen.this, Data.BANNER_LINK); }
             });
         }
         b.setLayoutParams(U.lpm(this, -1, -2, 16, 0, 16, 14));
@@ -427,7 +447,7 @@ public class MainActivity extends Activity {
         TextView book = U.button(this, "Seat book karo", U.WA, Color.WHITE, R.drawable.ic_chat);
         book.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                U.whatsapp(MainActivity.this, U.WA_OFFICE, Data.BOOK_MESSAGE);
+                U.whatsapp(MainScreen.this, U.WA_OFFICE, Data.BOOK_MESSAGE);
             }
         });
         btns.addView(book, new LinearLayout.LayoutParams(0, -2, 1.2f));
@@ -435,7 +455,7 @@ public class MainActivity extends Activity {
         btns.addView(g, new LinearLayout.LayoutParams(dp(10), 1));
         TextView det = U.button(this, Data.PRICE_FROM + " se", Color.WHITE, U.INK, 0);
         det.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { startActivity(new Intent(MainActivity.this, KashmirActivity.class)); }
+            public void onClick(View v) { startActivity(screenIntent(KashmirScreen.class)); }
         });
         btns.addView(det, new LinearLayout.LayoutParams(0, -2, 1));
         bottom.addView(btns);
@@ -445,7 +465,7 @@ public class MainActivity extends Activity {
         f.addView(bottom, bpl);
 
         f.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { startActivity(new Intent(MainActivity.this, KashmirActivity.class)); }
+            public void onClick(View v) { startActivity(screenIntent(KashmirScreen.class)); }
         });
 
         // crossfade slideshow every 4 s
@@ -473,10 +493,10 @@ public class MainActivity extends Activity {
         LinearLayout row = U.row(this);
         row.setPadding(dp(12), dp(16), dp(12), 0);
         row.addView(quick(R.drawable.ic_chat, "WhatsApp", U.WA, new View.OnClickListener() {
-            public void onClick(View v) { U.whatsapp(MainActivity.this, U.WA_OFFICE, "Hi Sanzari Tourism!"); }
+            public void onClick(View v) { U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism!"); }
         }), new LinearLayout.LayoutParams(0, -2, 1));
         row.addView(quick(R.drawable.ic_call, "Call", U.GREEN, new View.OnClickListener() {
-            public void onClick(View v) { U.call(MainActivity.this, U.PHONE_OFFICE); }
+            public void onClick(View v) { U.call(MainScreen.this, U.PHONE_OFFICE); }
         }), new LinearLayout.LayoutParams(0, -2, 1));
         row.addView(quick(R.drawable.ic_send, "Enquiry", 0xFF2563EB, new View.OnClickListener() {
             public void onClick(View v) { show(3); }
@@ -526,7 +546,7 @@ public class MainActivity extends Activity {
         c.addView(book);
         c.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                U.whatsapp(MainActivity.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane Kashmir Group Tour " + Data.pretty(iso) + " (Bhuj thi) ma seat book karvi che.");
+                U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane Kashmir Group Tour " + Data.pretty(iso) + " (Bhuj thi) ma seat book karvi che.");
             }
         });
         LinearLayout.LayoutParams p = U.lpm(this, dp(150), -2, 0, 0, 12, 0);
@@ -568,7 +588,7 @@ public class MainActivity extends Activity {
         f.addView(t, tp);
         f.setForeground(U.ripple(U.round(Color.TRANSPARENT, dp(20)), 0x33FFFFFF));
         f.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { startActivity(new Intent(MainActivity.this, KashmirActivity.class)); }
+            public void onClick(View v) { startActivity(screenIntent(KashmirScreen.class)); }
         });
         f.setLayoutParams(U.lpm(this, dp(160), dp(210), 0, 0, 12, 0));
         return f;
@@ -635,7 +655,7 @@ public class MainActivity extends Activity {
         v.addView(t, tp);
         v.setOnClickListener(new View.OnClickListener() {
             public void onClick(View x) {
-                Intent i = new Intent(MainActivity.this, VideoActivity.class);
+                Intent i = screenIntent(VideoScreen.class);
                 i.putExtra("url", U.SITE + "/videos/feedback/" + f[0] + ".mp4");
                 i.putExtra("title", f[2]);
                 startActivity(i);
@@ -696,7 +716,7 @@ public class MainActivity extends Activity {
         k.addView(kt, ktp);
         k.setForeground(U.ripple(U.round(Color.TRANSPARENT, dp(24)), 0x33FFFFFF));
         k.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { startActivity(new Intent(MainActivity.this, KashmirActivity.class)); }
+            public void onClick(View v) { startActivity(screenIntent(KashmirScreen.class)); }
         });
         c.addView(k, U.lpm(this, -1, dp(300), 16, 16, 16, 0));
 
@@ -708,28 +728,28 @@ public class MainActivity extends Activity {
             public void run() {
                 list.removeAllViews();
                 if (pkgLoading) {
-                    ProgressBar pb = new ProgressBar(MainActivity.this);
+                    ProgressBar pb = new ProgressBar(MainScreen.this);
                     pb.setIndeterminateTintList(ColorStateList.valueOf(U.GREEN));
-                    list.addView(pb, U.lpm(MainActivity.this, -2, -2, 0, 20, 0, 20));
+                    list.addView(pb, U.lpm(MainScreen.this, -2, -2, 0, 20, 0, 20));
                     ((LinearLayout.LayoutParams) pb.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
                     return;
                 }
                 if (pkgFailed || packages == null || packages.isEmpty()) {
-                    LinearLayout e = U.card(MainActivity.this);
+                    LinearLayout e = U.card(MainScreen.this);
                     e.setGravity(Gravity.CENTER_HORIZONTAL);
-                    TextView t = U.body(MainActivity.this, pkgFailed
+                    TextView t = U.body(MainScreen.this, pkgFailed
                             ? "Packages load nahi hue. Internet check karke dobara try karo."
                             : "Aur packages jald aa rahe hain. Apni pasand ka tour WhatsApp pe poocho.");
                     t.setGravity(Gravity.CENTER);
                     e.addView(t);
-                    TextView b = U.outlineButton(MainActivity.this, pkgFailed ? "Dobara try karo" : "WhatsApp karo", U.GREEN, 0);
+                    TextView b = U.outlineButton(MainScreen.this, pkgFailed ? "Dobara try karo" : "WhatsApp karo", U.GREEN, 0);
                     b.setOnClickListener(new View.OnClickListener() {
                         public void onClick(View v) {
                             if (pkgFailed) loadPackages();
-                            else U.whatsapp(MainActivity.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane tour package ni details joiye che.");
+                            else U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane tour package ni details joiye che.");
                         }
                     });
-                    e.addView(b, U.lpm(MainActivity.this, -2, -2, 0, 14, 0, 0));
+                    e.addView(b, U.lpm(MainScreen.this, -2, -2, 0, 14, 0, 0));
                     list.addView(e);
                     return;
                 }
@@ -774,7 +794,7 @@ public class MainActivity extends Activity {
     }
 
     void openPackage(Fire.Pkg p) {
-        Intent i = new Intent(this, PackageActivity.class);
+        Intent i = screenIntent(PackageScreen.class);
         i.putExtra("json", p.json);
         startActivity(i);
     }
@@ -866,10 +886,10 @@ public class MainActivity extends Activity {
             public void onItemSelected(android.widget.AdapterView<?> p, View v, int pos, long id) {
                 if (pos == opts.size() - 1) {
                     Calendar cal = Calendar.getInstance();
-                    new DatePickerDialog(MainActivity.this, new DatePickerDialog.OnDateSetListener() {
+                    new DatePickerDialog(getActivity(), new DatePickerDialog.OnDateSetListener() {
                         public void onDateSet(android.widget.DatePicker dp, int y, int m, int d) {
                             customDate[0] = String.format(java.util.Locale.US, "%04d-%02d-%02d", y, m + 1, d);
-                            Toast.makeText(MainActivity.this, "Date: " + Data.pretty(customDate[0]), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(MainScreen.this, "Date: " + Data.pretty(customDate[0]), Toast.LENGTH_SHORT).show();
                         }
                     }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
                 }
@@ -884,7 +904,7 @@ public class MainActivity extends Activity {
                 if (n.length() < 2) { name.setError("Naam likho"); return; }
                 int pos = date.getSelectedItemPosition();
                 String iso = pos < isoList.size() ? isoList.get(pos) : customDate[0];
-                if (iso == null) { Toast.makeText(MainActivity.this, "Date chuno", Toast.LENGTH_SHORT).show(); return; }
+                if (iso == null) { Toast.makeText(MainScreen.this, "Date chuno", Toast.LENGTH_SHORT).show(); return; }
                 prefs.edit().putString("trip_name", n).putString("trip_phone", phone.getText().toString().trim())
                         .putString("trip_people", people.getText().toString().trim()).putString("trip_date", iso)
                         .putInt("trip_plan", plan.getSelectedItemPosition()).apply();
@@ -904,7 +924,7 @@ public class MainActivity extends Activity {
         info.addView(t);
         TextView wa = U.button(this, "WhatsApp pe book karo", U.WA, Color.WHITE, R.drawable.ic_chat);
         wa.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { U.whatsapp(MainActivity.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane Kashmir Group Tour ma seat book karvi che."); }
+            public void onClick(View v) { U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane Kashmir Group Tour ma seat book karvi che."); }
         });
         info.addView(wa);
         c.addView(info, U.lpm(this, -1, -2, 16, 16, 16, 0));
@@ -996,7 +1016,7 @@ public class MainActivity extends Activity {
         TextView ticket = U.outlineButton(this, "Train ticket", U.GREEN, R.drawable.ic_ticket);
         ticket.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                U.whatsapp(MainActivity.this, U.WA_OFFICE, "Hi Sanzari Tourism, hu " + name + ". Mari Kashmir trip (" + Data.pretty(iso) + ") ni train ticket moklo.");
+                U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, hu " + name + ". Mari Kashmir trip (" + Data.pretty(iso) + ") ni train ticket moklo.");
             }
         });
         acts.addView(ticket, new LinearLayout.LayoutParams(0, -2, 1));
@@ -1005,7 +1025,7 @@ public class MainActivity extends Activity {
         TextView help = U.button(this, "Help", U.WA, Color.WHITE, R.drawable.ic_chat);
         help.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                U.whatsapp(MainActivity.this, U.WA_OFFICE, "Hi Sanzari Tourism, hu " + name + " (Kashmir trip " + Data.pretty(iso) + "). ");
+                U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, hu " + name + " (Kashmir trip " + Data.pretty(iso) + "). ");
             }
         });
         acts.addView(help, new LinearLayout.LayoutParams(0, -2, 1));
@@ -1070,7 +1090,7 @@ public class MainActivity extends Activity {
         edit.setPadding(0, dp(24), 0, dp(8));
         edit.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                new android.app.AlertDialog.Builder(MainActivity.this)
+                new android.app.AlertDialog.Builder(getActivity())
                         .setTitle("Booking hatani hai?")
                         .setMessage("Phone se ye booking details hat jayengi. Aap dobara add kar sakte ho.")
                         .setPositiveButton("Haan, hatao", new android.content.DialogInterface.OnClickListener() {
@@ -1154,12 +1174,12 @@ public class MainActivity extends Activity {
         t.addView(U.small(this, display));
         c.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         c.addView(circleAction(R.drawable.ic_call, U.GREEN_LIGHT, U.GREEN, new View.OnClickListener() {
-            public void onClick(View v) { U.call(MainActivity.this, tel); }
+            public void onClick(View v) { U.call(MainScreen.this, tel); }
         }));
         View g = new View(this);
         c.addView(g, new LinearLayout.LayoutParams(dp(10), 1));
         c.addView(circleAction(R.drawable.ic_chat, U.WA, Color.WHITE, new View.OnClickListener() {
-            public void onClick(View v) { U.whatsapp(MainActivity.this, wa, "Hi Sanzari Tourism, "); }
+            public void onClick(View v) { U.whatsapp(MainScreen.this, wa, "Hi Sanzari Tourism, "); }
         }));
         c.setLayoutParams(U.lpm(this, -1, -2, 16, 0, 16, 10));
         return c;
@@ -1190,7 +1210,7 @@ public class MainActivity extends Activity {
         TextView map = U.outlineButton(this, "Map me raasta dekho", U.GREEN, R.drawable.ic_place);
         map.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                U.open(MainActivity.this, "https://www.google.com/maps/search/?api=1&query=" + android.net.Uri.encode("Sanzari Tourism, Laxmi Chambers, New Station Road, Bhuj"));
+                U.open(MainScreen.this, "https://www.google.com/maps/search/?api=1&query=" + android.net.Uri.encode("Sanzari Tourism, Laxmi Chambers, New Station Road, Bhuj"));
             }
         });
         office.addView(map, U.lpm(this, -1, -2, 0, 14, 0, 0));
@@ -1236,10 +1256,10 @@ public class MainActivity extends Activity {
                             public void run() {
                                 send.setEnabled(true);
                                 send.setText("Enquiry bhejo");
-                                Toast.makeText(MainActivity.this, fok ? "Enquiry mil gayi! WhatsApp pe bhi bhej do." : "WhatsApp pe bhej rahe hain", Toast.LENGTH_LONG).show();
+                                Toast.makeText(MainScreen.this, fok ? "Enquiry mil gayi! WhatsApp pe bhi bhej do." : "WhatsApp pe bhej rahe hain", Toast.LENGTH_LONG).show();
                                 String text = "Hi Sanzari Tourism, mari enquiry:\nNaam: " + n + "\nShahar: " + ct + "\nTour: " + t
                                         + "\nLog: " + pp + (m.length() > 0 ? "\n" + m : "");
-                                U.whatsapp(MainActivity.this, U.WA_OFFICE, text);
+                                U.whatsapp(MainScreen.this, U.WA_OFFICE, text);
                             }
                         });
                     }
@@ -1254,27 +1274,27 @@ public class MainActivity extends Activity {
         LinearLayout soc = U.row(this);
         soc.setPadding(dp(16), 0, dp(16), 0);
         TextView yt = U.outlineButton(this, "YouTube", 0xFFDC2626, R.drawable.ic_play);
-        yt.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.open(MainActivity.this, "https://www.youtube.com/@RizwanKhalifavlog"); } });
+        yt.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.open(MainScreen.this, "https://www.youtube.com/@RizwanKhalifavlog"); } });
         soc.addView(yt, new LinearLayout.LayoutParams(0, -2, 1));
         View g = new View(this);
         soc.addView(g, new LinearLayout.LayoutParams(dp(10), 1));
         TextView ig = U.outlineButton(this, "Instagram", 0xFFC026D3, R.drawable.ic_star);
-        ig.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.open(MainActivity.this, "https://www.instagram.com/rizvan_khalifa"); } });
+        ig.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.open(MainScreen.this, "https://www.instagram.com/rizvan_khalifa"); } });
         soc.addView(ig, new LinearLayout.LayoutParams(0, -2, 1));
         c.addView(soc);
 
         TextView web = U.text(this, "sanzaritourism.com", 14, U.GREEN, U.BOLD);
         web.setGravity(Gravity.CENTER);
         web.setPadding(0, dp(24), 0, 0);
-        web.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.open(MainActivity.this, U.SITE); } });
+        web.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.open(MainScreen.this, U.SITE); } });
         c.addView(web);
         String vn = "";
         try { vn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) {}
-        TextView ver = U.small(this, "App version " + vn + " · Update check karo");
+        TextView ver = U.small(this, "App " + vn + " · Update " + bundleVersion() + " · Update check karo");
         ver.setGravity(Gravity.CENTER);
         ver.setPadding(0, dp(6), 0, dp(6));
         ver.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Live.checkForUpdate(MainActivity.this, true); }
+            public void onClick(View v) { checkUpdatesNow(); }
         });
         c.addView(ver);
         return scroller(c);

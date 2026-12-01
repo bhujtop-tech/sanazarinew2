@@ -1,6 +1,6 @@
 package com.sanzaritourism.app;
 
-import android.app.Activity;
+import com.sanzaritourism.shell.Screen;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.media.MediaPlayer;
@@ -17,10 +17,9 @@ import android.widget.Toast;
 import android.widget.VideoView;
 
 /** Full screen player for the guest feedback clips. */
-public class VideoActivity extends Activity {
+public class VideoScreen extends Screen {
     @Override
-    protected void onCreate(Bundle state) {
-        super.onCreate(state);
+    public void onCreate(Bundle state) {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setStatusBarColor(Color.BLACK);
         getWindow().setNavigationBarColor(Color.BLACK);
@@ -55,7 +54,7 @@ public class VideoActivity extends Activity {
 
         setContentView(root);
 
-        MediaController mc = new MediaController(this);
+        MediaController mc = new MediaController(getActivity());
         mc.setAnchorView(v);
         v.setMediaController(mc);
         v.setVideoURI(Uri.parse(getIntent().getStringExtra("url")));
@@ -65,7 +64,7 @@ public class VideoActivity extends Activity {
         v.setOnErrorListener(new MediaPlayer.OnErrorListener() {
             public boolean onError(MediaPlayer mp, int what, int extra) {
                 pb.setVisibility(View.GONE);
-                Toast.makeText(VideoActivity.this, "Video nahi chal raha. Internet check karo.", Toast.LENGTH_LONG).show();
+                Toast.makeText(VideoScreen.this, "Video nahi chal raha. Internet check karo.", Toast.LENGTH_LONG).show();
                 return true;
             }
         });

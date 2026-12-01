@@ -13,7 +13,7 @@ import android.widget.TextView;
 import java.util.List;
 
 /** Native page for the Kashmir Group Tour 2026 from Bhuj. */
-public class KashmirActivity extends DetailBase {
+public class KashmirScreen extends DetailBase {
 
     @Override
     void build() {
@@ -74,7 +74,7 @@ public class KashmirActivity extends DetailBase {
             c.setPadding(dp(18), dp(12), dp(18), dp(12));
             c.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
-                    U.whatsapp(KashmirActivity.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane Kashmir Group Tour " + Data.pretty(iso) + " (Bhuj thi) ma seat book karvi che.");
+                    U.whatsapp(KashmirScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane Kashmir Group Tour " + Data.pretty(iso) + " (Bhuj thi) ma seat book karvi che.");
                 }
             });
             deps.addView(c, U.lpm(this, -2, -2, 0, 0, 10, 0));
@@ -154,10 +154,10 @@ public class KashmirActivity extends DetailBase {
         for (int i = 0; i < Data.FAQ.length; i++) body.addView(expandable(Data.FAQ[i][0], Data.FAQ[i][1], i == 0));
 
         actions("Call", new View.OnClickListener() {
-            public void onClick(View v) { U.call(KashmirActivity.this, U.PHONE_OFFICE); }
+            public void onClick(View v) { U.call(KashmirScreen.this, U.PHONE_OFFICE); }
         }, "Seat book karo", new View.OnClickListener() {
             public void onClick(View v) {
-                U.whatsapp(KashmirActivity.this, U.WA_OFFICE, Data.BOOK_MESSAGE);
+                U.whatsapp(KashmirScreen.this, U.WA_OFFICE, Data.BOOK_MESSAGE);
             }
         });
     }

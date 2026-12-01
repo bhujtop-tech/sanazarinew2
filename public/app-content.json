@@ -1,5 +1,5 @@
 {
-  "_help": "Sanzari Android app content. Edit, merge to main, and the app shows it on next open. No reinstall needed.",
+  "_help": "Sanzari Android app content. Edit, merge to main, and the app shows it on next open. No reinstall needed. Images: 'asset:...' = inside the app, '/images/...' or https URL = from the web.",
   "bannerText": "",
   "bannerLink": "",
   "heroKicker": "KASHMIR GROUP TOUR · BHUJ SE",
@@ -19,19 +19,19 @@
   ],
   "hero": [
     {
-      "image": "/images/hero/kashmir-winter.jpg",
+      "image": "asset:hero/kashmir-winter.jpg",
       "caption": "Kashmir in winter"
     },
     {
-      "image": "/images/hero/dal-lake.jpg",
+      "image": "asset:hero/dal-lake.jpg",
       "caption": "Dal Lake"
     },
     {
-      "image": "/images/hero/sonamarg.jpg",
+      "image": "asset:hero/sonamarg.jpg",
       "caption": "Sonamarg"
     },
     {
-      "image": "/images/hero/pahalgam.jpg",
+      "image": "asset:hero/pahalgam.jpg",
       "caption": "Pahalgam"
     }
   ],

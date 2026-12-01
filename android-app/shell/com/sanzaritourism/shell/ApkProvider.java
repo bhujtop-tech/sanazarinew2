@@ -1,4 +1,4 @@
-package com.sanzaritourism.app;
+package com.sanzaritourism.shell;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;

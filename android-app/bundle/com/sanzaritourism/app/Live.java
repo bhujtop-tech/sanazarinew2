@@ -1,6 +1,6 @@
 package com.sanzaritourism.app;
 
-import android.app.Activity;
+import com.sanzaritourism.shell.Screen;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Context;
@@ -115,7 +115,7 @@ public final class Live {
 
     // ---------------- app update ----------------
 
-    public static void checkForUpdate(final Activity a, final boolean userAsked) {
+    public static void checkForUpdate(final Screen a, final boolean userAsked) {
         if (disabled) return;
         new Thread(new Runnable() {
             public void run() {
@@ -132,7 +132,7 @@ public final class Live {
                     MAIN.post(new Runnable() {
                         public void run() {
                             if (a.isFinishing()) return;
-                            AlertDialog.Builder b = new AlertDialog.Builder(a)
+                            AlertDialog.Builder b = new AlertDialog.Builder(a.getActivity())
                                     .setTitle("Naya update aaya hai 🎉")
                                     .setMessage("Version " + o.optString("versionName") + "\n\n" + o.optString("notes", "Naye features aur sudhar."))
                                     .setPositiveButton("Update karo", new DialogInterface.OnClickListener() {
@@ -156,8 +156,8 @@ public final class Live {
     }
 
     @SuppressWarnings("deprecation")
-    static void download(final Activity a, final String apkUrl, final int version) {
-        final ProgressDialog pd = new ProgressDialog(a);
+    static void download(final Screen a, final String apkUrl, final int version) {
+        final ProgressDialog pd = new ProgressDialog(a.getActivity());
         pd.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
         pd.setMessage("Update download ho raha hai…");
         pd.setCancelable(false);
@@ -206,7 +206,7 @@ public final class Live {
         }).start();
     }
 
-    static void install(Activity a, String name) {
+    static void install(Screen a, String name) {
         Intent i = new Intent(Intent.ACTION_VIEW);
         Uri uri = Uri.parse("content://" + a.getPackageName() + ".apk/" + name);
         i.setDataAndType(uri, "application/vnd.android.package-archive");

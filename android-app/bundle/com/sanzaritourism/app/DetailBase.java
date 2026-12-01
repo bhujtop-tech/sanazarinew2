@@ -1,6 +1,6 @@
 package com.sanzaritourism.app;
 
-import android.app.Activity;
+import com.sanzaritourism.shell.Screen;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -12,15 +12,15 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /** Shared layout for detail screens: photo header, scrolling body, sticky action bar. */
-public abstract class DetailBase extends Activity {
+public abstract class DetailBase extends Screen {
     LinearLayout body;
     LinearLayout bar;
 
     int dp(float v) { return U.dp(this, v); }
 
     @Override
-    protected void onCreate(Bundle state) {
-        super.onCreate(state);
+    public void onCreate(Bundle state) {
+        getActivity().setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(U.BG));
         LinearLayout root = U.col(this);
         root.setBackgroundColor(U.BG);
