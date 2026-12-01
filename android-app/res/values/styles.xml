@@ -1,0 +1,18 @@
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:statusBarColor">#F6F7F5</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:colorPrimary">#035E43</item>
+        <item name="android:colorPrimaryDark">#035E43</item>
+        <item name="android:colorAccent">#035E43</item>
+        <item name="android:colorControlActivated">#035E43</item>
+    </style>
+    <style name="AppTheme.Page">
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+    <style name="AppTheme.Video" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

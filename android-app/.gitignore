@@ -1,0 +1,4 @@
+build/
+*.jks
+*.pem
+assets/bundle/

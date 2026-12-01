@@ -1,0 +1,1348 @@
+package com.sanzaritourism.app;
+
+import com.sanzaritourism.shell.Screen;
+import android.app.DatePickerDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.ArrayAdapter;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+
+public class MainScreen extends Screen {
+    static final String[] TAB_LABELS = {"Home", "Tours", "My Trip", "Contact"};
+    static final int[] TAB_ICONS = {R.drawable.ic_home, R.drawable.ic_explore, R.drawable.ic_bag, R.drawable.ic_call};
+
+    final Handler ui = new Handler(Looper.getMainLooper());
+    FrameLayout content;
+    View[] pages = new View[4];
+    LinearLayout[] tabViews = new LinearLayout[4];
+    int current = -1;
+    long lastBack;
+
+    // packages from Firestore, shared by Home and Tours
+    List<Fire.Pkg> packages;
+    boolean pkgLoading, pkgFailed;
+    final List<Runnable> pkgListeners = new ArrayList<Runnable>();
+
+    // hero slideshow + countdowns
+    final List<Runnable> tickers = new ArrayList<Runnable>();
+    final List<Runnable> tripTickers = new ArrayList<Runnable>();
+    final Runnable tick = new Runnable() {
+        public void run() {
+            for (Runnable r : tickers) r.run();
+            for (Runnable r : tripTickers) r.run();
+            ui.postDelayed(this, 1000);
+        }
+    };
+
+    SharedPreferences prefs;
+
+    @Override
+    public void onCreate(Bundle state) {
+        getActivity().setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        prefs = getSharedPreferences("sanzari", MODE_PRIVATE);
+        Live.applyCached(this);
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(U.BG));
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(U.BG);
+        content = new FrameLayout(this);
+        root.addView(content, new FrameLayout.LayoutParams(-1, -1));
+        // floating glass tab bar over the content
+        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-1, dp(66));
+        bp.gravity = Gravity.BOTTOM;
+        bp.setMargins(dp(16), 0, dp(16), dp(14));
+        root.addView(buildTabBar(), bp);
+        setContentView(root);
+        getWindow().setNavigationBarColor(U.BG);
+
+        loadPackages();
+        int start = state != null ? state.getInt("tab", 0) : 0;
+        if (getIntent() != null && getIntent().getIntExtra("tab", -1) >= 0) start = getIntent().getIntExtra("tab", 0);
+        show(start);
+
+        // live content + update check
+        Live.refresh(this, new Runnable() { public void run() { rebuildPages(); } });
+        Live.checkForUpdate(this, false);
+        checkBundle(new Runnable() { public void run() { askRestart(); } }, null);
+    }
+
+    /** A new app design/code bundle was downloaded: offer to open it now. */
+    void askRestart() {
+        if (isFinishing()) return;
+        new android.app.AlertDialog.Builder(getActivity())
+                .setTitle("App update ready ✨")
+                .setMessage("Naya update download ho gaya hai. Abhi dekhna hai?")
+                .setPositiveButton("Haan, abhi", new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) { restartApp(); }
+                })
+                .setNegativeButton("Baad me", null)
+                .show();
+    }
+
+    void checkUpdatesNow() {
+        Toast.makeText(this, "Update check ho raha hai…", Toast.LENGTH_SHORT).show();
+        checkBundle(new Runnable() { public void run() { askRestart(); } },
+                new Runnable() { public void run() { Live.checkForUpdate(MainScreen.this, true); } });
+    }
+
+    /** New content arrived: rebuild screens in place, keep the open tab. */
+    void rebuildPages() {
+        tickers.clear();
+        tripTickers.clear();
+        pkgListeners.clear();
+        for (int i = 0; i < pages.length; i++) {
+            if (pages[i] != null) content.removeView(pages[i]);
+            pages[i] = null;
+        }
+        int c = current;
+        current = -1;
+        show(c < 0 ? 0 : c);
+    }
+
+    @Override public void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); out.putInt("tab", current); }
+    @Override public void onResume() { super.onResume(); ui.removeCallbacks(tick); ui.post(tick); }
+    @Override public void onPause() { super.onPause(); ui.removeCallbacks(tick); }
+
+    @Override
+    public void onBackPressed() {
+        if (current != 0) { show(0); return; }
+        long now = System.currentTimeMillis();
+        if (now - lastBack < 2000) { super.onBackPressed(); return; }
+        lastBack = now;
+        Toast.makeText(this, "Bahar jaane ke liye dobara Back dabayein", Toast.LENGTH_SHORT).show();
+    }
+
+    int dp(float v) { return U.dp(this, v); }
+
+    // ---------------- tabs ----------------
+
+    View buildTabBar() {
+        LinearLayout bar = U.row(this);
+        android.graphics.drawable.GradientDrawable glass = U.roundStroke(0xE8FFFFFF, dp(33), dp(1), 0x26035E43);
+        bar.setBackground(glass);
+        bar.setElevation(dp(14));
+        bar.setPadding(dp(7), dp(7), dp(7), dp(7));
+        android.animation.LayoutTransition lt = new android.animation.LayoutTransition();
+        lt.enableTransitionType(android.animation.LayoutTransition.CHANGING);
+        lt.setDuration(220);
+        bar.setLayoutTransition(lt);
+        for (int i = 0; i < 4; i++) {
+            final int idx = i;
+            LinearLayout t = U.row(this);
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(dp(10), 0, dp(10), 0);
+            android.animation.LayoutTransition tl = new android.animation.LayoutTransition();
+            tl.enableTransitionType(android.animation.LayoutTransition.CHANGING);
+            tl.setDuration(220);
+            t.setLayoutTransition(tl);
+            ImageView ic = U.icon(this, TAB_ICONS[i], U.MUTED, 23);
+            t.addView(ic);
+            TextView l = U.text(this, TAB_LABELS[i], 13.5f, Color.WHITE, U.BOLD);
+            l.setPadding(dp(7), 0, 0, 0);
+            l.setSingleLine(true);
+            l.setVisibility(View.GONE);
+            t.addView(l);
+            t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { show(idx); } });
+            tabViews[i] = t;
+            bar.addView(t, new LinearLayout.LayoutParams(0, -1, 1));
+        }
+        return bar;
+    }
+
+    void show(int idx) {
+        if (idx == current) {
+            View p = pages[idx];
+            if (p instanceof ScrollView) ((ScrollView) p).smoothScrollTo(0, 0);
+            return;
+        }
+        hideKeyboard();
+        current = idx;
+        for (int i = 0; i < 4; i++) {
+            boolean on = i == idx;
+            LinearLayout t = tabViews[i];
+            ImageView ic = (ImageView) t.getChildAt(0);
+            TextView l = (TextView) t.getChildAt(1);
+            t.setBackground(on ? U.round(U.GREEN, dp(26)) : U.ripple(U.round(Color.TRANSPARENT, dp(26)), 0x22035E43));
+            t.setElevation(on ? dp(3) : 0);
+            ic.setImageTintList(ColorStateList.valueOf(on ? Color.WHITE : 0xFF8A9199));
+            l.setVisibility(on ? View.VISIBLE : View.GONE);
+            ((LinearLayout.LayoutParams) t.getLayoutParams()).weight = on ? 1.9f : 1f;
+            t.requestLayout();
+            if (pages[i] != null) pages[i].setVisibility(on ? View.VISIBLE : View.GONE);
+        }
+        if (pages[idx] == null) {
+            View p;
+            if (idx == 0) p = buildHome();
+            else if (idx == 1) p = buildTours();
+            else if (idx == 2) p = buildTrip();
+            else p = buildContact();
+            pages[idx] = p;
+            content.addView(p, new FrameLayout.LayoutParams(-1, -1));
+        }
+        View p = pages[idx];
+        p.setAlpha(0f);
+        p.setTranslationY(dp(8));
+        p.animate().alpha(1f).translationY(0).setDuration(200).start();
+    }
+
+    void hideKeyboard() {
+        View f = getCurrentFocus();
+        if (f != null) ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(f.getWindowToken(), 0);
+    }
+
+    ScrollView scroller(LinearLayout inner) {
+        ScrollView s = new ScrollView(this);
+        s.setFillViewport(true);
+        s.setVerticalScrollBarEnabled(false);
+        s.setClipToPadding(false);
+        inner.setPadding(0, 0, 0, dp(110)); // room for the floating tab bar
+        s.addView(inner);
+        return s;
+    }
+
+    LinearLayout pageHeader(String title, String sub) {
+        LinearLayout h = U.col(this);
+        h.setPadding(dp(20), dp(24), dp(20), dp(4));
+        TextView t = U.h1(this, title);
+        t.setTextSize(28);
+        h.addView(t);
+        if (sub != null) {
+            TextView s = U.small(this, sub);
+            s.setTextSize(14);
+            s.setPadding(0, dp(4), 0, 0);
+            h.addView(s);
+        }
+        return h;
+    }
+
+    HorizontalScrollView hscroll(LinearLayout row) {
+        HorizontalScrollView h = new HorizontalScrollView(this);
+        h.setHorizontalScrollBarEnabled(false);
+        h.setClipToPadding(false);
+        row.setPadding(dp(20), dp(4), dp(8), dp(12));
+        h.addView(row);
+        return h;
+    }
+
+    // ---------------- HOME ----------------
+
+    View buildHome() {
+        LinearLayout c = U.col(this);
+
+        // top bar
+        LinearLayout top = U.row(this);
+        top.setPadding(dp(20), dp(14), dp(16), dp(6));
+        ImageView logo = new ImageView(this);
+        logo.setAdjustViewBounds(true);
+        Img.load(logo, "asset:logo.png", 600);
+        top.addView(logo, new LinearLayout.LayoutParams(-2, dp(40)));
+        View sp = new View(this);
+        top.addView(sp, new LinearLayout.LayoutParams(0, 1, 1));
+        top.addView(circleAction(R.drawable.ic_call, U.GREEN_LIGHT, U.GREEN, new View.OnClickListener() {
+            public void onClick(View v) { U.call(MainScreen.this, U.PHONE_OFFICE); }
+        }));
+        View gap = new View(this);
+        top.addView(gap, new LinearLayout.LayoutParams(dp(10), 1));
+        top.addView(circleAction(R.drawable.ic_chat, U.WA, Color.WHITE, new View.OnClickListener() {
+            public void onClick(View v) { U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane tour ni details joiye che."); }
+        }));
+        c.addView(top);
+
+        TextView hello = U.text(this, greeting(), 15, U.MUTED, U.MEDIUM);
+        hello.setPadding(dp(20), dp(8), dp(20), 0);
+        c.addView(hello);
+        TextView big = U.h1(this, "Kahan ghoomne chalein?");
+        big.setTextSize(26);
+        big.setPadding(dp(20), dp(2), dp(20), dp(14));
+        c.addView(big);
+
+        if (Data.BANNER_TEXT.length() > 0) c.addView(banner());
+        c.addView(heroCard());
+        c.addView(quickActions());
+
+        // departures
+        c.addView(U.section(this, "Agle group departures", "Bhuj se Kashmir. Date chuno aur WhatsApp pe seat book karo."));
+        LinearLayout deps = U.row(this);
+        List<String> up = Data.upcoming();
+        if (up.isEmpty()) {
+            TextView t = U.body(this, "Naye group dates jald aa rahe hain. WhatsApp karke pooch lo.");
+            deps.addView(t);
+        }
+        for (final String iso : up) deps.addView(departureCard(iso));
+        c.addView(hscroll(deps));
+
+        // route
+        c.addView(U.section(this, "9 din, 15 jagah", "Kashmir Group Tour ka poora route"));
+        LinearLayout route = U.row(this);
+        for (int i = 0; i < Data.ROUTE.length; i++) route.addView(routeCard(i));
+        c.addView(hscroll(route));
+
+        // packages from Firestore
+        final LinearLayout pkSection = U.col(this);
+        c.addView(pkSection);
+        onPackages(new Runnable() {
+            public void run() {
+                pkSection.removeAllViews();
+                if (packages == null || packages.isEmpty()) return;
+                pkSection.addView(U.section(MainScreen.this, "Aur packages", "Private aur family tours"));
+                LinearLayout row = U.row(MainScreen.this);
+                int n = 0;
+                for (Fire.Pkg p : packages) { if (n++ >= 8) break; row.addView(packageCardSmall(p)); }
+                pkSection.addView(hscroll(row));
+            }
+        });
+
+        // feedback videos
+        c.addView(U.section(this, "Guests kya kehte hain", "Hamare Kashmir group ke asli guests"));
+        LinearLayout vids = U.row(this);
+        for (String[] f : Data.FEEDBACK) vids.addView(videoCard(f));
+        c.addView(hscroll(vids));
+
+        // trust
+        c.addView(U.section(this, "Kyun Sanzari?", null));
+        LinearLayout trust = U.row(this);
+        trust.setPadding(dp(14), 0, dp(14), 0);
+        trust.addView(trustCard(R.drawable.ic_star, "Since 1990", "35+ saal ka bharosa"), new LinearLayout.LayoutParams(0, -1, 1));
+        trust.addView(trustCard(R.drawable.ic_shield, "Family safe", "Poora group saath"), new LinearLayout.LayoutParams(0, -1, 1));
+        trust.addView(trustCard(R.drawable.ic_place, "Bhuj office", "Milne aa sakte ho"), new LinearLayout.LayoutParams(0, -1, 1));
+        c.addView(trust);
+
+        TextView foot = U.small(this, "Sanzari Tourism · Office 210, Laxmi Chambers, New Station Road, Bhuj, Kutch");
+        foot.setGravity(Gravity.CENTER);
+        foot.setPadding(dp(24), dp(28), dp(24), 0);
+        c.addView(foot);
+        return scroller(c);
+    }
+
+    View banner() {
+        LinearLayout b = U.row(this);
+        b.setBackground(U.ripple(U.round(U.GOLD_LIGHT, U.dp(this, 16)), 0x22E0A526));
+        b.setPadding(dp(14), dp(12), dp(14), dp(12));
+        b.addView(U.icon(this, R.drawable.ic_star, U.GOLD, 20));
+        TextView t = U.text(this, Data.BANNER_TEXT, 14, 0xFF78350F, U.BOLD);
+        t.setPadding(dp(10), 0, 0, 0);
+        b.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        if (Data.BANNER_LINK.length() > 0) {
+            b.addView(U.text(this, "→", 18, 0xFF78350F, U.BOLD));
+            b.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { U.open(MainScreen.this, Data.BANNER_LINK); }
+            });
+        }
+        b.setLayoutParams(U.lpm(this, -1, -2, 16, 0, 16, 14));
+        return b;
+    }
+
+    String greeting() {
+        int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        String name = prefs.getString("trip_name", "");
+        String g = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+        return name.length() > 0 ? g + ", " + name.split(" ")[0] + " 👋" : g + " 👋";
+    }
+
+    View circleAction(int icon, int bg, int fg, View.OnClickListener l) {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(U.ripple(U.round(bg, dp(22)), 0x33000000));
+        ImageView iv = U.icon(this, icon, fg, 22);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(22), dp(22));
+        p.gravity = Gravity.CENTER;
+        f.addView(iv, p);
+        f.setOnClickListener(l);
+        f.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
+        return f;
+    }
+
+    View heroCard() {
+        FrameLayout f = new FrameLayout(this);
+        LinearLayout.LayoutParams lp = U.lpm(this, -1, dp(470), 16, 0, 16, 0);
+        f.setLayoutParams(lp);
+        f.setBackground(U.round(U.GREEN_DARK, dp(28)));
+        f.setElevation(dp(4));
+        U.clip(f, dp(28));
+
+        final ImageView a = new ImageView(this), b = new ImageView(this);
+        a.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        b.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        final FrameLayout imgs = new FrameLayout(this);
+        imgs.addView(a, new FrameLayout.LayoutParams(-1, -1));
+        imgs.addView(b, new FrameLayout.LayoutParams(-1, -1));
+        f.addView(imgs, new FrameLayout.LayoutParams(-1, -1));
+        Img.load(a, Data.HERO[0], 1100);
+        b.setAlpha(0f);
+        f.addView(U.scrim(this));
+
+        // top chips
+        LinearLayout chips = U.row(this);
+        chips.setPadding(dp(16), dp(16), dp(16), 0);
+        chips.addView(U.chip(this, "❄  Winter 2026", 0xCCFFFFFF, U.INK));
+        View s = new View(this);
+        chips.addView(s, new LinearLayout.LayoutParams(0, 1, 1));
+        final TextView place = U.chip(this, "📍 " + Data.HERO_CAPTION[0], 0x66000000, Color.WHITE);
+        chips.addView(place);
+        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(-1, -2);
+        cp.gravity = Gravity.TOP;
+        f.addView(chips, cp);
+
+        LinearLayout bottom = U.col(this);
+        bottom.setPadding(dp(20), dp(20), dp(20), dp(20));
+        TextView kicker = U.text(this, Data.HERO_KICKER, 12, U.GOLD, U.BOLD);
+        kicker.setLetterSpacing(0.08f);
+        bottom.addView(kicker);
+        TextView title = U.text(this, Data.HERO_TITLE, 28, Color.WHITE, U.BOLD);
+        title.setPadding(0, dp(6), 0, 0);
+        bottom.addView(title);
+        TextView sub = U.text(this, Data.HERO_SUB, 14, 0xE6FFFFFF, U.REGULAR);
+        sub.setPadding(0, dp(4), 0, dp(14));
+        bottom.addView(sub);
+        U.shadow(kicker); U.shadow(title); U.shadow(sub);
+
+        // countdown
+        final List<String> up = Data.upcoming();
+        if (!up.isEmpty()) {
+            final Date target = Data.parse(up.get(0));
+            TextView next = U.text(this, "Agla group: " + Data.pretty(up.get(0)) + " · bas itna time baaki", 12.5f, 0xCCFFFFFF, U.MEDIUM);
+            bottom.addView(next);
+            LinearLayout cd = U.row(this);
+            cd.setPadding(0, dp(8), 0, dp(16));
+            final TextView[] nums = new TextView[4];
+            String[] labels = {"Din", "Ghante", "Min", "Sec"};
+            for (int i = 0; i < 4; i++) {
+                LinearLayout box = U.col(this);
+                box.setGravity(Gravity.CENTER);
+                box.setBackground(U.round(0x33FFFFFF, dp(14)));
+                box.setPadding(0, dp(8), 0, dp(8));
+                nums[i] = U.text(this, "00", 22, Color.WHITE, U.BOLD);
+                nums[i].setGravity(Gravity.CENTER);
+                box.addView(nums[i]);
+                TextView l = U.text(this, labels[i], 11, 0xCCFFFFFF, U.MEDIUM);
+                l.setGravity(Gravity.CENTER);
+                box.addView(l);
+                LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, -2, 1);
+                bp.setMargins(i == 0 ? 0 : dp(4), 0, i == 3 ? 0 : dp(4), 0);
+                cd.addView(box, bp);
+            }
+            bottom.addView(cd);
+            tickers.add(new Runnable() {
+                public void run() {
+                    String[] v = Data.countdown(target);
+                    for (int i = 0; i < 4; i++) nums[i].setText(v[i]);
+                }
+            });
+        }
+
+        LinearLayout btns = U.row(this);
+        TextView book = U.button(this, "Seat book karo", U.WA, Color.WHITE, R.drawable.ic_chat);
+        book.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                U.whatsapp(MainScreen.this, U.WA_OFFICE, Data.BOOK_MESSAGE);
+            }
+        });
+        btns.addView(book, new LinearLayout.LayoutParams(0, -2, 1.2f));
+        View g = new View(this);
+        btns.addView(g, new LinearLayout.LayoutParams(dp(10), 1));
+        TextView det = U.button(this, Data.PRICE_FROM + " se", Color.WHITE, U.INK, 0);
+        det.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(screenIntent(KashmirScreen.class)); }
+        });
+        btns.addView(det, new LinearLayout.LayoutParams(0, -2, 1));
+        bottom.addView(btns);
+
+        FrameLayout.LayoutParams bpl = new FrameLayout.LayoutParams(-1, -2);
+        bpl.gravity = Gravity.BOTTOM;
+        f.addView(bottom, bpl);
+
+        f.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(screenIntent(KashmirScreen.class)); }
+        });
+
+        // crossfade slideshow every 4 s
+        final int[] state = {0, 0}; // slide index, seconds
+        tickers.add(new Runnable() {
+            public void run() {
+                if (++state[1] % 4 != 0) return;
+                state[0] = (state[0] + 1) % Data.HERO.length;
+                final ImageView front = b.getAlpha() > 0.5f ? b : a;
+                final ImageView back = front == a ? b : a;
+                Img.load(back, Data.HERO[state[0]], 1100);
+                back.animate().cancel();
+                back.setAlpha(0f);
+                imgs.bringChildToFront(back);
+                back.animate().alpha(1f).setDuration(900).withEndAction(new Runnable() {
+                    public void run() { front.setAlpha(0f); }
+                }).start();
+                place.setText("📍 " + Data.HERO_CAPTION[state[0]]);
+            }
+        });
+        return f;
+    }
+
+    View quickActions() {
+        LinearLayout row = U.row(this);
+        row.setPadding(dp(12), dp(16), dp(12), 0);
+        row.addView(quick(R.drawable.ic_chat, "WhatsApp", U.WA, new View.OnClickListener() {
+            public void onClick(View v) { U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism!"); }
+        }), new LinearLayout.LayoutParams(0, -2, 1));
+        row.addView(quick(R.drawable.ic_call, "Call", U.GREEN, new View.OnClickListener() {
+            public void onClick(View v) { U.call(MainScreen.this, U.PHONE_OFFICE); }
+        }), new LinearLayout.LayoutParams(0, -2, 1));
+        row.addView(quick(R.drawable.ic_send, "Enquiry", 0xFF2563EB, new View.OnClickListener() {
+            public void onClick(View v) { show(3); }
+        }), new LinearLayout.LayoutParams(0, -2, 1));
+        row.addView(quick(R.drawable.ic_bag, "My Trip", U.GOLD, new View.OnClickListener() {
+            public void onClick(View v) { show(2); }
+        }), new LinearLayout.LayoutParams(0, -2, 1));
+        return row;
+    }
+
+    View quick(int icon, String label, int color, View.OnClickListener l) {
+        LinearLayout c = U.col(this);
+        c.setGravity(Gravity.CENTER_HORIZONTAL);
+        c.setPadding(0, dp(6), 0, dp(6));
+        c.setBackground(U.ripple(U.round(Color.TRANSPARENT, dp(16)), 0x22000000));
+        FrameLayout circle = new FrameLayout(this);
+        circle.setBackground(U.round(Color.WHITE, dp(20)));
+        circle.setElevation(dp(1.5f));
+        ImageView iv = U.icon(this, icon, color, 24);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(24), dp(24));
+        p.gravity = Gravity.CENTER;
+        circle.addView(iv, p);
+        c.addView(circle, new LinearLayout.LayoutParams(dp(58), dp(58)));
+        TextView t = U.text(this, label, 12.5f, U.INK, U.MEDIUM);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, dp(6), 0, 0);
+        c.addView(t);
+        c.setOnClickListener(l);
+        return c;
+    }
+
+    View departureCard(final String iso) {
+        Date d = Data.parse(iso);
+        long days = Math.max(0, (d.getTime() - System.currentTimeMillis()) / 86400000L + 1);
+        LinearLayout c = U.col(this);
+        c.setBackground(U.ripple(U.round(Color.WHITE, dp(18)), 0x22035E43));
+        c.setElevation(dp(1.5f));
+        c.setPadding(dp(16), dp(14), dp(16), dp(14));
+        TextView wd = U.text(this, new java.text.SimpleDateFormat("EEEE", java.util.Locale.ENGLISH).format(d), 12, U.MUTED, U.MEDIUM);
+        c.addView(wd);
+        TextView date = U.text(this, Data.pretty(iso), 22, U.GREEN, U.BOLD);
+        c.addView(date);
+        TextView left = U.chip(this, days <= 1 ? "Kal/aaj nikal raha" : days + " din baaki", days < 10 ? U.GOLD_LIGHT : U.GREEN_LIGHT, days < 10 ? 0xFF92400E : U.GREEN);
+        LinearLayout.LayoutParams lp = U.lpm(this, -2, -2, 0, 8, 0, 0);
+        c.addView(left, lp);
+        TextView book = U.text(this, "Book karo →", 13, U.INK, U.BOLD);
+        book.setPadding(0, dp(10), 0, 0);
+        c.addView(book);
+        c.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane Kashmir Group Tour " + Data.pretty(iso) + " (Bhuj thi) ma seat book karvi che.");
+            }
+        });
+        LinearLayout.LayoutParams p = U.lpm(this, dp(150), -2, 0, 0, 12, 0);
+        c.setLayoutParams(p);
+        return c;
+    }
+
+    View routeCard(int i) {
+        String[] r = Data.ROUTE[i];
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(U.round(0xFF2F6B58, dp(20)));
+        U.clip(f, dp(20));
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        Img.load(iv, r[2], 500);
+        f.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+        f.addView(U.scrim(this));
+        TextView num = U.chip(this, String.valueOf(i + 1), 0xE6FFFFFF, U.INK);
+        num.setTypeface(U.BOLD);
+        FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-2, -2);
+        np.setMargins(dp(10), dp(10), 0, 0);
+        f.addView(num, np);
+        if (r[3].length() > 0) {
+            TextView stay = U.chip(this, "🌙 " + r[3], U.GOLD, U.INK);
+            FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(-2, -2);
+            sp.gravity = Gravity.END | Gravity.TOP;
+            sp.setMargins(0, dp(10), dp(10), 0);
+            f.addView(stay, sp);
+        }
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(12), 0, dp(12), dp(12));
+        t.addView(U.text(this, r[0], 16, Color.WHITE, U.BOLD));
+        TextView pl = U.text(this, r[1], 12, 0xDDFFFFFF, U.REGULAR);
+        pl.setMaxLines(2);
+        t.addView(pl);
+        U.shadow(t);
+        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-1, -2);
+        tp.gravity = Gravity.BOTTOM;
+        f.addView(t, tp);
+        f.setForeground(U.ripple(U.round(Color.TRANSPARENT, dp(20)), 0x33FFFFFF));
+        f.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(screenIntent(KashmirScreen.class)); }
+        });
+        f.setLayoutParams(U.lpm(this, dp(160), dp(210), 0, 0, 12, 0));
+        return f;
+    }
+
+    View packageCardSmall(final Fire.Pkg p) {
+        LinearLayout c = U.col(this);
+        c.setBackground(U.round(Color.WHITE, dp(20)));
+        c.setElevation(dp(1.5f));
+        U.clip(c, dp(20));
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        iv.setBackgroundColor(0xFFE5E7EB);
+        Img.load(iv, p.image, 700);
+        c.addView(iv, new LinearLayout.LayoutParams(-1, dp(140)));
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(14), dp(12), dp(14), dp(14));
+        TextView n = U.h3(this, p.name);
+        n.setMaxLines(1);
+        n.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.addView(n);
+        TextView d = U.small(this, join(" · ", p.duration, p.subtitle));
+        d.setMaxLines(1);
+        d.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.addView(d);
+        if (p.price.length() > 0) {
+            TextView pr = U.text(this, price(p.price), 16, U.GREEN, U.BOLD);
+            pr.setPadding(0, dp(8), 0, 0);
+            t.addView(pr);
+        }
+        c.addView(t);
+        c.setForeground(U.ripple(U.round(Color.TRANSPARENT, dp(20)), 0x22035E43));
+        c.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { openPackage(p); }
+        });
+        c.setLayoutParams(U.lpm(this, dp(250), -2, 0, 0, 12, 4));
+        return c;
+    }
+
+    View videoCard(final String[] f) {
+        FrameLayout v = new FrameLayout(this);
+        v.setBackground(U.round(0xFF111111, dp(20)));
+        U.clip(v, dp(20));
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        Img.load(iv, "asset:" + f[0] + "-poster.jpg", 500);
+        v.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+        v.addView(U.scrim(this));
+        FrameLayout play = new FrameLayout(this);
+        play.setBackground(U.round(0xE6FFFFFF, dp(26)));
+        ImageView pi = U.icon(this, R.drawable.ic_play, U.INK, 26);
+        FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(dp(26), dp(26));
+        pp.gravity = Gravity.CENTER;
+        play.addView(pi, pp);
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(dp(52), dp(52));
+        plp.gravity = Gravity.CENTER;
+        v.addView(play, plp);
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(12), 0, dp(12), dp(12));
+        t.addView(U.text(this, f[2], 14, Color.WHITE, U.BOLD));
+        t.addView(U.text(this, "▶ " + f[1], 12, 0xCCFFFFFF, U.MEDIUM));
+        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-1, -2);
+        tp.gravity = Gravity.BOTTOM;
+        v.addView(t, tp);
+        v.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View x) {
+                Intent i = screenIntent(VideoScreen.class);
+                i.putExtra("url", U.SITE + "/videos/feedback/" + f[0] + ".mp4");
+                i.putExtra("title", f[2]);
+                startActivity(i);
+            }
+        });
+        v.setLayoutParams(U.lpm(this, dp(160), dp(280), 0, 0, 12, 0));
+        return v;
+    }
+
+    View trustCard(int icon, String title, String sub) {
+        LinearLayout c = U.card(this);
+        c.setPadding(dp(12), dp(14), dp(12), dp(14));
+        c.addView(U.icon(this, icon, U.GOLD, 26));
+        TextView t = U.text(this, title, 14, U.INK, U.BOLD);
+        t.setPadding(0, dp(8), 0, 0);
+        c.addView(t);
+        c.addView(U.small(this, sub));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
+        FrameLayout wrap = new FrameLayout(this);
+        wrap.setPadding(dp(6), dp(2), dp(6), dp(6));
+        wrap.addView(c, new FrameLayout.LayoutParams(-1, -1));
+        return wrap;
+    }
+
+    // ---------------- TOURS ----------------
+
+    View buildTours() {
+        LinearLayout c = U.col(this);
+        c.addView(pageHeader("Tours", "Group tours aur private packages"));
+
+        // Kashmir big card
+        FrameLayout k = new FrameLayout(this);
+        k.setBackground(U.round(U.GREEN_DARK, dp(24)));
+        k.setElevation(dp(3));
+        U.clip(k, dp(24));
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        Img.load(iv, Data.HERO[1], 1000);
+        k.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+        k.addView(U.scrim(this));
+        TextView badge = U.chip(this, "⭐ Sabse popular", U.GOLD, U.INK);
+        badge.setTypeface(U.BOLD);
+        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2);
+        bp.setMargins(dp(16), dp(16), 0, 0);
+        k.addView(badge, bp);
+        LinearLayout kt = U.col(this);
+        kt.setPadding(dp(18), 0, dp(18), dp(18));
+        kt.addView(U.text(this, "Kashmir Group Tour 2026", 22, Color.WHITE, U.BOLD));
+        kt.addView(U.text(this, "Bhuj se · 9 din · 15 jagah · Train + houseboat", 13.5f, 0xE6FFFFFF, U.REGULAR));
+        LinearLayout pr = U.row(this);
+        pr.setPadding(0, dp(10), 0, 0);
+        pr.addView(U.text(this, Data.PRICE_FROM, 24, Color.WHITE, U.BOLD));
+        pr.addView(U.text(this, "  per person se", 13, 0xCCFFFFFF, U.REGULAR));
+        kt.addView(pr);
+        U.shadow(kt);
+        FrameLayout.LayoutParams ktp = new FrameLayout.LayoutParams(-1, -2);
+        ktp.gravity = Gravity.BOTTOM;
+        k.addView(kt, ktp);
+        k.setForeground(U.ripple(U.round(Color.TRANSPARENT, dp(24)), 0x33FFFFFF));
+        k.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(screenIntent(KashmirScreen.class)); }
+        });
+        c.addView(k, U.lpm(this, -1, dp(300), 16, 16, 16, 0));
+
+        c.addView(U.section(this, "Packages", "Apni family ke liye private tour"));
+        final LinearLayout list = U.col(this);
+        list.setPadding(dp(16), 0, dp(16), 0);
+        c.addView(list);
+        onPackages(new Runnable() {
+            public void run() {
+                list.removeAllViews();
+                if (pkgLoading) {
+                    ProgressBar pb = new ProgressBar(MainScreen.this);
+                    pb.setIndeterminateTintList(ColorStateList.valueOf(U.GREEN));
+                    list.addView(pb, U.lpm(MainScreen.this, -2, -2, 0, 20, 0, 20));
+                    ((LinearLayout.LayoutParams) pb.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
+                    return;
+                }
+                if (pkgFailed || packages == null || packages.isEmpty()) {
+                    LinearLayout e = U.card(MainScreen.this);
+                    e.setGravity(Gravity.CENTER_HORIZONTAL);
+                    TextView t = U.body(MainScreen.this, pkgFailed
+                            ? "Packages load nahi hue. Internet check karke dobara try karo."
+                            : "Aur packages jald aa rahe hain. Apni pasand ka tour WhatsApp pe poocho.");
+                    t.setGravity(Gravity.CENTER);
+                    e.addView(t);
+                    TextView b = U.outlineButton(MainScreen.this, pkgFailed ? "Dobara try karo" : "WhatsApp karo", U.GREEN, 0);
+                    b.setOnClickListener(new View.OnClickListener() {
+                        public void onClick(View v) {
+                            if (pkgFailed) loadPackages();
+                            else U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane tour package ni details joiye che.");
+                        }
+                    });
+                    e.addView(b, U.lpm(MainScreen.this, -2, -2, 0, 14, 0, 0));
+                    list.addView(e);
+                    return;
+                }
+                for (Fire.Pkg p : packages) list.addView(packageRow(p));
+            }
+        });
+        return scroller(c);
+    }
+
+    View packageRow(final Fire.Pkg p) {
+        LinearLayout c = U.row(this);
+        c.setBackground(U.round(Color.WHITE, dp(20)));
+        c.setElevation(dp(1.5f));
+        c.setPadding(dp(10), dp(10), dp(14), dp(10));
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        iv.setBackground(U.round(0xFFE5E7EB, dp(14)));
+        U.clip(iv, dp(14));
+        Img.load(iv, p.image, 400);
+        c.addView(iv, new LinearLayout.LayoutParams(dp(104), dp(104)));
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(14), 0, 0, 0);
+        if (p.offer.length() > 0) {
+            TextView o = U.chip(this, p.offer, U.GOLD_LIGHT, 0xFF92400E);
+            t.addView(o, U.lpm(this, -2, -2, 0, 0, 0, 6));
+        }
+        TextView n = U.h3(this, p.name);
+        n.setMaxLines(2);
+        t.addView(n);
+        TextView d = U.small(this, join(" · ", p.duration, p.groupSize));
+        t.addView(d);
+        if (p.price.length() > 0) {
+            TextView pr = U.text(this, price(p.price), 16, U.GREEN, U.BOLD);
+            pr.setPadding(0, dp(6), 0, 0);
+            t.addView(pr);
+        }
+        c.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        c.setForeground(U.ripple(U.round(Color.TRANSPARENT, dp(20)), 0x22035E43));
+        c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openPackage(p); } });
+        c.setLayoutParams(U.lpm(this, -1, -2, 0, 0, 0, 12));
+        return c;
+    }
+
+    void openPackage(Fire.Pkg p) {
+        Intent i = screenIntent(PackageScreen.class);
+        i.putExtra("json", p.json);
+        startActivity(i);
+    }
+
+    static String price(String p) {
+        p = p.trim();
+        if (p.length() == 0) return p;
+        if (Character.isDigit(p.charAt(0))) return "₹" + p;
+        return p;
+    }
+
+    static String join(String sep, String... parts) {
+        StringBuilder sb = new StringBuilder();
+        for (String s : parts) if (s != null && s.trim().length() > 0) { if (sb.length() > 0) sb.append(sep); sb.append(s.trim()); }
+        return sb.toString();
+    }
+
+    void onPackages(Runnable r) {
+        pkgListeners.add(r);
+        r.run();
+    }
+
+    void loadPackages() {
+        pkgLoading = true;
+        pkgFailed = false;
+        for (Runnable r : pkgListeners) r.run();
+        new Thread(new Runnable() {
+            public void run() {
+                List<Fire.Pkg> res = null;
+                boolean failed = false;
+                try { res = Fire.packages(); } catch (Throwable t) { failed = true; }
+                final List<Fire.Pkg> fres = res;
+                final boolean ff = failed;
+                ui.post(new Runnable() {
+                    public void run() {
+                        packages = fres;
+                        pkgFailed = ff;
+                        pkgLoading = false;
+                        for (Runnable r : pkgListeners) r.run();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    // ---------------- MY TRIP ----------------
+
+    LinearLayout tripRoot;
+
+    View buildTrip() {
+        tripRoot = U.col(this);
+        renderTrip();
+        return scroller(tripRoot);
+    }
+
+    void renderTrip() {
+        tripTickers.clear();
+        tripRoot.removeAllViews();
+        String name = prefs.getString("trip_name", "");
+        if (name.length() == 0) renderTripSetup();
+        else renderTripDashboard();
+    }
+
+    void renderTripSetup() {
+        LinearLayout c = tripRoot;
+        c.addView(pageHeader("My Trip", "Apni booking yahan add karo. Countdown, safar ka plan aur packing list milegi."));
+
+        LinearLayout card = U.card(this);
+        card.addView(U.h3(this, "Booking details"));
+        TextView hint = U.small(this, "Ye sirf aapke phone me save hota hai.");
+        hint.setPadding(0, dp(2), 0, dp(10));
+        card.addView(hint);
+        final EditText name = field(card, "Aapka naam", InputType.TYPE_TEXT_VARIATION_PERSON_NAME | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        final EditText phone = field(card, "Mobile number", InputType.TYPE_CLASS_PHONE);
+        final EditText people = field(card, "Kitne log (jaise 4)", InputType.TYPE_CLASS_NUMBER);
+
+        card.addView(label("Departure date"));
+        final List<String> opts = new ArrayList<String>();
+        final List<String> isoList = new ArrayList<String>(Data.upcoming());
+        for (String s : isoList) opts.add(Data.pretty(s) + " · Kashmir Group Tour");
+        opts.add("Doosri date chuno…");
+        final Spinner date = spinner(card, opts);
+
+        card.addView(label("Train class"));
+        final Spinner plan = spinner(card, java.util.Arrays.asList("Sleeper class (₹13,999)", "3AC (₹15,999)", "Private tour / other"));
+
+        final String[] customDate = {null};
+        date.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            public void onItemSelected(android.widget.AdapterView<?> p, View v, int pos, long id) {
+                if (pos == opts.size() - 1) {
+                    Calendar cal = Calendar.getInstance();
+                    new DatePickerDialog(getActivity(), new DatePickerDialog.OnDateSetListener() {
+                        public void onDateSet(android.widget.DatePicker dp, int y, int m, int d) {
+                            customDate[0] = String.format(java.util.Locale.US, "%04d-%02d-%02d", y, m + 1, d);
+                            Toast.makeText(MainScreen.this, "Date: " + Data.pretty(customDate[0]), Toast.LENGTH_SHORT).show();
+                        }
+                    }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+                }
+            }
+            public void onNothingSelected(android.widget.AdapterView<?> p) {}
+        });
+
+        TextView save = U.button(this, "Save karo", U.GREEN, Color.WHITE, R.drawable.ic_check);
+        save.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String n = name.getText().toString().trim();
+                if (n.length() < 2) { name.setError("Naam likho"); return; }
+                int pos = date.getSelectedItemPosition();
+                String iso = pos < isoList.size() ? isoList.get(pos) : customDate[0];
+                if (iso == null) { Toast.makeText(MainScreen.this, "Date chuno", Toast.LENGTH_SHORT).show(); return; }
+                prefs.edit().putString("trip_name", n).putString("trip_phone", phone.getText().toString().trim())
+                        .putString("trip_people", people.getText().toString().trim()).putString("trip_date", iso)
+                        .putInt("trip_plan", plan.getSelectedItemPosition()).apply();
+                hideKeyboard();
+                renderTrip();
+            }
+        });
+        card.addView(save, U.lpm(this, -1, -2, 0, 18, 0, 0));
+        c.addView(card, U.lpm(this, -1, -2, 16, 16, 16, 0));
+
+        LinearLayout info = U.card(this);
+        info.setBackground(U.round(U.GREEN_LIGHT, dp(20)));
+        info.setElevation(0);
+        info.addView(U.text(this, "Booking abhi nahi ki?", 15, U.GREEN, U.BOLD));
+        TextView t = U.body(this, "WhatsApp pe date aur kitne log hain bata do, hum seat confirm karenge.");
+        t.setPadding(0, dp(4), 0, dp(12));
+        info.addView(t);
+        TextView wa = U.button(this, "WhatsApp pe book karo", U.WA, Color.WHITE, R.drawable.ic_chat);
+        wa.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane Kashmir Group Tour ma seat book karvi che."); }
+        });
+        info.addView(wa);
+        c.addView(info, U.lpm(this, -1, -2, 16, 16, 16, 0));
+    }
+
+    void renderTripDashboard() {
+        LinearLayout c = tripRoot;
+        final String name = prefs.getString("trip_name", "");
+        final String iso = prefs.getString("trip_date", "");
+        String people = prefs.getString("trip_people", "");
+        int plan = prefs.getInt("trip_plan", 0);
+        final Date start = Data.parse(iso);
+        final Date end = Data.addDays(start, 8);
+        long msLeft = start.getTime() - System.currentTimeMillis();
+        boolean onTrip = msLeft <= 0 && System.currentTimeMillis() < end.getTime() + 86400000L;
+        boolean done = System.currentTimeMillis() >= end.getTime() + 86400000L;
+
+        c.addView(pageHeader("Namaste, " + name.split(" ")[0] + " 🙏", "Aapki Kashmir trip"));
+
+        // ticket-style card
+        LinearLayout t = U.col(this);
+        t.setBackground(U.round(U.GREEN, dp(24)));
+        t.setElevation(dp(4));
+        t.setPadding(dp(20), dp(20), dp(20), dp(20));
+        LinearLayout r1 = U.row(this);
+        r1.addView(U.icon(this, R.drawable.ic_ticket, U.GOLD, 22));
+        TextView tt = U.text(this, "  KASHMIR GROUP TOUR", 12.5f, U.GOLD, U.BOLD);
+        tt.setLetterSpacing(0.08f);
+        r1.addView(tt);
+        t.addView(r1);
+        LinearLayout r2 = U.row(this);
+        r2.setPadding(0, dp(14), 0, 0);
+        r2.addView(stop("BHUJ", Data.prettyFull(start)), new LinearLayout.LayoutParams(0, -2, 1));
+        ImageView tr = U.icon(this, R.drawable.ic_train, 0xCCFFFFFF, 26);
+        r2.addView(tr);
+        LinearLayout endStop = stop("KASHMIR", "Wapas " + Data.pretty(new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(end)));
+        endStop.setGravity(Gravity.END);
+        r2.addView(endStop, new LinearLayout.LayoutParams(0, -2, 1));
+        t.addView(r2);
+        View dash = new View(this);
+        dash.setBackgroundColor(0x33FFFFFF);
+        t.addView(dash, U.lpm(this, -1, 1, 0, 16, 0, 14));
+        LinearLayout r3 = U.row(this);
+        r3.addView(kv("Guest", name), new LinearLayout.LayoutParams(0, -2, 1));
+        r3.addView(kv("Log", people.length() > 0 ? people : "-"), new LinearLayout.LayoutParams(0, -2, 1));
+        r3.addView(kv("Train", plan == 0 ? "Sleeper" : plan == 1 ? "3AC" : "Other"), new LinearLayout.LayoutParams(0, -2, 1));
+        t.addView(r3);
+        c.addView(t, U.lpm(this, -1, -2, 16, 16, 16, 0));
+
+        // countdown
+        LinearLayout cdCard = U.card(this);
+        if (done) {
+            cdCard.addView(U.h3(this, "Trip poori ho gayi 🎉"));
+            cdCard.addView(U.body(this, "Umeed hai maza aaya! Apna feedback WhatsApp pe bhejo."));
+        } else if (onTrip) {
+            cdCard.addView(U.h3(this, "Aap trip pe ho ❄"));
+            cdCard.addView(U.body(this, "Koi bhi madad chahiye to neeche se call ya WhatsApp karo."));
+        } else {
+            cdCard.addView(U.text(this, "Safar shuru hone me", 13, U.MUTED, U.MEDIUM));
+            LinearLayout cd = U.row(this);
+            cd.setPadding(0, dp(8), 0, 0);
+            final TextView[] nums = new TextView[4];
+            String[] labels = {"Din", "Ghante", "Min", "Sec"};
+            for (int i = 0; i < 4; i++) {
+                LinearLayout box = U.col(this);
+                box.setGravity(Gravity.CENTER);
+                box.setBackground(U.round(U.GREEN_LIGHT, dp(14)));
+                box.setPadding(0, dp(10), 0, dp(10));
+                nums[i] = U.text(this, "00", 24, U.GREEN, U.BOLD);
+                box.addView(nums[i]);
+                box.addView(U.text(this, labels[i], 11, U.MUTED, U.MEDIUM));
+                LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, -2, 1);
+                bp.setMargins(i == 0 ? 0 : dp(4), 0, i == 3 ? 0 : dp(4), 0);
+                cd.addView(box, bp);
+            }
+            cdCard.addView(cd);
+            tripTickers.add(new Runnable() {
+                public void run() {
+                    String[] v = Data.countdown(start);
+                    for (int i = 0; i < 4; i++) nums[i].setText(v[i]);
+                }
+            });
+        }
+        c.addView(cdCard, U.lpm(this, -1, -2, 16, 14, 16, 0));
+
+        // help actions
+        LinearLayout acts = U.row(this);
+        acts.setPadding(dp(16), dp(14), dp(16), 0);
+        TextView ticket = U.outlineButton(this, "Train ticket", U.GREEN, R.drawable.ic_ticket);
+        ticket.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, hu " + name + ". Mari Kashmir trip (" + Data.pretty(iso) + ") ni train ticket moklo.");
+            }
+        });
+        acts.addView(ticket, new LinearLayout.LayoutParams(0, -2, 1));
+        View g = new View(this);
+        acts.addView(g, new LinearLayout.LayoutParams(dp(10), 1));
+        TextView help = U.button(this, "Help", U.WA, Color.WHITE, R.drawable.ic_chat);
+        help.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, hu " + name + " (Kashmir trip " + Data.pretty(iso) + "). ");
+            }
+        });
+        acts.addView(help, new LinearLayout.LayoutParams(0, -2, 1));
+        c.addView(acts);
+
+        // journey timeline
+        c.addView(U.section(this, "Safar ka plan", "Bhuj se nikal ke wapas Bhuj tak, isi order me"));
+        LinearLayout tl = U.col(this);
+        tl.setPadding(dp(16), 0, dp(16), 0);
+        for (int i = 0; i < Data.ROUTE.length; i++) tl.addView(timelineRow(i, i == Data.ROUTE.length - 1));
+        c.addView(tl);
+
+        // packing checklist
+        c.addView(U.section(this, "Packing checklist", "Tick karte jao, yaad rahega"));
+        LinearLayout pk = U.card(this);
+        pk.setPadding(dp(8), dp(6), dp(8), dp(6));
+        final TextView progress = U.text(this, "", 13, U.GREEN, U.BOLD);
+        progress.setPadding(dp(8), dp(8), dp(8), dp(4));
+        pk.addView(progress);
+        final int[] count = {0};
+        for (final String[] item : Data.PACKING) {
+            LinearLayout row = U.row(this);
+            row.setPadding(dp(6), dp(4), dp(6), dp(4));
+            ImageView im = new ImageView(this);
+            im.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            im.setBackground(U.round(0xFFF3F4F6, dp(10)));
+            U.clip(im, dp(10));
+            Img.load(im, "asset:packing/" + item[0] + ".jpg", 200);
+            row.addView(im, new LinearLayout.LayoutParams(dp(44), dp(44)));
+            final CheckBox cb = new CheckBox(this);
+            cb.setText(item[1]);
+            cb.setTextSize(15);
+            cb.setTextColor(U.INK);
+            cb.setButtonTintList(ColorStateList.valueOf(U.GREEN));
+            cb.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            cb.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+            final String key = "pack_" + item[0];
+            cb.setChecked(prefs.getBoolean(key, false));
+            if (cb.isChecked()) count[0]++;
+            cb.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+                public void onCheckedChanged(android.widget.CompoundButton b, boolean on) {
+                    prefs.edit().putBoolean(key, on).apply();
+                    count[0] += on ? 1 : -1;
+                    progress.setText(count[0] + " / " + Data.PACKING.length + " packed");
+                }
+            });
+            LinearLayout.LayoutParams cbp = new LinearLayout.LayoutParams(0, -2, 1);
+            cbp.setMargins(dp(10), 0, 0, 0);
+            row.addView(cb, cbp);
+            pk.addView(row);
+        }
+        progress.setText(count[0] + " / " + Data.PACKING.length + " packed");
+        c.addView(pk, U.lpm(this, -1, -2, 16, 0, 16, 0));
+
+        // contacts
+        c.addView(U.section(this, "Zaroori contacts", null));
+        c.addView(personCard("Sanzari office", "63551 35992", U.PHONE_OFFICE, U.WA_OFFICE));
+        c.addView(personCard("Rizwan (tour manager)", "78746 35992", U.PHONE_RIZWAN, "917874635992"));
+
+        TextView edit = U.text(this, "Booking badlo / hatao", 14, U.MUTED, U.MEDIUM);
+        edit.setGravity(Gravity.CENTER);
+        edit.setPadding(0, dp(24), 0, dp(8));
+        edit.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                new android.app.AlertDialog.Builder(getActivity())
+                        .setTitle("Booking hatani hai?")
+                        .setMessage("Phone se ye booking details hat jayengi. Aap dobara add kar sakte ho.")
+                        .setPositiveButton("Haan, hatao", new android.content.DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int w) {
+                                prefs.edit().remove("trip_name").remove("trip_date").remove("trip_phone").remove("trip_people").remove("trip_plan").apply();
+                                renderTrip();
+                            }
+                        })
+                        .setNegativeButton("Rehne do", null).show();
+            }
+        });
+        c.addView(edit);
+    }
+
+    LinearLayout stop(String code, String sub) {
+        LinearLayout l = U.col(this);
+        l.addView(U.text(this, code, 22, Color.WHITE, U.BOLD));
+        l.addView(U.text(this, sub, 12, 0xCCFFFFFF, U.REGULAR));
+        return l;
+    }
+
+    LinearLayout kv(String k, String v) {
+        LinearLayout l = U.col(this);
+        l.addView(U.text(this, k.toUpperCase(), 10.5f, 0x99FFFFFF, U.BOLD));
+        TextView t = U.text(this, v, 14.5f, Color.WHITE, U.BOLD);
+        t.setMaxLines(1);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        l.addView(t);
+        return l;
+    }
+
+    View timelineRow(int i, boolean last) {
+        String[] r = Data.ROUTE[i];
+        LinearLayout row = U.row(this);
+        row.setGravity(Gravity.TOP);
+        // rail
+        LinearLayout rail = U.col(this);
+        rail.setGravity(Gravity.CENTER_HORIZONTAL);
+        TextView dot = U.text(this, String.valueOf(i + 1), 12, Color.WHITE, U.BOLD);
+        dot.setGravity(Gravity.CENTER);
+        dot.setBackground(U.round(i == 0 || last ? U.GOLD : U.GREEN, dp(14)));
+        rail.addView(dot, new LinearLayout.LayoutParams(dp(28), dp(28)));
+        if (!last) {
+            View line = new View(this);
+            line.setBackgroundColor(0xFFCBD5D1);
+            rail.addView(line, new LinearLayout.LayoutParams(dp(2), dp(70)));
+        }
+        row.addView(rail, new LinearLayout.LayoutParams(dp(32), -2));
+        LinearLayout box = U.row(this);
+        box.setBackground(U.round(Color.WHITE, dp(16)));
+        box.setElevation(dp(1));
+        box.setPadding(dp(8), dp(8), dp(12), dp(8));
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        iv.setBackground(U.round(0xFFE5E7EB, dp(12)));
+        U.clip(iv, dp(12));
+        Img.load(iv, r[2], 300);
+        box.addView(iv, new LinearLayout.LayoutParams(dp(64), dp(64)));
+        LinearLayout tx = U.col(this);
+        tx.setPadding(dp(12), 0, 0, 0);
+        tx.addView(U.h3(this, r[0]));
+        tx.addView(U.small(this, r[1]));
+        if (r[3].length() > 0) {
+            TextView s = U.chip(this, "🌙 " + r[3], U.GOLD_LIGHT, 0xFF92400E);
+            tx.addView(s, U.lpm(this, -2, -2, 0, 6, 0, 0));
+        }
+        box.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, -2, 1);
+        bp.setMargins(dp(10), 0, 0, dp(10));
+        row.addView(box, bp);
+        return row;
+    }
+
+    View personCard(String who, String display, final String tel, final String wa) {
+        LinearLayout c = U.row(this);
+        c.setBackground(U.round(Color.WHITE, dp(18)));
+        c.setElevation(dp(1.5f));
+        c.setPadding(dp(16), dp(12), dp(12), dp(12));
+        LinearLayout t = U.col(this);
+        t.addView(U.h3(this, who));
+        t.addView(U.small(this, display));
+        c.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        c.addView(circleAction(R.drawable.ic_call, U.GREEN_LIGHT, U.GREEN, new View.OnClickListener() {
+            public void onClick(View v) { U.call(MainScreen.this, tel); }
+        }));
+        View g = new View(this);
+        c.addView(g, new LinearLayout.LayoutParams(dp(10), 1));
+        c.addView(circleAction(R.drawable.ic_chat, U.WA, Color.WHITE, new View.OnClickListener() {
+            public void onClick(View v) { U.whatsapp(MainScreen.this, wa, "Hi Sanzari Tourism, "); }
+        }));
+        c.setLayoutParams(U.lpm(this, -1, -2, 16, 0, 16, 10));
+        return c;
+    }
+
+    // ---------------- CONTACT ----------------
+
+    View buildContact() {
+        LinearLayout c = U.col(this);
+        c.addView(pageHeader("Contact", "Hum Bhuj me hain. Call, WhatsApp ya office aao."));
+
+        // office card with photo strip
+        LinearLayout office = U.card(this);
+        LinearLayout r = U.row(this);
+        r.setGravity(Gravity.TOP);
+        FrameLayout ic = new FrameLayout(this);
+        ic.setBackground(U.round(U.GREEN_LIGHT, dp(14)));
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(24), dp(24));
+        ip.gravity = Gravity.CENTER;
+        ic.addView(U.icon(this, R.drawable.ic_place, U.GREEN, 24), ip);
+        r.addView(ic, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        LinearLayout ot = U.col(this);
+        ot.setPadding(dp(14), 0, 0, 0);
+        ot.addView(U.h3(this, "Sanzari Tourism office"));
+        ot.addView(U.body(this, "Office 210, Laxmi Chambers,\nNew Station Road, Bhuj, Kutch"));
+        r.addView(ot, new LinearLayout.LayoutParams(0, -2, 1));
+        office.addView(r);
+        TextView map = U.outlineButton(this, "Map me raasta dekho", U.GREEN, R.drawable.ic_place);
+        map.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                U.open(MainScreen.this, "https://www.google.com/maps/search/?api=1&query=" + android.net.Uri.encode("Sanzari Tourism, Laxmi Chambers, New Station Road, Bhuj"));
+            }
+        });
+        office.addView(map, U.lpm(this, -1, -2, 0, 14, 0, 0));
+        c.addView(office, U.lpm(this, -1, -2, 16, 16, 16, 12));
+
+        c.addView(personCard("Office", "63551 35992", U.PHONE_OFFICE, U.WA_OFFICE));
+        c.addView(personCard("Rizwan Khalifa", "78746 35992", U.PHONE_RIZWAN, "917874635992"));
+
+        // enquiry form
+        c.addView(U.section(this, "Enquiry bhejo", "Form bharo, hum WhatsApp pe price aur details bhejenge"));
+        LinearLayout f = U.card(this);
+        final EditText name = field(f, "Aapka naam", InputType.TYPE_TEXT_VARIATION_PERSON_NAME | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        final EditText phone = field(f, "WhatsApp number", InputType.TYPE_CLASS_PHONE);
+        final EditText city = field(f, "Aapka shahar (jaise Bhuj)", InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        final EditText people = field(f, "Kitne log", InputType.TYPE_CLASS_NUMBER);
+        f.addView(label("Kaunsa tour?"));
+        final Spinner tour = spinner(f, java.util.Arrays.asList(Data.TOURS_FOR_ENQUIRY));
+        final EditText msg = field(f, "Kuch aur batana hai? (date, budget…)", InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        msg.setMinLines(2);
+        name.setText(prefs.getString("trip_name", ""));
+        phone.setText(prefs.getString("trip_phone", ""));
+
+        final TextView send = U.button(this, "Enquiry bhejo", U.GREEN, Color.WHITE, R.drawable.ic_send);
+        send.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                final String n = name.getText().toString().trim();
+                final String p = phone.getText().toString().trim().replaceAll("[^0-9+]", "");
+                if (n.length() < 2) { name.setError("Naam likho"); name.requestFocus(); return; }
+                if (p.replace("+", "").length() < 10) { phone.setError("10 digit number likho"); phone.requestFocus(); return; }
+                final String ct = city.getText().toString().trim();
+                final String pp = people.getText().toString().trim();
+                final String t = (String) tour.getSelectedItem();
+                final String m = msg.getText().toString().trim();
+                send.setEnabled(false);
+                send.setText("Bhej rahe hain…");
+                hideKeyboard();
+                new Thread(new Runnable() {
+                    public void run() {
+                        boolean ok = true;
+                        try { Fire.saveEnquiry(n, p, ct, t, pp, m); } catch (Throwable e) { ok = false; }
+                        final boolean fok = ok;
+                        ui.post(new Runnable() {
+                            public void run() {
+                                send.setEnabled(true);
+                                send.setText("Enquiry bhejo");
+                                Toast.makeText(MainScreen.this, fok ? "Enquiry mil gayi! WhatsApp pe bhi bhej do." : "WhatsApp pe bhej rahe hain", Toast.LENGTH_LONG).show();
+                                String text = "Hi Sanzari Tourism, mari enquiry:\nNaam: " + n + "\nShahar: " + ct + "\nTour: " + t
+                                        + "\nLog: " + pp + (m.length() > 0 ? "\n" + m : "");
+                                U.whatsapp(MainScreen.this, U.WA_OFFICE, text);
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+        f.addView(send, U.lpm(this, -1, -2, 0, 18, 0, 0));
+        c.addView(f, U.lpm(this, -1, -2, 16, 0, 16, 0));
+
+        // social
+        c.addView(U.section(this, "Hamare videos dekho", null));
+        LinearLayout soc = U.row(this);
+        soc.setPadding(dp(16), 0, dp(16), 0);
+        TextView yt = U.outlineButton(this, "YouTube", 0xFFDC2626, R.drawable.ic_play);
+        yt.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.open(MainScreen.this, "https://www.youtube.com/@RizwanKhalifavlog"); } });
+        soc.addView(yt, new LinearLayout.LayoutParams(0, -2, 1));
+        View g = new View(this);
+        soc.addView(g, new LinearLayout.LayoutParams(dp(10), 1));
+        TextView ig = U.outlineButton(this, "Instagram", 0xFFC026D3, R.drawable.ic_star);
+        ig.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.open(MainScreen.this, "https://www.instagram.com/rizvan_khalifa"); } });
+        soc.addView(ig, new LinearLayout.LayoutParams(0, -2, 1));
+        c.addView(soc);
+
+        TextView web = U.text(this, "sanzaritourism.com", 14, U.GREEN, U.BOLD);
+        web.setGravity(Gravity.CENTER);
+        web.setPadding(0, dp(24), 0, 0);
+        web.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.open(MainScreen.this, U.SITE); } });
+        c.addView(web);
+        String vn = "";
+        try { vn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) {}
+        TextView ver = U.small(this, "App " + vn + " · Update " + bundleVersion() + " · Update check karo");
+        ver.setGravity(Gravity.CENTER);
+        ver.setPadding(0, dp(6), 0, dp(6));
+        ver.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { checkUpdatesNow(); }
+        });
+        c.addView(ver);
+        return scroller(c);
+    }
+
+    // ---------------- form helpers ----------------
+
+    TextView label(String s) {
+        TextView t = U.text(this, s, 13, U.MUTED, U.MEDIUM);
+        t.setPadding(dp(4), dp(12), 0, dp(6));
+        return t;
+    }
+
+    EditText field(LinearLayout parent, String hint, int type) {
+        EditText e = new EditText(this);
+        e.setHint(hint);
+        e.setInputType(type == InputType.TYPE_CLASS_PHONE || type == InputType.TYPE_CLASS_NUMBER ? type : (InputType.TYPE_CLASS_TEXT | type));
+        e.setTextSize(15.5f);
+        e.setTextColor(U.INK);
+        e.setHintTextColor(0xFF9CA3AF);
+        e.setBackground(U.roundStroke(0xFFF9FAFB, dp(14), dp(1), U.LINE));
+        e.setPadding(dp(14), dp(12), dp(14), dp(12));
+        parent.addView(e, U.lpm(this, -1, -2, 0, 10, 0, 0));
+        return e;
+    }
+
+    Spinner spinner(LinearLayout parent, List<String> items) {
+        Spinner s = new Spinner(this, Spinner.MODE_DROPDOWN);
+        ArrayAdapter<String> a = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, items);
+        a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        s.setAdapter(a);
+        s.setBackground(U.roundStroke(0xFFF9FAFB, dp(14), dp(1), U.LINE));
+        s.setPadding(dp(6), dp(6), dp(6), dp(6));
+        parent.addView(s, U.lpm(this, -1, dp(50), 0, 0, 0, 0));
+        return s;
+    }
+}
