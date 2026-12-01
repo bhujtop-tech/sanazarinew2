@@ -1,8 +1,13 @@
 # Sanzari Tourism Android app
 
-A small native Android app (WebView shell) that opens https://sanzaritourism.com/app
-with a splash screen, app icon, offline screen with retry, back-button navigation,
-file upload support, and WhatsApp / call / maps / Instagram links opening in their own apps.
+Native Android app for customers (v2.0, plain Android framework in Java, no WebView):
+
+- Home: photo slideshow, Kashmir Group Tour countdown, departure dates, route, packages, guest feedback videos
+- Tours: Kashmir Group Tour page plus live packages from the website's Firestore `packages` list
+- My Trip: customer saves their booking on the phone and gets a countdown, journey plan, packing checklist, contacts
+- Contact: office, call / WhatsApp, enquiry form (saved to the same `crm` list as the website forms, then opened in WhatsApp)
+
+Kashmir tour content lives in `src/com/sanzaritourism/app/Data.java` (mirrors the /kashmirgrouptour page).
 
 No Gradle needed. Build on Ubuntu:
 
@@ -13,4 +18,4 @@ KS=/path/to/sanzari-release-key.jks KS_PASS=... VERSION_CODE=2 VERSION_NAME=1.1 
 ```
 
 The signing key is NOT in this repo. Keep it safe: every future update must be signed
-with the same key. To change the start page, edit `HOME_URL` in `MainActivity.java`.
+with the same key. Update departure dates and prices in `Data.java`, then bump VERSION_CODE when building.

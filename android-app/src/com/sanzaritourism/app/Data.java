@@ -1,0 +1,134 @@
+package com.sanzaritourism.app;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/** Content for the Kashmir Group Tour, mirrored from sanzaritourism.com/kashmirgrouptour. */
+public final class Data {
+    private Data() {}
+
+    public static final String[] DEPARTURES = {
+            "2026-10-24", "2026-11-05", "2026-11-15", "2026-11-26", "2026-12-05", "2026-12-15", "2026-12-26"};
+
+    public static final String[] HERO = {
+            "asset:hero/kashmir-winter.jpg", "asset:hero/dal-lake.jpg", "asset:hero/sonamarg.jpg", "asset:hero/pahalgam.jpg"};
+    public static final String[] HERO_CAPTION = {"Kashmir in winter", "Dal Lake", "Sonamarg", "Pahalgam"};
+
+    static String wiki(String p) { return "https://upload.wikimedia.org/wikipedia/commons/thumb/" + p; }
+
+    public static final String[][] ROUTE = {
+            // title, places, image, stay
+            {"Bhuj to Jammu", "AC sleeper bus, then train via Chandigarh", wiki("c/cc/Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg/500px-Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg"), ""},
+            {"Srinagar", "City tour, Shankaracharya Temple, Hazratbal", wiki("a/ad/Shankaracharya_Temple%2C_Srinagar_and_views_around_-_vrvvkbjk2k23iph_%2867%29.jpg/500px-Shankaracharya_Temple%2C_Srinagar_and_views_around_-_vrvvkbjk2k23iph_%2867%29.jpg"), "2 nights"},
+            {"Mughal gardens", "Shalimar Garden, Mughal Garden, Nishat Bagh", wiki("1/1d/Shalimar_Bagh%2C_Srinagar.jpg/500px-Shalimar_Bagh%2C_Srinagar.jpg"), ""},
+            {"Dal Lake", "Night on a deluxe houseboat", wiki("2/24/Dal_lake_by_Ahanger_HOBO.jpg/500px-Dal_lake_by_Ahanger_HOBO.jpg"), "1 night"},
+            {"Sonamarg", "Ganderbal Sindh River, Sonamarg Glacier", wiki("8/8f/SonamargValley.jpg/500px-SonamargValley.jpg"), ""},
+            {"Gulmarg", "A day in the snow", wiki("f/fe/Abandoned_Gulmarg_Hotel.jpg/500px-Abandoned_Gulmarg_Hotel.jpg"), ""},
+            {"Kesar & apple valleys", "Kesar Valley, Apple Valley, Bat Factory", wiki("a/ad/Saffron_From_Pampore.jpg/500px-Saffron_From_Pampore.jpg"), ""},
+            {"Pahalgam", "Pahalgam, Aishmuqam", wiki("1/19/Betaab_Valley_Pahalgam.jpg/500px-Betaab_Valley_Pahalgam.jpg"), "1 night"},
+            {"Jammu, then home", "Night in Jammu, train and bus back to Bhuj", wiki("c/c2/Bahu_Fort%2C_Jammu.jpg/500px-Bahu_Fort%2C_Jammu.jpg"), "1 night"},
+    };
+
+    public static final String[][] PLANS = {
+            {"Sleeper class", "₹13,999", "Sleeper class train, Bhuj to Jammu and back"},
+            {"3AC", "₹15,999", "3AC train, Bhuj to Jammu and back"},
+    };
+
+    public static final String[] INCLUDED = {
+            "AC sleeper bus between Bhuj and the train",
+            "Train both ways (Sleeper or 3AC)",
+            "2 nights Srinagar, 1 night Dal Lake houseboat",
+            "1 night Pahalgam, 1 night Jammu",
+            "Breakfast and dinner every day",
+            "Tempo traveller for all sightseeing in Kashmir",
+    };
+
+    public static final String[] NOT_INCLUDED = {
+            "Shikara", "Gondola", "Horse ride", "Union cab", "Garden entry", "Shopping", "Personal expenses"};
+
+    public static final String[][] STAYS = {
+            {"2 nights", "Srinagar", "Hotel, deluxe 4 bed rooms", "1"},
+            {"1 night", "Dal Lake houseboat", "Deluxe houseboat on the lake", "3"},
+            {"1 night", "Pahalgam", "Hotel in Pahalgam", "7"},
+            {"1 night", "Jammu", "Rest before the train home", "8"},
+    };
+
+    public static final String[][] PACKING = {
+            {"thermal", "Thermals"}, {"jacket-shawl", "Jacket and shawl"}, {"gloves-cap-muffler", "Gloves, cap, muffler"},
+            {"woolen-socks", "Woollen socks"}, {"grip-shoes", "Shoes with grip"}, {"sunglasses", "Sunglasses"},
+            {"cold-cream-lip-balm", "Cold cream, lip balm"}, {"id-card-sim", "ID card, postpaid SIM"},
+            {"medicines", "Your medicines"}, {"trolley-bag", "Trolley bag"}, {"blankets", "Light blanket for the train"},
+            {"kids-winter-clothes", "Warm clothes for kids"},
+    };
+
+    public static final String[][] FAQ = {
+            {"Tour kahan se shuru hota hai?", "Bhuj se. Group AC sleeper bus se Rajasthan jaata hai, phir train se Chandigarh hote hue Jammu. Hamara office 210 Laxmi Chambers, New Station Road, Bhuj me hai."},
+            {"₹13,999 aur ₹15,999 me kya fark hai?", "Sirf train ka class. ₹13,999 sleeper class hai aur ₹15,999 3AC. Hotel, houseboat, khana aur Kashmir me tempo traveller dono me same hai."},
+            {"Couple ko alag room mil sakta hai?", "Haan. Private couple room ₹3,000 extra per couple. Baaki rooms deluxe 4 bed rooms hain jo group me share hote hain."},
+            {"Kaunsa khana included hai?", "Kashmir aur Jammu me rehne ke dauran roz breakfast aur dinner. Raste ka lunch aur nashta included nahi hai."},
+            {"Kashmir me extra kharcha kya hai?", "Shikara, gondola, horse ride, union cab, garden entry, shopping aur personal kharcha. Ye sab wahan jo karna ho uska hi paisa dena hota hai."},
+            {"Kaunsi jagah dekhenge?", "Srinagar, Shankaracharya Temple, Hazratbal, Shalimar, Nishat aur Mughal gardens, Dal Lake, Sonamarg, Gulmarg, Kesar aur Apple valley, Pahalgam, Aishmuqam aur Jammu."},
+            {"Seat kaise book kare?", "WhatsApp karo 63551 35992 pe ya call karo 78746 35992 pe, apni date aur kitne log hain bata do. Seat WhatsApp pe confirm hoti hai."},
+    };
+
+    public static final String[][] FEEDBACK = {
+            {"feedback-1", "0:40", "It felt like home"},
+            {"feedback-2", "0:16", "Safe for the whole family"},
+            {"feedback-3", "1:16", "Far less extra spending than we feared"},
+            {"feedback-4", "0:37", "Go at least once"},
+    };
+
+    public static final String[] TOURS_FOR_ENQUIRY = {
+            "Kashmir Group Tour (Bhuj)", "Kashmir Private Package", "Ladakh", "Himachal", "Goa", "Rajasthan", "Other"};
+
+    // ---------- dates ----------
+
+    public static Date parse(String iso) {
+        try { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(iso); } catch (Exception e) { return null; }
+    }
+
+    public static String pretty(String iso) {
+        Date d = parse(iso);
+        return d == null ? iso : new SimpleDateFormat("d MMM", Locale.ENGLISH).format(d);
+    }
+
+    public static String prettyFull(Date d) {
+        return new SimpleDateFormat("EEE, d MMM yyyy", Locale.ENGLISH).format(d);
+    }
+
+    public static Date addDays(Date d, int n) {
+        Calendar c = Calendar.getInstance();
+        c.setTime(d);
+        c.add(Calendar.DAY_OF_MONTH, n);
+        return c.getTime();
+    }
+
+    /** Departures that have not left yet (today counts). */
+    public static List<String> upcoming() {
+        List<String> out = new ArrayList<String>();
+        Calendar today = Calendar.getInstance();
+        today.set(Calendar.HOUR_OF_DAY, 0); today.set(Calendar.MINUTE, 0);
+        today.set(Calendar.SECOND, 0); today.set(Calendar.MILLISECOND, 0);
+        for (String s : DEPARTURES) {
+            Date d = parse(s);
+            if (d != null && !d.before(today.getTime())) out.add(s);
+        }
+        return out;
+    }
+
+    /** "12 din 04:31:09" style countdown to a date at 00:00. */
+    public static String[] countdown(Date target) {
+        long ms = target.getTime() - System.currentTimeMillis();
+        if (ms < 0) ms = 0;
+        long s = ms / 1000;
+        return new String[]{
+                String.valueOf(s / 86400),
+                String.format(Locale.US, "%02d", (s % 86400) / 3600),
+                String.format(Locale.US, "%02d", (s % 3600) / 60),
+                String.format(Locale.US, "%02d", s % 60)};
+    }
+}
