@@ -70,12 +70,17 @@ public class MainScreen extends Screen {
         Live.applyCached(this);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(U.BG));
 
-        LinearLayout root = U.col(this);
+        FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(U.BG);
         content = new FrameLayout(this);
-        root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
-        root.addView(buildTabBar());
+        root.addView(content, new FrameLayout.LayoutParams(-1, -1));
+        // floating glass tab bar over the content
+        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-1, dp(66));
+        bp.gravity = Gravity.BOTTOM;
+        bp.setMargins(dp(16), 0, dp(16), dp(14));
+        root.addView(buildTabBar(), bp);
         setContentView(root);
+        getWindow().setNavigationBarColor(U.BG);
 
         loadPackages();
         int start = state != null ? state.getInt("tab", 0) : 0;
@@ -140,26 +145,33 @@ public class MainScreen extends Screen {
 
     View buildTabBar() {
         LinearLayout bar = U.row(this);
-        bar.setBackgroundColor(Color.WHITE);
-        bar.setElevation(dp(10));
-        bar.setPadding(dp(6), dp(6), dp(6), dp(6));
+        android.graphics.drawable.GradientDrawable glass = U.roundStroke(0xE8FFFFFF, dp(33), dp(1), 0x26035E43);
+        bar.setBackground(glass);
+        bar.setElevation(dp(14));
+        bar.setPadding(dp(7), dp(7), dp(7), dp(7));
+        android.animation.LayoutTransition lt = new android.animation.LayoutTransition();
+        lt.enableTransitionType(android.animation.LayoutTransition.CHANGING);
+        lt.setDuration(220);
+        bar.setLayoutTransition(lt);
         for (int i = 0; i < 4; i++) {
             final int idx = i;
-            LinearLayout t = U.col(this);
+            LinearLayout t = U.row(this);
             t.setGravity(Gravity.CENTER);
-            t.setPadding(0, dp(6), 0, dp(6));
-            t.setBackground(U.ripple(U.round(Color.TRANSPARENT, dp(16)), 0x22035E43));
-            ImageView ic = U.icon(this, TAB_ICONS[i], U.MUTED, 24);
-            FrameLayout pill = new FrameLayout(this);
-            pill.setPadding(dp(18), dp(4), dp(18), dp(4));
-            pill.addView(ic);
-            t.addView(pill);
-            TextView l = U.text(this, TAB_LABELS[i], 12, U.MUTED, U.MEDIUM);
-            l.setPadding(0, dp(3), 0, 0);
+            t.setPadding(dp(10), 0, dp(10), 0);
+            android.animation.LayoutTransition tl = new android.animation.LayoutTransition();
+            tl.enableTransitionType(android.animation.LayoutTransition.CHANGING);
+            tl.setDuration(220);
+            t.setLayoutTransition(tl);
+            ImageView ic = U.icon(this, TAB_ICONS[i], U.MUTED, 23);
+            t.addView(ic);
+            TextView l = U.text(this, TAB_LABELS[i], 13.5f, Color.WHITE, U.BOLD);
+            l.setPadding(dp(7), 0, 0, 0);
+            l.setSingleLine(true);
+            l.setVisibility(View.GONE);
             t.addView(l);
             t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { show(idx); } });
             tabViews[i] = t;
-            bar.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+            bar.addView(t, new LinearLayout.LayoutParams(0, -1, 1));
         }
         return bar;
     }
@@ -175,13 +187,14 @@ public class MainScreen extends Screen {
         for (int i = 0; i < 4; i++) {
             boolean on = i == idx;
             LinearLayout t = tabViews[i];
-            FrameLayout pill = (FrameLayout) t.getChildAt(0);
-            ImageView ic = (ImageView) pill.getChildAt(0);
+            ImageView ic = (ImageView) t.getChildAt(0);
             TextView l = (TextView) t.getChildAt(1);
-            pill.setBackground(on ? U.round(U.GREEN_LIGHT, dp(16)) : null);
-            ic.setImageTintList(ColorStateList.valueOf(on ? U.GREEN : U.MUTED));
-            l.setTextColor(on ? U.GREEN : U.MUTED);
-            l.setTypeface(on ? U.BOLD : U.MEDIUM);
+            t.setBackground(on ? U.round(U.GREEN, dp(26)) : U.ripple(U.round(Color.TRANSPARENT, dp(26)), 0x22035E43));
+            t.setElevation(on ? dp(3) : 0);
+            ic.setImageTintList(ColorStateList.valueOf(on ? Color.WHITE : 0xFF8A9199));
+            l.setVisibility(on ? View.VISIBLE : View.GONE);
+            ((LinearLayout.LayoutParams) t.getLayoutParams()).weight = on ? 1.9f : 1f;
+            t.requestLayout();
             if (pages[i] != null) pages[i].setVisibility(on ? View.VISIBLE : View.GONE);
         }
         if (pages[idx] == null) {
@@ -209,7 +222,7 @@ public class MainScreen extends Screen {
         s.setFillViewport(true);
         s.setVerticalScrollBarEnabled(false);
         s.setClipToPadding(false);
-        inner.setPadding(0, 0, 0, dp(28));
+        inner.setPadding(0, 0, 0, dp(110)); // room for the floating tab bar
         s.addView(inner);
         return s;
     }
@@ -521,6 +534,7 @@ public class MainScreen extends Screen {
         circle.addView(iv, p);
         c.addView(circle, new LinearLayout.LayoutParams(dp(58), dp(58)));
         TextView t = U.text(this, label, 12.5f, U.INK, U.MEDIUM);
+        t.setGravity(Gravity.CENTER);
         t.setPadding(0, dp(6), 0, 0);
         c.addView(t);
         c.setOnClickListener(l);
