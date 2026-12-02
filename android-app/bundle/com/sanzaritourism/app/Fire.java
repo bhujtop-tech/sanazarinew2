@@ -175,13 +175,38 @@ public final class Fire {
      * The office's trip record for this mobile number (collection appTrips, document id = last 10
      * digits), as plain JSON: name, group, tourDate, plan, people, seat, notes. Null when not found.
      */
+    /** The office CRM (separate Firebase project): tour bookings, read only. */
+    static final String CRM_QUERY = "https://firestore.googleapis.com/v1/projects/gen-lang-client-0782309990/databases/(default)/documents:runQuery?key=AIzaSyBFBpg8UBk3Tfzj0cvEIjn34nP6Fn9StPc";
+    /** Test hook: plain JSON array of CRM bookings returned instead of the network. */
+    public static String testCrm = null;
+    static final String[] MONTHS = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+
+    /** Trip for a number: the CRM booking (live, so new office bookings show at once), else the appTrips record. */
     public static String tripRaw(String phone) throws Exception {
         String p = phone10(phone);
-        if (disabled) {
+        if (disabled && testCrm == null) {
             if (testTrip != null) return testTrip;
             throw new Exception("disabled");
         }
         if (p.length() != 10) return null;
+        JSONObject app = null;
+        Exception fail = null;
+        try { app = appTrip(p); } catch (Exception e) { fail = e; }
+        // a record the office typed by hand in the admin wins over the CRM
+        if (app != null && !"crm".equals(app.optString("source"))) return app.toString();
+        JSONObject crm = null;
+        try { crm = crmTrip(p); } catch (Exception e) { if (fail == null) fail = e; }
+        if (crm != null) {
+            if (app != null && app.optString("seat").length() > 0) crm.put("seat", app.optString("seat"));
+            return crm.toString();
+        }
+        if (app != null) return app.toString();
+        if (fail != null) throw fail;
+        return null;
+    }
+
+    static JSONObject appTrip(String p) throws Exception {
+        if (disabled) return testTrip == null ? null : new JSONObject(testTrip);
         HttpURLConnection c = (HttpURLConnection) new URL(BASE + "appTrips/" + p + "?key=" + KEY).openConnection();
         c.setConnectTimeout(12000);
         c.setReadTimeout(20000);
@@ -190,8 +215,62 @@ public final class Fire {
         if (code >= 400) throw new Exception("HTTP " + code);
         JSONObject d = new JSONObject(new String(Img.readAll(c.getInputStream()), "UTF-8"));
         JSONObject f = plain(d.optJSONObject("fields"));
+        f.remove("updatedAt");
         f.put("phone", p);
-        return f.toString();
+        return f;
+    }
+
+    /** The customer's confirmed CRM booking: the next upcoming one, else the latest. Null when none. */
+    static JSONObject crmTrip(String p) throws Exception {
+        JSONArray list = new JSONArray();
+        if (disabled) list = new JSONArray(testCrm);
+        else {
+            JSONObject q = new JSONObject().put("structuredQuery", new JSONObject()
+                    .put("from", new JSONArray().put(new JSONObject().put("collectionId", "tourBookings")))
+                    .put("where", new JSONObject().put("fieldFilter", new JSONObject()
+                            .put("field", new JSONObject().put("fieldPath", "customerPhone"))
+                            .put("op", "EQUAL").put("value", s(p)))));
+            JSONArray res = new JSONArray(post(CRM_QUERY, q.toString()));
+            for (int i = 0; i < res.length(); i++) {
+                JSONObject d = res.optJSONObject(i).optJSONObject("document");
+                if (d != null) list.put(plain(d.optJSONObject("fields")));
+            }
+        }
+        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        JSONObject best = null;
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject b = list.optJSONObject(i);
+            if (b == null || "Cancelled".equalsIgnoreCase(b.optString("bookingStatus"))) continue;
+            String d = b.optString("tourDate");
+            if (!d.matches("\\d{4}-\\d{2}-\\d{2}.*")) continue;
+            if (best == null) { best = b; continue; }
+            String bd = best.optString("tourDate");
+            boolean up = d.compareTo(today) >= 0, bestUp = bd.compareTo(today) >= 0;
+            if (up && (!bestUp || d.compareTo(bd) < 0)) best = b;
+            else if (!up && !bestUp && d.compareTo(bd) > 0) best = b;
+        }
+        if (best == null) return null;
+        String d = best.optString("tourDate").substring(0, 10);
+        int m = Integer.parseInt(d.substring(5, 7)), day = Integer.parseInt(d.substring(8, 10));
+        String dest = "Kashmir"; // every CRM group tour so far is Kashmir (titles like "Snowfall special")
+        StringBuilder members = new StringBuilder();
+        JSONArray ms = best.optJSONArray("members");
+        for (int i = 0; ms != null && i < ms.length(); i++) {
+            String n = ms.optJSONObject(i) == null ? "" : ms.optJSONObject(i).optString("name").trim();
+            if (n.length() == 0) continue;
+            if (members.length() > 0) members.append(", ");
+            members.append(n);
+        }
+        return new JSONObject()
+                .put("phone", p)
+                .put("name", best.optString("customerName").trim())
+                .put("group", dest + " " + day + " " + MONTHS[m - 1] + " Group")
+                .put("tourDate", d)
+                .put("plan", best.optString("travelClass").toLowerCase(java.util.Locale.US).contains("sleeper") ? "Sleeper" : "3AC")
+                .put("people", String.valueOf(best.optLong("membersCount", 0) > 0 ? best.optLong("membersCount") : 1))
+                .put("members", members.toString())
+                .put("source", "crm")
+                .put("crmBooking", best.optString("bookingNumber"));
     }
 
     /** Admin: create or update the trip record for a number (all values plain strings). */
