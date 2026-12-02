@@ -20,7 +20,6 @@ import android.widget.VideoView;
 public class VideoScreen extends Screen {
     @Override
     public void onCreate(Bundle state) {
-        Fonts.init(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setStatusBarColor(Color.BLACK);
         getWindow().setNavigationBarColor(Color.BLACK);

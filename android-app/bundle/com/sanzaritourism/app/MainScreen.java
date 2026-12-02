@@ -65,7 +65,6 @@ public class MainScreen extends Screen {
 
     @Override
     public void onCreate(Bundle state) {
-        Fonts.init(this);
         getActivity().setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         prefs = getSharedPreferences("sanzari", MODE_PRIVATE);
         Live.applyCached(this);
