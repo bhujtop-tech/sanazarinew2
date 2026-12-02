@@ -249,6 +249,17 @@ public final class L {
         e("Jammu hotel", "Jammu hotel", "જમ્મુ હોટેલ");
 
         // ---------- contact ----------
+        e("Kaise madad karein?", "How can we help?", "શું મદદ કરીએ?");
+        e("Kis din kahan", "Where on which day", "કયા દિવસે ક્યાં");
+        e("Date pe tap karo", "Tap a date", "તારીખ પર ટેપ કરો");
+        e("Agle din: %s", "Next day: %s", "બીજા દિવસે: %s");
+        e("%d din", "%d days", "%d દિવસ");
+        e("%s log", "%s people", "%s લોકો");
+        e("din baaki", "days left", "દિવસ બાકી");
+        e("Aaj din", "Day today", "આજનો દિવસ");
+        e("Poori", "Done", "પૂરી");
+        e("Website", "Website", "વેબસાઇટ");
+        e("Aapki Kashmir trip", "Your Kashmir trip", "તમારી કાશ્મીર ટ્રિપ");
         e("Hum Bhuj me hain. Call, WhatsApp ya office aao.", "We're in Bhuj. Call, WhatsApp or visit the office.", "અમે ભુજમાં છીએ. કૉલ, WhatsApp કરો કે ઑફિસ આવો.");
         e("Namaste! Kaise madad karein?", "Namaste! How can we help?", "નમસ્તે! શું મદદ કરીએ?");
         e("Tour, ticket ya koi bhi sawal, seedha baat karo", "Tours, tickets or any question, talk to us directly", "ટૂર, ટિકિટ કે કોઈ પણ સવાલ, સીધી વાત કરો");

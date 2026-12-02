@@ -71,6 +71,8 @@ public final class Live {
         Data.BANNER_TEXT = o.optString("bannerText", Data.BANNER_TEXT);
         Data.BANNER_LINK = o.optString("bannerLink", Data.BANNER_LINK);
         Data.BOOK_MESSAGE = o.optString("bookMessage", Data.BOOK_MESSAGE);
+        Data.TRIP_STYLE = o.optInt("tripStyle", Data.TRIP_STYLE);
+        Data.CONTACT_STYLE = o.optInt("contactStyle", Data.CONTACT_STYLE);
         String[] d = arr(o.optJSONArray("departures"));
         if (d != null) Data.DEPARTURES = d;
         String[] inc = arr(o.optJSONArray("included"));
