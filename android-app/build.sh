@@ -27,8 +27,8 @@ javac -nowarn -Xlint:none -source 8 -target 8 -bootclasspath $AJ -classpath $AJ:
 test -f build/bundle/com/sanzaritourism/app/MainScreen.class
 $BT/dx --dex --min-sdk-version=21 --output=build/ota/bundle-$BV.jar build/bundle
 # data that ships inside the bundle (works offline; the app also fetches newer copies from the site)
-mkdir -p build/bres/busdata && cp ../public/bus/kutch.json build/bres/busdata/
-(cd build/bres && zip -q -r ../ota/bundle-$BV.jar busdata)
+mkdir -p build/bres/busdata && cp ../public/bus/kutch.json build/bres/busdata/ && cp -r bundle-res/* build/bres/
+(cd build/bres && zip -q -r ../ota/bundle-$BV.jar .)
 cp build/ota/bundle-$BV.jar assets/bundle/bundle.jar
 echo $BV > assets/bundle/version.txt
 # sign the OTA bundle

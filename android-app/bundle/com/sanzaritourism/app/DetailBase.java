@@ -20,6 +20,7 @@ public abstract class DetailBase extends Screen {
 
     @Override
     public void onCreate(Bundle state) {
+        Fonts.init(this);
         getActivity().setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(U.BG));
         LinearLayout root = U.col(this);
