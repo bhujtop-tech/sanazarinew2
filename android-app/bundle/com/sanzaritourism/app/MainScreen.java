@@ -286,6 +286,7 @@ public class MainScreen extends Screen {
         if (Data.BANNER_TEXT.length() > 0) c.addView(banner());
         c.addView(heroCard());
         c.addView(quickActions());
+        c.addView(busCard());
 
         // departures
         c.addView(U.section(this, "Agle group departures", "Bhuj se Kashmir. Date chuno aur WhatsApp pe seat book karo."));
@@ -518,6 +519,36 @@ public class MainScreen extends Screen {
             public void onClick(View v) { show(2); }
         }), new LinearLayout.LayoutParams(0, -2, 1));
         return row;
+    }
+
+    /** Entry to the Kutch ST bus timetable. */
+    View busCard() {
+        LinearLayout c = U.row(this);
+        c.setGravity(Gravity.CENTER_VERTICAL);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{0xFF047857, U.GREEN_DARK});
+        g.setCornerRadius(dp(22));
+        c.setBackground(U.ripple(g, 0x33FFFFFF));
+        c.setElevation(dp(3));
+        c.setPadding(dp(16), dp(16), dp(16), dp(16));
+        TextView e = U.text(this, "🚌", 26, Color.WHITE, U.REGULAR);
+        e.setGravity(Gravity.CENTER);
+        e.setBackground(U.round(0x26FFFFFF, dp(24)));
+        c.addView(e, new LinearLayout.LayoutParams(dp(52), dp(52)));
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(14), 0, dp(8), 0);
+        t.addView(U.text(this, "Kutch bus timetable", 17, Color.WHITE, U.BOLD));
+        TextView s = U.text(this, "Bhuj, Mandvi, Mundra, Naliya... har ST bus ka time", 13, 0xD9FFFFFF, U.REGULAR);
+        s.setPadding(0, dp(2), 0, 0);
+        t.addView(s);
+        c.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView go = U.text(this, "›", 28, Color.WHITE, U.BOLD);
+        c.addView(go);
+        c.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(screenIntent(BusScreen.class)); }
+        });
+        c.setLayoutParams(U.lpm(this, -1, -2, 16, 18, 16, 0));
+        return c;
     }
 
     View quick(int icon, String label, int color, View.OnClickListener l) {
