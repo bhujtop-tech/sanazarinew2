@@ -127,6 +127,14 @@ public final class L {
         e("Hamare Kashmir group ke asli guests", "Real guests from our Kashmir groups", "અમારા કાશ્મીર ગ્રુપના સાચા મહેમાનો");
         e("Kyun Sanzari?", "Why Sanzari?", "સનઝરી કેમ?");
         e("Since 1990", "Since 1990", "1990 થી");
+        e("Mobile number se trip dhoondo", "Find your trip by mobile number", "મોબાઇલ નંબરથી ટ્રીપ શોધો");
+        e("Booking wala number daalo. Aapka group, date aur ticket apne aap aa jayenge.", "Enter the number you booked with. Your group, date and ticket will show up on their own.", "બુકિંગ વાળો નંબર નાખો. તમારું ગ્રુપ, તારીખ અને ટિકિટ આપોઆપ આવી જશે.");
+        e("Trip dhoondo", "Find my trip", "ટ્રીપ શોધો");
+        e("Dhoondh rahe hain…", "Searching…", "શોધી રહ્યા છીએ…");
+        e("10 digit ka number daalo", "Enter a 10 digit number", "10 આંકડાનો નંબર નાખો");
+        e("Ye number list me nahi mila. Neeche khud add karo ya WhatsApp karo.", "We couldn't find this number. Add your trip below or message us on WhatsApp.", "આ નંબર લિસ્ટમાં ન મળ્યો. નીચે જાતે ઉમેરો અથવા WhatsApp કરો.");
+        e("Internet check karke dobara try karo.", "Check your internet and try again.", "ઇન્ટરનેટ ચેક કરીને ફરી ટ્રાય કરો.");
+        e("Ya khud add karo", "Or add it yourself", "અથવા જાતે ઉમેરો");
         e("Since 1990 · Bhuj, Kutch", "Since 1990 · Bhuj, Kutch", "1990 થી · ભુજ, કચ્છ");
         e("Made with ♥ in Kutch", "Made with ♥ in Kutch", "કચ્છમાં ♥ થી બનાવેલું");
         e("Safar ka din", "Travel day", "મુસાફરીનો દિવસ");
