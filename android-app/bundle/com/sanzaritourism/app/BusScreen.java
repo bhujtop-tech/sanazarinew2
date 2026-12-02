@@ -239,7 +239,7 @@ public class BusScreen extends Screen {
         }
         int first = all.get(0).dep, last = all.get(all.size() - 1).dep;
         int usual = usualDuration(all);
-        String s = all.size() + " bus roz · pehli " + Bus.clock(first) + " · aakhri " + Bus.clock(last);
+        String s = L.f("%d bus roz · pehli %s · aakhri %s", all.size(), Bus.clock(first), Bus.clock(last));
         TextView st = U.small(this, s);
         st.setTextSize(13.5f);
         st.setPadding(0, dp(4), 0, 0);
@@ -334,7 +334,7 @@ public class BusScreen extends Screen {
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         l.addView(n);
         c.addView(l, new LinearLayout.LayoutParams(0, -2, 1));
-        String when = inMin < 1 ? "Abhi" : inMin < 60 ? inMin + " min me" : (inMin / 60) + " ghante " + (inMin % 60) + " min me";
+        String when = inMin < 1 ? L.t("Abhi") : inMin < 60 ? L.f("%d min me", inMin) : L.f("%d ghante %d min me", inMin / 60, inMin % 60);
         TextView w = U.chip(this, when, U.GOLD, Color.WHITE);
         w.setTypeface(U.BOLD);
         w.setTextSize(13);
@@ -388,7 +388,7 @@ public class BusScreen extends Screen {
         name.setMaxLines(2);
         mid.addView(name);
         if (t.via.length() > 0) {
-            TextView via = U.small(this, "via " + t.via);
+            TextView via = U.small(this, L.f("via %s", t.via));
             via.setSingleLine(true);
             via.setEllipsize(android.text.TextUtils.TruncateAt.END);
             mid.addView(via);
@@ -420,13 +420,13 @@ public class BusScreen extends Screen {
         c.addView(t);
         String tip = from.equals("Bhuj") || to.equals("Bhuj")
                 ? "Depot pe call karke pooch lo, wo sahi raasta bata denge."
-                : "Pehle Bhuj tak jao, wahan se " + to + " ki bus mil jayegi.";
+                : L.f("Pehle Bhuj tak jao, wahan se %s ki bus mil jayegi.", to);
         TextView b = U.body(this, tip);
         b.setGravity(Gravity.CENTER);
         c.addView(b);
         List<String> dests = Bus.destinations(from);
         if (!dests.isEmpty()) {
-            TextView h = U.small(this, from + " se seedhi bus yahan jaati hai:");
+            TextView h = U.small(this, L.f("%s se seedhi bus yahan jaati hai:", from));
             h.setPadding(0, dp(14), 0, dp(6));
             c.addView(h);
             LinearLayout wrap = U.col(this);
@@ -450,7 +450,7 @@ public class BusScreen extends Screen {
         c.setPadding(dp(16), dp(14), dp(16), dp(14));
         c.addView(U.text(this, "Dhyan rakhe", 13, U.INK, U.BOLD));
         String upd = Bus.updated.length() > 0 ? " (update: " + Bus.updated + ")" : "";
-        TextView n = U.small(this, "Timing GSRTC ke schedule se li gayi hai" + upd + ". Bus kabhi late ya cancel ho sakti hai, nikalne se pehle depot pe confirm kar lo."
+        TextView n = U.small(this, L.f("Timing GSRTC ke schedule se li gayi hai%s. Bus kabhi late ya cancel ho sakti hai, nikalne se pehle depot pe confirm kar lo.", upd)
                 + (Bus.note.length() > 0 ? " " + Bus.note : ""));
         n.setLineSpacing(0, 1.15f);
         n.setPadding(0, dp(4), 0, dp(12));
@@ -460,7 +460,7 @@ public class BusScreen extends Screen {
         final String tel = p != null && p.tel.length() > 0 ? p.tel : "02832220002";
         final String depot = p != null ? p.name : "Bhuj";
         LinearLayout btns = U.row(this);
-        TextView call = U.outlineButton(this, depot + " depot", U.GREEN, R.drawable.ic_call);
+        TextView call = U.outlineButton(this, L.f("%s depot", depot), U.GREEN, R.drawable.ic_call);
         call.setTextSize(13.5f);
         call.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.call(BusScreen.this, tel.replace("-", "")); } });
         btns.addView(call, new LinearLayout.LayoutParams(0, -2, 1));
@@ -507,7 +507,7 @@ public class BusScreen extends Screen {
         c.addView(line, U.lpm(this, -1, 1, 0, 16, 0, 10));
         if (t.via.length() > 0) c.addView(info("Raasta", t.via));
         if (t.dur > 0) c.addView(info("Safar", Bus.duration(t.dur)));
-        if (t.fare > 0) c.addView(info("Kiraya", "₹" + t.fare + " (lagbhag, ek insaan)"));
+        if (t.fare > 0) c.addView(info("Kiraya", L.f("₹%d (lagbhag, ek insaan)", t.fare)));
         c.addView(info("Ticket", t.book ? "Online booking ho sakti hai, ya bus me conductor se" : "Bus me conductor se ticket lo"));
 
         LinearLayout btns = U.row(this);
@@ -563,7 +563,7 @@ public class BusScreen extends Screen {
         c.setPadding(dp(18), dp(20), dp(18), dp(10));
         c.addView(U.h2(this, isFrom ? "Kahan se?" : "Kahan tak?"));
         final EditText q = new EditText(this);
-        q.setHint("Gaon ya shehar ka naam likho");
+        q.setHint(L.t("Gaon ya shehar ka naam likho"));
         q.setInputType(InputType.TYPE_CLASS_TEXT);
         q.setSingleLine(true);
         q.setTextSize(15);
@@ -587,7 +587,7 @@ public class BusScreen extends Screen {
                     (has ? direct : rest).add(p);
                 }
                 if (!direct.isEmpty()) {
-                    list.addView(groupLabel(isFrom ? to + " ki seedhi bus yahan se" : from + " se seedhi bus"));
+                    list.addView(groupLabel(isFrom ? L.f("%s ki seedhi bus yahan se", to) : L.f("%s se seedhi bus", from)));
                     for (Bus.Place p : direct) list.addView(placeRow(p, isFrom, d, true));
                 }
                 if (!rest.isEmpty()) {

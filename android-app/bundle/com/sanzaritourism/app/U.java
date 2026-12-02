@@ -52,10 +52,13 @@ public final class U {
 
     public static TextView text(Context c, String s, float sp, int color, Typeface tf) {
         TextView t = new TextView(c);
-        t.setText(s);
+        String shown = L.t(c, s);
+        t.setText(shown);
         t.setTextSize(sp);
         t.setTextColor(color);
-        t.setTypeface(tf);
+        Typeface face = L.face(c, shown, tf);
+        t.setTypeface(face);
+        if (face != tf && tf == BOLD) t.getPaint().setFakeBoldText(true);
         t.setIncludeFontPadding(true);
         t.setLineSpacing(0, 1.12f);
         return t;
@@ -219,7 +222,7 @@ public final class U {
             if (!(c instanceof Activity)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(i);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(c, "Is link ke liye koi app nahi mila", Toast.LENGTH_SHORT).show();
+            Toast.makeText(c, L.t("Is link ke liye koi app nahi mila"), Toast.LENGTH_SHORT).show();
         }
     }
 

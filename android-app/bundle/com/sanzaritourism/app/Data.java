@@ -43,6 +43,23 @@ public final class Data {
             {"Jammu, then home", "Night in Jammu, train and bus back to Bhuj", wiki("c/c2/Bahu_Fort%2C_Jammu.jpg/500px-Bahu_Fort%2C_Jammu.jpg"), "1 night"},
     };
 
+    /** Group tour length in days (Bhuj to Bhuj). */
+    public static final int TRIP_DAYS = 10;
+
+    /** Day-by-day plan; day 1 is the departure date. place, what happens, image, night stay, emoji (when no image). */
+    public static String[][] DAYS = {
+            {"Bhuj", "Bhuj se AC sleeper bus me safar shuru", "", "", "🚌"},
+            {"Jodhpur", "Jodhpur se train, Chandigarh hote hue Jammu", "", "Train me", "🚆"},
+            {"Jammu", "Jammu pahunch ke Kashmir ki taraf", ROUTE[8][2], "", ""},
+            {"Sonmarg", "Sindh river aur Sonamarg glacier", ROUTE[4][2], "Srinagar hotel", ""},
+            {"Gulmarg", "Poora din snow me", ROUTE[5][2], "Srinagar hotel", ""},
+            {"Srinagar", "Shankaracharya, Hazratbal, Mughal gardens, Dal Lake", ROUTE[3][2], "Dal Lake houseboat", ""},
+            {"Pahalgam", "Kesar aur Apple valley, Bat factory, Aishmuqam", ROUTE[7][2], "Pahalgam hotel", ""},
+            {"Jammu", "Pahalgam se Jammu, raat Jammu me", ROUTE[8][2], "Jammu hotel", ""},
+            {"Jodhpur", "Jammu se train, wapas Jodhpur", "", "", "🚆"},
+            {"Bhuj", "Bus se wapas Bhuj, ghar 🏠", "", "", "🚌"},
+    };
+
     public static String[][] PLANS = {
             {"Sleeper class", "₹13,999", "Sleeper class train, Bhuj to Jammu and back"},
             {"3AC", "₹15,999", "3AC train, Bhuj to Jammu and back"},

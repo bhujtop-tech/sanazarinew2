@@ -124,7 +124,7 @@ public final class Live {
                     int current = a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionCode;
                     final int latest = o.optInt("versionCode", 0);
                     if (latest <= current) {
-                        if (userAsked) toast(a, "App latest hai ✔");
+                        if (userAsked) toast(a, L.t("App latest hai ✔"));
                         return;
                     }
                     int skipped = prefs(a).getInt("skipped", 0);
@@ -133,13 +133,13 @@ public final class Live {
                         public void run() {
                             if (a.isFinishing()) return;
                             AlertDialog.Builder b = new AlertDialog.Builder(a.getActivity())
-                                    .setTitle("Naya update aaya hai 🎉")
-                                    .setMessage("Version " + o.optString("versionName") + "\n\n" + o.optString("notes", "Naye features aur sudhar."))
-                                    .setPositiveButton("Update karo", new DialogInterface.OnClickListener() {
+                                    .setTitle(L.t("Naya update aaya hai 🎉"))
+                                    .setMessage("Version " + o.optString("versionName") + "\n\n" + o.optString("notes", L.t("Naye features aur sudhar.")))
+                                    .setPositiveButton(L.t("Update karo"), new DialogInterface.OnClickListener() {
                                         public void onClick(DialogInterface d, int w) { download(a, o.optString("apkUrl"), latest); }
                                     });
                             if (!o.optBoolean("force")) {
-                                b.setNegativeButton("Baad me", new DialogInterface.OnClickListener() {
+                                b.setNegativeButton(L.t("Baad me"), new DialogInterface.OnClickListener() {
                                     public void onClick(DialogInterface d, int w) { prefs(a).edit().putInt("skipped", latest).apply(); }
                                 });
                             } else {
@@ -149,7 +149,7 @@ public final class Live {
                         }
                     });
                 } catch (Throwable t) {
-                    if (userAsked) toast(a, "Update check nahi ho paya. Internet check karo.");
+                    if (userAsked) toast(a, L.t("Update check nahi ho paya. Internet check karo."));
                 }
             }
         }).start();
@@ -198,7 +198,7 @@ public final class Live {
                     MAIN.post(new Runnable() {
                         public void run() {
                             pd.dismiss();
-                            Toast.makeText(a, "Download nahi hua. Dobara try karo.", Toast.LENGTH_LONG).show();
+                            Toast.makeText(a, L.t("Download nahi hua. Dobara try karo."), Toast.LENGTH_LONG).show();
                         }
                     });
                 }
@@ -214,7 +214,7 @@ public final class Live {
         try {
             a.startActivity(i);
         } catch (Exception e) {
-            Toast.makeText(a, "Install nahi khula: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(a, L.t("Install nahi khula: ") + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 

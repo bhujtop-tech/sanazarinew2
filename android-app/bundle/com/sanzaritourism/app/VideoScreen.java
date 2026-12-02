@@ -64,7 +64,7 @@ public class VideoScreen extends Screen {
         v.setOnErrorListener(new MediaPlayer.OnErrorListener() {
             public boolean onError(MediaPlayer mp, int what, int extra) {
                 pb.setVisibility(View.GONE);
-                Toast.makeText(VideoScreen.this, "Video nahi chal raha. Internet check karo.", Toast.LENGTH_LONG).show();
+                Toast.makeText(VideoScreen.this, L.t("Video nahi chal raha. Internet check karo."), Toast.LENGTH_LONG).show();
                 return true;
             }
         });
