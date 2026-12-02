@@ -163,6 +163,62 @@ public final class Fire {
         return out.toString();
     }
 
+    /** Test hook: a plain JSON trip returned instead of the network when disabled. */
+    public static String testTrip;
+
+    static String phone10(String phone) {
+        String p = phone == null ? "" : phone.replaceAll("[^0-9]", "");
+        return p.length() > 10 ? p.substring(p.length() - 10) : p;
+    }
+
+    /**
+     * The office's trip record for this mobile number (collection appTrips, document id = last 10
+     * digits), as plain JSON: name, group, tourDate, plan, people, seat, notes. Null when not found.
+     */
+    public static String tripRaw(String phone) throws Exception {
+        String p = phone10(phone);
+        if (disabled) {
+            if (testTrip != null) return testTrip;
+            throw new Exception("disabled");
+        }
+        if (p.length() != 10) return null;
+        HttpURLConnection c = (HttpURLConnection) new URL(BASE + "appTrips/" + p + "?key=" + KEY).openConnection();
+        c.setConnectTimeout(12000);
+        c.setReadTimeout(20000);
+        int code = c.getResponseCode();
+        if (code == 404) return null;
+        if (code >= 400) throw new Exception("HTTP " + code);
+        JSONObject d = new JSONObject(new String(Img.readAll(c.getInputStream()), "UTF-8"));
+        JSONObject f = plain(d.optJSONObject("fields"));
+        f.put("phone", p);
+        return f.toString();
+    }
+
+    /** Admin: create or update the trip record for a number (all values plain strings). */
+    public static void saveTrip(JSONObject t) throws Exception {
+        String p = phone10(t.optString("phone"));
+        if (p.length() != 10) throw new Exception("Mobile number 10 digit ka hona chahiye");
+        JSONObject f = new JSONObject();
+        java.util.Iterator<String> it = t.keys();
+        while (it.hasNext()) { String k = it.next(); f.put(k, s(k.equals("phone") ? p : t.optString(k))); }
+        SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
+        iso.setTimeZone(TimeZone.getTimeZone("UTC"));
+        f.put("updatedAt", new JSONObject().put("timestampValue", iso.format(new Date())));
+        if (disabled) return;
+        HttpURLConnection c = (HttpURLConnection) new URL(BASE + "appTrips/" + p + "?key=" + KEY).openConnection();
+        c.setConnectTimeout(12000);
+        c.setReadTimeout(20000);
+        c.setRequestMethod("POST");
+        c.setRequestProperty("X-HTTP-Method-Override", "PATCH");
+        c.setDoOutput(true);
+        c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        OutputStream o = c.getOutputStream();
+        o.write(new JSONObject().put("fields", f).toString().getBytes("UTF-8"));
+        o.close();
+        int code = c.getResponseCode();
+        if (code >= 400) throw new Exception("HTTP " + code);
+    }
+
     public static List<Ticket> parseTickets(String raw) {
         List<Ticket> out = new ArrayList<Ticket>();
         try {

@@ -259,10 +259,25 @@ public class MainScreen extends Screen {
         // top bar
         LinearLayout top = U.row(this);
         top.setPadding(dp(20), dp(14), dp(16), dp(6));
-        ImageView logo = new ImageView(this);
+        final ImageView logo = new ImageView(this);
         logo.setAdjustViewBounds(true);
         Img.load(logo, "asset:logo.png", 600);
         top.addView(logo, new LinearLayout.LayoutParams(-2, dp(36)));
+        // hidden office entry: hold the logo for 5 seconds
+        final Runnable openAdmin = new Runnable() {
+            public void run() {
+                logo.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+                startActivity(screenIntent(AdminScreen.class));
+            }
+        };
+        logo.setOnTouchListener(new View.OnTouchListener() {
+            public boolean onTouch(View v, android.view.MotionEvent e) {
+                int a = e.getActionMasked();
+                if (a == android.view.MotionEvent.ACTION_DOWN) { ui.postDelayed(openAdmin, 5000); return true; }
+                if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL) ui.removeCallbacks(openAdmin);
+                return true;
+            }
+        });
         View sp = new View(this);
         top.addView(sp, new LinearLayout.LayoutParams(0, 1, 1));
         top.addView(languageToggle());
@@ -939,10 +954,99 @@ public class MainScreen extends Screen {
         else renderTripDashboard();
     }
 
+    /** Save the office's trip record into this phone. False when it has no usable name/date. */
+    boolean applyTrip(String raw, String phone) {
+        try {
+            org.json.JSONObject t = new org.json.JSONObject(raw);
+            String date = t.optString("tourDate").trim();
+            if (date.length() >= 10) date = date.substring(0, 10);
+            if (!date.matches("\\d{4}-\\d{2}-\\d{2}")) return false;
+            String nm = t.optString("name").trim();
+            if (nm.length() == 0) nm = "Guest";
+            String pl = t.optString("plan").toLowerCase(java.util.Locale.US);
+            int plan = pl.contains("3a") ? 1 : pl.contains("sleep") ? 0 : 2;
+            prefs.edit().putString("trip_name", nm).putString("trip_phone", phone)
+                    .putString("trip_people", t.optString("people").trim()).putString("trip_date", date)
+                    .putInt("trip_plan", plan).putString("trip_group", t.optString("group").trim())
+                    .putString("trip_seat", t.optString("seat").trim()).putString("trip_crm", raw).apply();
+            return true;
+        } catch (Throwable e) { return false; }
+    }
+
+    static boolean tripSynced;
+
+    /** Once per app start: pick up office changes (date, group, seat) for a trip found by number. */
+    void syncTrip() {
+        if (tripSynced) return;
+        tripSynced = true;
+        final String old = prefs.getString("trip_crm", "");
+        final String phone = prefs.getString("trip_phone", "");
+        if (old.length() == 0) return;
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    final String raw = Fire.tripRaw(phone);
+                    if (raw == null || raw.equals(old)) return;
+                    ui.post(new Runnable() {
+                        public void run() { if (applyTrip(raw, Fire.phone10(phone))) renderTrip(); }
+                    });
+                } catch (Throwable ignored) {}
+            }
+        }).start();
+    }
+
     void renderTripSetup() {
         LinearLayout c = tripRoot;
         c.addView(pageHeader("My Trip", "Apni booking yahan add karo. Countdown, safar ka plan aur packing list milegi."));
 
+        // find the trip by mobile number (office list: appTrips)
+        LinearLayout find = U.col(this);
+        android.graphics.drawable.GradientDrawable fg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{U.GREEN, U.GREEN_DARK});
+        fg.setCornerRadius(dp(24));
+        find.setBackground(fg);
+        U.soft(find);
+        find.setPadding(dp(18), dp(18), dp(18), dp(18));
+        find.addView(U.text(this, "Mobile number se trip dhoondo", 18, Color.WHITE, U.BOLD));
+        TextView fh = U.text(this, "Booking wala number daalo. Aapka group, date aur ticket apne aap aa jayenge.", 13, 0xD9FFFFFF, U.REGULAR);
+        fh.setPadding(0, dp(4), 0, dp(4));
+        find.addView(fh);
+        final EditText fphone = field(find, "Mobile number", InputType.TYPE_CLASS_PHONE);
+        fphone.setBackground(U.round(Color.WHITE, dp(14)));
+        final TextView fmsg = U.text(this, "", 13, U.GOLD, U.MEDIUM);
+        fmsg.setVisibility(View.GONE);
+        fmsg.setPadding(0, dp(10), 0, 0);
+        final TextView fbtn = U.button(this, "Trip dhoondo", 0xFFEF7B10, Color.WHITE, R.drawable.ic_explore);
+        fbtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                final String ph = Fire.phone10(fphone.getText().toString());
+                if (ph.length() != 10) { fphone.setError(L.t("10 digit ka number daalo")); return; }
+                hideKeyboard();
+                fbtn.setEnabled(false);
+                fbtn.setText(L.t("Dhoondh rahe hain…"));
+                new Thread(new Runnable() {
+                    public void run() {
+                        String raw = null; boolean err = false;
+                        try { raw = Fire.tripRaw(ph); } catch (Throwable t) { err = true; }
+                        final String r = raw; final boolean e = err;
+                        ui.post(new Runnable() {
+                            public void run() {
+                                fbtn.setEnabled(true);
+                                fbtn.setText(L.t("Trip dhoondo"));
+                                if (r != null && applyTrip(r, ph)) { renderTrip(); return; }
+                                fmsg.setVisibility(View.VISIBLE);
+                                fmsg.setText(L.t(e ? "Internet check karke dobara try karo." : "Ye number list me nahi mila. Neeche khud add karo ya WhatsApp karo."));
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+        find.addView(fbtn, U.lpm(this, -1, -2, 0, 14, 0, 0));
+        find.addView(fmsg);
+        c.addView(find, U.lpm(this, -1, -2, 16, 16, 16, 0));
+
+        c.addView(U.section(this, "Ya khud add karo", null));
         LinearLayout card = U.card(this);
         card.addView(U.h3(this, "Booking details"));
         TextView hint = U.small(this, "Ye sirf aapke phone me save hota hai.");
@@ -995,7 +1099,7 @@ public class MainScreen extends Screen {
             }
         });
         card.addView(save, U.lpm(this, -1, -2, 0, 18, 0, 0));
-        c.addView(card, U.lpm(this, -1, -2, 16, 16, 16, 0));
+        c.addView(card, U.lpm(this, -1, -2, 16, 0, 16, 0));
 
         LinearLayout info = U.card(this);
         info.setBackground(U.round(U.GREEN_LIGHT, dp(20)));
@@ -1177,7 +1281,7 @@ public class MainScreen extends Screen {
                         .setMessage(L.t("Phone se ye booking details hat jayengi. Aap dobara add kar sakte ho."))
                         .setPositiveButton(L.t("Haan, hatao"), new android.content.DialogInterface.OnClickListener() {
                             public void onClick(android.content.DialogInterface d, int w) {
-                                prefs.edit().remove("trip_name").remove("trip_date").remove("trip_phone").remove("trip_people").remove("trip_plan").apply();
+                                prefs.edit().remove("trip_name").remove("trip_date").remove("trip_phone").remove("trip_people").remove("trip_plan").remove("trip_group").remove("trip_seat").remove("trip_crm").remove("tickets_cache").apply();
                                 renderTrip();
                             }
                         })
@@ -1762,6 +1866,7 @@ public class MainScreen extends Screen {
         if (tripDaySel < 0 || tripDaySel >= Data.DAYS.length) tripDaySel = Math.max(today, 0);
 
         c.addView(pageHeader("My Trip", "Aapki Kashmir trip"));
+        syncTrip();
 
         // summary: photo card with green wash, dates left, days-to-go right, 10-day journey bar
         FrameLayout sumCard = new FrameLayout(this);
@@ -1785,13 +1890,22 @@ public class MainScreen extends Screen {
         sumCol.setPadding(dp(18), dp(18), dp(16), dp(16));
         LinearLayout sum = U.row(this);
         LinearLayout left = U.col(this);
-        TextView k = U.text(this, "KASHMIR GROUP TOUR", 11.5f, U.GOLD, U.BOLD);
+        String group = prefs.getString("trip_group", "");
+        TextView k = U.text(this, group.length() > 0 ? group.toUpperCase(java.util.Locale.US) : L.t("KASHMIR GROUP TOUR"), 11.5f, U.GOLD, U.BOLD);
         k.setLetterSpacing(0.08f);
+        k.setSingleLine(true);
+        k.setEllipsize(android.text.TextUtils.TruncateAt.END);
         left.addView(k);
         TextView range = U.text(this, Data.pretty(iso) + "  →  " + Data.pretty(isoOf(end)), 22, Color.WHITE, U.BOLD);
         range.setPadding(0, dp(6), 0, dp(2));
         left.addView(range);
         left.addView(U.text(this, L.f("%d din", Data.TRIP_DAYS) + " · " + L.t(planLabel(plan)) + (people.length() > 0 ? " · " + L.f("%s log", people) : ""), 13, 0xD9FFFFFF, U.MEDIUM));
+        String seat = prefs.getString("trip_seat", "");
+        if (seat.length() > 0) {
+            TextView st = U.text(this, "💺 " + seat, 13, Color.WHITE, U.BOLD);
+            st.setPadding(0, dp(4), 0, 0);
+            left.addView(st);
+        }
         TextView change = U.chip(this, "Date badlo", 0x26FFFFFF, Color.WHITE);
         change.setBackground(U.roundStroke(0x1AFFFFFF, dp(20), dp(1), 0x55FFFFFF));
         change.setOnClickListener(new View.OnClickListener() {
