@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { FileText, Plane, Train, Trash2 } from 'lucide-react';
+import { FileText, Train, Trash2 } from 'lucide-react';
 
 type Ticket = {
   id: string;
@@ -58,7 +58,7 @@ export default function AppTicketsPage() {
         phone,
         name: form.name.trim(),
         type: form.type,
-        title: form.title.trim() || (form.type === 'flight' ? 'Flight ticket' : 'Train ticket'),
+        title: form.title.trim() || 'Train ticket',
         travelDate: form.travelDate,
         url: form.url.trim(),
         createdAt: serverTimestamp(),
@@ -87,7 +87,7 @@ export default function AppTicketsPage() {
       <div>
         <h1 className="text-2xl font-black">App Tickets</h1>
         <p className="text-sm text-muted-foreground">
-          Train ya flight ticket ki PDF yahan add karo. Customer apne app me My Trip pe wahi mobile number save karega to ticket download kar sakega.
+          Train ticket ki PDF yahan add karo. Customer apne app me My Trip pe wahi mobile number save karega to ticket download kar sakega.
         </p>
       </div>
 
@@ -100,14 +100,6 @@ export default function AppTicketsPage() {
           <form onSubmit={save} className="grid gap-3 md:grid-cols-2">
             <Input placeholder="Customer mobile number" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" />
             <Input placeholder="Customer naam (optional)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            <div className="flex gap-2">
-              <Button type="button" variant={form.type === 'train' ? 'default' : 'outline'} className="flex-1" onClick={() => setForm({ ...form, type: 'train' })}>
-                <Train className="mr-2 h-4 w-4" /> Train
-              </Button>
-              <Button type="button" variant={form.type === 'flight' ? 'default' : 'outline'} className="flex-1" onClick={() => setForm({ ...form, type: 'flight' })}>
-                <Plane className="mr-2 h-4 w-4" /> Flight
-              </Button>
-            </div>
             <Input type="date" value={form.travelDate} onChange={(e) => setForm({ ...form, travelDate: e.target.value })} />
             <Input placeholder="Title (jaise: Bhuj → Jammu, Sleeper)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="md:col-span-2" />
             <Input placeholder="PDF link (Google Drive)" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} className="md:col-span-2" />
@@ -125,7 +117,7 @@ export default function AppTicketsPage() {
           <Card key={t.id} className="rounded-2xl">
             <CardContent className="flex items-center gap-3 p-4">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                {t.type === 'flight' ? <Plane className="h-5 w-5" /> : <Train className="h-5 w-5" />}
+                <Train className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{t.title || 'Ticket'}</p>

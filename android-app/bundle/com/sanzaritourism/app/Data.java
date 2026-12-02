@@ -22,7 +22,7 @@ public final class Data {
     public static String BOOK_MESSAGE = "Hi Sanzari Tourism, mane Kashmir Group Tour 2026 (Bhuj thi) ma seat book karvi che.";
 
     /** Which design My Trip and Contact use (1 or 2); set live from app-content.json. */
-    public static int TRIP_STYLE = 1, CONTACT_STYLE = 1;
+    public static int TRIP_STYLE = 2, CONTACT_STYLE = 2;
 
     public static String[] DEPARTURES = {
             "2026-10-24", "2026-11-05", "2026-11-15", "2026-11-26", "2026-12-05", "2026-12-15", "2026-12-26"};

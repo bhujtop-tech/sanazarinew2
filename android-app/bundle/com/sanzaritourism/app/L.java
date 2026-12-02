@@ -203,6 +203,7 @@ public final class L {
         e("Download ke liye taiyar", "Ready to download", "ડાઉનલોડ માટે તૈયાર");
         e("Abhi nahi aayi", "Not added yet", "હજી નથી આવી");
         e("Ticket abhi upload nahi hui. Ticket bante hi yahan aa jayegi.", "No ticket uploaded yet. It will appear here as soon as it's booked.", "ટિકિટ હજી અપલોડ નથી થઈ. ટિકિટ બનતાં જ અહીં આવી જશે.");
+        e("Train ticket abhi upload nahi hui. Ticket bante hi yahan aa jayegi.", "No train ticket uploaded yet. It will appear here as soon as it's booked.", "ટ્રેન ટિકિટ હજી અપલોડ નથી થઈ. ટિકિટ બનતાં જ અહીં આવી જશે.");
         e("Maango", "Ask", "માંગો");
         e("Download shuru. Notification se khol sakte ho.", "Download started. Open it from the notification.", "ડાઉનલોડ શરૂ. નોટિફિકેશનમાંથી ખોલી શકો છો.");
         e("Din ba din plan", "Day-by-day plan", "દિવસ પ્રમાણે પ્લાન");

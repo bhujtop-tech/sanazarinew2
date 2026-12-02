@@ -929,8 +929,8 @@ public class MainScreen extends Screen {
         final Spinner date = spinner(card, opts);
 
         card.addView(label("Safar kaise"));
-        final int[] planCodes = {0, 1, 3, 2};
-        final Spinner plan = spinner(card, java.util.Arrays.asList(L.t("Train · Sleeper class (₹13,999)"), L.t("Train · 3AC (₹15,999)"), L.t("Flight package"), L.t("Private tour / other")));
+        final int[] planCodes = {0, 1, 2};
+        final Spinner plan = spinner(card, java.util.Arrays.asList(L.t("Train · Sleeper class (₹13,999)"), L.t("Train · 3AC (₹15,999)"), L.t("Private tour / other")));
 
         final String[] customDate = {null};
         date.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
@@ -1062,7 +1062,7 @@ public class MainScreen extends Screen {
         c.addView(cdCard, U.lpm(this, -1, -2, 16, 14, 16, 0));
 
         // tickets
-        c.addView(U.section(this, "Aapki tickets", "Ticket aate hi yahan PDF milegi, download kar lo"));
+        c.addView(U.section(this, "Train ticket", "Ticket aate hi yahan PDF milegi, download kar lo"));
         final LinearLayout tk = U.col(this);
         c.addView(tk);
         renderTickets(tk, name, iso, plan);
@@ -1257,18 +1257,7 @@ public class MainScreen extends Screen {
 
     void fillTickets(LinearLayout box, List<Fire.Ticket> all, final String name, final String iso, int plan) {
         box.removeAllViews();
-        // flight first for flight packages, train first otherwise
-        String[] order = plan == 3 ? new String[]{"flight", "train"} : new String[]{"train", "flight"};
-        LinearLayout tiles = U.row(this);
-        tiles.setPadding(dp(16), 0, dp(16), 0);
-        for (int i = 0; i < 2; i++) {
-            int n = 0;
-            for (Fire.Ticket tk : all) if (order[i].equals(tk.type)) n++;
-            boolean main = i == 0 && plan != 2;
-            tiles.addView(ticketTile(order[i], n, main), new LinearLayout.LayoutParams(0, -2, 1));
-            if (i == 0) tiles.addView(new View(this), new LinearLayout.LayoutParams(dp(10), 1));
-        }
-        box.addView(tiles);
+        String[] order = {"train"};
         boolean any = false;
         for (String type : order) for (final Fire.Ticket tk : all) {
             if (!type.equals(tk.type)) continue;
@@ -1279,7 +1268,7 @@ public class MainScreen extends Screen {
             LinearLayout empty = U.row(this);
             empty.setBackground(U.roundStroke(Color.WHITE, dp(18), dp(1), U.LINE));
             empty.setPadding(dp(14), dp(12), dp(12), dp(12));
-            TextView t = U.small(this, "Ticket abhi upload nahi hui. Ticket bante hi yahan aa jayegi.");
+            TextView t = U.small(this, "Train ticket abhi upload nahi hui. Ticket bante hi yahan aa jayegi.");
             empty.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
             TextView ask = U.text(this, "Maango", 13.5f, U.GREEN, U.BOLD);
             ask.setPadding(dp(12), dp(6), dp(4), dp(6));
@@ -1289,30 +1278,8 @@ public class MainScreen extends Screen {
                 }
             });
             empty.addView(ask);
-            box.addView(empty, U.lpm(this, -1, -2, 16, 10, 16, 0));
+            box.addView(empty, U.lpm(this, -1, -2, 16, 0, 16, 0));
         }
-    }
-
-    View ticketTile(String type, int n, boolean main) {
-        boolean flight = "flight".equals(type);
-        LinearLayout c = U.col(this);
-        c.setBackground(main ? U.round(U.GREEN, dp(18)) : U.round(Color.WHITE, dp(18)));
-        c.setElevation(dp(main ? 3 : 1.5f));
-        c.setPadding(dp(14), dp(14), dp(14), dp(14));
-        LinearLayout top = U.row(this);
-        TextView em = U.text(this, flight ? "✈" : "🚆", 20, main ? Color.WHITE : U.GREEN, U.REGULAR);
-        em.setGravity(Gravity.CENTER);
-        em.setBackground(U.round(main ? 0x26FFFFFF : U.GREEN_LIGHT, dp(18)));
-        top.addView(em, new LinearLayout.LayoutParams(dp(36), dp(36)));
-        top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
-        TextView cnt = U.text(this, n > 0 ? "PDF " + n : "—", 12, main ? U.GOLD : U.MUTED, U.BOLD);
-        top.addView(cnt);
-        c.addView(top);
-        TextView title = U.text(this, flight ? "Flight ticket" : "Train ticket", 15.5f, main ? Color.WHITE : U.INK, U.BOLD);
-        title.setPadding(0, dp(10), 0, 0);
-        c.addView(title);
-        c.addView(U.text(this, n > 0 ? "Download ke liye taiyar" : "Abhi nahi aayi", 12.5f, main ? 0xCCFFFFFF : U.MUTED, U.REGULAR));
-        return c;
     }
 
     View ticketRow(final Fire.Ticket tk) {
@@ -1795,7 +1762,7 @@ public class MainScreen extends Screen {
         showDay(dayBox, start, today);
 
         // tickets: simple rows
-        c.addView(U.section(this, "Aapki tickets", "Ticket aate hi yahan PDF milegi, download kar lo"));
+        c.addView(U.section(this, "Train ticket", "Ticket aate hi yahan PDF milegi, download kar lo"));
         LinearLayout tk = U.col(this);
         c.addView(tk);
         renderTickets(tk, name, iso, plan);
@@ -1831,9 +1798,10 @@ public class MainScreen extends Screen {
         LinearLayout card = U.col(this);
         card.setBackground(U.round(Color.WHITE, dp(20)));
         card.setElevation(dp(1.5f));
-        U.clip(card, dp(20));
+        card.setPadding(dp(8), dp(8), dp(8), 0);
         FrameLayout top = new FrameLayout(this);
-        top.setBackground(U.round(U.GREEN_LIGHT, 0));
+        top.setBackground(U.round(U.GREEN_LIGHT, dp(14)));
+        U.clip(top, dp(14));
         if (d[2].length() > 0) {
             ImageView iv = new ImageView(this);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -1851,7 +1819,7 @@ public class MainScreen extends Screen {
         top.addView(chip, cp);
         card.addView(top, new LinearLayout.LayoutParams(-1, dp(150)));
         LinearLayout tx = U.col(this);
-        tx.setPadding(dp(16), dp(14), dp(16), dp(16));
+        tx.setPadding(dp(8), dp(12), dp(8), dp(16));
         TextView place = U.text(this, d[0], 22, U.INK, U.BOLD);
         tx.addView(place);
         TextView what = U.body(this, d[1]);
@@ -1909,6 +1877,7 @@ public class MainScreen extends Screen {
         list.addView(listRow(R.drawable.ic_explore, U.GREEN, "Website", "sanzaritourism.com", new View.OnClickListener() {
             public void onClick(View v) { U.open(MainScreen.this, U.SITE); }
         }));
+        U.clip(list, dp(20));
         c.addView(list, U.lpm(this, -1, -2, 16, 16, 16, 0));
 
         addEnquiry(c);

@@ -45,7 +45,7 @@ const crmSections = [
   },
   {
     title: 'App Tickets',
-    description: 'Train / flight ticket PDFs for the customer app.',
+    description: 'Train ticket PDFs for the customer app.',
     icon: <Ticket className="w-6 h-6" />,
     href: '/admin-rijvan/crm/app-tickets',
     color: 'bg-emerald-100 dark:bg-emerald-900/30',
