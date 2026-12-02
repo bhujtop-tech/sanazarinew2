@@ -341,6 +341,8 @@ public class AdminScreen extends Screen {
 
                 body.addView(U.section(AdminScreen.this, "Website aur CRM", "Ye lists website aur app dono me use hoti hain."));
                 LinearLayout g2 = grid();
+                tile(g2, R.drawable.ic_explore, "Website texts", "Home aur Kashmir page ke texts, price aur photos", new View.OnClickListener() {
+                    public void onClick(View v) { go(siteEditor()); } });
                 for (int i = 2; i < LISTS.length; i++) tile(g2, LISTS[i].icon, LISTS[i].title, LISTS[i].sub, openList(LISTS[i]));
                 evenUp(g2);
                 body.addView(pad(g2));
@@ -727,6 +729,151 @@ public class AdminScreen extends Screen {
                                 if (err != null) { status.setText("Save nahi hua: " + err); return; }
                                 Live.useNow(AdminScreen.this, out);
                                 status.setText("✓ Save ho gaya. Sabke app me agli baar kholte hi dikhega.");
+                                toast("Save ho gaya");
+                            }
+                        });
+                    }
+                }), U.lpm(AdminScreen.this, -1, -2, 0, 24, 0, 0));
+                status.setPadding(0, dp(10), 0, 0);
+                c.addView(status);
+                body.addView(c);
+            }
+        };
+    }
+
+    // ---------------- website texts and photos ----------------
+
+    /** The list of website texts and photos with their defaults, published by the website itself. */
+    static String siteRegistry() throws Exception {
+        if (Fire.disabled) {
+            String t = Fire.testDocs.get("url:site-texts.json");
+            if (t == null) throw new Exception("offline");
+            return t;
+        }
+        return Fire.get(U.SITE + "/site-texts.json?t=" + (System.currentTimeMillis() / 60000));
+    }
+
+    /** The owner's changes: siteConfig/texts holds one JSON string { key: { en, gu } }. */
+    static JSONObject siteOverrides() throws Exception {
+        JSONObject d = Fire.getDoc("siteConfig/texts");
+        if (d == null) return new JSONObject();
+        try { return new JSONObject(d.optString("json", "{}")); } catch (Exception e) { return new JSONObject(); }
+    }
+
+    static String siteValue(JSONObject ov, JSONObject item, String lang) {
+        JSONObject v = ov.optJSONObject(item.optString("k"));
+        String s = v == null ? "" : v.optString(lang, "").trim();
+        return s.length() > 0 ? s : item.optString(lang, "");
+    }
+
+    Runnable siteEditor() {
+        return new Runnable() {
+            public void run() {
+                title("Website texts");
+                final LinearLayout c = U.col(AdminScreen.this);
+                c.setPadding(dp(16), 0, dp(16), 0);
+                c.addView(U.small(AdminScreen.this, "sanzaritourism.com ke texts, price aur photos. Save karte hi website par turant badal jaata hai."));
+                final TextView status = U.text(AdminScreen.this, "Load ho raha hai…", 13, U.MUTED, U.MEDIUM);
+                status.setPadding(0, dp(12), 0, 0);
+                c.addView(status);
+                body.addView(c);
+                final JSONObject[] reg = new JSONObject[1];
+                final JSONObject[] ov = new JSONObject[1];
+                bg(new Callable() {
+                    public void call() throws Exception { reg[0] = new JSONObject(siteRegistry()); ov[0] = siteOverrides(); }
+                }, new Done() {
+                    public void done(String err) {
+                        if (err != null) { status.setText("Load nahi hua (" + err + "). Internet check karke wapas kholo."); return; }
+                        c.removeView(status);
+                        JSONArray secs = reg[0].optJSONArray("sections");
+                        for (int i = 0; secs != null && i < secs.length(); i++) {
+                            final JSONObject sec = secs.optJSONObject(i);
+                            JSONArray items = sec.optJSONArray("items");
+                            int n = items == null ? 0 : items.length(), changed = 0;
+                            for (int k = 0; k < n; k++) if (ov[0].has(items.optJSONObject(k).optString("k"))) changed++;
+                            LinearLayout r = U.row(AdminScreen.this);
+                            r.setGravity(Gravity.CENTER_VERTICAL);
+                            r.setBackground(U.ripple(U.round(Color.WHITE, dp(16)), 0x22035E43));
+                            U.soft(r);
+                            r.setPadding(dp(14), dp(12), dp(10), dp(12));
+                            LinearLayout t = U.col(AdminScreen.this);
+                            t.addView(U.text(AdminScreen.this, sec.optString("title"), 15, U.INK, U.BOLD));
+                            t.addView(U.text(AdminScreen.this, n + " cheezein" + (changed > 0 ? " · " + changed + " badli hui" : ""), 12.5f, changed > 0 ? U.GREEN : U.MUTED, U.REGULAR));
+                            r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+                            r.addView(U.text(AdminScreen.this, "›", 22, U.MUTED, U.REGULAR));
+                            r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(siteSection(sec, ov[0])); } });
+                            c.addView(r, U.lpm(AdminScreen.this, -1, -2, 0, 10, 0, 0));
+                        }
+                    }
+                });
+            }
+        };
+    }
+
+    Runnable siteSection(final JSONObject sec, final JSONObject ov) {
+        return new Runnable() {
+            public void run() {
+                title(sec.optString("title"));
+                final JSONArray items = sec.optJSONArray("items");
+                final List<F> fields = new ArrayList<F>();
+                final JSONObject data = new JSONObject();
+                try {
+                    for (int i = 0; items != null && i < items.length(); i++) {
+                        JSONObject it = items.optJSONObject(i);
+                        String k = it.optString("k"), label = it.optString("label");
+                        boolean img = "image".equals(it.optString("type")), hasGu = it.has("gu");
+                        int type = img ? IMAGE : it.optBoolean("long") ? LONG : TEXT;
+                        fields.add(f(k + "|en", hasGu ? label + " · English" : label, type));
+                        data.put(k + "|en", siteValue(ov, it, "en"));
+                        if (hasGu) {
+                            fields.add(f(k + "|gu", hasGu ? label + " · ગુજરાતી" : label, type));
+                            data.put(k + "|gu", siteValue(ov, it, "gu"));
+                        }
+                    }
+                } catch (Exception ignored) {}
+                final List<Get> getters = new ArrayList<Get>();
+                LinearLayout c = U.col(AdminScreen.this);
+                c.setPadding(dp(16), 0, dp(16), 0);
+                c.addView(U.small(AdminScreen.this, "Koi box khali chhodoge to wahan purana (original) text ya photo wapas aa jayega."));
+                form(c, fields.toArray(new F[0]), data, getters, true);
+                final TextView status = U.text(AdminScreen.this, "", 13, U.MUTED, U.MEDIUM);
+                c.addView(saveBar(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        hideKeyboard();
+                        final JSONObject out = new JSONObject();
+                        try { for (Get g : getters) g.into(out); } catch (Exception e) { status.setText("Error: " + e.getMessage()); return; }
+                        status.setText("Save ho raha hai…");
+                        final JSONObject[] fresh = new JSONObject[1];
+                        bg(new Callable() {
+                            public void call() throws Exception {
+                                // start from what is saved now, so a change made meanwhile on another phone is kept
+                                JSONObject cur = siteOverrides();
+                                for (int i = 0; items != null && i < items.length(); i++) {
+                                    JSONObject it = items.optJSONObject(i);
+                                    String k = it.optString("k");
+                                    JSONObject val = new JSONObject();
+                                    for (String lang : new String[]{"en", "gu"}) {
+                                        if (!out.has(k + "|" + lang)) continue;
+                                        String s = out.optString(k + "|" + lang).trim();
+                                        if (s.length() > 0 && !s.equals(it.optString(lang, ""))) val.put(lang, s);
+                                    }
+                                    if (val.length() > 0) cur.put(k, val); else cur.remove(k);
+                                }
+                                Fire.setFields("siteConfig/texts", new JSONObject().put("json", cur.toString()));
+                                fresh[0] = cur;
+                            }
+                        }, new Done() {
+                            public void done(String err) {
+                                if (err != null) { status.setText("Save nahi hua: " + err); return; }
+                                try {
+                                    java.util.Iterator<String> ks = ov.keys();
+                                    List<String> old = new ArrayList<String>();
+                                    while (ks.hasNext()) old.add(ks.next());
+                                    for (String k : old) ov.remove(k);
+                                    ks = fresh[0].keys();
+                                    while (ks.hasNext()) { String k = ks.next(); ov.put(k, fresh[0].get(k)); }
+                                } catch (Exception ignored) {}
+                                status.setText("✓ Save ho gaya. Website par turant dikhega (page refresh karo).");
                                 toast("Save ho gaya");
                             }
                         });

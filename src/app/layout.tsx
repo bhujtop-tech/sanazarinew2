@@ -9,6 +9,7 @@ import React, { useState, useEffect } from 'react';
 import Preloader from '@/components/preloader';
 import { SoundProvider } from '@/context/SoundProvider';
 import { usePathname } from 'next/navigation';
+import { SiteContentProvider } from '@/lib/site-content';
 
 // Landing pages designed for light mode only.
 const LIGHT_ONLY = ['/kashmirgrouptour'];
@@ -73,7 +74,7 @@ export default function RootLayout({
             disableTransitionOnChange
             forcedTheme={LIGHT_ONLY.includes(pathname) ? 'light' : undefined}
           >
-            {children}
+            <SiteContentProvider>{children}</SiteContentProvider>
             <Toaster />
           </ThemeProvider>
         </SoundProvider>

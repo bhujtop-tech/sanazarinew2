@@ -9,6 +9,7 @@ import { KASHMIR_WHATSAPP, useNextDepartureLabel } from '@/components/kashmir-wi
 import { ThemeToggle } from '@/components/theme-toggle';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
+import { useSiteImage, useSiteText } from '@/lib/site-content';
 
 export const LOGO_URL =
   '/images/sanzari-logo.png';
@@ -70,6 +71,7 @@ const NAV_IDS = ['kashmir-tour', 'packages', 'upcoming-tours', 'contact'];
 
 // Floating pill navigation for desktop; turns solid once you scroll past the hero top.
 export function HomeNav() {
+  const st = useSiteText();
   const y = useScrollY(100);
   const solid = y > 40;
   const active = useActiveSection(NAV_IDS);
@@ -116,7 +118,7 @@ export function HomeNav() {
             onClick={() => logAnalyticsEvent('kashmir_tour_whatsapp', { from: 'nav' })}
             className="rounded-full bg-[#25D366] px-4 py-3 text-sm font-semibold text-white"
           >
-            WhatsApp us
+            {st('home.nav.whatsapp')}
           </a>
         </div>
       </nav>
@@ -126,6 +128,8 @@ export function HomeNav() {
 
 function NextGroupCard({ className }: { className?: string }) {
   const next = useNextDepartureLabel();
+  const st = useSiteText();
+  const photo = useSiteImage('home.next.image');
   return (
     <a
       href="#kashmir-tour"
@@ -133,14 +137,15 @@ function NextGroupCard({ className }: { className?: string }) {
       className={cn('tap flex items-center gap-4 rounded-3xl bg-[#0f2a20] p-3 pr-3 text-white', className)}
     >
       <span className="relative h-[88px] w-[76px] shrink-0 overflow-hidden rounded-xl">
-        <Image src={heroPhotos[1].imageUrl} alt="" fill sizes="80px" className="object-cover" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo || heroPhotos[1].imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-medium text-[#9be7b8]">{next ? `Next group · ${next}` : 'Group tour'}</span>
-        <span className="mt-0.5 block font-semibold">Kashmir Winter Tour 2026</span>
-        <span lang="gu" className="block text-sm text-white/60">ભુજથી કાશ્મીર • 9 દિવસ</span>
+        <span className="mt-0.5 block font-semibold">{st('home.next.title')}</span>
+        <span lang="gu" className="block text-sm text-white/60">{st('home.next.gu')}</span>
         <span className="mt-0.5 block text-sm">
-          <span className="font-semibold">₹13,999</span> <span className="text-white/55">per person</span>
+          <span className="font-semibold">{st('price.sleeper')}</span> <span className="text-white/55">{st('home.next.per')}</span>
         </span>
       </span>
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#0f2a20]">
@@ -152,7 +157,9 @@ function NextGroupCard({ className }: { className?: string }) {
 
 export default function HomeHero({ settings }: { settings: HomePageSettings['hero'] }) {
   const y = useScrollY();
-  const title = settings.title ? `${settings.title} ${settings.titleGradient || ''}`.trim() : 'Discover Incredible India';
+  const st = useSiteText();
+  const heroImage = useSiteImage('home.hero.image');
+  const title = st('home.hero.title') || (settings.title ? `${settings.title} ${settings.titleGradient || ''}`.trim() : 'Discover Incredible India');
   const words = title.split(/s+/);
   const [line1, line2] = words.length > 2 ? [words.slice(0, -2).join(' '), words.slice(-2).join(' ')] : [title, ''];
 
@@ -161,7 +168,7 @@ export default function HomeHero({ settings }: { settings: HomePageSettings['her
       <div className="relative overflow-hidden rounded-b-3xl bg-[#0f2a20] text-white md:rounded-3xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={HERO_IMAGE}
+          src={heroImage || HERO_IMAGE}
           alt="Sonamarg valley, Kashmir"
           className="absolute inset-0 h-full w-full object-cover will-change-transform"
           style={{ transform: `translateY(${y * 0.3}px) scale(${1.04 + y / 5000})` }}
@@ -186,14 +193,14 @@ export default function HomeHero({ settings }: { settings: HomePageSettings['her
 
           <div className="mt-auto flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <div className="max-w-[680px]">
-              <p lang="gu" className="text-lg text-white/85 md:text-xl">કેમ છો! 👋</p>
+              <p lang="gu" className="text-lg text-white/85 md:text-xl">{st('home.hero.greet')}</p>
               <h1 className="mt-1 max-w-[680px] bg-gradient-to-r from-white to-[#9B9B9B] bg-clip-text pb-1 text-4xl font-semibold tracking-tight text-transparent sm:text-5xl md:text-7xl lg:text-8xl">
                 {line1}
                 {line2 && <br />}
                 {line2}
               </h1>
               <p className="mt-4 max-w-[680px] text-base text-white/80 md:text-lg">
-                Group and family tours from Bhuj, Kutch, run by our own team since 1990.
+                {st('home.hero.sub')}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
@@ -201,7 +208,7 @@ export default function HomeHero({ settings }: { settings: HomePageSettings['her
                   onClick={() => logAnalyticsEvent('hero_cta_click', { target: 'kashmir_tour' })}
                   className="tap cta-shine inline-flex items-center gap-3 rounded-full bg-white py-2 pl-6 pr-2 font-semibold text-[#0f2a20]"
                 >
-                  See Kashmir 2026
+                  {st('home.hero.cta')}
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
                     <ArrowRight className="h-5 w-5" />
                   </span>

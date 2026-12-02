@@ -6,6 +6,7 @@ import { logAnalyticsEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { heroPhotos } from '@/components/hero-section';
 import { SectionHeader } from '@/components/home/section-header';
+import { useSiteImage, useSiteText } from '@/lib/site-content';
 
 // Kashmir Winter Tour 2026 - group tour from Bhuj. Content mirrors the promo reel.
 export const DEPARTURES = ['2026-10-24', '2026-11-05', '2026-11-15', '2026-11-26', '2026-12-05', '2026-12-15', '2026-12-26'];
@@ -214,9 +215,10 @@ function DateChips() {
 }
 
 function Prices() {
+  const st = useSiteText();
   const rows = [
-    { label: 'With sleeper train', price: '₹13,999' },
-    { label: 'With 3AC train', price: '₹15,999' },
+    { label: 'With sleeper train', price: st('price.sleeper') },
+    { label: 'With 3AC train', price: st('price.3ac') },
   ];
   return (
     <div className="px-4 md:px-0">
@@ -340,13 +342,15 @@ function NotIncluded() {
 
 function BookCard() {
   const next = useNextDepartureLabel();
+  const st = useSiteText();
+  const photo = useSiteImage('home.kw.image');
   return (
     <div id="book-kashmir" className="scroll-mt-6 px-4 md:px-0">
       <div className="relative overflow-hidden rounded-3xl bg-[#0f2a20] text-white">
         {/* photo strip */}
         <div className="relative h-32 md:h-40">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/kashmir-winter-postcard.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-[#0f2a20]/40" />
           {next && (
             <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#0f2a20] backdrop-blur md:left-8 md:top-8">
@@ -358,12 +362,12 @@ function BookCard() {
         <div className="p-4 md:p-8">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-2xl font-bold md:text-3xl">Book your seat</p>
-              <p className="mt-1 text-sm text-white/65">We send the day by day plan on WhatsApp.</p>
+              <p className="text-2xl font-bold md:text-3xl">{st('home.kw.book')}</p>
+              <p className="mt-1 text-sm text-white/65">{st('home.kw.bookSub')}</p>
             </div>
             <p className="shrink-0 text-right">
               <span className="block text-xs text-white/55">from</span>
-              <span className="text-2xl font-bold">₹13,999</span>
+              <span className="text-2xl font-bold">{st('price.sleeper')}</span>
             </p>
           </div>
 
@@ -418,6 +422,8 @@ function BookCard() {
 export default function KashmirWinterTour() {
   const [reelOpen, setReelOpen] = React.useState(false);
   const closeReel = React.useCallback(() => setReelOpen(false), []);
+  const st = useSiteText();
+  const photo = useSiteImage('home.kw.image');
 
   return (
     <section id="kashmir-tour" className="scroll-mt-6 pb-4 pt-10 md:scroll-mt-24 md:pb-10 md:pt-24">
@@ -426,18 +432,18 @@ export default function KashmirWinterTour() {
         <div className="px-4 md:px-0">
           <div className="relative overflow-hidden rounded-3xl bg-primary text-white md:rounded-3xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/kashmir-winter-postcard.jpg" alt="Snow covered meadow and frozen pond in Kashmir at sunset" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={photo} alt="Snow covered meadow and frozen pond in Kashmir at sunset" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-black/30" />
             <span className="absolute right-4 top-4 rounded-full bg-black/30 px-2 py-0.5 text-xs text-white/70 backdrop-blur">Photo: Rajarshi Mitra, CC BY 2.0</span>
             <div className="relative flex min-h-[430px] flex-col justify-end p-4 md:min-h-[540px] md:flex-row md:items-end md:justify-between md:gap-10 md:p-10">
               <div>
-                <p className="text-sm text-white/80">Group tour from Bhuj · 2026</p>
-                <h2 className="mt-2 text-4xl font-semibold md:text-7xl">Kashmir Winter Tour</h2>
-                <p lang="gu" className="mt-2 text-lg text-white/85 md:text-2xl">ભુજથી કાશ્મીર • 9 દિવસ • 15 જગ્યા</p>
+                <p className="text-sm text-white/80">{st('home.kw.kicker')}</p>
+                <h2 className="mt-2 text-4xl font-semibold md:text-7xl">{st('home.kw.title')}</h2>
+                <p lang="gu" className="mt-2 text-lg text-white/85 md:text-2xl">{st('home.kw.gu')}</p>
               </div>
               <div className="mt-6 flex items-center justify-between gap-3 rounded-full bg-white/15 p-2 pl-4 backdrop-blur-xl md:mt-0 md:shrink-0">
                 <p className="whitespace-nowrap">
-                  <span className="text-xl font-bold">₹13,999</span>
+                  <span className="text-xl font-bold">{st('price.sleeper')}</span>
                   <span className="text-xs text-white/70"> / person</span>
                 </p>
                 <a href="#book-kashmir" className="tap rounded-full bg-white px-4 py-3 text-sm font-bold text-[#0f2a20]">
