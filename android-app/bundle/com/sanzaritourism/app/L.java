@@ -127,6 +127,10 @@ public final class L {
         e("Hamare Kashmir group ke asli guests", "Real guests from our Kashmir groups", "અમારા કાશ્મીર ગ્રુપના સાચા મહેમાનો");
         e("Kyun Sanzari?", "Why Sanzari?", "સનઝરી કેમ?");
         e("Since 1990", "Since 1990", "1990 થી");
+        e("Since 1990 · Bhuj, Kutch", "Since 1990 · Bhuj, Kutch", "1990 થી · ભુજ, કચ્છ");
+        e("Made with ♥ in Kutch", "Made with ♥ in Kutch", "કચ્છમાં ♥ થી બનાવેલું");
+        e("Safar ka din", "Travel day", "મુસાફરીનો દિવસ");
+        e("Kashmir", "Kashmir", "કાશ્મીર");
         e("35+ saal ka bharosa", "35+ years of trust", "35+ વર્ષનો વિશ્વાસ");
         e("Family safe", "Family safe", "ફેમિલી માટે સલામત");
         e("Poora group saath", "The whole group together", "આખું ગ્રુપ સાથે");

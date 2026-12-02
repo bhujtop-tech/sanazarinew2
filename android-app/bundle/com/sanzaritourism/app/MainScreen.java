@@ -334,10 +334,7 @@ public class MainScreen extends Screen {
         trust.addView(trustCard(R.drawable.ic_place, "Bhuj office", "Milne aa sakte ho"), new LinearLayout.LayoutParams(0, -1, 1));
         c.addView(trust);
 
-        TextView foot = U.small(this, "Sanzari Tourism · Office 210, Laxmi Chambers, New Station Road, Bhuj, Kutch");
-        foot.setGravity(Gravity.CENTER);
-        foot.setPadding(dp(24), dp(28), dp(24), 0);
-        c.addView(foot);
+        c.addView(brandFooter());
         return scroller(c);
     }
 
@@ -644,37 +641,71 @@ public class MainScreen extends Screen {
     }
 
     View packageCardSmall(final Fire.Pkg p) {
-        LinearLayout c = U.col(this);
-        c.setBackground(U.round(Color.WHITE, dp(20)));
-        U.soft(c);
-        U.clip(c, dp(20));
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(U.round(0xFF2F6B58, dp(24)));
+        U.soft(f);
+        U.clip(f, dp(24));
         ImageView iv = new ImageView(this);
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        iv.setBackgroundColor(0xFFE5E7EB);
         Img.load(iv, p.image, 700);
-        c.addView(iv, new LinearLayout.LayoutParams(-1, dp(140)));
+        f.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+        f.addView(U.scrim(this));
+        if (p.duration.length() > 0) {
+            TextView dur = U.chip(this, p.duration, 0x40000000, Color.WHITE);
+            dur.setBackground(U.roundStroke(0x33000000, dp(20), dp(1), 0x66FFFFFF));
+            FrameLayout.LayoutParams dp1 = new FrameLayout.LayoutParams(-2, -2);
+            dp1.setMargins(dp(12), dp(12), 0, 0);
+            f.addView(dur, dp1);
+        }
+        if (p.offer.length() > 0) {
+            TextView o = U.chip(this, p.offer, U.GOLD, U.INK);
+            o.setTypeface(U.BOLD);
+            o.setMaxWidth(dp(120));
+            o.setSingleLine(true);
+            o.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            FrameLayout.LayoutParams op = new FrameLayout.LayoutParams(-2, -2);
+            op.gravity = Gravity.END | Gravity.TOP;
+            op.setMargins(0, dp(12), dp(12), 0);
+            f.addView(o, op);
+        }
         LinearLayout t = U.col(this);
-        t.setPadding(dp(14), dp(12), dp(14), dp(14));
-        TextView n = U.h3(this, p.name);
-        n.setMaxLines(1);
+        t.setPadding(dp(14), 0, dp(14), dp(14));
+        TextView n = U.text(this, p.name, 17, Color.WHITE, U.BOLD);
+        n.setMaxLines(2);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.addView(n);
-        TextView d = U.small(this, join(" · ", p.duration, p.subtitle));
-        d.setMaxLines(1);
-        d.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        t.addView(d);
-        if (p.price.length() > 0) {
-            TextView pr = U.text(this, price(p.price), 16, U.GREEN, U.BOLD);
-            pr.setPadding(0, dp(8), 0, 0);
-            t.addView(pr);
+        if (p.subtitle.length() > 0) {
+            TextView d = U.text(this, p.subtitle, 12, 0xD9FFFFFF, U.REGULAR);
+            d.setMaxLines(1);
+            d.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            t.addView(d);
         }
-        c.addView(t);
-        c.setForeground(U.ripple(U.round(Color.TRANSPARENT, dp(20)), 0x22035E43));
-        c.setOnClickListener(new View.OnClickListener() {
+        LinearLayout bottom = U.row(this);
+        bottom.setGravity(Gravity.CENTER_VERTICAL);
+        bottom.setPadding(0, dp(10), 0, 0);
+        if (p.price.length() > 0) {
+            TextView pr = U.text(this, price(p.price), 14, U.GREEN, U.BOLD);
+            pr.setBackground(U.round(Color.WHITE, dp(20)));
+            pr.setPadding(dp(12), dp(6), dp(12), dp(6));
+            bottom.addView(pr);
+        }
+        bottom.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+        TextView go = U.text(this, "→", 17, Color.WHITE, U.BOLD);
+        go.setGravity(Gravity.CENTER);
+        go.setIncludeFontPadding(false);
+        go.setBackground(U.round(0xFFEF7B10, dp(17)));
+        bottom.addView(go, new LinearLayout.LayoutParams(dp(34), dp(34)));
+        t.addView(bottom);
+        U.shadow(n);
+        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-1, -2);
+        tp.gravity = Gravity.BOTTOM;
+        f.addView(t, tp);
+        f.setForeground(U.ripple(U.round(Color.TRANSPARENT, dp(24)), 0x33FFFFFF));
+        f.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { openPackage(p); }
         });
-        c.setLayoutParams(U.lpm(this, dp(250), -2, 0, 0, 12, 4));
-        return c;
+        f.setLayoutParams(U.lpm(this, dp(260), dp(240), 0, 4, 12, 8));
+        return f;
     }
 
     View videoCard(final String[] f) {
@@ -1605,12 +1636,59 @@ public class MainScreen extends Screen {
 
     }
 
+    /** Minimal brand footer: two colour dashes, logo, one line, three small round actions. */
+    View brandFooter() {
+        LinearLayout f = U.col(this);
+        f.setGravity(Gravity.CENTER_HORIZONTAL);
+        f.setPadding(dp(24), dp(40), dp(24), dp(8));
+        LinearLayout dash = U.row(this);
+        dash.setGravity(Gravity.CENTER);
+        View d1 = new View(this); d1.setBackground(U.round(0xFFEF7B10, dp(2)));
+        View d2 = new View(this); d2.setBackground(U.round(U.GREEN, dp(2)));
+        dash.addView(d1, U.lpm(this, dp(18), dp(4), 0, 0, 4, 0));
+        dash.addView(d2, U.lpm(this, dp(18), dp(4), 0, 0, 0, 0));
+        f.addView(dash);
+        ImageView logo = new ImageView(this);
+        logo.setAdjustViewBounds(true);
+        Img.load(logo, "asset:logo.png", 600);
+        f.addView(logo, U.lpm(this, -2, dp(40), 0, 18, 0, 0));
+        TextView line = U.text(this, "Since 1990 · Bhuj, Kutch", 12.5f, U.MUTED, U.MEDIUM);
+        line.setLetterSpacing(0.04f);
+        line.setGravity(Gravity.CENTER);
+        line.setPadding(0, dp(8), 0, 0);
+        f.addView(line);
+        LinearLayout acts = U.row(this);
+        acts.setGravity(Gravity.CENTER);
+        acts.addView(footAction(R.drawable.ic_call, new View.OnClickListener() {
+            public void onClick(View v) { U.call(MainScreen.this, U.PHONE_OFFICE); } }));
+        acts.addView(footAction(R.drawable.ic_chat, new View.OnClickListener() {
+            public void onClick(View v) { U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism!"); } }));
+        acts.addView(footAction(R.drawable.ic_place, new View.OnClickListener() {
+            public void onClick(View v) { openMap(); } }));
+        acts.addView(footAction(R.drawable.ic_explore, new View.OnClickListener() {
+            public void onClick(View v) { U.open(MainScreen.this, U.SITE); } }));
+        f.addView(acts, U.lpm(this, -2, -2, 0, 16, 0, 0));
+        TextView made = U.text(this, "Made with ♥ in Kutch", 11.5f, 0xFF9CA3AF, U.REGULAR);
+        made.setGravity(Gravity.CENTER);
+        made.setPadding(0, dp(18), 0, 0);
+        f.addView(made);
+        return f;
+    }
+
+    View footAction(int icon, View.OnClickListener l) {
+        FrameLayout b = new FrameLayout(this);
+        b.setBackground(U.ripple(U.roundStroke(Color.WHITE, dp(21), dp(1), U.LINE), 0x22035E43));
+        ImageView iv = U.icon(this, icon, U.GREEN, 18);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(18), dp(18));
+        p.gravity = Gravity.CENTER;
+        b.addView(iv, p);
+        b.setOnClickListener(l);
+        b.setLayoutParams(U.lpm(this, dp(42), dp(42), 6, 0, 6, 0));
+        return b;
+    }
+
     void addFooter(LinearLayout c) {
-        TextView web = U.text(this, "sanzaritourism.com", 14, U.GREEN, U.BOLD);
-        web.setGravity(Gravity.CENTER);
-        web.setPadding(0, dp(24), 0, 0);
-        web.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.open(MainScreen.this, U.SITE); } });
-        c.addView(web);
+        c.addView(brandFooter());
         String vn = "";
         try { vn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) {}
         TextView ver = U.small(this, L.f("App %s · Update %s · Update check karo", vn, String.valueOf(bundleVersion())));
@@ -1685,11 +1763,27 @@ public class MainScreen extends Screen {
 
         c.addView(pageHeader("My Trip", "Aapki Kashmir trip"));
 
-        // summary: dates left, days-to-go right
+        // summary: photo card with green wash, dates left, days-to-go right, 10-day journey bar
+        FrameLayout sumCard = new FrameLayout(this);
+        sumCard.setBackground(U.round(U.GREEN, dp(24)));
+        U.soft(sumCard);
+        U.clip(sumCard, dp(24));
+        ImageView sumImg = new ImageView(this) {
+            // photo fills the card but never decides its height; the text does
+            @Override protected void onMeasure(int w, int h) {
+                setMeasuredDimension(MeasureSpec.getSize(w), MeasureSpec.getMode(h) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(h) : 0);
+            }
+        };
+        sumImg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        Img.load(sumImg, Data.HERO[0], 900);
+        sumCard.addView(sumImg, new FrameLayout.LayoutParams(-1, -1));
+        View wash = new View(this);
+        wash.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{0xF7024E38, 0xE6035E43, 0x99035E43}));
+        sumCard.addView(wash, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout sumCol = U.col(this);
+        sumCol.setPadding(dp(18), dp(18), dp(16), dp(16));
         LinearLayout sum = U.row(this);
-        sum.setBackground(U.round(U.GREEN, dp(22)));
-        sum.setElevation(dp(3));
-        sum.setPadding(dp(18), dp(16), dp(14), dp(16));
         LinearLayout left = U.col(this);
         TextView k = U.text(this, "KASHMIR GROUP TOUR", 11.5f, U.GOLD, U.BOLD);
         k.setLetterSpacing(0.08f);
@@ -1699,6 +1793,7 @@ public class MainScreen extends Screen {
         left.addView(range);
         left.addView(U.text(this, L.f("%d din", Data.TRIP_DAYS) + " · " + L.t(planLabel(plan)) + (people.length() > 0 ? " · " + L.f("%s log", people) : ""), 13, 0xD9FFFFFF, U.MEDIUM));
         TextView change = U.chip(this, "Date badlo", 0x26FFFFFF, Color.WHITE);
+        change.setBackground(U.roundStroke(0x1AFFFFFF, dp(20), dp(1), 0x55FFFFFF));
         change.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { tripDaySel = -1; pickTripDate(start); }
         });
@@ -1708,6 +1803,7 @@ public class MainScreen extends Screen {
         LinearLayout bub = U.col(this);
         bub.setGravity(Gravity.CENTER);
         bub.setBackground(U.round(Color.WHITE, dp(40)));
+        bub.setElevation(dp(4));
         final TextView big = U.text(this, "", 26, U.GREEN, U.BOLD);
         big.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 26);
         big.setSingleLine(true);
@@ -1723,7 +1819,31 @@ public class MainScreen extends Screen {
         bub.addView(big, new LinearLayout.LayoutParams(-1, -2));
         bub.addView(small, new LinearLayout.LayoutParams(-1, -2));
         sum.addView(bub, new LinearLayout.LayoutParams(dp(80), dp(80)));
-        c.addView(sum, U.lpm(this, -1, -2, 16, 16, 16, 0));
+        sumCol.addView(sum);
+        // journey bar: one segment per day, gold for days done, white for today
+        LinearLayout segs = U.row(this);
+        int doneDays = done ? Data.TRIP_DAYS : onTrip ? today : 0;
+        for (int i = 0; i < Data.TRIP_DAYS; i++) {
+            View sg = new View(this);
+            int col = i < doneDays ? U.GOLD : (onTrip && i == today) ? Color.WHITE : 0x40FFFFFF;
+            sg.setBackground(U.round(col, dp(3)));
+            LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, dp(5), 1);
+            sp.setMargins(i == 0 ? 0 : dp(2), 0, i == Data.TRIP_DAYS - 1 ? 0 : dp(2), 0);
+            segs.addView(sg, sp);
+        }
+        sumCol.addView(segs, U.lpm(this, -1, dp(5), 0, 16, 0, 0));
+        LinearLayout ends = U.row(this);
+        TextView e1 = U.text(this, "Bhuj", 11, 0xCCFFFFFF, U.MEDIUM);
+        TextView e2 = U.text(this, "Kashmir", 11, 0xCCFFFFFF, U.MEDIUM);
+        TextView e3 = U.text(this, "Bhuj", 11, 0xCCFFFFFF, U.MEDIUM);
+        e2.setGravity(Gravity.CENTER);
+        e3.setGravity(Gravity.END);
+        ends.addView(e1, new LinearLayout.LayoutParams(0, -2, 1));
+        ends.addView(e2, new LinearLayout.LayoutParams(0, -2, 1));
+        ends.addView(e3, new LinearLayout.LayoutParams(0, -2, 1));
+        sumCol.addView(ends, U.lpm(this, -1, -2, 0, 6, 0, 0));
+        sumCard.addView(sumCol, new FrameLayout.LayoutParams(-1, -2));
+        c.addView(sumCard, U.lpm(this, -1, -2, 16, 16, 16, 0));
 
         // date strip
         c.addView(U.section(this, "Kis din kahan", "Date pe tap karo"));
@@ -1748,18 +1868,19 @@ public class MainScreen extends Screen {
             chips.add(new TextView[]{a, b, m});
             chipViews.add(ch);
             ch.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    tripDaySel = idx;
-                    styleChips(chipViews, chips, today);
-                    showDay(dayBox, start, today);
-                }
+                public void onClick(View v) { selectTripDay(idx); }
             });
             strip.addView(ch, U.lpm(this, dp(56), dp(72), 0, 0, 8, 0));
         }
-        styleChips(chipViews, chips, today);
+        tripSelect = new Runnable() {
+            public void run() {
+                styleChips(chipViews, chips, today);
+                showDay(dayBox, start, today);
+            }
+        };
+        tripSelect.run();
         c.addView(hscroll(strip));
         c.addView(dayBox, U.lpm(this, -1, -2, 16, 0, 16, 0));
-        showDay(dayBox, start, today);
 
         // tickets: simple rows
         c.addView(U.section(this, "Train ticket", "Ticket aate hi yahan PDF milegi, download kar lo"));
@@ -1768,14 +1889,28 @@ public class MainScreen extends Screen {
         renderTickets(tk, name, iso, plan);
 
         if (!done && !onTrip) {
-            LinearLayout cdCard = U.card(this);
-            cdCard.addView(U.text(this, "Safar shuru hone me", 13, U.MUTED, U.MEDIUM));
-            cdCard.addView(countdownRow(start, false, tripTickers));
+            LinearLayout cdCard = U.col(this);
+            cdCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+            android.graphics.drawable.GradientDrawable cg = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{U.GREEN, U.GREEN_DARK});
+            cg.setCornerRadius(dp(22));
+            cdCard.setBackground(cg);
+            U.soft(cdCard);
+            TextView ct = U.text(this, "Safar shuru hone me", 13, 0xD9FFFFFF, U.MEDIUM);
+            cdCard.addView(ct);
+            cdCard.addView(countdownRow(start, true, tripTickers));
             c.addView(cdCard, U.lpm(this, -1, -2, 16, 18, 16, 0));
         }
 
         addPacking(c);
         addTripTail(c);
+    }
+
+    Runnable tripSelect;
+
+    void selectTripDay(int idx) {
+        tripDaySel = idx;
+        if (tripSelect != null) tripSelect.run();
     }
 
     void styleChips(List<LinearLayout> views, List<TextView[]> chips, int today) {
@@ -1793,45 +1928,69 @@ public class MainScreen extends Screen {
 
     void showDay(LinearLayout box, Date start, int today) {
         box.removeAllViews();
-        int i = tripDaySel;
+        final int i = tripDaySel;
         String[] d = Data.DAYS[i];
         LinearLayout card = U.col(this);
-        card.setBackground(U.round(Color.WHITE, dp(20)));
+        card.setBackground(U.round(Color.WHITE, dp(24)));
         U.soft(card);
-        card.setPadding(dp(8), dp(8), dp(8), 0);
+        U.clip(card, dp(24));
         FrameLayout top = new FrameLayout(this);
-        top.setBackground(U.round(U.GREEN_LIGHT, dp(14)));
-        U.clip(top, dp(14));
+        boolean bus = d[4].equals("🚌");
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                bus ? new int[]{0xFFEF7B10, 0xFFE0A526} : new int[]{U.GREEN, U.GREEN_DARK});
+        top.setBackground(g);
         if (d[2].length() > 0) {
             ImageView iv = new ImageView(this);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             Img.load(iv, d[2], 900);
             top.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+            top.addView(U.scrim(this));
         } else {
-            TextView em = U.text(this, d[4], 52, U.GREEN, U.REGULAR);
-            em.setGravity(Gravity.CENTER);
-            top.addView(em, new FrameLayout.LayoutParams(-1, -1));
+            TextView em = U.text(this, d[4], 64, Color.WHITE, U.REGULAR);
+            em.setAlpha(0.9f);
+            FrameLayout.LayoutParams ep = new FrameLayout.LayoutParams(-2, -2);
+            ep.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+            ep.setMargins(0, 0, dp(22), dp(10));
+            top.addView(em, ep);
         }
-        TextView chip = U.chip(this, (i == today ? L.t("Aaj") + " · " : "") + L.f("Day %d", i + 1) + " · " + Data.prettyFull(Data.addDays(start, i)), 0xE6FFFFFF, U.INK);
+        TextView chip = U.chip(this, (i == today ? L.t("Aaj") + " · " : "") + L.f("Day %d", i + 1) + " · " + Data.prettyFull(Data.addDays(start, i)), 0xF2FFFFFF, U.INK);
+        chip.setTypeface(U.BOLD);
         FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(-2, -2);
         cp.gravity = Gravity.TOP | Gravity.START;
-        cp.setMargins(dp(12), dp(12), 0, 0);
+        cp.setMargins(dp(14), dp(14), 0, 0);
         top.addView(chip, cp);
-        card.addView(top, new LinearLayout.LayoutParams(-1, dp(150)));
-        LinearLayout tx = U.col(this);
-        tx.setPadding(dp(8), dp(12), dp(8), dp(16));
-        TextView place = U.text(this, d[0], 22, U.INK, U.BOLD);
-        tx.addView(place);
-        TextView what = U.body(this, d[1]);
-        what.setPadding(0, dp(2), 0, 0);
-        tx.addView(what);
-        if (d[3].length() > 0) tx.addView(U.chip(this, "🌙 " + L.t(d[3]), U.GOLD_LIGHT, 0xFF92400E), U.lpm(this, -2, -2, 0, 10, 0, 0));
-        if (i + 1 < Data.DAYS.length) {
-            TextView next = U.small(this, L.f("Agle din: %s", L.t(Data.DAYS[i + 1][0])) + "  →");
-            next.setPadding(0, dp(12), 0, 0);
-            tx.addView(next);
+        LinearLayout over = U.col(this);
+        over.setPadding(dp(16), 0, dp(16), dp(16));
+        over.addView(U.text(this, d[0], 26, Color.WHITE, U.BOLD));
+        TextView what = U.text(this, d[1], 13.5f, 0xE6FFFFFF, U.REGULAR);
+        what.setMaxLines(2);
+        over.addView(what);
+        U.shadow(over);
+        FrameLayout.LayoutParams op = new FrameLayout.LayoutParams(-1, -2);
+        op.gravity = Gravity.BOTTOM;
+        top.addView(over, op);
+        card.addView(top, new LinearLayout.LayoutParams(-1, dp(200)));
+
+        LinearLayout foot = U.row(this);
+        foot.setGravity(Gravity.CENTER_VERTICAL);
+        foot.setPadding(dp(14), dp(12), dp(10), dp(12));
+        if (d[3].length() > 0) {
+            foot.addView(U.chip(this, "🌙 " + L.t(d[3]), U.GOLD_LIGHT, 0xFF92400E));
+        } else {
+            foot.addView(U.chip(this, (bus ? "🚌 " : "🚆 ") + L.t("Safar ka din"), U.GREEN_LIGHT, U.GREEN));
         }
-        card.addView(tx);
+        foot.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+        if (i + 1 < Data.DAYS.length) {
+            TextView next = U.text(this, L.f("Agle din: %s", L.t(Data.DAYS[i + 1][0])) + "  →", 13, U.GREEN, U.BOLD);
+            next.setPadding(dp(10), dp(8), dp(6), dp(8));
+            next.setBackground(U.ripple(U.round(Color.TRANSPARENT, dp(16)), 0x22035E43));
+            next.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { selectTripDay(i + 1); }
+            });
+            foot.addView(next);
+        }
+        card.addView(foot);
         box.addView(card);
     }
 
