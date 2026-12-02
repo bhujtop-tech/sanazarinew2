@@ -400,6 +400,35 @@ public final class Fire {
         return out;
     }
 
+    static final String CRM_BASE = "https://firestore.googleapis.com/v1/projects/gen-lang-client-0782309990/databases/(default)/documents/";
+    static final String CRM_KEY = "AIzaSyBFBpg8UBk3Tfzj0cvEIjn34nP6Fn9StPc";
+
+    /** Every document of a collection in the office CRM (read only). Test hook: testDocs "crm:<coll>". */
+    public static List<JSONObject> crmDocs(String coll) throws Exception {
+        List<JSONObject> out = new ArrayList<JSONObject>();
+        if (disabled) {
+            String t = testDocs.get("crm:" + coll);
+            if (t != null) { JSONArray a = new JSONArray(t); for (int i = 0; i < a.length(); i++) out.add(a.getJSONObject(i)); }
+            return out;
+        }
+        String token = null;
+        do {
+            JSONObject r = new JSONObject(get(CRM_BASE + coll + "?pageSize=300&key=" + CRM_KEY
+                    + (token != null ? "&pageToken=" + java.net.URLEncoder.encode(token, "UTF-8") : "")));
+            JSONArray docs = r.optJSONArray("documents");
+            for (int i = 0; docs != null && i < docs.length(); i++) {
+                JSONObject d = docs.getJSONObject(i);
+                JSONObject f = plain(d.optJSONObject("fields"));
+                String name = d.optString("name");
+                f.put("_id", name.substring(name.lastIndexOf('/') + 1));
+                out.add(f);
+            }
+            token = r.optString("nextPageToken", null);
+            if (token != null && token.length() == 0) token = null;
+        } while (token != null && out.size() < 5000);
+        return out;
+    }
+
     /** Marker value: write the current time as a Firestore timestamp. */
     public static class Ts {}
 

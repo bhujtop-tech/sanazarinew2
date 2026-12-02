@@ -323,13 +323,23 @@ public class AdminScreen extends Screen {
                 hc.setBackground(g);
                 U.soft(hc);
                 hc.setPadding(dp(18), dp(18), dp(18), dp(18));
-                hc.addView(U.text(AdminScreen.this, "Sanzari control room", 20, Color.WHITE, U.BOLD));
-                TextView hs = U.text(AdminScreen.this, "Yahan se app ka har text, photo aur website ki lists badlo. Save karte hi Firebase me jaata hai, customer ke app me agli baar kholte hi dikhega.", 13, 0xD9FFFFFF, U.REGULAR);
-                hs.setPadding(0, dp(6), 0, 0);
-                hc.addView(hs);
+                String[] wd = {"Ravivar", "Somvar", "Mangalvar", "Budhvar", "Guruvar", "Shukravar", "Shanivar"};
+                Calendar cal = Calendar.getInstance();
+                hc.addView(U.text(AdminScreen.this, wd[cal.get(Calendar.DAY_OF_WEEK) - 1] + ", " + shortDate(today()), 13, 0xB3FFFFFF, U.MEDIUM));
+                hc.addView(U.text(AdminScreen.this, "Sanzari control room", 22, Color.WHITE, U.BOLD));
+                TextView live = U.chip(AdminScreen.this, "●  CRM aur Firebase se live", 0x33FFFFFF, Color.WHITE);
+                hc.addView(live, U.lpm(AdminScreen.this, -2, -2, 0, 10, 0, 0));
                 body.addView(hc, U.lpm(AdminScreen.this, -1, -2, 16, 8, 16, 0));
 
-                body.addView(U.section(AdminScreen.this, "App", null));
+                LinearLayout dash = U.col(AdminScreen.this);
+                dash.setPadding(dp(16), dp(12), 0, 0);
+                LinearLayout dashIn = U.col(AdminScreen.this);
+                dashIn.setPadding(0, 0, dp(16), 0);
+                dash.addView(dashIn);
+                body.addView(dash);
+                if (dashBookings != null) renderDash(dashIn); else loadDash(dashIn);
+
+                body.addView(U.section(AdminScreen.this, "App badlo", "Customer app ke texts, photos aur lists"));
                 LinearLayout g1 = grid();
                 tile(g1, R.drawable.ic_home, "App content", "Banner, hero, dates, price, route, FAQ, trip plan, packing", new View.OnClickListener() {
                     public void onClick(View v) { go(contentEditor()); } });
@@ -339,9 +349,9 @@ public class AdminScreen extends Screen {
                 tile(g1, LISTS[1].icon, LISTS[1].title, LISTS[1].sub, openList(LISTS[1]));
                 body.addView(pad(g1));
 
-                body.addView(U.section(AdminScreen.this, "Website aur CRM", "Ye lists website aur app dono me use hoti hain."));
+                body.addView(U.section(AdminScreen.this, "Website aur CRM", "Website ke texts aur lists, app me bhi dikhti hain"));
                 LinearLayout g2 = grid();
-                tile(g2, R.drawable.ic_explore, "Website texts", "Home aur Kashmir page ke texts, price aur photos", new View.OnClickListener() {
+                tile(g2, R.drawable.ic_place, "Website texts", "Home aur Kashmir page ke texts, price aur photos", new View.OnClickListener() {
                     public void onClick(View v) { go(siteEditor()); } });
                 for (int i = 2; i < LISTS.length; i++) tile(g2, LISTS[i].icon, LISTS[i].title, LISTS[i].sub, openList(LISTS[i]));
                 evenUp(g2);
@@ -390,10 +400,11 @@ public class AdminScreen extends Screen {
         U.soft(t);
         t.setPadding(dp(14), dp(14), dp(14), dp(14));
         FrameLayout ic = new FrameLayout(this);
-        ic.setBackground(U.round(U.GREEN_LIGHT, dp(14)));
+        int[] tc = tint(title);
+        ic.setBackground(U.round(tc[1], dp(14)));
         FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(22), dp(22));
         ip.gravity = Gravity.CENTER;
-        ic.addView(U.icon(this, icon, U.GREEN, 22), ip);
+        ic.addView(U.icon(this, icon, tc[0], 22), ip);
         t.addView(ic, new LinearLayout.LayoutParams(dp(44), dp(44)));
         TextView tt = U.text(this, title, 15, U.INK, U.BOLD);
         tt.setPadding(0, dp(10), 0, dp(2));
@@ -739,6 +750,439 @@ public class AdminScreen extends Screen {
                 body.addView(c);
             }
         };
+    }
+
+    // ---------------- dashboard (office CRM, read only) ----------------
+
+    /** Soft colour pairs {strong, light} so each kind of thing is easy to spot. */
+    static final int[][] TINTS = {
+            {0xFF035E43, 0xFFE6F2EE}, // green
+            {0xFF1D4ED8, 0xFFDBEAFE}, // blue
+            {0xFFC2410C, 0xFFFFEDD5}, // orange
+            {0xFF6D28D9, 0xFFEDE9FE}, // purple
+            {0xFFBE185D, 0xFFFCE7F3}, // pink
+            {0xFF0F766E, 0xFFCCFBF1}, // teal
+            {0xFFB45309, 0xFFFEF3C7}, // amber
+            {0xFF0369A1, 0xFFE0F2FE}, // sky
+    };
+    static final String[] MON = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+
+    static int[] tint(String key) {
+        String[] fixed = {"App content", "App texts", "Customers (My Trip)", "Train tickets", "Website texts", "Packages", "Enquiries (CRM)", "Bookings", "Website trips", "Notifications"};
+        int[] pick = {0, 3, 1, 6, 7, 2, 4, 0, 5, 6};
+        for (int i = 0; i < fixed.length; i++) if (fixed[i].equals(key)) return TINTS[pick[i]];
+        String k = key.toLowerCase(Locale.US);
+        if (k.matches(".*(confirm|convert|fully paid|ready|upcoming|live|completed|released|3ac).*")) return TINTS[0];
+        if (k.matches(".*(new|pending|advance|follow).*")) return TINTS[2];
+        if (k.matches(".*(lost|cancel).*")) return new int[]{0xFF475569, 0xFFE2E8F0};
+        if (k.matches(".*(contacted|sleeper).*")) return TINTS[1];
+        return TINTS[(key.hashCode() & 0x7fffffff) % TINTS.length];
+    }
+
+    static String inr(long v) {
+        String s = String.valueOf(Math.abs(v));
+        if (s.length() > 3) {
+            String last = s.substring(s.length() - 3), rest = s.substring(0, s.length() - 3);
+            StringBuilder b = new StringBuilder();
+            while (rest.length() > 2) { b.insert(0, "," + rest.substring(rest.length() - 2)); rest = rest.substring(0, rest.length() - 2); }
+            s = rest + b + "," + last;
+        }
+        return (v < 0 ? "-₹" : "₹") + s;
+    }
+
+    static String today() { return new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date()); }
+
+    static int daysTo(String iso) {
+        try {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            return (int) Math.round((f.parse(iso.substring(0, 10)).getTime() - f.parse(today()).getTime()) / 86400000.0);
+        } catch (Exception e) { return 0; }
+    }
+
+    static String shortDate(String iso) {
+        try { return Integer.parseInt(iso.substring(8, 10)) + " " + MON[Integer.parseInt(iso.substring(5, 7)) - 1]; } catch (Exception e) { return iso; }
+    }
+
+    /** One group date with its CRM bookings. */
+    static class Group {
+        String date, title = ""; int seats, people, bookings; long pending; List<JSONObject> list = new ArrayList<JSONObject>();
+    }
+
+    static List<Group> groups(List<JSONObject> batches, List<JSONObject> bookings) {
+        java.util.TreeMap<String, Group> m = new java.util.TreeMap<String, Group>();
+        for (JSONObject b : batches) {
+            String d = b.optString("departureDate");
+            if (d.length() < 10) continue;
+            d = d.substring(0, 10);
+            Group g = m.get(d);
+            if (g == null) { g = new Group(); g.date = d; m.put(d, g); }
+            if (g.title.length() == 0) g.title = b.optString("destination");
+            g.seats += b.optInt("totalSeats", 0);
+        }
+        for (JSONObject b : bookings) {
+            if ("Cancelled".equalsIgnoreCase(b.optString("bookingStatus"))) continue;
+            String d = b.optString("tourDate");
+            if (d.length() < 10) continue;
+            d = d.substring(0, 10);
+            Group g = m.get(d);
+            if (g == null) { g = new Group(); g.date = d; g.title = b.optString("destination"); m.put(d, g); }
+            g.list.add(b);
+            g.bookings++;
+            g.people += b.optInt("membersCount", 0);
+            g.pending += b.optLong("pendingAmount", 0);
+        }
+        return new ArrayList<Group>(m.values());
+    }
+
+    LinearLayout card() {
+        LinearLayout c = U.col(this);
+        c.setBackground(U.round(Color.WHITE, dp(20)));
+        U.soft(c);
+        c.setPadding(dp(14), dp(14), dp(14), dp(14));
+        return c;
+    }
+
+    View iconBubble(int icon, int[] t, int size) {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(U.round(t[1], dp(size / 3)));
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(size / 2), dp(size / 2));
+        ip.gravity = Gravity.CENTER;
+        f.addView(U.icon(this, icon, t[0], size / 2), ip);
+        f.setLayoutParams(new LinearLayout.LayoutParams(dp(size), dp(size)));
+        return f;
+    }
+
+    TextView avatar(String name, int size) {
+        String n = name.trim();
+        String[] parts = n.split("\\s+");
+        String ini = n.length() == 0 ? "?" : (parts[0].substring(0, 1) + (parts.length > 1 && parts[1].length() > 0 ? parts[1].substring(0, 1) : "")).toUpperCase(Locale.US);
+        int[] t = TINTS[(n.toLowerCase(Locale.US).hashCode() & 0x7fffffff) % TINTS.length];
+        TextView a = U.text(this, ini, size / 2.6f, t[0], U.BOLD);
+        a.setGravity(Gravity.CENTER);
+        a.setBackground(U.round(t[1], dp(size / 2)));
+        a.setLayoutParams(new LinearLayout.LayoutParams(dp(size), dp(size)));
+        return a;
+    }
+
+    View stat(int icon, int[] t, String value, String label) {
+        LinearLayout c = card();
+        c.addView(iconBubble(icon, t, 40));
+        TextView v = U.text(this, value, 22, U.INK, U.BOLD);
+        v.setPadding(0, dp(10), 0, 0);
+        v.setMaxLines(1);
+        c.addView(v);
+        TextView l = U.text(this, label, 12, U.MUTED, U.MEDIUM);
+        l.setMaxLines(2);
+        c.addView(l);
+        return c;
+    }
+
+    void pairRow(LinearLayout box, View a, View b) {
+        LinearLayout r = U.row(this);
+        LinearLayout.LayoutParams pa = new LinearLayout.LayoutParams(0, -1, 1);
+        pa.setMargins(0, 0, dp(5), 0);
+        LinearLayout.LayoutParams pb = new LinearLayout.LayoutParams(0, -1, 1);
+        pb.setMargins(dp(5), 0, 0, 0);
+        r.addView(a, pa);
+        r.addView(b, pb);
+        box.addView(r, U.lpm(this, -1, -2, 0, 0, 0, 10));
+    }
+
+    /** Thin rounded bar: filled part of total. */
+    View bar(int filled, int total, int color) {
+        LinearLayout b = U.row(this);
+        b.setBackground(U.round(0xFFEEF0F2, dp(4)));
+        if (total <= 0) total = Math.max(filled, 1);
+        float f = Math.min(1f, filled / (float) total);
+        View fill = new View(this);
+        fill.setBackground(U.round(filled > total ? 0xFFDC2626 : color, dp(4)));
+        b.addView(fill, new LinearLayout.LayoutParams(0, -1, Math.max(f, 0.02f)));
+        b.addView(new View(this), new LinearLayout.LayoutParams(0, -1, Math.max(1f - f, 0.0001f)));
+        b.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(8)));
+        return b;
+    }
+
+    View groupCard(final Group g, boolean wide) {
+        int[] t = g.date.compareTo(today()) < 0 ? new int[]{0xFF475569, 0xFFE2E8F0} : TINTS[0];
+        LinearLayout c = card();
+        c.setBackground(U.ripple(U.round(Color.WHITE, dp(20)), 0x22035E43));
+        LinearLayout top = U.row(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout dateBox = U.col(this);
+        dateBox.setGravity(Gravity.CENTER);
+        dateBox.setBackground(U.round(t[1], dp(14)));
+        TextView day = U.text(this, g.date.substring(8, 10), 20, t[0], U.BOLD);
+        day.setGravity(Gravity.CENTER);
+        dateBox.addView(day);
+        TextView mon = U.text(this, MON[Integer.parseInt(g.date.substring(5, 7)) - 1].toUpperCase(Locale.US), 11, t[0], U.BOLD);
+        mon.setGravity(Gravity.CENTER);
+        dateBox.addView(mon);
+        top.addView(dateBox, new LinearLayout.LayoutParams(dp(54), dp(58)));
+        LinearLayout tt = U.col(this);
+        tt.setPadding(dp(12), 0, 0, 0);
+        TextView name = U.text(this, shortDate(g.date) + " group", 16, U.INK, U.BOLD);
+        tt.addView(name);
+        int d = daysTo(g.date);
+        String when = d > 1 ? d + " din baaki" : d == 1 ? "Kal nikalna hai" : d == 0 ? "Aaj nikalna hai" : "Ho gaya";
+        TextView ch = U.chip(this, when, d < 0 ? 0xFFF1F5F9 : d <= 7 ? 0xFFFFEDD5 : TINTS[0][1], d < 0 ? 0xFF475569 : d <= 7 ? 0xFFC2410C : TINTS[0][0]);
+        tt.addView(ch, U.lpm(this, -2, -2, 0, 4, 0, 0));
+        top.addView(tt, new LinearLayout.LayoutParams(0, -2, 1));
+        c.addView(top);
+        LinearLayout seatRow = U.row(this);
+        seatRow.addView(U.text(this, "Yatri", 12.5f, U.MUTED, U.MEDIUM), new LinearLayout.LayoutParams(0, -2, 1));
+        seatRow.addView(U.text(this, g.people + (g.seats > 0 ? " / " + g.seats : ""), 12.5f, g.seats > 0 && g.people > g.seats ? 0xFFDC2626 : U.INK, U.BOLD));
+        c.addView(seatRow, U.lpm(this, -1, -2, 0, 14, 0, 6));
+        c.addView(bar(g.people, g.seats, t[0]));
+        LinearLayout foot = U.row(this);
+        foot.setGravity(Gravity.CENTER_VERTICAL);
+        foot.addView(U.text(this, g.bookings + " booking", 13, U.INK, U.MEDIUM), new LinearLayout.LayoutParams(0, -2, 1));
+        foot.addView(g.pending > 0 ? U.chip(this, inr(g.pending) + " baaki", TINTS[2][1], TINTS[2][0]) : U.chip(this, "✓ Sab paid", TINTS[0][1], TINTS[0][0]));
+        c.addView(foot, U.lpm(this, -1, -2, 0, 12, 0, 0));
+        c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(groupPage(g)); } });
+        c.setLayoutParams(wide ? U.lpm(this, -1, -2, 0, 0, 0, 10) : U.lpm(this, dp(250), -2, 0, 0, 10, 0));
+        return c;
+    }
+
+    static List<JSONObject> dashBatches, dashBookings;
+
+    /** Fill the dashboard from the CRM (in the background); shows a short note when offline. */
+    void loadDash(final LinearLayout box) {
+        final TextView wait = U.text(this, "CRM se data aa raha hai…", 13, U.MUTED, U.MEDIUM);
+        wait.setPadding(dp(4), dp(14), 0, dp(4));
+        box.addView(wait);
+        final List<JSONObject>[] got = new List[2];
+        bg(new Callable() {
+            public void call() throws Exception { got[0] = Fire.crmDocs("tourBatches"); got[1] = Fire.crmDocs("tourBookings"); }
+        }, new Done() {
+            public void done(String err) {
+                box.removeView(wait);
+                if (err != null) {
+                    TextView e = U.text(AdminScreen.this, "CRM ka data abhi nahi aaya (" + err + "). Internet check karo.", 13, U.MUTED, U.MEDIUM);
+                    e.setPadding(dp(4), dp(14), 0, dp(4));
+                    box.addView(e);
+                    return;
+                }
+                dashBatches = got[0];
+                dashBookings = got[1];
+                renderDash(box);
+            }
+        });
+    }
+
+    void renderDash(LinearLayout box) {
+        List<Group> all = groups(dashBatches, dashBookings);
+        String now = today();
+        List<Group> up = new ArrayList<Group>();
+        int bk = 0, ppl = 0; long pend = 0;
+        for (Group g : all) {
+            pend += g.pending;
+            if (g.date.compareTo(now) >= 0) { up.add(g); bk += g.bookings; ppl += g.people; }
+        }
+        Group next = up.isEmpty() ? null : up.get(0);
+        pairRow(box, stat(R.drawable.ic_check, TINTS[0], String.valueOf(bk), "Aane wali bookings"),
+                stat(R.drawable.ic_people, TINTS[1], String.valueOf(ppl), "Aane wale yatri"));
+        pairRow(box, stat(R.drawable.ic_ticket, TINTS[2], inr(pend), "Baaki payment (sab groups)"),
+                stat(R.drawable.ic_calendar, TINTS[3], next == null ? "-" : shortDate(next.date),
+                        next == null ? "Koi group nahi" : "Agla group · " + (daysTo(next.date) <= 0 ? "aaj" : daysTo(next.date) + " din")));
+
+        LinearLayout hdr = U.row(this);
+        hdr.setGravity(Gravity.CENTER_VERTICAL);
+        hdr.setPadding(dp(4), dp(18), 0, dp(10));
+        hdr.addView(U.text(this, "Aane wale groups", 18, U.INK, U.BOLD), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView allB = U.text(this, "Sab groups ›", 13.5f, U.GREEN, U.BOLD);
+        allB.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(allGroupsPage()); } });
+        hdr.addView(allB);
+        box.addView(hdr);
+        if (up.isEmpty()) {
+            box.addView(U.small(this, "Abhi koi aane wala group nahi."));
+            return;
+        }
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setClipToPadding(false);
+        LinearLayout strip = U.row(this);
+        strip.setPadding(0, dp(2), 0, dp(6));
+        for (Group g : up) strip.addView(groupCard(g, false));
+        hs.addView(strip);
+        box.addView(hs, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    Runnable allGroupsPage() {
+        return new Runnable() {
+            public void run() {
+                title("Sab groups");
+                LinearLayout c = U.col(AdminScreen.this);
+                c.setPadding(dp(16), 0, dp(16), 0);
+                c.addView(U.small(AdminScreen.this, "CRM ki group dates. Upar aane wale, niche puraane."), U.lpm(AdminScreen.this, -1, -2, 0, 0, 0, 10));
+                List<Group> all = groups(dashBatches, dashBookings);
+                List<Group> past = new ArrayList<Group>();
+                String now = today();
+                for (Group g : all) { if (g.date.compareTo(now) >= 0) c.addView(groupCard(g, true)); else past.add(0, g); }
+                if (!past.isEmpty()) {
+                    TextView h = U.text(AdminScreen.this, "Puraane groups", 16, U.MUTED, U.BOLD);
+                    h.setPadding(dp(4), dp(14), 0, dp(8));
+                    c.addView(h);
+                    for (Group g : past) c.addView(groupCard(g, true));
+                }
+                body.addView(c);
+            }
+        };
+    }
+
+    Runnable groupPage(final Group g) {
+        return new Runnable() {
+            public void run() {
+                title(shortDate(g.date) + " group");
+                LinearLayout c = U.col(AdminScreen.this);
+                c.setPadding(dp(16), 0, dp(16), 0);
+                LinearLayout hc = U.col(AdminScreen.this);
+                android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{U.GREEN, U.GREEN_DARK});
+                gd.setCornerRadius(dp(24));
+                hc.setBackground(gd);
+                hc.setPadding(dp(18), dp(16), dp(18), dp(16));
+                hc.addView(U.text(AdminScreen.this, g.title.length() > 0 ? g.title : "Group tour", 13, 0xCCFFFFFF, U.MEDIUM));
+                hc.addView(U.text(AdminScreen.this, shortDate(g.date) + " " + g.date.substring(0, 4), 24, Color.WHITE, U.BOLD));
+                LinearLayout nums = U.row(AdminScreen.this);
+                nums.setPadding(0, dp(12), 0, 0);
+                String[][] cells = {{String.valueOf(g.bookings), "booking"}, {g.people + (g.seats > 0 ? "/" + g.seats : ""), "yatri"}, {inr(g.pending), "baaki"}};
+                for (String[] cell : cells) {
+                    LinearLayout cc = U.col(AdminScreen.this);
+                    cc.addView(U.text(AdminScreen.this, cell[0], 17, Color.WHITE, U.BOLD));
+                    cc.addView(U.text(AdminScreen.this, cell[1], 12, 0xB3FFFFFF, U.REGULAR));
+                    nums.addView(cc, new LinearLayout.LayoutParams(0, -2, 1));
+                }
+                hc.addView(nums);
+                c.addView(hc, U.lpm(AdminScreen.this, -1, -2, 0, 0, 0, 14));
+                for (final JSONObject b : g.list) c.addView(bookingRow(b));
+                c.addView(U.small(AdminScreen.this, "Ye data office CRM se hai. Badalna ho to CRM me badlo, yahan turant dikhega."), U.lpm(AdminScreen.this, -1, -2, 4, 10, 0, 0));
+                body.addView(c);
+            }
+        };
+    }
+
+    View bookingRow(final JSONObject b) {
+        LinearLayout r = U.row(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setBackground(U.ripple(U.round(Color.WHITE, dp(18)), 0x22035E43));
+        U.soft(r);
+        r.setPadding(dp(12), dp(12), dp(10), dp(12));
+        String name = b.optString("customerName").trim();
+        r.addView(avatar(name, 44));
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(12), 0, dp(8), 0);
+        TextView nm = U.text(this, name.length() > 0 ? name : "(bina naam)", 15, U.INK, U.BOLD);
+        nm.setMaxLines(1);
+        nm.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.addView(nm);
+        t.addView(U.text(this, b.optString("customerPhone") + " · " + b.optInt("membersCount", 0) + " log", 12.5f, U.MUTED, U.REGULAR));
+        LinearLayout chips = U.row(this);
+        chips.setPadding(0, dp(6), 0, 0);
+        boolean sl = b.optString("travelClass").toLowerCase(Locale.US).contains("sleeper");
+        chips.addView(U.chip(this, sl ? "Sleeper" : "3AC", sl ? TINTS[7][1] : TINTS[3][1], sl ? TINTS[7][0] : TINTS[3][0]));
+        long p = b.optLong("pendingAmount", 0);
+        TextView pc = p > 0 ? U.chip(this, inr(p) + " baaki", TINTS[2][1], TINTS[2][0]) : U.chip(this, "✓ Paid", TINTS[0][1], TINTS[0][0]);
+        chips.addView(pc, U.lpm(this, -2, -2, 6, 0, 0, 0));
+        t.addView(chips);
+        r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        View call = iconBubble(R.drawable.ic_call, TINTS[0], 40);
+        call.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.call(AdminScreen.this, b.optString("customerPhone")); } });
+        r.addView(call);
+        r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(bookingPage(b)); } });
+        r.setLayoutParams(U.lpm(this, -1, -2, 0, 0, 0, 10));
+        return r;
+    }
+
+    Runnable bookingPage(final JSONObject b) {
+        return new Runnable() {
+            public void run() {
+                title("Booking");
+                LinearLayout c = U.col(AdminScreen.this);
+                c.setPadding(dp(16), 0, dp(16), 0);
+                LinearLayout top = card();
+                LinearLayout tr = U.row(AdminScreen.this);
+                tr.setGravity(Gravity.CENTER_VERTICAL);
+                String name = b.optString("customerName").trim();
+                tr.addView(avatar(name, 56));
+                LinearLayout tt = U.col(AdminScreen.this);
+                tt.setPadding(dp(12), 0, 0, 0);
+                tt.addView(U.text(AdminScreen.this, name, 18, U.INK, U.BOLD));
+                tt.addView(U.text(AdminScreen.this, b.optString("customerPhone") + (b.optString("city").length() > 0 ? " · " + b.optString("city") : ""), 13, U.MUTED, U.REGULAR));
+                tt.addView(U.text(AdminScreen.this, b.optString("bookingNumber") + " · " + shortDate(b.optString("tourDate")) + " group", 12.5f, U.GREEN, U.MEDIUM));
+                tr.addView(tt, new LinearLayout.LayoutParams(0, -2, 1));
+                top.addView(tr);
+                LinearLayout acts = U.row(AdminScreen.this);
+                acts.setPadding(0, dp(14), 0, 0);
+                TextView call = U.button(AdminScreen.this, "Call", U.GREEN, Color.WHITE, R.drawable.ic_call);
+                call.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.call(AdminScreen.this, b.optString("customerPhone")); } });
+                TextView wa = U.button(AdminScreen.this, "WhatsApp", U.WA, Color.WHITE, R.drawable.ic_chat);
+                wa.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.whatsapp(AdminScreen.this, "91" + Fire.phone10(b.optString("customerPhone")), ""); } });
+                LinearLayout.LayoutParams l1 = new LinearLayout.LayoutParams(0, -2, 1); l1.setMargins(0, 0, dp(5), 0);
+                LinearLayout.LayoutParams l2 = new LinearLayout.LayoutParams(0, -2, 1); l2.setMargins(dp(5), 0, 0, 0);
+                acts.addView(call, l1);
+                acts.addView(wa, l2);
+                top.addView(acts);
+                c.addView(top, U.lpm(AdminScreen.this, -1, -2, 0, 0, 0, 10));
+
+                LinearLayout pay = card();
+                pay.addView(U.h3(AdminScreen.this, "Payment"));
+                long total = b.optLong("totalAmount", 0), adv = b.optLong("advancePaid", 0), pend = b.optLong("pendingAmount", 0);
+                infoLine(pay, "Total", inr(total), U.INK);
+                infoLine(pay, "Jama", inr(total - pend > 0 ? total - pend : adv), TINTS[0][0]);
+                infoLine(pay, "Baaki", inr(pend), pend > 0 ? TINTS[2][0] : TINTS[0][0]);
+                pay.addView(bar((int) Math.max(0, total - pend), (int) Math.max(1, total), TINTS[0][0]), U.lpm(AdminScreen.this, -1, dp(8), 0, 10, 0, 0));
+                JSONArray hist = b.optJSONArray("paymentHistory");
+                for (int i = 0; hist != null && i < hist.length(); i++) {
+                    JSONObject h = hist.optJSONObject(i);
+                    if (h == null) continue;
+                    String when = h.optString("date");
+                    infoLine(pay, (when.length() >= 10 ? shortDate(when) : "") + " · " + h.optString("paymentMethod", h.optString("paymentMode")), inr(h.optLong("amount", 0)), U.MUTED);
+                }
+                c.addView(pay, U.lpm(AdminScreen.this, -1, -2, 0, 0, 0, 10));
+
+                LinearLayout trip = card();
+                trip.addView(U.h3(AdminScreen.this, "Safar"));
+                infoLine(trip, "Group", shortDate(b.optString("tourDate")) + " · " + b.optString("destination"), U.INK);
+                infoLine(trip, "Train", b.optString("travelClass"), U.INK);
+                infoLine(trip, "Log", b.optInt("adultsCount", 0) + " bade, " + b.optInt("kidsCount", 0) + " bachche", U.INK);
+                if (b.optInt("couplesCount", 0) > 0) infoLine(trip, "Couple room", String.valueOf(b.optInt("couplesCount")), U.INK);
+                infoLine(trip, "Booking ki", b.optString("bookedBy"), U.INK);
+                JSONArray ms = b.optJSONArray("members");
+                if (ms != null && ms.length() > 0) {
+                    TextView mh = U.text(AdminScreen.this, "Yatri", 13, U.MUTED, U.BOLD);
+                    mh.setPadding(0, dp(12), 0, dp(4));
+                    trip.addView(mh);
+                    for (int i = 0; i < ms.length(); i++) {
+                        JSONObject m = ms.optJSONObject(i);
+                        if (m == null) continue;
+                        LinearLayout mr = U.row(AdminScreen.this);
+                        mr.setGravity(Gravity.CENTER_VERTICAL);
+                        mr.setPadding(0, dp(4), 0, dp(4));
+                        mr.addView(avatar(m.optString("name"), 30));
+                        TextView mt = U.text(AdminScreen.this, m.optString("name"), 14, U.INK, U.MEDIUM);
+                        mt.setPadding(dp(10), 0, 0, 0);
+                        mr.addView(mt, new LinearLayout.LayoutParams(0, -2, 1));
+                        String age = m.optString("age");
+                        mr.addView(U.text(AdminScreen.this, (age.length() > 0 ? age + " saal" : "") + (m.optString("gender").length() > 0 ? " · " + m.optString("gender") : ""), 12.5f, U.MUTED, U.REGULAR));
+                        trip.addView(mr);
+                    }
+                }
+                if (b.optString("specialNotes").trim().length() > 0) infoLine(trip, "Note", b.optString("specialNotes"), U.INK);
+                c.addView(trip, U.lpm(AdminScreen.this, -1, -2, 0, 0, 0, 10));
+                c.addView(U.small(AdminScreen.this, "Office CRM se, sirf dekhne ke liye."));
+                body.addView(c);
+            }
+        };
+    }
+
+    void infoLine(LinearLayout box, String k, String v, int color) {
+        LinearLayout r = U.row(this);
+        r.setPadding(0, dp(7), 0, 0);
+        r.addView(U.text(this, k, 13.5f, U.MUTED, U.REGULAR), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView vt = U.text(this, v, 14, color, U.BOLD);
+        vt.setGravity(Gravity.END);
+        r.addView(vt, new LinearLayout.LayoutParams(0, -2, 1.4f));
+        box.addView(r);
     }
 
     // ---------------- website texts and photos ----------------
@@ -1087,9 +1531,11 @@ public class AdminScreen extends Screen {
             r.setGravity(Gravity.CENTER_VERTICAL);
             r.setBackground(U.ripple(U.round(Color.WHITE, dp(16)), 0x22035E43));
             U.soft(r);
-            r.setPadding(dp(14), dp(12), dp(10), dp(12));
-            LinearLayout t = U.col(this);
+            r.setPadding(dp(12), dp(12), dp(10), dp(12));
             String title = d.optString(cs.titleKey);
+            r.addView(avatar(title, 42));
+            LinearLayout t = U.col(this);
+            t.setPadding(dp(12), 0, dp(6), 0);
             TextView tt = new TextView(this);
             tt.setText(title.length() > 0 ? title : "(bina naam)");
             tt.setTextSize(15);
@@ -1115,6 +1561,11 @@ public class AdminScreen extends Screen {
             st.setEllipsize(android.text.TextUtils.TruncateAt.END);
             t.addView(st);
             r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+            String badge = d.optString("status", d.optString("paymentStatus", d.optString("plan", "")));
+            if (badge.length() > 0 && badge.length() < 18) {
+                int[] bt = tint(badge.toLowerCase(Locale.US));
+                r.addView(U.chip(this, badge, bt[1], bt[0]), U.lpm(this, -2, -2, 0, 0, 6, 0));
+            }
             r.addView(U.text(this, "›", 22, U.MUTED, U.REGULAR));
             r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(editPage(cs, d)); } });
             list.addView(r, U.lpm(this, -1, -2, 0, 10, 0, 0));
