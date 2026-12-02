@@ -52,14 +52,14 @@ public final class Data {
     /** Day-by-day plan; day 1 is the departure date. place, what happens, image, night stay, emoji (when no image). */
     public static String[][] DAYS = {
             {"Bhuj", "Bhuj se AC sleeper bus me safar shuru", "", "", "🚌"},
-            {"Jodhpur", "Jodhpur se train, Chandigarh hote hue Jammu", "", "Train me", "🚆"},
+            {"Jodhpur", "Jodhpur se train, Chandigarh hote hue Jammu", ROUTE[0][2], "Train me", "🚆"},
             {"Jammu", "Jammu pahunch ke Kashmir ki taraf", ROUTE[8][2], "", ""},
             {"Sonmarg", "Sindh river aur Sonamarg glacier", ROUTE[4][2], "Srinagar hotel", ""},
             {"Gulmarg", "Poora din snow me", ROUTE[5][2], "Srinagar hotel", ""},
             {"Srinagar", "Shankaracharya, Hazratbal, Mughal gardens, Dal Lake", ROUTE[3][2], "Dal Lake houseboat", ""},
             {"Pahalgam", "Kesar aur Apple valley, Bat factory, Aishmuqam", ROUTE[7][2], "Pahalgam hotel", ""},
             {"Jammu", "Pahalgam se Jammu, raat Jammu me", ROUTE[8][2], "Jammu hotel", ""},
-            {"Jodhpur", "Jammu se train, wapas Jodhpur", "", "", "🚆"},
+            {"Jodhpur", "Jammu se train, wapas Jodhpur", ROUTE[0][2], "", "🚆"},
             {"Bhuj", "Bus se wapas Bhuj, ghar 🏠", "", "", "🚌"},
     };
 
