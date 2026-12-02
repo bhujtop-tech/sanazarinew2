@@ -5,7 +5,7 @@ import * as React from 'react';
 import AdminHeader from '@/components/admin/admin-header';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Users, Building, Car, IndianRupee, ChevronRight } from 'lucide-react';
+import { Users, Building, Car, IndianRupee, ChevronRight, Ticket } from 'lucide-react';
 import CrmBottomNavigation from '@/components/admin/crm-bottom-navigation';
 import { cn } from '@/lib/utils';
 
@@ -42,6 +42,14 @@ const crmSections = [
     href: '/admin-rijvan/crm/payments',
     color: 'bg-purple-100 dark:bg-purple-900/30',
     iconColor: 'text-purple-500',
+  },
+  {
+    title: 'App Tickets',
+    description: 'Train ticket PDFs for the customer app.',
+    icon: <Ticket className="w-6 h-6" />,
+    href: '/admin-rijvan/crm/app-tickets',
+    color: 'bg-emerald-100 dark:bg-emerald-900/30',
+    iconColor: 'text-emerald-600',
   },
 ];
 

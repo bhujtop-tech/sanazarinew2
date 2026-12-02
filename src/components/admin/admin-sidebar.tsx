@@ -22,7 +22,8 @@ import {
   IndianRupee,
   LayoutGrid,
   Globe,
-  Receipt
+  Receipt,
+  Ticket
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -46,6 +47,7 @@ const crmItems = [
   { label: 'Cab Master', href: '/admin-rijvan/crm/cabs', icon: Car },
   { label: 'Hotel Master', href: '/admin-rijvan/crm/hotels', icon: Building },
   { label: 'Payments', href: '/admin-rijvan/crm/payments', icon: IndianRupee },
+  { label: 'App Tickets', href: '/admin-rijvan/crm/app-tickets', icon: Ticket },
   { label: 'Quote Generator', href: '/admin-rijvan/crm/quote-generator', icon: Calculator },
   { label: 'Tour Quotations', href: '/admin-rijvan/crm/tour-quotations', icon: Receipt },
   { label: 'Master Pricing', href: '/admin-rijvan/settings/pricing', icon: Settings }, // Shifted from App to CRM

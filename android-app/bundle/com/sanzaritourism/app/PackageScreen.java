@@ -69,7 +69,7 @@ public class PackageScreen extends DetailBase {
             body.addView(U.section(this, "Din ba din plan", "Din pe tap karke details dekho"));
             for (int i = 0; i < p.itinerary.size(); i++) {
                 String[] d = p.itinerary.get(i);
-                String day = d[0].length() > 0 ? "Day " + d[0] + " · " : "";
+                String day = d[0].length() > 0 ? L.f("Day %s · ", d[0]) : "";
                 body.addView(expandable(day + d[1], d[2].length() > 0 ? d[2] : " ", i == 0));
             }
         }

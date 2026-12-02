@@ -159,8 +159,8 @@ public final class Bus {
     public static String duration(int min) {
         if (min <= 0) return "";
         int h = min / 60, m = min % 60;
-        if (h == 0) return m + " min";
-        return h + " ghanta" + (m > 0 ? " " + m + " min" : "");
+        if (h == 0) return L.f("%d min", m);
+        return m > 0 ? L.f("%d ghanta %d min", h, m) : L.f("%d ghanta", h);
     }
 
     public static String shortDuration(int min) {

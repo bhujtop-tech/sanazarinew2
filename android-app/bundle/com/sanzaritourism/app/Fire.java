@@ -125,6 +125,70 @@ public final class Fire {
         return JSONObject.NULL;
     }
 
+    // ---------------- tickets ----------------
+
+    /** A ticket PDF the office added for a customer (website admin: App Tickets). */
+    public static class Ticket {
+        public String type = "train", title = "", date = "", url = "";
+    }
+
+    /** Set by screenshot tests: returned instead of a network call. */
+    public static String testTickets = null;
+
+    /** Raw JSON list of this phone number's tickets, newest first. */
+    public static String ticketsRaw(String phone) throws Exception {
+        if (disabled) {
+            if (testTickets != null) return testTickets;
+            throw new Exception("disabled");
+        }
+        String p = phone.replaceAll("[^0-9]", "");
+        if (p.length() > 10) p = p.substring(p.length() - 10);
+        JSONObject filter = new JSONObject().put("fieldFilter", new JSONObject()
+                .put("field", new JSONObject().put("fieldPath", "phone"))
+                .put("op", "EQUAL")
+                .put("value", s(p)));
+        JSONObject q = new JSONObject().put("structuredQuery", new JSONObject()
+                .put("from", new JSONArray().put(new JSONObject().put("collectionId", "appTickets")))
+                .put("where", filter));
+        String raw = post(BASE.substring(0, BASE.length() - 1) + ":runQuery?key=" + KEY, q.toString());
+        JSONArray res = new JSONArray(raw);
+        JSONArray out = new JSONArray();
+        for (int i = 0; i < res.length(); i++) {
+            JSONObject d = res.getJSONObject(i).optJSONObject("document");
+            if (d == null) continue;
+            JSONObject f = plain(d.optJSONObject("fields"));
+            out.put(new JSONObject().put("type", f.optString("type", "train")).put("title", f.optString("title"))
+                    .put("date", f.optString("travelDate")).put("url", f.optString("url")).put("at", f.optString("createdAt")));
+        }
+        return out.toString();
+    }
+
+    public static List<Ticket> parseTickets(String raw) {
+        List<Ticket> out = new ArrayList<Ticket>();
+        try {
+            JSONArray a = new JSONArray(raw);
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                Ticket t = new Ticket();
+                t.type = "flight".equals(o.optString("type")) ? "flight" : "train";
+                t.title = o.optString("title");
+                t.date = o.optString("date");
+                t.url = o.optString("url");
+                if (t.url.length() > 0) out.add(t);
+            }
+        } catch (Exception ignored) {}
+        return out;
+    }
+
+    /** Google Drive share links become direct downloads; other links are used as they are. */
+    public static String directPdf(String url) {
+        if (url == null) return "";
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("drive\\.google\\.com/(?:file/d/|open\\?id=|uc\\?id=)([a-zA-Z0-9_-]+)").matcher(url);
+        if (m.find()) return "https://drive.google.com/uc?export=download&id=" + m.group(1);
+        if (url.startsWith("/")) return U.SITE + url;
+        return url;
+    }
+
     /** Save an enquiry into the same CRM list the website's forms use. */
     public static void saveEnquiry(String name, String phone, String city, String tour, String people, String notes) throws Exception {
         if (disabled) return;

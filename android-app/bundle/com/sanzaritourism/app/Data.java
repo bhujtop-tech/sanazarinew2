@@ -21,6 +21,9 @@ public final class Data {
     public static String BANNER_LINK = "";   // optional link for the banner
     public static String BOOK_MESSAGE = "Hi Sanzari Tourism, mane Kashmir Group Tour 2026 (Bhuj thi) ma seat book karvi che.";
 
+    /** Which design My Trip and Contact use (1 or 2); set live from app-content.json. */
+    public static int TRIP_STYLE = 2, CONTACT_STYLE = 2;
+
     public static String[] DEPARTURES = {
             "2026-10-24", "2026-11-05", "2026-11-15", "2026-11-26", "2026-12-05", "2026-12-15", "2026-12-26"};
 
@@ -41,6 +44,23 @@ public final class Data {
             {"Kesar & apple valleys", "Kesar Valley, Apple Valley, Bat Factory", wiki("a/ad/Saffron_From_Pampore.jpg/500px-Saffron_From_Pampore.jpg"), ""},
             {"Pahalgam", "Pahalgam, Aishmuqam", wiki("1/19/Betaab_Valley_Pahalgam.jpg/500px-Betaab_Valley_Pahalgam.jpg"), "1 night"},
             {"Jammu, then home", "Night in Jammu, train and bus back to Bhuj", wiki("c/c2/Bahu_Fort%2C_Jammu.jpg/500px-Bahu_Fort%2C_Jammu.jpg"), "1 night"},
+    };
+
+    /** Group tour length in days (Bhuj to Bhuj). */
+    public static final int TRIP_DAYS = 10;
+
+    /** Day-by-day plan; day 1 is the departure date. place, what happens, image, night stay, emoji (when no image). */
+    public static String[][] DAYS = {
+            {"Bhuj", "Bhuj se AC sleeper bus me safar shuru", "", "", "🚌"},
+            {"Jodhpur", "Jodhpur se train, Chandigarh hote hue Jammu", "", "Train me", "🚆"},
+            {"Jammu", "Jammu pahunch ke Kashmir ki taraf", ROUTE[8][2], "", ""},
+            {"Sonmarg", "Sindh river aur Sonamarg glacier", ROUTE[4][2], "Srinagar hotel", ""},
+            {"Gulmarg", "Poora din snow me", ROUTE[5][2], "Srinagar hotel", ""},
+            {"Srinagar", "Shankaracharya, Hazratbal, Mughal gardens, Dal Lake", ROUTE[3][2], "Dal Lake houseboat", ""},
+            {"Pahalgam", "Kesar aur Apple valley, Bat factory, Aishmuqam", ROUTE[7][2], "Pahalgam hotel", ""},
+            {"Jammu", "Pahalgam se Jammu, raat Jammu me", ROUTE[8][2], "Jammu hotel", ""},
+            {"Jodhpur", "Jammu se train, wapas Jodhpur", "", "", "🚆"},
+            {"Bhuj", "Bus se wapas Bhuj, ghar 🏠", "", "", "🚌"},
     };
 
     public static String[][] PLANS = {
