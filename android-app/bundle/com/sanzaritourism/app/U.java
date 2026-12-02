@@ -130,11 +130,35 @@ public final class U {
         return new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, w);
     }
 
+    /** Micro shadow: soft and light, so cards float a little without looking heavy. */
+    public static void soft(View v) {
+        Context c = v.getContext();
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            v.setElevation(dp(c, 6));
+            try {
+                View.class.getMethod("setOutlineSpotShadowColor", int.class).invoke(v, 0x30000000);
+                View.class.getMethod("setOutlineAmbientShadowColor", int.class).invoke(v, 0x12000000);
+            } catch (Throwable t) { v.setElevation(dp(c, 2)); }
+        } else {
+            v.setElevation(dp(c, 2));
+        }
+    }
+
+    /** Round only the bottom corners of a view (photo headers). */
+    public static void clipBottom(View v, final float radiusPx) {
+        v.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, (int) -radiusPx, view.getWidth(), view.getHeight(), radiusPx);
+            }
+        });
+        v.setClipToOutline(true);
+    }
+
     /** White rounded card with soft elevation. */
     public static LinearLayout card(Context c) {
         LinearLayout l = col(c);
         l.setBackground(round(Color.WHITE, dp(c, 20)));
-        l.setElevation(dp(c, 1.5f));
+        soft(l);
         int p = dp(c, 16);
         l.setPadding(p, p, p, p);
         return l;

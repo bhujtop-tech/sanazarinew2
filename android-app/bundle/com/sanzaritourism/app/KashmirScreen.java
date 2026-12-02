@@ -33,7 +33,7 @@ public class KashmirScreen extends DetailBase {
             d.setPadding(0, dp(4), 0, 0);
             c.addView(d);
             FrameLayout w = new FrameLayout(this);
-            w.setPadding(dp(6), dp(2), dp(6), dp(6));
+            w.setPadding(dp(6), dp(4), dp(6), dp(12));
             w.addView(c, new FrameLayout.LayoutParams(-1, -1));
             plans.addView(w, new LinearLayout.LayoutParams(0, -1, 1));
         }
@@ -98,7 +98,7 @@ public class KashmirScreen extends DetailBase {
             String[] s = Data.STAYS[i];
             LinearLayout c = U.col(this);
             c.setBackground(U.round(Color.WHITE, dp(18)));
-            c.setElevation(dp(1.5f));
+            U.soft(c);
             U.clip(c, dp(18));
             ImageView iv = new ImageView(this);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -166,7 +166,7 @@ public class KashmirScreen extends DetailBase {
         String[] r = Data.ROUTE[i];
         LinearLayout c = U.row(this);
         c.setBackground(U.round(Color.WHITE, dp(18)));
-        c.setElevation(dp(1));
+        U.soft(c);
         c.setPadding(dp(8), dp(8), dp(14), dp(8));
         FrameLayout imgWrap = new FrameLayout(this);
         ImageView iv = new ImageView(this);
