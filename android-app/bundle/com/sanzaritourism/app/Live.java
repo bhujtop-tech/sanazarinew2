@@ -42,6 +42,7 @@ public final class Live {
     public static void applyCached(Context c) {
         String raw = prefs(c).getString("content", null);
         if (raw != null) try { apply(new JSONObject(raw)); } catch (Exception ignored) {}
+        try { L.setOverrides(new JSONObject(prefs(c).getString("texts", "{}"))); } catch (Exception ignored) {}
     }
 
     /** Download fresh content; if it changed, onChanged runs on the main thread. */
@@ -49,15 +50,34 @@ public final class Live {
         if (disabled) return;
         new Thread(new Runnable() {
             public void run() {
+                boolean changed = false;
+                // texts edited in the admin panel (appConfig/texts)
                 try {
-                    String raw = get(CONTENT_URL + "?t=" + (System.currentTimeMillis() / 60000));
+                    JSONObject t = Fire.getDoc("appConfig/texts");
+                    String raw = t == null ? "{}" : t.optString("json", "{}");
+                    if (!raw.equals(prefs(c).getString("texts", "{}"))) {
+                        L.setOverrides(new JSONObject(raw));
+                        prefs(c).edit().putString("texts", raw).apply();
+                        changed = true;
+                    }
+                } catch (Throwable ignored) {}
+                // content: admin panel copy in Firestore first, the website file as fallback
+                try {
+                    String raw = null;
+                    try {
+                        JSONObject d = Fire.getDoc("appConfig/content");
+                        if (d != null && d.optString("json").startsWith("{")) raw = d.optString("json");
+                    } catch (Throwable ignored) {}
+                    if (raw == null) raw = get(CONTENT_URL + "?t=" + (System.currentTimeMillis() / 60000));
                     JSONObject o = new JSONObject(raw);
                     String old = prefs(c).getString("content", "");
-                    if (raw.equals(old)) return;
-                    apply(o);
-                    prefs(c).edit().putString("content", raw).apply();
-                    MAIN.post(onChanged);
+                    if (!raw.equals(old)) {
+                        apply(o);
+                        prefs(c).edit().putString("content", raw).apply();
+                        changed = true;
+                    }
                 } catch (Throwable ignored) {}
+                if (changed) MAIN.post(onChanged);
             }
         }).start();
     }
@@ -94,6 +114,55 @@ public final class Live {
         if (route != null) { for (String[] r : route) r[2] = fix(r[2]); Data.ROUTE = route; }
         String[][] faq = table(o.optJSONArray("faq"), new String[]{"q", "a"});
         if (faq != null) Data.FAQ = faq;
+        String[][] days = table(o.optJSONArray("days"), new String[]{"place", "desc", "image", "stay", "emoji"});
+        if (days != null && days.length > 0) { for (String[] r : days) r[2] = fix(r[2]); Data.DAYS = days; Data.TRIP_DAYS = days.length; }
+        String[][] packing = table(o.optJSONArray("packing"), new String[]{"key", "label", "image"});
+        if (packing != null && packing.length > 0) Data.PACKING = packing;
+    }
+
+    /** The content JSON the app is using right now (admin editor starts from this). */
+    public static JSONObject current(Context c) {
+        try {
+            String raw = prefs(c).getString("content", null);
+            JSONObject o = raw != null ? new JSONObject(raw) : new JSONObject();
+            // fill anything missing from the built-in data so every field shows in the editor
+            put(o, "bannerText", Data.BANNER_TEXT); put(o, "bannerLink", Data.BANNER_LINK);
+            put(o, "heroKicker", Data.HERO_KICKER); put(o, "heroTitle", Data.HERO_TITLE); put(o, "heroSub", Data.HERO_SUB);
+            put(o, "priceFrom", Data.PRICE_FROM); put(o, "coupleNote", Data.COUPLE_NOTE); put(o, "bookMessage", Data.BOOK_MESSAGE);
+            if (!o.has("departures")) o.put("departures", new JSONArray(java.util.Arrays.asList(Data.DEPARTURES)));
+            if (!o.has("included")) o.put("included", new JSONArray(java.util.Arrays.asList(Data.INCLUDED)));
+            if (!o.has("notIncluded")) o.put("notIncluded", new JSONArray(java.util.Arrays.asList(Data.NOT_INCLUDED)));
+            if (!o.has("enquiryTours")) o.put("enquiryTours", new JSONArray(java.util.Arrays.asList(Data.TOURS_FOR_ENQUIRY)));
+            if (!o.has("hero")) {
+                JSONArray a = new JSONArray();
+                for (int i = 0; i < Data.HERO.length; i++) a.put(new JSONObject().put("image", Data.HERO[i]).put("caption", i < Data.HERO_CAPTION.length ? Data.HERO_CAPTION[i] : ""));
+                o.put("hero", a);
+            }
+            if (!o.has("plans")) o.put("plans", rows(Data.PLANS, new String[]{"name", "price", "note"}));
+            if (!o.has("route")) o.put("route", rows(Data.ROUTE, new String[]{"title", "places", "image", "stay"}));
+            if (!o.has("faq")) o.put("faq", rows(Data.FAQ, new String[]{"q", "a"}));
+            if (!o.has("days")) o.put("days", rows(Data.DAYS, new String[]{"place", "desc", "image", "stay", "emoji"}));
+            if (!o.has("packing")) o.put("packing", rows(Data.PACKING, new String[]{"key", "label", "image"}));
+            o.remove("_help");
+            return o;
+        } catch (Exception e) { return new JSONObject(); }
+    }
+
+    static void put(JSONObject o, String k, String v) throws Exception { if (!o.has(k)) o.put(k, v); }
+
+    static JSONArray rows(String[][] t, String[] keys) throws Exception {
+        JSONArray a = new JSONArray();
+        for (String[] r : t) {
+            JSONObject x = new JSONObject();
+            for (int k = 0; k < keys.length; k++) x.put(keys[k], k < r.length ? r[k] : "");
+            a.put(x);
+        }
+        return a;
+    }
+
+    /** Admin saved new content: use it on this phone right away. */
+    public static void useNow(Context c, JSONObject o) {
+        try { apply(o); prefs(c).edit().putString("content", o.toString()).apply(); } catch (Exception ignored) {}
     }
 
     static String fix(String url) { return url.startsWith("/") ? U.SITE + url : url; }

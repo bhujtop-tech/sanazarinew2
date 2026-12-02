@@ -268,6 +268,141 @@ public final class Fire {
         post(BASE + "crm?key=" + KEY, new JSONObject().put("fields", f).toString());
     }
 
+    // ---------------- generic documents (admin) ----------------
+
+    /** Test hook: fake documents per path ("coll" -> JSON array of {id, ...fields}; "coll/id" -> JSON object). */
+    public static java.util.Map<String, String> testDocs = new java.util.HashMap<String, String>();
+    /** Test hook: every write the admin makes while disabled, newest last. */
+    public static List<String> testWrites = new ArrayList<String>();
+
+    /** One document as plain JSON with an "_id" key, or null when it does not exist. */
+    public static JSONObject getDoc(String path) throws Exception {
+        if (disabled) {
+            String t = testDocs.get(path);
+            return t == null ? null : new JSONObject(t);
+        }
+        HttpURLConnection c = (HttpURLConnection) new URL(BASE + path + "?key=" + KEY).openConnection();
+        c.setConnectTimeout(12000);
+        c.setReadTimeout(20000);
+        int code = c.getResponseCode();
+        if (code == 404) return null;
+        if (code >= 400) throw new Exception("HTTP " + code);
+        JSONObject d = new JSONObject(new String(Img.readAll(c.getInputStream()), "UTF-8"));
+        JSONObject f = plain(d.optJSONObject("fields"));
+        f.put("_id", path.substring(path.lastIndexOf('/') + 1));
+        return f;
+    }
+
+    /** Up to max documents of a collection as plain JSON (each with "_id"), optionally ordered ("field desc"). */
+    public static List<JSONObject> listDocs(String coll, String orderBy, int max) throws Exception {
+        List<JSONObject> out = new ArrayList<JSONObject>();
+        if (disabled) {
+            String t = testDocs.get(coll);
+            if (t != null) { JSONArray a = new JSONArray(t); for (int i = 0; i < a.length(); i++) out.add(a.getJSONObject(i)); }
+            return out;
+        }
+        String token = null;
+        do {
+            String url = BASE + coll + "?pageSize=100&key=" + KEY
+                    + (orderBy != null ? "&orderBy=" + java.net.URLEncoder.encode(orderBy, "UTF-8") : "")
+                    + (token != null ? "&pageToken=" + java.net.URLEncoder.encode(token, "UTF-8") : "");
+            JSONObject r = new JSONObject(get(url));
+            JSONArray docs = r.optJSONArray("documents");
+            if (docs != null) for (int i = 0; i < docs.length() && out.size() < max; i++) {
+                JSONObject d = docs.getJSONObject(i);
+                JSONObject f = plain(d.optJSONObject("fields"));
+                String name = d.optString("name");
+                f.put("_id", name.substring(name.lastIndexOf('/') + 1));
+                out.add(f);
+            }
+            token = r.optString("nextPageToken", null);
+            if (token != null && token.length() == 0) token = null;
+        } while (token != null && out.size() < max);
+        return out;
+    }
+
+    /** Marker value: write the current time as a Firestore timestamp. */
+    public static class Ts {}
+
+    /** Plain JSON value -> Firestore typed value. */
+    static JSONObject enc(Object v) throws Exception {
+        if (v == null || v == JSONObject.NULL) return new JSONObject().put("nullValue", JSONObject.NULL);
+        if (v instanceof Ts) return new JSONObject().put("timestampValue", nowIso());
+        if (v instanceof Boolean) return new JSONObject().put("booleanValue", v);
+        if (v instanceof Integer || v instanceof Long) return new JSONObject().put("integerValue", String.valueOf(v));
+        if (v instanceof Number) return new JSONObject().put("doubleValue", ((Number) v).doubleValue());
+        if (v instanceof JSONArray) {
+            JSONArray a = (JSONArray) v, vals = new JSONArray();
+            for (int i = 0; i < a.length(); i++) vals.put(enc(a.get(i)));
+            return new JSONObject().put("arrayValue", new JSONObject().put("values", vals));
+        }
+        if (v instanceof JSONObject) {
+            JSONObject o = (JSONObject) v, f = new JSONObject();
+            Iterator<String> it = o.keys();
+            while (it.hasNext()) { String k = it.next(); f.put(k, enc(o.get(k))); }
+            return new JSONObject().put("mapValue", new JSONObject().put("fields", f));
+        }
+        return s(String.valueOf(v));
+    }
+
+    static String nowIso() {
+        SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
+        iso.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return iso.format(new Date());
+    }
+
+    /**
+     * Write only the given fields of a document (others stay as they are). Creates the document if it
+     * does not exist. Never deletes anything. Adds updatedAt.
+     */
+    public static void setFields(String path, JSONObject plainFields) throws Exception {
+        JSONObject f = new JSONObject();
+        StringBuilder mask = new StringBuilder();
+        Iterator<String> it = plainFields.keys();
+        while (it.hasNext()) {
+            String k = it.next();
+            if (k.startsWith("_")) continue;
+            f.put(k, enc(plainFields.get(k)));
+            mask.append("&updateMask.fieldPaths=").append(java.net.URLEncoder.encode("`" + k + "`", "UTF-8"));
+        }
+        f.put("updatedAt", new JSONObject().put("timestampValue", nowIso()));
+        mask.append("&updateMask.fieldPaths=updatedAt");
+        if (disabled) { testWrites.add(path + " " + plainFields.toString()); return; }
+        send(BASE + path + "?key=" + KEY + mask, "PATCH", new JSONObject().put("fields", f).toString());
+    }
+
+    /** Add a new document with an automatic id; returns the id. */
+    public static String addDoc(String coll, JSONObject plainFields) throws Exception {
+        JSONObject f = new JSONObject();
+        Iterator<String> it = plainFields.keys();
+        while (it.hasNext()) { String k = it.next(); if (!k.startsWith("_")) f.put(k, enc(plainFields.get(k))); }
+        if (!f.has("createdAt")) f.put("createdAt", new JSONObject().put("timestampValue", nowIso()));
+        if (disabled) { testWrites.add(coll + " + " + plainFields.toString()); return "test" + testWrites.size(); }
+        String raw = send(BASE + coll + "?key=" + KEY, "POST", new JSONObject().put("fields", f).toString());
+        String name = new JSONObject(raw).optString("name");
+        return name.substring(name.lastIndexOf('/') + 1);
+    }
+
+    static String send(String url, String method, String body) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        c.setRequestMethod("POST");
+        if (!"POST".equals(method)) c.setRequestProperty("X-HTTP-Method-Override", method);
+        c.setDoOutput(true);
+        c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        OutputStream o = c.getOutputStream();
+        o.write(body.getBytes("UTF-8"));
+        o.close();
+        int code = c.getResponseCode();
+        if (code >= 400) {
+            String err = "";
+            try { err = new String(Img.readAll(c.getErrorStream()), "UTF-8"); } catch (Throwable ignored) {}
+            throw new Exception("HTTP " + code + " " + (err.length() > 160 ? err.substring(0, 160) : err));
+        }
+        return new String(Img.readAll(c.getInputStream()), "UTF-8");
+    }
+
     static JSONObject s(String v) throws Exception { return new JSONObject().put("stringValue", v == null ? "" : v); }
 
     static String get(String url) throws Exception {

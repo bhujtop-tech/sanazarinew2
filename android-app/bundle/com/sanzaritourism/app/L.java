@@ -19,6 +19,33 @@ public final class L {
     private L() {}
 
     static final Map<String, String[]> M = new HashMap<String, String[]>();
+    /** Admin panel edits (appConfig/texts): src -> [en, gu, hn]; empty entries fall back to the table. */
+    static final Map<String, String[]> OV = new HashMap<String, String[]>();
+
+    public static void setOverrides(org.json.JSONObject o) {
+        OV.clear();
+        if (o == null) return;
+        java.util.Iterator<String> it = o.keys();
+        while (it.hasNext()) {
+            String k = it.next();
+            org.json.JSONArray a = o.optJSONArray(k);
+            if (a != null) OV.put(k, new String[]{a.optString(0, ""), a.optString(1, ""), a.optString(2, "")});
+        }
+    }
+
+    /** Every text in the app, sorted by its source text (admin editor). */
+    public static java.util.List<String> keys() {
+        java.util.List<String> k = new java.util.ArrayList<String>(M.keySet());
+        java.util.Collections.sort(k, String.CASE_INSENSITIVE_ORDER);
+        return k;
+    }
+
+    /** Built-in [en, gu, hn] for a text (hn falls back to src). */
+    public static String[] builtIn(String src) {
+        String[] v = M.get(src);
+        if (v == null) return new String[]{src, "", src};
+        return new String[]{v[0] == null ? src : v[0], v[1] == null ? "" : v[1], v[2] == null ? src : v[2]};
+    }
 
     /** src, English, Gujarati, Hinglish (null = same as src). */
     static void e(String src, String en, String gu) { M.put(src, new String[]{en, gu, null}); }
@@ -40,6 +67,11 @@ public final class L {
 
     public static String t(String s) {
         if (s == null) return null;
+        String[] ov = OV.get(s);
+        if (ov != null) {
+            String o = ov[lang == EN ? 0 : lang == GU ? 1 : 2];
+            if (o != null && o.length() > 0) return o;
+        }
         String[] v = M.get(s);
         if (v == null) return s;
         String out = lang == EN ? v[0] : lang == GU ? v[1] : v[2];

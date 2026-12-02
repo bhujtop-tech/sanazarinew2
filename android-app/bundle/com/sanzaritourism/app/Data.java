@@ -47,7 +47,7 @@ public final class Data {
     };
 
     /** Group tour length in days (Bhuj to Bhuj). */
-    public static final int TRIP_DAYS = 10;
+    public static int TRIP_DAYS = 10;
 
     /** Day-by-day plan; day 1 is the departure date. place, what happens, image, night stay, emoji (when no image). */
     public static String[][] DAYS = {

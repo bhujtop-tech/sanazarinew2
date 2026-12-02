@@ -60,6 +60,16 @@ public final class Img {
             byte[] data;
             if (src.startsWith("asset:")) {
                 data = readAll(c.getAssets().open(src.substring(6)));
+            } else if (src.startsWith("fs:")) {
+                // photo uploaded from the admin panel, kept in Firestore (appImages/<id>, base64 JPEG)
+                File f = new File(c.getCacheDir(), "img_" + md5(src));
+                if (f.exists()) data = readAll(new FileInputStream(f));
+                else {
+                    org.json.JSONObject d = Fire.getDoc("appImages/" + src.substring(3));
+                    if (d == null) return null;
+                    data = android.util.Base64.decode(d.optString("data"), android.util.Base64.DEFAULT);
+                    try { FileOutputStream o = new FileOutputStream(f); o.write(data); o.close(); } catch (Exception ignored) {}
+                }
             } else {
                 File f = new File(c.getCacheDir(), "img_" + md5(src));
                 if (f.exists()) {
