@@ -88,6 +88,7 @@ public class MainScreen extends Screen {
         show(start);
 
         // live content + update check
+        adminChip = Live.prefs(this).getLong("admin_until", 0) > System.currentTimeMillis();
         Live.refresh(this, new Runnable() { public void run() { rebuildPages(); } });
         Live.checkForUpdate(this, false);
         checkBundle(new Runnable() { public void run() { askRestart(); } }, null);
@@ -127,7 +128,21 @@ public class MainScreen extends Screen {
     }
 
     @Override public void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); out.putInt("tab", current); }
-    @Override public void onResume() { super.onResume(); ui.removeCallbacks(tick); ui.post(tick); }
+    long lastRefresh = System.currentTimeMillis();
+    boolean adminChip;
+
+    @Override public void onResume() {
+        super.onResume();
+        ui.removeCallbacks(tick);
+        ui.post(tick);
+        // back from the admin panel or the background: show admin edits and the Admin chip
+        boolean admin = Live.prefs(this).getLong("admin_until", 0) > System.currentTimeMillis();
+        if (admin != adminChip) { adminChip = admin; rebuildPages(); }
+        if (System.currentTimeMillis() - lastRefresh > 60000) {
+            lastRefresh = System.currentTimeMillis();
+            Live.refresh(this, new Runnable() { public void run() { rebuildPages(); } });
+        }
+    }
     @Override public void onPause() { super.onPause(); ui.removeCallbacks(tick); }
 
     @Override
@@ -292,6 +307,15 @@ public class MainScreen extends Screen {
             public void onClick(View v) { U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane tour ni details joiye che."); }
         }));
         c.addView(top);
+        if (Live.prefs(this).getLong("admin_until", 0) > System.currentTimeMillis()) {
+            TextView adm = U.chip(this, "🛡  Admin panel  →", U.GOLD_LIGHT, 0xFF92400E);
+            adm.setTypeface(U.BOLD);
+            adm.setPadding(dp(14), dp(7), dp(14), dp(7));
+            adm.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { startActivity(screenIntent(AdminScreen.class)); }
+            });
+            c.addView(adm, U.lpm(this, -2, -2, 20, 6, 0, 0));
+        }
         TextView big = U.h1(this, "Kahan ghoomne chalein?");
         big.setTextSize(26);
         big.setPadding(dp(20), dp(10), dp(20), dp(14));
@@ -1235,7 +1259,7 @@ public class MainScreen extends Screen {
             im.setScaleType(ImageView.ScaleType.CENTER_CROP);
             im.setBackground(U.round(0xFFF3F4F6, dp(10)));
             U.clip(im, dp(10));
-            Img.load(im, "asset:packing/" + item[0] + ".jpg", 200);
+            Img.load(im, item.length > 2 && item[2] != null && item[2].length() > 0 ? Live.fix(item[2]) : "asset:packing/" + item[0] + ".jpg", 200);
             row.addView(im, new LinearLayout.LayoutParams(dp(44), dp(44)));
             final CheckBox cb = new CheckBox(this);
             cb.setText(L.t(item[1]));
