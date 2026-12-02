@@ -1,0 +1,1060 @@
+{
+ "version": 1,
+ "sections": [
+  {
+   "id": "prices",
+   "title": "Prices (website par har jagah)",
+   "items": [
+    {
+     "k": "price.sleeper",
+     "label": "Kashmir tour price, sleeper train",
+     "en": "₹13,999"
+    },
+    {
+     "k": "price.3ac",
+     "label": "Kashmir tour price, 3AC train",
+     "en": "₹15,999"
+    }
+   ]
+  },
+  {
+   "id": "home-hero",
+   "title": "Home page: sabse upar",
+   "items": [
+    {
+     "k": "home.hero.image",
+     "label": "Bada photo",
+     "en": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Sonmarg_rishav7336.jpg/1280px-Sonmarg_rishav7336.jpg",
+     "type": "image"
+    },
+    {
+     "k": "home.hero.greet",
+     "label": "Upar chhoti line",
+     "en": "કેમ છો! 👋"
+    },
+    {
+     "k": "home.hero.title",
+     "label": "Bada title (khali chhodo to purana title rahega)",
+     "en": ""
+    },
+    {
+     "k": "home.hero.sub",
+     "label": "Title ke niche line",
+     "en": "Group and family tours from Bhuj, Kutch, run by our own team since 1990.",
+     "long": true
+    },
+    {
+     "k": "home.hero.cta",
+     "label": "White button",
+     "en": "See Kashmir 2026"
+    },
+    {
+     "k": "home.nav.whatsapp",
+     "label": "Menu ka WhatsApp button (computer par)",
+     "en": "WhatsApp us"
+    }
+   ]
+  },
+  {
+   "id": "home-next",
+   "title": "Home page: next group card",
+   "items": [
+    {
+     "k": "home.next.image",
+     "label": "Card ka photo",
+     "en": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhXzOrPZHY7rVhBOcg5lZO_SpLC2LpViZPDUgnA7Pu4lNH22DP6YxOLbKWlNVqIf5M8SuCtCrDisMKrndTsO657ho81J0SrQd0SDxYtS1dAnd4M70uKi16-pEBmJPGWnNjOn4oZIaj12SXpIY1gZWrCMXmgjsxdJn_XBpQwbFy1A86ZT__Wz3H5rHf7zqE/s1350/2.jpg",
+     "type": "image"
+    },
+    {
+     "k": "home.next.title",
+     "label": "Card title",
+     "en": "Kashmir Winter Tour 2026"
+    },
+    {
+     "k": "home.next.gu",
+     "label": "Gujarati line",
+     "en": "ભુજથી કાશ્મીર • 9 દિવસ"
+    },
+    {
+     "k": "home.next.per",
+     "label": "Price ke baad",
+     "en": "per person"
+    }
+   ]
+  },
+  {
+   "id": "home-kashmir",
+   "title": "Home page: Kashmir tour section",
+   "items": [
+    {
+     "k": "home.kw.image",
+     "label": "Bada photo",
+     "en": "/images/kashmir-winter-postcard.jpg",
+     "type": "image"
+    },
+    {
+     "k": "home.kw.kicker",
+     "label": "Upar chhoti line",
+     "en": "Group tour from Bhuj · 2026"
+    },
+    {
+     "k": "home.kw.title",
+     "label": "Title",
+     "en": "Kashmir Winter Tour"
+    },
+    {
+     "k": "home.kw.gu",
+     "label": "Gujarati line",
+     "en": "ભુજથી કાશ્મીર • 9 દિવસ • 15 જગ્યા"
+    },
+    {
+     "k": "home.kw.book",
+     "label": "Book card title",
+     "en": "Book your seat"
+    },
+    {
+     "k": "home.kw.bookSub",
+     "label": "Book card line",
+     "en": "We send the day by day plan on WhatsApp."
+    }
+   ]
+  },
+  {
+   "id": "home-tagline",
+   "title": "Home page: bada tagline",
+   "items": [
+    {
+     "k": "home.tagline",
+     "label": "Scroll par chamakne wali line",
+     "en": "One team from Bhuj plans your trip, books every hotel and stays one phone call away until your family is home.",
+     "long": true
+    }
+   ]
+  },
+  {
+   "id": "home-packages",
+   "title": "Home page: tour packages",
+   "items": [
+    {
+     "k": "home.packages.title",
+     "label": "Heading",
+     "en": "Tour packages"
+    },
+    {
+     "k": "home.packages.sub",
+     "label": "Heading ke niche",
+     "en": "Tap a trip for the full plan, inclusions and price."
+    },
+    {
+     "k": "home.packages.ask",
+     "label": "Niche ka sawal",
+     "en": "Want different dates or a private trip?"
+    },
+    {
+     "k": "home.packages.askLink",
+     "label": "Niche ka link",
+     "en": "Ask us for a custom plan"
+    }
+   ]
+  },
+  {
+   "id": "home-groups",
+   "title": "Home page: group dates",
+   "items": [
+    {
+     "k": "home.groups.title",
+     "label": "Heading",
+     "en": "Join a group"
+    },
+    {
+     "k": "home.groups.sub",
+     "label": "Heading ke niche",
+     "en": "Seats fill up. Request to join and we will call you back."
+    }
+   ]
+  },
+  {
+   "id": "home-about",
+   "title": "Home page: about aur office",
+   "items": [
+    {
+     "k": "home.about.title",
+     "label": "Heading",
+     "en": "Families from Kutch have travelled with us since 1990.",
+     "long": true
+    },
+    {
+     "k": "home.about.text",
+     "label": "Paragraph",
+     "en": "We plan the trip and book the hotels ourselves. When something changes on the road, you call us, not a call centre.",
+     "long": true
+    },
+    {
+     "k": "home.about.visit",
+     "label": "Office card title",
+     "en": "Visit our office in Bhuj"
+    },
+    {
+     "k": "site.address",
+     "label": "Office address (website par har jagah)",
+     "en": "Office 210, Laxmi Chambers, New Station Road, Bhuj, Kutch",
+     "long": true
+    },
+    {
+     "k": "home.about.photo1",
+     "label": "Group photo 1",
+     "en": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiPs4afb8fpgP_fiUKrCmD5Rzk1P5ohCne4Z5M2314amQthyLWepuHQgfKg6CQL0IjsBKfowm-crT_jRPgtYd6JtT5CFj7Hop5wfuk1Z1kZGC5e6WSSMpj1I2G1w1tmOwzTA6qB5E49ZkiciOPSbEHt0w0H580ZyZMx8AehbQGvQTPKV1tgKE1fYXeRLy4/s320/10.jpg",
+     "type": "image"
+    },
+    {
+     "k": "home.about.photo2",
+     "label": "Group photo 2",
+     "en": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhXzOrPZHY7rVhBOcg5lZO_SpLC2LpViZPDUgnA7Pu4lNH22DP6YxOLbKWlNVqIf5M8SuCtCrDisMKrndTsO657ho81J0SrQd0SDxYtS1dAnd4M70uKi16-pEBmJPGWnNjOn4oZIaj12SXpIY1gZWrCMXmgjsxdJn_XBpQwbFy1A86ZT__Wz3H5rHf7zqE/s1350/2.jpg",
+     "type": "image"
+    },
+    {
+     "k": "home.about.photo3",
+     "label": "Group photo 3",
+     "en": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEibn4JVCQYngES8WuOorpTqhk4s6ZgkBov-Cz5MFA9u7QjkA14BsQDVmUvtOWUAVW9cZGOA3mBPA0Luw_FN1PNxpCV42pDzMv1Vfz3Ks4ACMjqs_XH4b9Ztr_REtxvuBkcHLzz5K-GTBa7j9yugMTbozsVShmHkfRLCl8fMzKp-LmKJ4VyZv9ItdXg0EDg/s1345/3.jpg",
+     "type": "image"
+    },
+    {
+     "k": "home.about.photo4",
+     "label": "Group photo 4",
+     "en": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgk4hIl7LCLc8gM1rW0URiega0u2DFGXZlpw2IyTo6ZjZyXwKdntpXuphvfiZL-oFLHJx0DvALhUVAoBWOAypVvGV3eDTABhPEqP0dv1JHqDuKhLQNZRFFvj7-7Cq22-CKc1gepBre6DMJ4oerxONqY-2r3t3wAIwkzk_agh4vdNHSbKFlrxAdHLY62k5I/s1410/4.jpg",
+     "type": "image"
+    },
+    {
+     "k": "home.about.photo5",
+     "label": "Group photo 5",
+     "en": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgnBBwNyrTwjVK198bfCX9wrLxXjgTYEOMCfumbCyKZJGb9UzbpdDHKwXn9s4G4aFzcO7RpW7kYaP_OrZ3NNFnlbC7RZPOxgOCR3-dH0WmG89JTHtAvfurBJjqXY48UochQsml37eCgH20raFlnLsMRUdtIJlyi_8dNkMNAL8HIyzr-_wo7UpvXt5rrceo/s320/5.jpg",
+     "type": "image"
+    },
+    {
+     "k": "home.about.photo6",
+     "label": "Group photo 6",
+     "en": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgeZ4DdBI1tBZwzHZd83pX9ZlMKXV3Ivrv7rZPdWz0IZ4VDSnu9HtBtBi7_wdiA4OLuo6gEbu11Uh0qfNiJJ-767tutZmDaESENkuAlbnUK2Hj-SjdDGUylzFTgC5gK0c_fyW6RjPU3QpbFRif3oVuS4LnWn0RSje2XGaLdH19cSrtJ_IjHQbgcNSTZWEQ/s1920/6.jpg",
+     "type": "image"
+    }
+   ]
+  },
+  {
+   "id": "home-footer",
+   "title": "Home page: footer",
+   "items": [
+    {
+     "k": "home.footer.title",
+     "label": "Bada sawal",
+     "en": "Where do you want to go next?"
+    },
+    {
+     "k": "home.footer.whatsapp",
+     "label": "WhatsApp button",
+     "en": "Plan a trip on WhatsApp"
+    },
+    {
+     "k": "home.footer.line",
+     "label": "Sabse niche right side",
+     "en": "Tours from Bhuj, Kutch, Gujarat"
+    }
+   ]
+  },
+  {
+   "id": "kgt-photos",
+   "title": "Kashmir page: upar ke photos aur line",
+   "items": [
+    {
+     "k": "kgt.slide1",
+     "label": "Slide photo 1",
+     "en": "/images/hero/kashmir-winter.jpg",
+     "type": "image"
+    },
+    {
+     "k": "kgt.slide2",
+     "label": "Slide photo 2",
+     "en": "/images/hero/sonamarg.jpg",
+     "type": "image"
+    },
+    {
+     "k": "kgt.slide3",
+     "label": "Slide photo 3",
+     "en": "/images/hero/pahalgam.jpg",
+     "type": "image"
+    },
+    {
+     "k": "kgt.slide4",
+     "label": "Slide photo 4",
+     "en": "/images/hero/dal-lake.jpg",
+     "type": "image"
+    },
+    {
+     "k": "kgt.hero.gu",
+     "label": "Title ke niche Gujarati line",
+     "en": "ભુજથી કાશ્મીર • 9 દિવસ • 15 જગ્યા"
+    }
+   ]
+  },
+  {
+   "id": "kgt-shared-helpers",
+   "title": "Kashmir page: buttons aur common texts",
+   "items": [
+    {
+     "k": "kgt:per person",
+     "label": "per person",
+     "en": "per person",
+     "gu": "વ્યક્તિ દીઠ"
+    },
+    {
+     "k": "kgt:Book a seat",
+     "label": "Book a seat",
+     "en": "Book a seat",
+     "gu": "સીટ બુક કરો"
+    },
+    {
+     "k": "kgt:Shikara",
+     "label": "Shikara",
+     "en": "Shikara",
+     "gu": "શિકારા"
+    },
+    {
+     "k": "kgt:Gondola",
+     "label": "Gondola",
+     "en": "Gondola",
+     "gu": "ગોંડોલા"
+    },
+    {
+     "k": "kgt:Horse ride",
+     "label": "Horse ride",
+     "en": "Horse ride",
+     "gu": "ઘોડેસવારી"
+    },
+    {
+     "k": "kgt:Union cab",
+     "label": "Union cab",
+     "en": "Union cab",
+     "gu": "યુનિયન કેબ"
+    },
+    {
+     "k": "kgt:Garden entry",
+     "label": "Garden entry",
+     "en": "Garden entry",
+     "gu": "ગાર્ડન એન્ટ્રી"
+    },
+    {
+     "k": "kgt:Shopping",
+     "label": "Shopping",
+     "en": "Shopping",
+     "gu": "શોપિંગ"
+    },
+    {
+     "k": "kgt:Personal expenses",
+     "label": "Personal expenses",
+     "en": "Personal expenses",
+     "gu": "અંગત ખર્ચ"
+    },
+    {
+     "k": "kgt:2 nights",
+     "label": "2 nights",
+     "en": "2 nights",
+     "gu": "2 રાત"
+    },
+    {
+     "k": "kgt:1 night",
+     "label": "1 night",
+     "en": "1 night",
+     "gu": "1 રાત"
+    }
+   ]
+  },
+  {
+   "id": "kgt-nav",
+   "title": "Kashmir page: Nav",
+   "items": [
+    {
+     "k": "kgt:Dates",
+     "label": "Dates",
+     "en": "Dates",
+     "gu": "તારીખ"
+    },
+    {
+     "k": "kgt:Journey",
+     "label": "Journey",
+     "en": "Journey",
+     "gu": "સફર"
+    },
+    {
+     "k": "kgt:Price",
+     "label": "Price",
+     "en": "Price",
+     "gu": "ભાવ"
+    },
+    {
+     "k": "kgt:FAQ",
+     "label": "FAQ",
+     "en": "FAQ",
+     "gu": "પ્રશ્નો"
+    }
+   ]
+  },
+  {
+   "id": "kgt-hero",
+   "title": "Kashmir page: Hero",
+   "items": [
+    {
+     "k": "kgt:Play the Kashmir tour reel with sound",
+     "label": "Play the Kashmir tour reel with sound",
+     "en": "Play the Kashmir tour reel with sound",
+     "gu": "અવાજ સાથે કાશ્મીર ટૂરનો વિડિયો જુઓ"
+    },
+    {
+     "k": "kgt:The whole trip in 2 minutes",
+     "label": "The whole trip in 2 minutes",
+     "en": "The whole trip in 2 minutes",
+     "gu": "2 મિનિટમાં આખી ટ્રીપ"
+    },
+    {
+     "k": "kgt:Tap to watch with sound",
+     "label": "Tap to watch with sound",
+     "en": "Tap to watch with sound",
+     "gu": "અવાજ સાથે જોવા ટેપ કરો"
+    },
+    {
+     "k": "kgt:Days",
+     "label": "Days",
+     "en": "Days",
+     "gu": "દિવસ"
+    },
+    {
+     "k": "kgt:Hours",
+     "label": "Hours",
+     "en": "Hours",
+     "gu": "કલાક"
+    },
+    {
+     "k": "kgt:Min",
+     "label": "Min",
+     "en": "Min",
+     "gu": "મિનિટ"
+    },
+    {
+     "k": "kgt:Sec",
+     "label": "Sec",
+     "en": "Sec",
+     "gu": "સેકન્ડ"
+    },
+    {
+     "k": "kgt:Next group leaves in",
+     "label": "Next group leaves in",
+     "en": "Next group leaves in",
+     "gu": "આગળનું ગ્રુપ નીકળશે"
+    },
+    {
+     "k": "kgt:All group dates 2026",
+     "label": "All group dates 2026",
+     "en": "All group dates 2026",
+     "gu": "2026ની બધી ગ્રુપ તારીખો"
+    },
+    {
+     "k": "kgt:already left",
+     "label": "already left",
+     "en": "already left",
+     "gu": "નીકળી ગયું"
+    },
+    {
+     "k": "kgt:Left",
+     "label": "Left",
+     "en": "Left",
+     "gu": "ગયું"
+    },
+    {
+     "k": "kgt:Kashmir in winter,",
+     "label": "Kashmir in winter,",
+     "en": "Kashmir in winter,",
+     "gu": "શિયાળામાં કાશ્મીર,"
+    },
+    {
+     "k": "kgt:with a group from Bhuj",
+     "label": "with a group from Bhuj",
+     "en": "with a group from Bhuj",
+     "gu": "ભુજથી ગ્રુપ સાથે"
+    },
+    {
+     "k": "kgt:Group tour from Bhuj, since 1990",
+     "label": "Group tour from Bhuj, since 1990",
+     "en": "Group tour from Bhuj, since 1990",
+     "gu": "ભુજથી ગ્રુપ ટૂર, 1990થી"
+    },
+    {
+     "k": "kgt:Book a seat on WhatsApp",
+     "label": "Book a seat on WhatsApp",
+     "en": "Book a seat on WhatsApp",
+     "gu": "WhatsApp પર સીટ બુક કરો"
+    }
+   ]
+  },
+  {
+   "id": "kgt-quick-facts",
+   "title": "Kashmir page: Quick facts",
+   "items": [
+    {
+     "k": "kgt:9 days",
+     "label": "9 days",
+     "en": "9 days",
+     "gu": "9 દિવસ"
+    },
+    {
+     "k": "kgt:Bhuj to Bhuj",
+     "label": "Bhuj to Bhuj",
+     "en": "Bhuj to Bhuj",
+     "gu": "ભુજથી ભુજ"
+    },
+    {
+     "k": "kgt:15 places",
+     "label": "15 places",
+     "en": "15 places",
+     "gu": "15 જગ્યા"
+    },
+    {
+     "k": "kgt:Srinagar to Pahalgam",
+     "label": "Srinagar to Pahalgam",
+     "en": "Srinagar to Pahalgam",
+     "gu": "શ્રીનગરથી પહેલગામ"
+    },
+    {
+     "k": "kgt:5 nights",
+     "label": "5 nights",
+     "en": "5 nights",
+     "gu": "5 રાત"
+    },
+    {
+     "k": "kgt:Hotels and houseboat",
+     "label": "Hotels and houseboat",
+     "en": "Hotels and houseboat",
+     "gu": "હોટલ અને હાઉસબોટ"
+    },
+    {
+     "k": "kgt:2 meals a day",
+     "label": "2 meals a day",
+     "en": "2 meals a day",
+     "gu": "રોજ 2 ટાઈમ જમવાનું"
+    },
+    {
+     "k": "kgt:Breakfast and dinner",
+     "label": "Breakfast and dinner",
+     "en": "Breakfast and dinner",
+     "gu": "નાસ્તો અને રાતનું જમવાનું"
+    },
+    {
+     "k": "kgt:Tour at a glance",
+     "label": "Tour at a glance",
+     "en": "Tour at a glance",
+     "gu": "ટૂર એક નજરે"
+    }
+   ]
+  },
+  {
+   "id": "kgt-departure-dates",
+   "title": "Kashmir page: Departure dates",
+   "items": [
+    {
+     "k": "kgt:Departure dates",
+     "label": "Departure dates",
+     "en": "Departure dates",
+     "gu": "પ્રસ્થાન તારીખો"
+    },
+    {
+     "k": "kgt:Pick your group",
+     "label": "Pick your group",
+     "en": "Pick your group",
+     "gu": "તમારું ગ્રુપ પસંદ કરો"
+    },
+    {
+     "k": "kgt:Next group",
+     "label": "Next group",
+     "en": "Next group",
+     "gu": "આગળનું ગ્રુપ"
+    },
+    {
+     "k": "kgt:Ask for seats",
+     "label": "Ask for seats",
+     "en": "Ask for seats",
+     "gu": "સીટ પૂછો"
+    },
+    {
+     "k": "kgt:Already left:",
+     "label": "Already left:",
+     "en": "Already left:",
+     "gu": "નીકળી ગયેલા ગ્રુપ:"
+    }
+   ]
+  },
+  {
+   "id": "kgt-tagline-reveal",
+   "title": "Kashmir page: Tagline reveal",
+   "items": [
+    {
+     "k": "kgt:Why this tour",
+     "label": "Why this tour",
+     "en": "Why this tour",
+     "gu": "આ ટૂર કેમ"
+    }
+   ]
+  },
+  {
+   "id": "kgt-stays",
+   "title": "Kashmir page: Stays",
+   "items": [
+    {
+     "k": "kgt:Srinagar",
+     "label": "Srinagar",
+     "en": "Srinagar",
+     "gu": "શ્રીનગર"
+    },
+    {
+     "k": "kgt:Hotel, deluxe 4 bed rooms",
+     "label": "Hotel, deluxe 4 bed rooms",
+     "en": "Hotel, deluxe 4 bed rooms",
+     "gu": "હોટલ, ડીલક્સ 4 બેડ રૂમ"
+    },
+    {
+     "k": "kgt:Dal Lake houseboat",
+     "label": "Dal Lake houseboat",
+     "en": "Dal Lake houseboat",
+     "gu": "દાલ લેક હાઉસબોટ"
+    },
+    {
+     "k": "kgt:Deluxe houseboat on the lake",
+     "label": "Deluxe houseboat on the lake",
+     "en": "Deluxe houseboat on the lake",
+     "gu": "તળાવ પર ડીલક્સ હાઉસબોટ"
+    },
+    {
+     "k": "kgt:Pahalgam",
+     "label": "Pahalgam",
+     "en": "Pahalgam",
+     "gu": "પહેલગામ"
+    },
+    {
+     "k": "kgt:Hotel in Pahalgam",
+     "label": "Hotel in Pahalgam",
+     "en": "Hotel in Pahalgam",
+     "gu": "પહેલગામમાં હોટલ"
+    },
+    {
+     "k": "kgt:Jammu",
+     "label": "Jammu",
+     "en": "Jammu",
+     "gu": "જમ્મુ"
+    },
+    {
+     "k": "kgt:Rest before the train home",
+     "label": "Rest before the train home",
+     "en": "Rest before the train home",
+     "gu": "ઘરે જતી ટ્રેન પહેલાં આરામ"
+    },
+    {
+     "k": "kgt:Where you stay",
+     "label": "Where you stay",
+     "en": "Where you stay",
+     "gu": "ક્યાં રોકાશો"
+    },
+    {
+     "k": "kgt:5 nights, breakfast and dinner included",
+     "label": "5 nights, breakfast and dinner included",
+     "en": "5 nights, breakfast and dinner included",
+     "gu": "5 રાત, નાસ્તો અને જમવાનું સાથે"
+    }
+   ]
+  },
+  {
+   "id": "kgt-what-to-pack",
+   "title": "Kashmir page: What to pack",
+   "items": [
+    {
+     "k": "kgt:Thermals",
+     "label": "Thermals",
+     "en": "Thermals",
+     "gu": "થર્મલ"
+    },
+    {
+     "k": "kgt:Jacket and shawl",
+     "label": "Jacket and shawl",
+     "en": "Jacket and shawl",
+     "gu": "જેકેટ અને શાલ"
+    },
+    {
+     "k": "kgt:Gloves, cap, muffler",
+     "label": "Gloves, cap, muffler",
+     "en": "Gloves, cap, muffler",
+     "gu": "હાથમોજાં, ટોપી, મફલર"
+    },
+    {
+     "k": "kgt:Woollen socks",
+     "label": "Woollen socks",
+     "en": "Woollen socks",
+     "gu": "ઊનનાં મોજાં"
+    },
+    {
+     "k": "kgt:Shoes with grip",
+     "label": "Shoes with grip",
+     "en": "Shoes with grip",
+     "gu": "ગ્રિપવાળા બૂટ"
+    },
+    {
+     "k": "kgt:Sunglasses",
+     "label": "Sunglasses",
+     "en": "Sunglasses",
+     "gu": "સનગ્લાસ"
+    },
+    {
+     "k": "kgt:Cold cream, lip balm",
+     "label": "Cold cream, lip balm",
+     "en": "Cold cream, lip balm",
+     "gu": "કોલ્ડ ક્રીમ, લિપ બામ"
+    },
+    {
+     "k": "kgt:ID card, postpaid SIM",
+     "label": "ID card, postpaid SIM",
+     "en": "ID card, postpaid SIM",
+     "gu": "ID કાર્ડ, પોસ્ટપેઇડ સિમ"
+    },
+    {
+     "k": "kgt:Your medicines",
+     "label": "Your medicines",
+     "en": "Your medicines",
+     "gu": "તમારી દવાઓ"
+    },
+    {
+     "k": "kgt:Trolley bag",
+     "label": "Trolley bag",
+     "en": "Trolley bag",
+     "gu": "ટ્રોલી બેગ"
+    },
+    {
+     "k": "kgt:Light blanket for the train",
+     "label": "Light blanket for the train",
+     "en": "Light blanket for the train",
+     "gu": "ટ્રેન માટે હળવો ધાબળો"
+    },
+    {
+     "k": "kgt:Warm clothes for kids",
+     "label": "Warm clothes for kids",
+     "en": "Warm clothes for kids",
+     "gu": "બાળકો માટે ગરમ કપડાં"
+    },
+    {
+     "k": "kgt:What to pack",
+     "label": "What to pack",
+     "en": "What to pack",
+     "gu": "શું સાથે લાવવું"
+    },
+    {
+     "k": "kgt:Pack for the snow",
+     "label": "Pack for the snow",
+     "en": "Pack for the snow",
+     "gu": "બરફ માટે તૈયારી"
+    }
+   ]
+  },
+  {
+   "id": "kgt-places",
+   "title": "Kashmir page: Places",
+   "items": [
+    {
+     "k": "kgt:The places",
+     "label": "The places",
+     "en": "The places",
+     "gu": "જગ્યાઓ"
+    },
+    {
+     "k": "kgt:15 places in 9 days",
+     "label": "15 places in 9 days",
+     "en": "15 places in 9 days",
+     "gu": "9 દિવસમાં 15 જગ્યા"
+    },
+    {
+     "k": "kgt:Some place photos from Wikimedia Commons.",
+     "label": "Some place photos from Wikimedia Commons.",
+     "en": "Some place photos from Wikimedia Commons.",
+     "gu": "કેટલાક ફોટા Wikimedia Commons પરથી."
+    }
+   ]
+  },
+  {
+   "id": "kgt-price",
+   "title": "Kashmir page: Price",
+   "items": [
+    {
+     "k": "kgt:Sleeper class",
+     "label": "Sleeper class",
+     "en": "Sleeper class",
+     "gu": "સ્લીપર ક્લાસ"
+    },
+    {
+     "k": "kgt:Sleeper class train, Bhuj to Jammu and back",
+     "label": "Sleeper class train, Bhuj to Jammu and back",
+     "en": "Sleeper class train, Bhuj to Jammu and back",
+     "gu": "સ્લીપર ક્લાસ ટ્રેન, ભુજથી જમ્મુ અને પાછા"
+    },
+    {
+     "k": "kgt:3AC",
+     "label": "3AC",
+     "en": "3AC",
+     "gu": "3AC"
+    },
+    {
+     "k": "kgt:3AC train, Bhuj to Jammu and back",
+     "label": "3AC train, Bhuj to Jammu and back",
+     "en": "3AC train, Bhuj to Jammu and back",
+     "gu": "3AC ટ્રેન, ભુજથી જમ્મુ અને પાછા"
+    },
+    {
+     "k": "kgt:AC sleeper bus between Bhuj and the train",
+     "label": "AC sleeper bus between Bhuj and the train",
+     "en": "AC sleeper bus between Bhuj and the train",
+     "gu": "ભુજથી ટ્રેન સુધી AC સ્લીપર બસ"
+    },
+    {
+     "k": "kgt:2 nights Srinagar, 1 night Dal Lake houseboat",
+     "label": "2 nights Srinagar, 1 night Dal Lake houseboat",
+     "en": "2 nights Srinagar, 1 night Dal Lake houseboat",
+     "gu": "શ્રીનગર 2 રાત, દાલ લેક હાઉસબોટ 1 રાત"
+    },
+    {
+     "k": "kgt:1 night Pahalgam, 1 night Jammu",
+     "label": "1 night Pahalgam, 1 night Jammu",
+     "en": "1 night Pahalgam, 1 night Jammu",
+     "gu": "પહેલગામ 1 રાત, જમ્મુ 1 રાત"
+    },
+    {
+     "k": "kgt:Breakfast and dinner every day",
+     "label": "Breakfast and dinner every day",
+     "en": "Breakfast and dinner every day",
+     "gu": "રોજ સવારનો નાસ્તો અને રાતનું જમવાનું"
+    },
+    {
+     "k": "kgt:Tempo traveller for all sightseeing in Kashmir",
+     "label": "Tempo traveller for all sightseeing in Kashmir",
+     "en": "Tempo traveller for all sightseeing in Kashmir",
+     "gu": "કાશ્મીરમાં ફરવા માટે ટેમ્પો ટ્રાવેલર"
+    }
+   ]
+  },
+  {
+   "id": "kgt-guest-feedback",
+   "title": "Kashmir page: Guest feedback",
+   "items": [
+    {
+     "k": "kgt:It felt like home",
+     "label": "It felt like home",
+     "en": "It felt like home",
+     "gu": "ઘર જેવું લાગ્યું"
+    },
+    {
+     "k": "kgt:Safe for the whole family",
+     "label": "Safe for the whole family",
+     "en": "Safe for the whole family",
+     "gu": "આખા પરિવાર માટે સલામત"
+    },
+    {
+     "k": "kgt:Far less extra spending than we feared",
+     "label": "Far less extra spending than we feared",
+     "en": "Far less extra spending than we feared",
+     "gu": "ધાર્યા કરતાં ઘણો ઓછો વધારાનો ખર્ચ"
+    },
+    {
+     "k": "kgt:Go at least once",
+     "label": "Go at least once",
+     "en": "Go at least once",
+     "gu": "એક વાર જરૂર જાઓ"
+    },
+    {
+     "k": "kgt:Play with sound",
+     "label": "Play with sound",
+     "en": "Play with sound",
+     "gu": "અવાજ સાથે જુઓ"
+    },
+    {
+     "k": "kgt:Pause",
+     "label": "Pause",
+     "en": "Pause",
+     "gu": "રોકો"
+    },
+    {
+     "k": "kgt:Guest feedback",
+     "label": "Guest feedback",
+     "en": "Guest feedback",
+     "gu": "મહેમાનોના અનુભવ"
+    },
+    {
+     "k": "kgt:Hear it from our guests",
+     "label": "Hear it from our guests",
+     "en": "Hear it from our guests",
+     "gu": "અમારા મહેમાનો શું કહે છે"
+    },
+    {
+     "k": "kgt:Previous",
+     "label": "Previous",
+     "en": "Previous",
+     "gu": "પાછળ"
+    },
+    {
+     "k": "kgt:Next",
+     "label": "Next",
+     "en": "Next",
+     "gu": "આગળ"
+    },
+    {
+     "k": "kgt:Guest feedback videos",
+     "label": "Guest feedback videos",
+     "en": "Guest feedback videos",
+     "gu": "મહેમાનોના વિડિયો"
+    },
+    {
+     "k": "kgt:One price, per person",
+     "label": "One price, per person",
+     "en": "One price, per person",
+     "gu": "વ્યક્તિ દીઠ એક ભાવ"
+    },
+    {
+     "k": "kgt:Choose the train class. Everything else is the same in both.",
+     "label": "Choose the train class. Everything else is th…",
+     "en": "Choose the train class. Everything else is the same in both.",
+     "gu": "ટ્રેનનો ક્લાસ પસંદ કરો. બાકી બધું બંનેમાં સરખું છે."
+    },
+    {
+     "k": "kgt:Private couple room",
+     "label": "Private couple room",
+     "en": "Private couple room",
+     "gu": "પ્રાઈવેટ કપલ રૂમ"
+    },
+    {
+     "k": "kgt:per couple, on top of the per person price",
+     "label": "per couple, on top of the per person price",
+     "en": "per couple, on top of the per person price",
+     "gu": "કપલ દીઠ, વ્યક્તિ દીઠ ભાવ ઉપરાંત"
+    },
+    {
+     "k": "kgt:Not included in the price",
+     "label": "Not included in the price",
+     "en": "Not included in the price",
+     "gu": "ભાવમાં શામેલ નથી"
+    }
+   ]
+  },
+  {
+   "id": "kgt-faq",
+   "title": "Kashmir page: FAQ",
+   "items": [
+    {
+     "k": "kgt:Where does the tour start?",
+     "label": "Where does the tour start?",
+     "en": "Where does the tour start?",
+     "gu": "ટૂર ક્યાંથી શરૂ થાય છે?"
+    },
+    {
+     "k": "kgt:What is the difference between ₹13,999 and ₹15,999?",
+     "label": "What is the difference between ₹13,999 and ₹1…",
+     "en": "What is the difference between ₹13,999 and ₹15,999?",
+     "gu": "₹13,999 અને ₹15,999 માં શું ફરક છે?"
+    },
+    {
+     "k": "kgt:Can couples get their own room?",
+     "label": "Can couples get their own room?",
+     "en": "Can couples get their own room?",
+     "gu": "કપલને અલગ રૂમ મળશે?"
+    },
+    {
+     "k": "kgt:Which meals are included?",
+     "label": "Which meals are included?",
+     "en": "Which meals are included?",
+     "gu": "કયું જમવાનું સામેલ છે?"
+    },
+    {
+     "k": "kgt:What costs extra once we are in Kashmir?",
+     "label": "What costs extra once we are in Kashmir?",
+     "en": "What costs extra once we are in Kashmir?",
+     "gu": "કાશ્મીરમાં શું અલગથી આપવું પડે?"
+    },
+    {
+     "k": "kgt:Which places do we see?",
+     "label": "Which places do we see?",
+     "en": "Which places do we see?",
+     "gu": "કઈ કઈ જગ્યા જોવા મળશે?"
+    },
+    {
+     "k": "kgt:How do I book a seat?",
+     "label": "How do I book a seat?",
+     "en": "How do I book a seat?",
+     "gu": "સીટ કેવી રીતે બુક કરવી?"
+    },
+    {
+     "k": "kgt:Can I visit the office?",
+     "label": "Can I visit the office?",
+     "en": "Can I visit the office?",
+     "gu": "શું હું ઓફિસ આવી શકું?"
+    },
+    {
+     "k": "kgt:Questions",
+     "label": "Questions",
+     "en": "Questions",
+     "gu": "પ્રશ્નો"
+    },
+    {
+     "k": "kgt:Before you book",
+     "label": "Before you book",
+     "en": "Before you book",
+     "gu": "બુક કરતા પહેલાં"
+    },
+    {
+     "k": "kgt:Anything else, just ask on WhatsApp.",
+     "label": "Anything else, just ask on WhatsApp.",
+     "en": "Anything else, just ask on WhatsApp.",
+     "gu": "બીજું કંઈ પૂછવું હોય તો WhatsApp કરો."
+    }
+   ]
+  },
+  {
+   "id": "kgt-final-cta",
+   "title": "Kashmir page: Final CTA",
+   "items": [
+    {
+     "k": "kgt:Kashmir Winter Tour 2026",
+     "label": "Kashmir Winter Tour 2026",
+     "en": "Kashmir Winter Tour 2026",
+     "gu": "કાશ્મીર વિન્ટર ટૂર 2026"
+    },
+    {
+     "k": "kgt:Call",
+     "label": "Call",
+     "en": "Call",
+     "gu": "કૉલ કરો"
+    },
+    {
+     "k": "kgt:© 2026 Sanzari Tourism, Bhuj. Group tours since 1990.",
+     "label": "© 2026 Sanzari Tourism, Bhuj. Group tours sin…",
+     "en": "© 2026 Sanzari Tourism, Bhuj. Group tours since 1990.",
+     "gu": "© 2026 સંઝરી ટુરિઝમ, ભુજ. 1990થી ગ્રુપ ટૂર."
+    },
+    {
+     "k": "kgt:See all tours on sanzaritourism.com",
+     "label": "See all tours on sanzaritourism.com",
+     "en": "See all tours on sanzaritourism.com",
+     "gu": "sanzaritourism.com પર બધી ટૂર જુઓ"
+    }
+   ]
+  },
+  {
+   "id": "kgt-mobile-booking-bar",
+   "title": "Kashmir page: Mobile booking bar",
+   "items": [
+    {
+     "k": "kgt:From",
+     "label": "From",
+     "en": "From",
+     "gu": "થી શરૂ"
+    }
+   ]
+  }
+ ]
+}

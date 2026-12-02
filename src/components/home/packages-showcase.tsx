@@ -7,6 +7,7 @@ import { PackagePopup } from '@/components/tour-packages';
 import type { Package } from '@/lib/firebase/packages';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { SectionHeader } from './section-header';
+import { useSiteText } from '@/lib/site-content';
 
 // Pexels serves 6000px+ originals by default; ask for a web-sized copy instead.
 const sized = (url?: string) =>
@@ -46,26 +47,27 @@ function PackageCard({ pkg, className = '' }: { pkg: Package; className?: string
 }
 
 export default function PackagesShowcase({ packages }: { packages: Package[] }) {
+  const st = useSiteText();
   if (packages.length === 0) return null;
 
   return (
     <section id="packages" className="scroll-mt-6 py-10 md:scroll-mt-24 md:py-20">
       <div className="md:mx-auto md:max-w-6xl md:px-8">
-        <SectionHeader title="Tour packages" sub="Tap a trip for the full plan, inclusions and price." />
+        <SectionHeader title={st('home.packages.title')} sub={st('home.packages.sub')} />
         <div className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 md:mt-8 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
           {packages.map((pkg) => (
             <PackageCard key={pkg.id} pkg={pkg} className="aspect-[4/5] w-[78%] snap-start md:w-auto" />
           ))}
         </div>
         <p className="mt-4 px-4 text-sm text-muted-foreground md:px-0">
-          Want different dates or a private trip?{' '}
+          {st('home.packages.ask')}{' '}
           <a
             href="https://wa.me/916355135992?text=Hi%20Sanzari%20Tourism%2C%20mane%20custom%20tour%20plan%20joiye%20che."
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold text-primary underline-offset-4 hover:underline dark:text-emerald-300"
           >
-            Ask us for a custom plan
+            {st('home.packages.askLink')}
           </a>
         </p>
       </div>

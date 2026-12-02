@@ -27,6 +27,7 @@ import { Reveal } from '@/components/home/reveal';
 import JourneyMap from './journey-map';
 import { Snowfall } from './snowfall';
 import { LOGO_URL } from '@/components/home/home-hero';
+import { useImageSrc, useSiteL, useSiteText } from '@/lib/site-content';
 import { DEPARTURES, ROUTE, PHONES, REEL_SRC, REEL_POSTER, ReelFullscreen } from '@/components/kashmir-winter-tour';
 
 // Landing page for the Kashmir Winter Tour 2026 group departures from Bhuj.
@@ -41,7 +42,8 @@ const LangContext = React.createContext<{ lang: Lang; setLang: (l: Lang) => void
 
 function useLang() {
   const { lang } = React.useContext(LangContext);
-  const t = React.useCallback((l: L) => l[lang], [lang]);
+  const ov = useSiteL();
+  const t = React.useCallback((l: L) => ov(l, lang), [lang, ov]);
   return { lang, t, locale: lang === 'gu' ? 'gu-IN' : 'en-IN' };
 }
 
@@ -417,9 +419,35 @@ function HeroDates() {
   );
 }
 
+const HERO_LINES: L[] = [
+  { en: 'Kashmir in winter,', gu: 'શિયાળામાં કાશ્મીર,' },
+  { en: 'with a group from Bhuj', gu: 'ભુજથી ગ્રુપ સાથે' },
+];
+
+// One hero slide; the owner can swap each photo from the app (kgt.slide1..4).
+function HeroSlide({ index, active }: { index: number; active: boolean }) {
+  const st = useSiteText();
+  const src = useImageSrc(st(`kgt.slide${index + 1}`)) || HERO_SLIDES[index];
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      loading={index === 0 ? 'eager' : 'lazy'}
+      fetchPriority={index === 0 ? 'high' : 'auto'}
+      className={cn(
+        'kgt-slide absolute inset-0 h-[115%] w-full object-cover transition-opacity duration-[1600ms] ease-out',
+        active ? 'opacity-100' : 'opacity-0'
+      )}
+      data-active={active}
+    />
+  );
+}
+
 function Hero({ onOpenReel }: { onOpenReel: () => void }) {
   const { t, lang } = useLang();
-  const lines = lang === 'en' ? ['Kashmir in winter,', 'with a group from Bhuj'] : ['શિયાળામાં કાશ્મીર,', 'ભુજથી ગ્રુપ સાથે'];
+  const st = useSiteText();
+  const lines = HERO_LINES.map(t);
   const parallaxRef = useParallax();
   const slide = useSlideshow(HERO_SLIDES.length);
 
@@ -432,19 +460,7 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
           {/* Kashmir photos that slowly change, each with a gentle zoom. The tour reel stays in its card below. */}
           <div className="absolute inset-0" aria-hidden="true">
             {HERO_SLIDES.map((src, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={src}
-                src={src}
-                alt=""
-                loading={i === 0 ? 'eager' : 'lazy'}
-                fetchPriority={i === 0 ? 'high' : 'auto'}
-                className={cn(
-                  'kgt-slide absolute inset-0 h-[115%] w-full object-cover transition-opacity duration-[1600ms] ease-out',
-                  i === slide ? 'opacity-100' : 'opacity-0'
-                )}
-                data-active={i === slide}
-              />
+              <HeroSlide key={src} index={i} active={i === slide} />
             ))}
           </div>
         </div>
@@ -467,7 +483,7 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
             ))}
           </h1>
           <p lang="gu" className="kgt-rise mt-3 text-lg font-medium text-white/85 md:text-2xl" style={delay(480)}>
-            ભુજથી કાશ્મીર • 9 દિવસ • 15 જગ્યા
+            {st('kgt.hero.gu')}
           </p>
 
           <div className="kgt-rise mt-6 flex flex-col gap-4 sm:flex-row sm:items-center md:mt-8" style={delay(600)}>
@@ -485,7 +501,7 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
             </a>
             <p className="text-sm text-white/75">
               {lang === 'en' && 'From '}
-              <span className="text-2xl font-bold text-white">₹13,999</span> {t(PER_PERSON)}
+              <span className="text-2xl font-bold text-white">{st('price.sleeper')}</span> {t(PER_PERSON)}
               {lang === 'gu' && 'થી શરૂ'}
             </p>
           </div>
@@ -1124,6 +1140,8 @@ export function Feedback({ page = 'kashmirgrouptour' }: { page?: string } = {}) 
 
 function Price() {
   const { t, lang } = useLang();
+  const st = useSiteText();
+  const plans = PLANS.map((p, i) => ({ ...p, price: st(i === 0 ? 'price.sleeper' : 'price.3ac') }));
   return (
     <section id="price" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
       <div className="mx-auto max-w-6xl">
@@ -1137,7 +1155,7 @@ function Price() {
         </Reveal>
 
         <div className="mt-10 grid gap-4 md:grid-cols-2">
-          {PLANS.map((p, i) => (
+          {plans.map((p, i) => (
             <Reveal key={p.name.en} delay={i * 80} className={cn(card, 'flex flex-col p-6 md:p-8')}>
               <div className="flex items-center gap-2 text-sm font-semibold text-black/60">
                 <Train className="h-5 w-5 text-primary" /> {t(p.name)}
@@ -1386,6 +1404,7 @@ function Footer() {
 
 function MobileBar() {
   const { t } = useLang();
+  const st = useSiteText();
   const [show, setShow] = React.useState(false);
   React.useEffect(() => {
     // Hidden over the hero and booking card (they have their own buttons) and over the journey map.
@@ -1413,7 +1432,7 @@ function MobileBar() {
       <div className="flex items-center justify-between gap-3 rounded-full bg-[#0f2a20]/95 p-2 pl-6 text-white shadow-2xl shadow-black/30 backdrop-blur-xl">
         <p className="leading-tight">
           <span className="block text-xs text-white/60">{t({ en: 'From', gu: 'થી શરૂ' })}</span>
-          <span className="text-lg font-bold">₹13,999</span>
+          <span className="text-lg font-bold">{st('price.sleeper')}</span>
         </p>
         <a
           href={waLink()}

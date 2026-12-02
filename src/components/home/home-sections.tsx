@@ -12,17 +12,19 @@ import { logAnalyticsEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { SectionHeader } from './section-header';
 import { LOGO_URL } from './home-hero';
+import { useSiteImage, useSiteText } from '@/lib/site-content';
 
 const WHATSAPP = 'https://wa.me/916355135992?text=' + encodeURIComponent('Hi Sanzari Tourism, mane tour vishe mahiti joiye che.');
 const ADDRESS = 'Office 210, Laxmi Chambers, New Station Road, Bhuj, Kutch';
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Laxmi Chambers, New Station Road, Bhuj');
 
 export function UpcomingTours({ tours }: { tours: Trip[] }) {
+  const st = useSiteText();
   if (tours.length === 0) return null;
   return (
     <section id="upcoming-tours" className="scroll-mt-6 py-10 md:scroll-mt-24 md:py-20">
       <div className="md:mx-auto md:max-w-6xl md:px-8">
-        <SectionHeader title="Join a group" sub="Seats fill up. Request to join and we will call you back." />
+        <SectionHeader title={st('home.groups.title')} sub={st('home.groups.sub')} />
         <div className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 md:mt-8 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
           {tours.map((tour) => (
             <div key={tour.id} className="w-[85%] shrink-0 snap-start md:w-auto">
@@ -36,17 +38,28 @@ export function UpcomingTours({ tours }: { tours: Trip[] }) {
 }
 
 // Who we are, told with our own trip photos instead of big numbers.
+function AboutPhoto({ index, fallback, alt, className }: { index: number; fallback: string; alt: string; className?: string }) {
+  const src = useSiteImage(`home.about.photo${index + 1}`) || fallback;
+  return (
+    <div className={className}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+    </div>
+  );
+}
+
 export function AboutSection() {
+  const st = useSiteText();
   return (
     <section className="py-10 md:py-20">
       <div className="md:mx-auto md:max-w-6xl md:px-8">
         <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-center md:gap-16">
           <div className="px-4 md:px-0">
             <h2 className="text-3xl font-semibold tracking-tight md:text-5xl">
-              Families from Kutch have travelled with us since 1990.
+              {st('home.about.title')}
             </h2>
             <p className="mt-4 max-w-md text-muted-foreground md:text-lg">
-              We plan the trip and book the hotels ourselves. When something changes on the road, you call us, not a call centre.
+              {st('home.about.text')}
             </p>
             <a
               href={MAPS}
@@ -58,8 +71,8 @@ export function AboutSection() {
                 <MapPin className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">Visit our office in Bhuj</span>
-                <span className="block text-sm text-muted-foreground">{ADDRESS}</span>
+                <span className="block font-semibold">{st('home.about.visit')}</span>
+                <span className="block text-sm text-muted-foreground">{st('site.address') || ADDRESS}</span>
               </span>
               <ArrowUpRight className="h-5 w-5 shrink-0 text-muted-foreground" />
             </a>
@@ -68,15 +81,16 @@ export function AboutSection() {
           {/* Real group photos */}
           <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
             {heroPhotos.map((photo, i) => (
-              <div
+              <AboutPhoto
                 key={photo.id}
+                index={i}
+                fallback={photo.imageUrl}
+                alt={photo.altText}
                 className={cn(
                   'relative aspect-[3/4] w-[40%] shrink-0 snap-start overflow-hidden rounded-3xl bg-muted md:w-auto',
                   i % 3 === 1 && 'md:translate-y-8'
                 )}
-              >
-                <Image src={photo.imageUrl} alt={photo.altText} fill sizes="(min-width: 768px) 20vw, 40vw" className="object-cover" />
-              </div>
+              />
             ))}
           </div>
         </div>
@@ -86,6 +100,7 @@ export function AboutSection() {
 }
 
 export function HomeFooter({ settings }: { settings?: HomePageSettings['footer'] | null }) {
+  const st = useSiteText();
   const email = settings?.email || 'info@sanzaritourism.com';
   const links = [
     { label: 'Kashmir Winter Tour 2026', href: '#kashmir-tour' },
@@ -102,7 +117,7 @@ export function HomeFooter({ settings }: { settings?: HomePageSettings['footer']
               <span className="inline-flex h-11 items-center overflow-hidden rounded-full bg-white px-4">
                 <Image src={LOGO_URL} alt="Sanzari Tourism" width={86} height={40} className="h-8 w-auto" />
               </span>
-              <p className="mt-4 max-w-sm text-2xl md:text-3xl">Where do you want to go next?</p>
+              <p className="mt-4 max-w-sm text-2xl md:text-3xl">{st('home.footer.title')}</p>
               <a
                 href={WHATSAPP}
                 target="_blank"
@@ -110,7 +125,7 @@ export function HomeFooter({ settings }: { settings?: HomePageSettings['footer']
                 onClick={() => logAnalyticsEvent('footer_whatsapp')}
                 className="tap mt-4 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white"
               >
-                Plan a trip on WhatsApp
+                {st('home.footer.whatsapp')}
               </a>
             </div>
 
@@ -133,7 +148,7 @@ export function HomeFooter({ settings }: { settings?: HomePageSettings['footer']
                   </a>
                 </li>
                 <li className="flex items-start gap-3 text-white/75">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-white/50" /> {ADDRESS}
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-white/50" /> {st('site.address') || ADDRESS}
                 </li>
               </ul>
             </div>
@@ -177,7 +192,7 @@ export function HomeFooter({ settings }: { settings?: HomePageSettings['footer']
 
           <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-4 text-xs text-white/45 md:flex-row md:justify-between">
             <p>{settings?.copyright || '© Sanzari Tourism, Bhuj. Since 1990.'}</p>
-            <p>Tours from Bhuj, Kutch, Gujarat</p>
+            <p>{st('home.footer.line')}</p>
           </div>
         </div>
       </div>

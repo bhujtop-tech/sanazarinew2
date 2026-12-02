@@ -2,13 +2,13 @@
 
 import * as React from 'react';
 import { cn } from '@/lib/utils';
-
-const TAGLINE = 'One team from Bhuj plans your trip, books every hotel and stays one phone call away until your family is home.';
+import { useSiteText } from '@/lib/site-content';
 
 // Large statement whose words light up one by one as it scrolls through the screen.
 export default function TaglineReveal() {
   const ref = React.useRef<HTMLParagraphElement>(null);
-  const words = React.useMemo(() => TAGLINE.split(' '), []);
+  const tagline = useSiteText()('home.tagline');
+  const words = React.useMemo(() => tagline.split(' '), [tagline]);
   const [lit, setLit] = React.useState(0);
 
   React.useEffect(() => {
