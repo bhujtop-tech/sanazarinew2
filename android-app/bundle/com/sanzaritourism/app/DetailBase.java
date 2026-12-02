@@ -29,7 +29,8 @@ public abstract class DetailBase extends Screen {
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         body = U.col(this);
-        body.setPadding(0, 0, 0, dp(28));
+        body.setPadding(0, 0, 0, dp(110)); // room for the floating action bar
+        sv.setClipToPadding(false);
         sv.addView(body);
         stack.addView(sv, new FrameLayout.LayoutParams(-1, -1));
 
@@ -46,11 +47,15 @@ public abstract class DetailBase extends Screen {
 
         root.addView(stack, new LinearLayout.LayoutParams(-1, 0, 1));
 
+        // floating rounded action bar over the content
         bar = U.row(this);
-        bar.setBackgroundColor(Color.WHITE);
-        bar.setElevation(dp(12));
-        bar.setPadding(dp(16), dp(10), dp(16), dp(10));
-        root.addView(bar);
+        bar.setBackground(U.roundStroke(Color.WHITE, dp(34), dp(1), 0x14035E43));
+        bar.setElevation(dp(14));
+        bar.setPadding(dp(8), dp(8), dp(8), dp(8));
+        FrameLayout.LayoutParams barp = new FrameLayout.LayoutParams(-1, -2);
+        barp.gravity = Gravity.BOTTOM;
+        barp.setMargins(dp(16), 0, dp(16), dp(14));
+        stack.addView(bar, barp);
         setContentView(root);
         build();
     }
@@ -84,6 +89,7 @@ public abstract class DetailBase extends Screen {
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-1, -2);
         tp.gravity = Gravity.BOTTOM;
         f.addView(t, tp);
+        U.clipBottom(f, dp(28));
         body.addView(f, new LinearLayout.LayoutParams(-1, dp(360)));
     }
 

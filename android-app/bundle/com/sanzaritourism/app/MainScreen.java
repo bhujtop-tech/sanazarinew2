@@ -562,7 +562,7 @@ public class MainScreen extends Screen {
         c.setBackground(U.ripple(U.round(Color.TRANSPARENT, dp(16)), 0x22000000));
         FrameLayout circle = new FrameLayout(this);
         circle.setBackground(U.round(Color.WHITE, dp(20)));
-        circle.setElevation(dp(1.5f));
+        U.soft(circle);
         ImageView iv = U.icon(this, icon, color, 24);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(24), dp(24));
         p.gravity = Gravity.CENTER;
@@ -581,7 +581,7 @@ public class MainScreen extends Screen {
         long days = Math.max(0, (d.getTime() - System.currentTimeMillis()) / 86400000L + 1);
         LinearLayout c = U.col(this);
         c.setBackground(U.ripple(U.round(Color.WHITE, dp(18)), 0x22035E43));
-        c.setElevation(dp(1.5f));
+        U.soft(c);
         c.setPadding(dp(16), dp(14), dp(16), dp(14));
         TextView wd = U.text(this, new java.text.SimpleDateFormat("EEEE", java.util.Locale.ENGLISH).format(d), 12, U.MUTED, U.MEDIUM);
         c.addView(wd);
@@ -646,7 +646,7 @@ public class MainScreen extends Screen {
     View packageCardSmall(final Fire.Pkg p) {
         LinearLayout c = U.col(this);
         c.setBackground(U.round(Color.WHITE, dp(20)));
-        c.setElevation(dp(1.5f));
+        U.soft(c);
         U.clip(c, dp(20));
         ImageView iv = new ImageView(this);
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -811,7 +811,7 @@ public class MainScreen extends Screen {
     View packageRow(final Fire.Pkg p) {
         LinearLayout c = U.row(this);
         c.setBackground(U.round(Color.WHITE, dp(20)));
-        c.setElevation(dp(1.5f));
+        U.soft(c);
         c.setPadding(dp(10), dp(10), dp(14), dp(10));
         ImageView iv = new ImageView(this);
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -1285,7 +1285,7 @@ public class MainScreen extends Screen {
     View ticketRow(final Fire.Ticket tk) {
         LinearLayout r = U.row(this);
         r.setBackground(U.round(Color.WHITE, dp(18)));
-        r.setElevation(dp(1.5f));
+        U.soft(r);
         r.setPadding(dp(12), dp(12), dp(12), dp(12));
         TextView pdf = U.text(this, "PDF", 11, Color.WHITE, U.BOLD);
         pdf.setGravity(Gravity.CENTER);
@@ -1448,7 +1448,7 @@ public class MainScreen extends Screen {
     View personCard(String who, String display, final String tel, final String wa) {
         LinearLayout c = U.row(this);
         c.setBackground(U.round(Color.WHITE, dp(18)));
-        c.setElevation(dp(1.5f));
+        U.soft(c);
         c.setPadding(dp(12), dp(12), dp(12), dp(12));
         c.addView(avatar(who, U.GOLD_LIGHT, 0xFF92400E));
         LinearLayout t = U.col(this);
@@ -1648,7 +1648,7 @@ public class MainScreen extends Screen {
     View socialTile(String glyph, String name, String handle, int color, final String url) {
         LinearLayout c = U.col(this);
         c.setBackground(U.ripple(U.round(Color.WHITE, dp(18)), 0x22000000));
-        c.setElevation(dp(1.5f));
+        U.soft(c);
         c.setPadding(dp(14), dp(14), dp(14), dp(14));
         TextView g = U.text(this, glyph, 18, Color.WHITE, U.BOLD);
         g.setGravity(Gravity.CENTER);
@@ -1797,7 +1797,7 @@ public class MainScreen extends Screen {
         String[] d = Data.DAYS[i];
         LinearLayout card = U.col(this);
         card.setBackground(U.round(Color.WHITE, dp(20)));
-        card.setElevation(dp(1.5f));
+        U.soft(card);
         card.setPadding(dp(8), dp(8), dp(8), 0);
         FrameLayout top = new FrameLayout(this);
         top.setBackground(U.round(U.GREEN_LIGHT, dp(14)));

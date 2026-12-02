@@ -309,7 +309,7 @@ public class BusScreen extends Screen {
     View tile(String big, String label) {
         LinearLayout c = U.col(this);
         c.setBackground(U.round(Color.WHITE, dp(18)));
-        c.setElevation(dp(1));
+        U.soft(c);
         c.setPadding(dp(14), dp(12), dp(12), dp(12));
         c.addView(U.text(this, big, 19, U.GREEN, U.BOLD));
         c.addView(U.small(this, label));
@@ -356,7 +356,7 @@ public class BusScreen extends Screen {
     View tripCard(final Bus.Trip t, boolean gone) {
         LinearLayout c = U.row(this);
         c.setBackground(U.ripple(U.round(Color.WHITE, dp(18)), 0x14035E43));
-        c.setElevation(dp(1));
+        U.soft(c);
         c.setPadding(dp(14), dp(14), dp(16), dp(14));
         c.setGravity(Gravity.CENTER_VERTICAL);
 
