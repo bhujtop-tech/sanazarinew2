@@ -38,15 +38,15 @@ type Stop = {
 
 const STOPS: Stop[] = [
   { name: { en: 'Bhuj', gu: 'ભુજ' }, note: { en: 'Day 1. The group leaves Bhuj by AC sleeper bus.', gu: 'દિવસ 1. ગ્રુપ AC સ્લીપર બસમાં ભુજથી નીકળે છે.' }, lon: 69.67, lat: 23.25, mode: 'bus', zoom: 0, label: 'below' },
-  { name: { en: 'Jodhpur', gu: 'જોધપુર' }, note: { en: 'Day 2. Off the bus at Jodhpur and onto the Sleeper / 3AC train north.', gu: 'દિવસ 2. જોધપુરમાં બસમાંથી ઉતરીને ઉત્તર તરફની સ્લીપર / 3AC ટ્રેનમાં.' }, lon: 73.02, lat: 26.24, mode: 'train', zoom: 1.25, label: 'right' },
+  { name: { en: 'Rajasthan', gu: 'રાજસ્થાન' }, note: { en: 'Day 2. Off the bus and onto the Sleeper / 3AC train north.', gu: 'દિવસ 2. બસમાંથી ઉતરીને ઉત્તર તરફની સ્લીપર / 3AC ટ્રેનમાં.' }, lon: 72.78, lat: 24.48, mode: 'train', zoom: 1.25, label: 'right' },
   { name: { en: 'Chandigarh', gu: 'ચંડીગઢ' }, note: { en: 'The train runs on through Chandigarh towards Jammu.', gu: 'ટ્રેન ચંડીગઢ થઈને જમ્મુ તરફ આગળ વધે છે.' }, lon: 76.78, lat: 30.73, mode: 'train', zoom: 1.7, label: 'right' },
   { name: { en: 'Jammu', gu: 'જમ્મુ' }, note: { en: 'Day 3. Off the train and into a private car up to Srinagar.', gu: 'દિવસ 3. ટ્રેનમાંથી ઉતરીને પ્રાઈવેટ કારમાં શ્રીનગર.' }, lon: 74.86, lat: 32.73, mode: 'van', zoom: 2.6, image: ROUTE[0].image, label: 'left' },
   { name: { en: 'Srinagar', gu: 'શ્રીનગર' }, note: { en: '3 nights in a Srinagar hotel. City tour, an evening by Dal Lake, Hazratbal, Shankaracharya and the Mughal gardens.', gu: 'શ્રીનગરની હોટલમાં 3 રાત. સિટી ટૂર, દાલ લેક કિનારે સાંજ, હઝરતબલ, શંકરાચાર્ય અને મુગલ ગાર્ડન.' }, lon: 74.8, lat: 34.08, mode: 'van', zoom: 9, image: ROUTE[2].image, label: 'above' },
   { name: { en: 'Sonamarg', gu: 'સોનમર્ગ' }, note: { en: 'Day 4. Along the Sindh river at Ganderbal to Sonamarg glacier.', gu: 'દિવસ 4. ગંદરબલની સિંધ નદી કિનારે થઈને સોનમર્ગ ગ્લેશિયર.' }, lon: 75.29, lat: 34.3, mode: 'van', zoom: 9, image: ROUTE[4].image, label: 'right' },
   { name: { en: 'Gulmarg', gu: 'ગુલમર્ગ' }, note: { en: 'Day 5. Snow fields and mountains at Gulmarg hill station.', gu: 'દિવસ 5. ગુલમર્ગ હિલ સ્ટેશન, બરફના મેદાન અને પહાડો.' }, lon: 74.38, lat: 34.05, mode: 'van', zoom: 9, image: ROUTE[3].image, label: 'left' },
   { name: { en: 'Pahalgam', gu: 'પહેલગામ' }, note: { en: 'Day 6. Kesar fields, Apple valley and the bat factory on the way. 1 night, then Aishmuqam.', gu: 'દિવસ 6. રસ્તામાં કેસરના ખેતર, એપલ વેલી અને બેટ ફેક્ટરી. 1 રાત, પછી એશમુકામ.' }, lon: 75.32, lat: 34.01, mode: 'van', zoom: 9, image: ROUTE[7].image, label: 'right' },
-  { name: { en: 'Jammu', gu: 'જમ્મુ' }, note: { en: 'Day 7. 1 night in Jammu. Day 8, sleeper train to Jodhpur.', gu: 'દિવસ 7. જમ્મુમાં 1 રાત. દિવસ 8, સ્લીપર ટ્રેનમાં જોધપુર.' }, lon: 74.86, lat: 32.73, mode: 'train', zoom: 2.6, image: ROUTE[8].image, label: 'left' },
-  { name: { en: 'Bhuj', gu: 'ભુજ' }, note: { en: 'Day 10. Sleeper bus from Jodhpur back into Bhuj, home with your group.', gu: 'દિવસ 10. જોધપુરથી સ્લીપર બસમાં ભુજ આગમન, ગ્રુપ સાથે ઘરે.' }, lon: 69.67, lat: 23.25, mode: 'home', zoom: 0, label: 'below' },
+  { name: { en: 'Jammu', gu: 'જમ્મુ' }, note: { en: 'Day 7. 1 night in Jammu. Day 8, sleeper train home.', gu: 'દિવસ 7. જમ્મુમાં 1 રાત. દિવસ 8, સ્લીપર ટ્રેનમાં ઘર તરફ.' }, lon: 74.86, lat: 32.73, mode: 'train', zoom: 2.6, image: ROUTE[8].image, label: 'left' },
+  { name: { en: 'Bhuj', gu: 'ભુજ' }, note: { en: 'Day 10. Sleeper bus back into Bhuj, home with your group.', gu: 'દિવસ 10. સ્લીપર બસમાં ભુજ આગમન, ગ્રુપ સાથે ઘરે.' }, lon: 69.67, lat: 23.25, mode: 'home', zoom: 0, label: 'below' },
 ];
 
 // Places drawn on the map (Jammu and Bhuj appear twice in the trip).
@@ -68,7 +68,7 @@ const P = STOPS.map(pt);
 // Outbound legs Bhuj → ... → Jammu (stops 0..8), then the way home retraces the rail and road.
 const LEGS: string[] = [];
 for (let i = 0; i < 8; i++) LEGS.push(`M ${P[i].x} ${P[i].y} ${curve(P[i], P[i + 1], BENDS[i])}`);
-// Jammu → Chandigarh → Jodhpur → Bhuj, the same lines in reverse.
+// Jammu → Chandigarh → Rajasthan → Bhuj, the same lines in reverse.
 const HOME = `M ${P[3].x} ${P[3].y} ${curve(P[3], P[2], -BENDS[2])} ${curve(P[2], P[1], -BENDS[1])} ${curve(P[1], P[0], -BENDS[0])}`;
 LEGS.push(HOME);
 const FULL = LEGS.map((d, i) => (i === 0 ? d : d.replace(/^M [\d.]+ [\d.]+ /, ''))).join(' ');

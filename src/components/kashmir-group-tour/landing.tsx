@@ -735,12 +735,12 @@ function Tagline() {
 const DAYS: { title: L; text: L; night: L }[] = [
   {
     title: { en: 'Leave Bhuj', gu: 'ભુજથી પ્રસ્થાન' },
-    text: { en: 'AC sleeper bus from Bhuj towards Jodhpur.', gu: 'ભુજથી AC સ્લીપર બસમાં જોધપુર તરફ.' },
+    text: { en: 'The group leaves Bhuj by AC sleeper bus.', gu: 'ગ્રુપ ભુજથી AC સ્લીપર બસમાં નીકળે છે.' },
     night: { en: 'Bus', gu: 'બસ' },
   },
   {
-    title: { en: 'Jodhpur to Jammu', gu: 'જોધપુર → જમ્મુ' },
-    text: { en: 'Sleeper or 3AC train from Jodhpur, through Rajasthan and Punjab towards Jammu.', gu: 'જોધપુરથી સ્લીપર / 3AC ટ્રેન, રાજસ્થાન અને પંજાબ થઈને જમ્મુ તરફ.' },
+    title: { en: 'On the train', gu: 'ટ્રેન મુસાફરી' },
+    text: { en: 'Sleeper or 3AC train through Rajasthan and Punjab towards Jammu.', gu: 'સ્લીપર / 3AC ટ્રેન, રાજસ્થાન અને પંજાબ થઈને જમ્મુ તરફ.' },
     night: { en: 'Train', gu: 'ટ્રેન' },
   },
   {
@@ -769,13 +769,13 @@ const DAYS: { title: L; text: L; night: L }[] = [
     night: { en: 'Jammu', gu: 'જમ્મુ' },
   },
   {
-    title: { en: 'Jammu to Jodhpur', gu: 'જમ્મુ → જોધપુર' },
-    text: { en: 'Sleeper train from Jammu back towards Jodhpur.', gu: 'જમ્મુથી સ્લીપર ટ્રેનમાં જોધપુર તરફ પરત.' },
+    title: { en: 'Back from Jammu', gu: 'જમ્મુથી પરત' },
+    text: { en: 'Sleeper train from Jammu, on the way home.', gu: 'જમ્મુથી સ્લીપર ટ્રેનમાં ઘર તરફ પરત.' },
     night: { en: 'Train', gu: 'ટ્રેન' },
   },
   {
-    title: { en: 'Jodhpur to Bhuj', gu: 'જોધપુર → ભુજ' },
-    text: { en: 'Sleeper bus from Jodhpur towards Bhuj.', gu: 'જોધપુરથી સ્લીપર બસમાં ભુજ તરફ.' },
+    title: { en: 'On the way home', gu: 'ઘર તરફ' },
+    text: { en: 'Sleeper bus towards Bhuj.', gu: 'સ્લીપર બસમાં ભુજ તરફ.' },
     night: { en: 'Bus', gu: 'બસ' },
   },
   {
