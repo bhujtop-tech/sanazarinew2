@@ -1393,9 +1393,7 @@ public class MainScreen extends Screen {
 
     void addTripTail(LinearLayout c) {
         // contacts
-        c.addView(U.section(this, "Zaroori contacts", null));
-        c.addView(personCard("Sanzari office", "63551 35992", U.PHONE_OFFICE, U.WA_OFFICE));
-        c.addView(personCard("Rizwan (tour manager)", "78746 35992", U.PHONE_RIZWAN, "917874635992"));
+        c.addView(helpCard());
 
         TextView edit = U.text(this, "Booking badlo / hatao", 14, U.MUTED, U.MEDIUM);
         edit.setGravity(Gravity.CENTER);
@@ -1698,6 +1696,87 @@ public class MainScreen extends Screen {
     }
 
     /** Round avatar with the person's first letter. */
+    /** Bottom of My Trip: green "help" card with the office and the tour manager side by side. */
+    View helpCard() {
+        LinearLayout card = U.col(this);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{0xFF0B7A3E, 0xFF024A35});
+        g.setCornerRadius(dp(24));
+        card.setBackground(g);
+        card.setElevation(dp(3));
+        card.setPadding(dp(16), dp(18), dp(16), dp(16));
+        LinearLayout top = U.row(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout tt = U.col(this);
+        tt.addView(U.text(this, "TRIP HELPLINE", 11, 0xFFFFC98F, U.BOLD));
+        tt.addView(U.text(this, "Koi bhi sawal? Hum saath hain", 18, Color.WHITE, U.BOLD), U.lpm(this, -2, -2, 0, 4, 0, 0));
+        tt.addView(U.text(this, "Call ya WhatsApp karo, turant jawab milega", 12.5f, 0xD9FFFFFF, U.REGULAR), U.lpm(this, -2, -2, 0, 3, 0, 0));
+        top.addView(tt, new LinearLayout.LayoutParams(0, -2, 1));
+        ImageView sh = new ImageView(this);
+        sh.setImageResource(R.drawable.ic_shield);
+        sh.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+        sh.setPadding(dp(11), dp(11), dp(11), dp(11));
+        sh.setBackground(U.round(0x26FFFFFF, dp(24)));
+        top.addView(sh, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        card.addView(top);
+        LinearLayout row = U.row(this);
+        row.addView(helpTile("Rizwan", "Tour manager", "78746 35992", U.PHONE_RIZWAN, "917874635992", 0xFFEF7B10), tileLp(0));
+        row.addView(helpTile("Sanzari office", "Bhuj · since 1990", "63551 35992", U.PHONE_OFFICE, U.WA_OFFICE, 0xFF0B7A3E), tileLp(10));
+        card.addView(row, U.lpm(this, -1, -2, 0, 16, 0, 0));
+        TextView note = U.text(this, "Trip ke dauran emergency me pehle Rizwan ko call karo", 11.5f, 0xE6FFFFFF, U.MEDIUM);
+        note.setGravity(Gravity.CENTER);
+        note.setBackground(U.round(0x1FFFFFFF, dp(12)));
+        note.setPadding(dp(10), dp(8), dp(10), dp(8));
+        card.addView(note, U.lpm(this, -1, -2, 0, 12, 0, 0));
+        card.setLayoutParams(U.lpm(this, -1, -2, 16, 28, 16, 0));
+        return card;
+    }
+
+    LinearLayout.LayoutParams tileLp(int leftDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
+        lp.setMargins(dp(leftDp), 0, 0, 0);
+        return lp;
+    }
+
+    View helpTile(String name, String role, String display, final String tel, final String wa, int accent) {
+        LinearLayout t = U.col(this);
+        t.setBackground(U.round(Color.WHITE, dp(18)));
+        t.setPadding(dp(12), dp(12), dp(12), dp(12));
+        TextView av = U.text(this, name.substring(0, 1), 17, Color.WHITE, U.BOLD);
+        av.setGravity(Gravity.CENTER);
+        av.setBackground(U.round(accent, dp(20)));
+        t.addView(av, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        TextView n = U.text(this, name, 14.5f, U.INK, U.BOLD);
+        n.setMaxLines(1);
+        t.addView(n, U.lpm(this, -2, -2, 0, 10, 0, 0));
+        t.addView(U.text(this, role, 11.5f, U.MUTED, U.REGULAR));
+        t.addView(U.text(this, display, 12.5f, accent, U.BOLD), U.lpm(this, -2, -2, 0, 6, 0, 0));
+        LinearLayout b = U.row(this);
+        TextView call = pillBtn("Call", R.drawable.ic_call, U.GREEN_LIGHT, U.GREEN);
+        call.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.call(MainScreen.this, tel); } });
+        TextView w = pillBtn("Chat", R.drawable.ic_chat, U.WA, Color.WHITE);
+        w.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.whatsapp(MainScreen.this, wa, "Hi Sanzari Tourism, "); } });
+        b.addView(call, new LinearLayout.LayoutParams(0, dp(36), 1));
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, dp(36), 1);
+        wl.setMargins(dp(6), 0, 0, 0);
+        b.addView(w, wl);
+        t.addView(b, U.lpm(this, -1, -2, 0, 10, 0, 0));
+        return t;
+    }
+
+    TextView pillBtn(String label, int icon, int bg, int fg) {
+        TextView t = U.text(this, label, 12.5f, fg, U.BOLD);
+        t.setGravity(Gravity.CENTER);
+        android.graphics.drawable.Drawable d = getResources().getDrawable(icon).mutate();
+        d.setTint(fg);
+        d.setBounds(0, 0, dp(15), dp(15));
+        t.setCompoundDrawables(d, null, null, null);
+        t.setCompoundDrawablePadding(dp(4));
+        t.setPadding(dp(8), 0, dp(8), 0);
+        t.setBackground(U.ripple(U.round(bg, dp(18)), 0x33000000));
+        return t;
+    }
+
     View avatar(String who, int bg, int fg) {
         TextView a = U.text(this, who.substring(0, 1).toUpperCase(), 18, fg, U.BOLD);
         a.setGravity(Gravity.CENTER);
