@@ -22,7 +22,7 @@ public final class Data {
     public static String BOOK_MESSAGE = "Hi Sanzari Tourism, mane Kashmir Group Tour 2026 (Bhuj thi) ma seat book karvi che.";
 
     /** Which design My Trip and Contact use (1 or 2); set live from app-content.json. */
-    public static int TRIP_STYLE = 2, CONTACT_STYLE = 2;
+    public static int TRIP_STYLE = 3, CONTACT_STYLE = 2;
 
     public static String[] DEPARTURES = {
             "2026-11-26", "2026-12-05", "2026-12-15", "2026-12-26", "2027-01-06", "2027-01-17", "2027-01-28"};
@@ -47,19 +47,41 @@ public final class Data {
     };
 
     /** Group tour length in days (Bhuj to Bhuj). */
-    public static int TRIP_DAYS = 9;
+    public static int TRIP_DAYS = 10;
 
     /** Day-by-day plan; day 1 is the departure date. place, what happens, image, night stay, emoji (when no image). */
     public static String[][] DAYS = {
-            {"Bhuj", "Bhuj se AC sleeper bus, phir Sleeper / 3AC train se Jammu ki taraf", "", "Train me", "🚌"},
-            {"Train safar", "Poora din train safar, Rajasthan aur Punjab hote hue Jammu ki taraf", ROUTE[0][2], "Train me", "🚆"},
+            {"Bhuj", "Bhuj se AC sleeper bus, Jodhpur ki taraf", "", "Bus me", "🚌"},
+            {"Jodhpur", "Jodhpur se Sleeper / 3AC train, Jammu ki taraf", ROUTE[0][2], "Train me", "🚆"},
             {"Srinagar", "Jammu se private car me Srinagar. Shaam ko Dal Lake kinare ghoomna aur Srinagar city", ROUTE[2][2], "Srinagar hotel", ""},
-            {"Gulmarg", "Gulmarg hill station, snow aur pahad. Shaam ko Hazratbal", ROUTE[3][2], "Srinagar hotel", ""},
             {"Sonmarg", "Ganderbal ki Sindh river ke kinare se Sonamarg aur glacier", ROUTE[4][2], "Srinagar hotel", ""},
+            {"Gulmarg", "Gulmarg hill station, snow aur pahad. Shaam ko Hazratbal", ROUTE[3][2], "Srinagar hotel", ""},
             {"Pahalgam", "Shankaracharya, Shalimar, Nishat bagh, Mughal garden. Phir Kesar khet, Apple valley aur Bat factory hote hue Pahalgam", ROUTE[7][2], "Pahalgam hotel", ""},
             {"Jammu", "Pahalgam valley aur Aishmuqam, phir private car se Jammu", ROUTE[8][2], "Jammu hotel", ""},
-            {"Jammu", "Jammu se sleeper train, wapas Bhuj ki taraf", ROUTE[0][2], "Train me", "🚆"},
+            {"Jammu", "Jammu se sleeper train, Jodhpur ki taraf", ROUTE[0][2], "Train me", "🚆"},
+            {"Jodhpur", "Jodhpur se sleeper bus, Bhuj ki taraf", "", "Bus me", "🚌"},
             {"Bhuj", "Sleeper bus se Bhuj, ghar 🏠", "", "", "🚌"},
+    };
+
+    /** My Trip timeline (one row per day from the departure date): title, places (| separated), mode, night, meals 1/0, photo. */
+    public static String[][] TIMELINE = {
+            {"Leave Bhuj", "AC sleeper bus|To Jodhpur", "bus", "Bus", "0", ""},
+            {"Jodhpur → Jammu", "Sleeper / 3AC train|Rajasthan|Punjab", "train", "Train", "0", ""},
+            {"Jammu → Srinagar", "Private car|Dal Lake walk|Srinagar city", "car", "Srinagar", "1", U.SITE + "/images/kashmir-winter-postcard.jpg"},
+            {"Sonamarg", "Sindh river|Glacier", "car", "Srinagar", "1", "asset:hero/sonamarg.jpg"},
+            {"Gulmarg", "Snow fields|Hazratbal", "car", "Srinagar", "1", "asset:hero/kashmir-winter.jpg"},
+            {"Srinagar → Pahalgam", "Shankaracharya|Mughal gardens|Kesar fields|Apple valley", "car", "Pahalgam", "1", "asset:hero/pahalgam.jpg"},
+            {"Pahalgam → Jammu", "Pahalgam valley|Aishmuqam", "car", "Jammu", "1", ""},
+            {"Jammu → Jodhpur", "Sleeper train", "train", "Train", "0", ""},
+            {"Jodhpur → Bhuj", "Sleeper bus", "bus", "Bus", "0", ""},
+            {"Home, Bhuj", "Welcome home", "home", "Home", "0", ""},
+    };
+
+    /** Hotels: city, nights, check-in day (0 = departure day), photo. */
+    public static String[][] HOTELS = {
+            {"Srinagar", "3", "2", U.SITE + "/images/kashmir-winter-postcard.jpg"},
+            {"Pahalgam", "1", "5", "asset:hero/pahalgam.jpg"},
+            {"Jammu", "1", "6", ""},
     };
 
     public static String[][] PLANS = {
