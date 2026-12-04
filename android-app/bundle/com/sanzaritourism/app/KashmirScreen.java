@@ -19,6 +19,8 @@ public class KashmirScreen extends DetailBase {
     void build() {
         hero("asset:hero/kashmir-winter.jpg", "Kashmir Group Tour 2026", "Bhuj se Kashmir", "9 din · 15 jagah · Train, snow aur private car");
 
+        body.addView(itineraryCard(this), U.lpm(this, -1, -2, 16, 16, 16, 0));
+
         // price plans
         body.addView(U.section(this, "Price", "Per person. Sirf train ka class alag hai, baaki sab same."));
         LinearLayout plans = U.row(this);
@@ -63,35 +65,23 @@ public class KashmirScreen extends DetailBase {
         }
         body.addView(g);
 
-        // departures
-        body.addView(U.section(this, "Departure dates", "Date pe tap karo, WhatsApp pe seat book ho jayegi"));
-        LinearLayout deps = U.row(this);
-        List<String> up = Data.upcoming();
-        if (up.isEmpty()) deps.addView(U.body(this, "Naye dates jald. WhatsApp karke poocho."));
-        for (final String iso : up) {
-            TextView c = U.text(this, Data.pretty(iso), 16, U.GREEN, U.BOLD);
-            c.setBackground(U.ripple(U.roundStroke(Color.WHITE, dp(16), dp(1), 0xFFB7D6CB), 0x22035E43));
-            c.setPadding(dp(18), dp(12), dp(18), dp(12));
-            c.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    U.whatsapp(KashmirScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane Kashmir Group Tour " + Data.pretty(iso) + " (Bhuj thi) ma seat book karvi che.");
-                }
-            });
-            deps.addView(c, U.lpm(this, -2, -2, 0, 0, 10, 0));
+        // departure date + day by day (real dates for the picked group)
+        java.util.List<String[]> days = new java.util.ArrayList<String[]>();
+        for (int i = 0; i < Data.TIMELINE.length; i++) {
+            String[] t = Data.TIMELINE[i];
+            String det = i < Data.DAYS.length ? Data.DAYS[i][1] : t[1].replace("|", " · ");
+            String night = i < Data.DAYS.length ? Data.DAYS[i][3] : "";
+            days.add(new String[]{t[0], det, t[5], night});
         }
-        HorizontalScrollView hs = new HorizontalScrollView(this);
-        hs.setHorizontalScrollBarEnabled(false);
-        deps.setPadding(dp(20), 0, dp(10), dp(4));
-        hs.addView(deps);
-        body.addView(hs);
+        final Plan plan = new Plan(this, "Kashmir Group Tour", days, Data.upcoming(), true, false);
+        final LinearLayout planBox = U.col(this);
+        planBox.addView(plan.build());
+        body.addView(planBox);
+        Plus.loadSeats(this, new Runnable() { public void run() { plan.refresh(); } });
 
         // route
         body.addView(U.section(this, "Route", "Bhuj se nikal ke wapas Bhuj tak"));
         for (int i = 0; i < Data.ROUTE.length; i++) body.addView(routeRow(i));
-
-        // day by day
-        body.addView(U.section(this, "Din ke hisaab se plan", "Mausam aur raste ke hisaab se kram badal sakta hai"));
-        for (int i = 0; i < Data.DAYS.length; i++) body.addView(dayRow(i));
 
         // stays
         body.addView(U.section(this, "Kahan rukenge", "5 raat, breakfast aur dinner ke saath"));
@@ -161,7 +151,7 @@ public class KashmirScreen extends DetailBase {
             public void onClick(View v) { U.call(KashmirScreen.this, U.PHONE_OFFICE); }
         }, "Seat book karo", new View.OnClickListener() {
             public void onClick(View v) {
-                U.whatsapp(KashmirScreen.this, U.WA_OFFICE, Data.BOOK_MESSAGE);
+                U.whatsapp(KashmirScreen.this, U.WA_OFFICE, plan.picked != null ? "Hi Sanzari Tourism, mane Kashmir Group Tour " + Data.pretty(plan.picked) + " (Bhuj thi) ma seat book karvi che." : Data.BOOK_MESSAGE);
             }
         });
     }
@@ -215,6 +205,57 @@ public class KashmirScreen extends DetailBase {
         if (r[3].length() > 0) t.addView(U.chip(this, "🌙 " + r[3], U.GOLD_LIGHT, 0xFF92400E), U.lpm(this, -2, -2, 0, 6, 0, 0));
         c.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         c.setLayoutParams(U.lpm(this, -1, -2, 16, 0, 16, 10));
+        return c;
+    }
+
+    /** Group itinerary PDF: page previews, view full screen, download. */
+    static View itineraryCard(final com.sanzaritourism.shell.Screen s) {
+        int d10 = U.dp(s, 10);
+        LinearLayout c = U.col(s);
+        c.setBackground(U.round(Color.WHITE, U.dp(s, 20)));
+        U.soft(c);
+        c.setPadding(U.dp(s, 14), U.dp(s, 14), U.dp(s, 14), U.dp(s, 14));
+        LinearLayout head = U.row(s);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView pdf = U.text(s, "PDF", 11, Color.WHITE, U.BOLD);
+        pdf.setGravity(Gravity.CENTER);
+        pdf.setBackground(U.round(0xFFDC2626, U.dp(s, 10)));
+        head.addView(pdf, new LinearLayout.LayoutParams(U.dp(s, 40), U.dp(s, 40)));
+        LinearLayout tx = U.col(s);
+        tx.setPadding(d10, 0, 0, 0);
+        tx.addView(U.text(s, "Group tour itinerary", 15.5f, U.INK, U.BOLD));
+        tx.addView(U.small(s, "Kashmir Winter Tour 2026 · 4 pages"));
+        head.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+        c.addView(head);
+        LinearLayout pages = U.row(s);
+        for (int i = 0; i < Plus.ITINERARY_PAGES.length; i++) {
+            ImageView iv = new ImageView(s);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setBackground(U.roundStroke(0xFFF3F4F1, U.dp(s, 10), U.dp(s, 1), 0xFFE5E7EB));
+            U.clip(iv, U.dp(s, 10));
+            Img.load(iv, Plus.ITINERARY_PAGES[i], 300);
+            final int page = i;
+            iv.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { s.startActivity(s.screenIntent(ItineraryScreen.class).putExtra("page", page)); }
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, U.dp(s, 104), 1);
+            if (i > 0) lp.leftMargin = U.dp(s, 6);
+            pages.addView(iv, lp);
+        }
+        c.addView(pages, U.lpm(s, -1, -2, 0, 12, 0, 12));
+        LinearLayout btns = U.row(s);
+        TextView view = U.outlineButton(s, "Dekho", U.GREEN, R.drawable.ic_explore);
+        view.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { s.startActivity(s.screenIntent(ItineraryScreen.class)); }
+        });
+        btns.addView(view, new LinearLayout.LayoutParams(0, -2, 1));
+        btns.addView(new View(s), new LinearLayout.LayoutParams(d10, 1));
+        TextView dl = U.button(s, "Download", MainScreen.SAFFRON, Color.WHITE, R.drawable.ic_ticket);
+        dl.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Plus.download(s.getActivity(), Plus.ITINERARY_PDF, "Sanzari-Kashmir-Itinerary-2026.pdf", "Kashmir itinerary 2026"); }
+        });
+        btns.addView(dl, new LinearLayout.LayoutParams(0, -2, 1));
+        c.addView(btns);
         return c;
     }
 }

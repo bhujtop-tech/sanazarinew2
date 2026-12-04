@@ -602,5 +602,33 @@ public final class L {
         e("WhatsApp karo 63551 35992 pe ya call karo 78746 35992 pe, apni date aur kitne log hain bata do. Seat WhatsApp pe confirm hoti hai.",
                 "WhatsApp 63551 35992 or call 78746 35992 with your date and number of people. Seats are confirmed on WhatsApp.",
                 "63551 35992 પર WhatsApp કરો અથવા 78746 35992 પર કૉલ કરો, તારીખ અને કેટલા લોકો છો તે જણાવો. સીટ WhatsApp પર કન્ફર્મ થાય છે.");
+        // OTA 17: seats, itinerary PDF, package timelines, notifications, side menu
+        e("Departure date chuno", "Pick a departure date", "પ્રસ્થાન તારીખ પસંદ કરો");
+        e("Date chuno, har din ki tareekh aur jagah neeche dikhegi", "Pick a date to see where you will be on each day", "તારીખ પસંદ કરો, દરેક દિવસની તારીખ અને જગ્યા નીચે દેખાશે");
+        e("Apni date chuno", "Pick your date", "તમારી તારીખ પસંદ કરો");
+        e("Doosri date", "Other date", "બીજી તારીખ");
+        e("Full", "Full", "ફુલ");
+        e("%d left", "%d left", "%d બાકી");
+        e("%d/%d booked", "%d/%d booked", "%d/%d બુક");
+        e("Group tour itinerary", "Group tour itinerary", "ગ્રુપ ટૂર પ્રવાસ યોજના");
+        e("Kashmir Winter Tour 2026 · 4 pages", "Kashmir Winter Tour 2026 · 4 pages", "કાશ્મીર વિન્ટર ટૂર 2026 · 4 પાના");
+        e("Dekho", "View", "જુઓ");
+        e("Download PDF", "Download PDF", "PDF ડાઉનલોડ");
+        e("Zoom karne ke liye PDF download karo", "Download the PDF to zoom in", "ઝૂમ કરવા PDF ડાઉનલોડ કરો");
+        e("Notifications", "Notifications", "નોટિફિકેશન");
+        e("Sanzari office ki taraf se naye updates", "Latest updates from the Sanzari office", "સાન્ઝરી ઓફિસ તરફથી નવી અપડેટ");
+        e("Abhi koi notification nahi hai.", "No notifications yet.", "હજી કોઈ નોટિફિકેશન નથી.");
+        e("NEW", "NEW", "નવું");
+        e("%d min ago", "%d min ago", "%d મિનિટ પહેલાં");
+        e("%d hours ago", "%d hours ago", "%d કલાક પહેલાં");
+        e("%d days ago", "%d days ago", "%d દિવસ પહેલાં");
+        e("Aaj nikal raha", "Leaves today", "આજે નીકળે છે");
+        e("Kal nikal raha", "Leaves tomorrow", "કાલે નીકળે છે");
+        e("Kashmir Group Tour", "Kashmir Group Tour", "કાશ્મીર ગ્રુપ ટૂર");
+        e("Itinerary PDF", "Itinerary PDF", "પ્રવાસ યોજના PDF");
+        e("Call office", "Call office", "ઓફિસ કૉલ");
+        e("Update check karo", "Check for updates", "અપડેટ ચેક કરો");
+        e("App bundle %d", "App bundle %d", "એપ બંડલ %d");
+        e("Bhuj · Since 1990", "Bhuj · Since 1990", "ભુજ · 1990 થી");
     }
 }

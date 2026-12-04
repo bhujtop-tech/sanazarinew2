@@ -117,6 +117,7 @@ public class AdminScreen extends Screen {
                     f("price", "Price", TEXT), f("offer", "Offer", TEXT), f("isFeatured", "Featured (upar dikhao)", BOOL),
                     f("image", "Main photo link", URLIMG), f("about", "About", LONG), f("specialNote", "Special note", LONG),
                     f("itinerary", "Itinerary", TABLE).cols(f("day", "Day", NUM), f("title", "Title", TEXT), f("details", "Details", LONG)),
+                    f("departures", "Departure dates (YYYY-MM-DD, app timeline)", LIST),
                     f("gallery", "Gallery photo links", LIST), f("inclusions", "Inclusions", LIST), f("exclusions", "Exclusions", LIST)),
             coll("Enquiries (CRM)", "Website + app ki enquiries", R.drawable.ic_send, "crm", "timestamp desc", null, "name",
                     new String[]{"whatsappNumber", "interestedTour", "status"},
@@ -142,7 +143,7 @@ public class AdminScreen extends Screen {
                     f("currentLocation", "Abhi kahan", TEXT), f("nextLocation", "Aage kahan", TEXT),
                     f("currentDay", "Aaj din", NUM), f("totalDays", "Total din", NUM), f("participants", "Log", NUM),
                     f("totalSeats", "Total seats", NUM), f("bookedSeats", "Booked seats", NUM), f("instagramReelUrl", "Instagram reel link", TEXT)),
-            coll("Notifications", "Website ki notifications", R.drawable.ic_star, "notifications", "timestamp desc", null, "title",
+            coll("Notifications", "Sabhi customers ko bhejo (app 🔔 + website)", R.drawable.ic_star, "notifications", "timestamp desc", null, "title",
                     new String[]{"description"},
                     f("title", "Title", TEXT), f("description", "Description", LONG)),
     };
