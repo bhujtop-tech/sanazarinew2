@@ -265,7 +265,6 @@ public final class L {
 
         // day plan places and notes
         e("Bhuj", "Bhuj", "ભુજ");
-        e("Jodhpur", "Jodhpur", "જોધપુર");
         e("Jammu", "Jammu", "જમ્મુ");
         e("Sonmarg", "Sonmarg", "સોનમર્ગ");
         e("Gulmarg", "Gulmarg", "ગુલમર્ગ");
@@ -280,6 +279,15 @@ public final class L {
         e("Jammu hotel", "Jammu hotel", "જમ્મુ હોટેલ");
 
         // ---------- My Trip v3 (boarding pass) ----------
+        e("Bhuj se AC sleeper bus", "AC sleeper bus from Bhuj", "ભુજથી AC સ્લીપર બસ", "Bhuj se AC sleeper bus");
+        e("Sleeper / 3AC train, Jammu ki taraf", "Sleeper / 3AC train towards Jammu", "સ્લીપર / 3AC ટ્રેન, જમ્મુ તરફ", "Sleeper / 3AC train, Jammu ki taraf");
+        e("Jammu se sleeper train, ghar ki taraf", "Sleeper train from Jammu, on the way home", "જમ્મુથી સ્લીપર ટ્રેન, ઘર તરફ", "Jammu se sleeper train, ghar ki taraf");
+        e("Sleeper bus, Bhuj ki taraf", "Sleeper bus towards Bhuj", "સ્લીપર બસ, ભુજ તરફ", "Sleeper bus, Bhuj ki taraf");
+        e("Ghar ki taraf", "On the way home", "ઘર તરફ", "Ghar ki taraf");
+        e("On the train", "On the train", "ટ્રેન મુસાફરી", "Train safar");
+        e("Back from Jammu", "Back from Jammu", "જમ્મુથી પરત", "Jammu se wapas");
+        e("On the way home", "On the way home", "ઘર તરફ", "Ghar ki taraf");
+        e("Group departure", "Group departure", "ગ્રુપ પ્રસ્થાન", "Group departure");
         e("BOARDING PASS", "BOARDING PASS", "બોર્ડિંગ પાસ", "BOARDING PASS");
         e("KASHMIR GROUP TOUR 2026", "KASHMIR GROUP TOUR 2026", "કાશ્મીર ગ્રુપ ટૂર 2026", "KASHMIR GROUP TOUR 2026");
         e("PASSENGER", "PASSENGER", "મુસાફર", "YATRI");
@@ -320,15 +328,11 @@ public final class L {
         e("B + D", "B + D", "નાસ્તો + જમવાનું", "B + D");
         e("Office will send the reporting time on WhatsApp. Train ticket appears here", "Office will send the reporting time on WhatsApp. Train ticket appears here", "રિપોર્ટિંગ ટાઈમ ઓફિસ WhatsApp પર મોકલશે. ટ્રેન ટિકિટ અહીં દેખાશે", "Reporting time office WhatsApp pe bhejega. Train ticket yahin milega");
         e("Leave Bhuj", "Leave Bhuj", "ભુજથી પ્રસ્થાન", "Bhuj se nikalna");
-        e("Jodhpur → Jammu", "Jodhpur → Jammu", "જોધપુર → જમ્મુ", "Jodhpur → Jammu");
         e("Jammu → Srinagar", "Jammu → Srinagar", "જમ્મુ → શ્રીનગર", "Jammu → Srinagar");
         e("Srinagar → Pahalgam", "Srinagar → Pahalgam", "શ્રીનગર → પહેલગામ", "Srinagar → Pahalgam");
         e("Pahalgam → Jammu", "Pahalgam → Jammu", "પહેલગામ → જમ્મુ", "Pahalgam → Jammu");
-        e("Jammu → Jodhpur", "Jammu → Jodhpur", "જમ્મુ → જોધપુર", "Jammu → Jodhpur");
-        e("Jodhpur → Bhuj", "Jodhpur → Bhuj", "જોધપુર → ભુજ", "Jodhpur → Bhuj");
         e("Home, Bhuj", "Home, Bhuj", "ઘરે, ભુજ", "Ghar, Bhuj");
         e("AC sleeper bus", "AC sleeper bus", "AC સ્લીપર બસ", "AC sleeper bus");
-        e("To Jodhpur", "To Jodhpur", "જોધપુર તરફ", "Jodhpur ki taraf");
         e("Sleeper / 3AC train", "Sleeper / 3AC train", "સ્લીપર / 3AC ટ્રેન", "Sleeper / 3AC train");
         e("Rajasthan", "Rajasthan", "રાજસ્થાન", "Rajasthan");
         e("Punjab", "Punjab", "પંજાબ", "Punjab");
@@ -348,10 +352,6 @@ public final class L {
         e("Sleeper bus", "Sleeper bus", "સ્લીપર બસ", "Sleeper bus");
         e("Welcome home", "Welcome home", "ઘરે સ્વાગત છે", "Ghar me swagat");
         e("Bus me", "On the bus", "બસમાં", "Bus me");
-        e("Bhuj se AC sleeper bus, Jodhpur ki taraf", "AC sleeper bus from Bhuj towards Jodhpur", "ભુજથી AC સ્લીપર બસ, જોધપુર તરફ", "Bhuj se AC sleeper bus, Jodhpur ki taraf");
-        e("Jodhpur se Sleeper / 3AC train, Jammu ki taraf", "Sleeper / 3AC train from Jodhpur towards Jammu", "જોધપુરથી સ્લીપર / 3AC ટ્રેન, જમ્મુ તરફ", "Jodhpur se Sleeper / 3AC train, Jammu ki taraf");
-        e("Jammu se sleeper train, Jodhpur ki taraf", "Sleeper train from Jammu towards Jodhpur", "જમ્મુથી સ્લીપર ટ્રેન, જોધપુર તરફ", "Jammu se sleeper train, Jodhpur ki taraf");
-        e("Jodhpur se sleeper bus, Bhuj ki taraf", "Sleeper bus from Jodhpur towards Bhuj", "જોધપુરથી સ્લીપર બસ, ભુજ તરફ", "Jodhpur se sleeper bus, Bhuj ki taraf");
         // ---------- Kashmir itinerary 2026 (new PDF) ----------
         e("%d din · Jammu, Kashmir", "%d days · Jammu, Kashmir", "%d દિવસ · જમ્મુ, કાશ્મીર");
         e("Train safar", "On the train", "ટ્રેન મુસાફરી");

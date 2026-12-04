@@ -167,14 +167,14 @@
   "days": [
     {
       "place": "Bhuj",
-      "desc": "Bhuj se AC sleeper bus, Jodhpur ki taraf",
+      "desc": "Bhuj se AC sleeper bus",
       "image": "",
       "stay": "Bus me",
       "emoji": "🚌"
     },
     {
-      "place": "Jodhpur",
-      "desc": "Jodhpur se Sleeper / 3AC train, Jammu ki taraf",
+      "place": "Train safar",
+      "desc": "Sleeper / 3AC train, Jammu ki taraf",
       "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg/500px-Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg",
       "stay": "Train me",
       "emoji": "🚆"
@@ -216,14 +216,14 @@
     },
     {
       "place": "Jammu",
-      "desc": "Jammu se sleeper train, Jodhpur ki taraf",
+      "desc": "Jammu se sleeper train, ghar ki taraf",
       "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg/500px-Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg",
       "stay": "Train me",
       "emoji": "🚆"
     },
     {
-      "place": "Jodhpur",
-      "desc": "Jodhpur se sleeper bus, Bhuj ki taraf",
+      "place": "Ghar ki taraf",
+      "desc": "Sleeper bus, Bhuj ki taraf",
       "image": "",
       "stay": "Bus me",
       "emoji": "🚌"

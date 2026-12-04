@@ -51,29 +51,29 @@ public final class Data {
 
     /** Day-by-day plan; day 1 is the departure date. place, what happens, image, night stay, emoji (when no image). */
     public static String[][] DAYS = {
-            {"Bhuj", "Bhuj se AC sleeper bus, Jodhpur ki taraf", "", "Bus me", "🚌"},
-            {"Jodhpur", "Jodhpur se Sleeper / 3AC train, Jammu ki taraf", ROUTE[0][2], "Train me", "🚆"},
+            {"Bhuj", "Bhuj se AC sleeper bus", "", "Bus me", "🚌"},
+            {"Train safar", "Sleeper / 3AC train, Jammu ki taraf", ROUTE[0][2], "Train me", "🚆"},
             {"Srinagar", "Jammu se private car me Srinagar. Shaam ko Dal Lake kinare ghoomna aur Srinagar city", ROUTE[2][2], "Srinagar hotel", ""},
             {"Sonmarg", "Ganderbal ki Sindh river ke kinare se Sonamarg aur glacier", ROUTE[4][2], "Srinagar hotel", ""},
             {"Gulmarg", "Gulmarg hill station, snow aur pahad. Shaam ko Hazratbal", ROUTE[3][2], "Srinagar hotel", ""},
             {"Pahalgam", "Shankaracharya, Shalimar, Nishat bagh, Mughal garden. Phir Kesar khet, Apple valley aur Bat factory hote hue Pahalgam", ROUTE[7][2], "Pahalgam hotel", ""},
             {"Jammu", "Pahalgam valley aur Aishmuqam, phir private car se Jammu", ROUTE[8][2], "Jammu hotel", ""},
-            {"Jammu", "Jammu se sleeper train, Jodhpur ki taraf", ROUTE[0][2], "Train me", "🚆"},
-            {"Jodhpur", "Jodhpur se sleeper bus, Bhuj ki taraf", "", "Bus me", "🚌"},
+            {"Jammu", "Jammu se sleeper train, ghar ki taraf", ROUTE[0][2], "Train me", "🚆"},
+            {"Ghar ki taraf", "Sleeper bus, Bhuj ki taraf", "", "Bus me", "🚌"},
             {"Bhuj", "Sleeper bus se Bhuj, ghar 🏠", "", "", "🚌"},
     };
 
     /** My Trip timeline (one row per day from the departure date): title, places (| separated), mode, night, meals 1/0, photo. */
     public static String[][] TIMELINE = {
-            {"Leave Bhuj", "AC sleeper bus|To Jodhpur", "bus", "Bus", "0", ""},
-            {"Jodhpur → Jammu", "Sleeper / 3AC train|Rajasthan|Punjab", "train", "Train", "0", ""},
+            {"Leave Bhuj", "AC sleeper bus|Group departure", "bus", "Bus", "0", ""},
+            {"On the train", "Sleeper / 3AC train|Rajasthan|Punjab", "train", "Train", "0", ""},
             {"Jammu → Srinagar", "Private car|Dal Lake walk|Srinagar city", "car", "Srinagar", "1", U.SITE + "/images/kashmir-winter-postcard.jpg"},
             {"Sonamarg", "Sindh river|Glacier", "car", "Srinagar", "1", "asset:hero/sonamarg.jpg"},
             {"Gulmarg", "Snow fields|Hazratbal", "car", "Srinagar", "1", "asset:hero/kashmir-winter.jpg"},
             {"Srinagar → Pahalgam", "Shankaracharya|Mughal gardens|Kesar fields|Apple valley", "car", "Pahalgam", "1", "asset:hero/pahalgam.jpg"},
             {"Pahalgam → Jammu", "Pahalgam valley|Aishmuqam", "car", "Jammu", "1", ""},
-            {"Jammu → Jodhpur", "Sleeper train", "train", "Train", "0", ""},
-            {"Jodhpur → Bhuj", "Sleeper bus", "bus", "Bus", "0", ""},
+            {"Back from Jammu", "Sleeper train", "train", "Train", "0", ""},
+            {"On the way home", "Sleeper bus", "bus", "Bus", "0", ""},
             {"Home, Bhuj", "Welcome home", "home", "Home", "0", ""},
     };
 
