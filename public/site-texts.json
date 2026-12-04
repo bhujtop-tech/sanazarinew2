@@ -73,7 +73,7 @@
     {
      "k": "home.next.gu",
      "label": "Gujarati line",
-     "en": "ભુજથી કાશ્મીર • 10 દિવસ"
+     "en": "ભુજથી કાશ્મીર • 9 દિવસ"
     },
     {
      "k": "home.next.per",
@@ -105,7 +105,7 @@
     {
      "k": "home.kw.gu",
      "label": "Gujarati line",
-     "en": "ભુજથી કાશ્મીર • 10 દિવસ • 15 જગ્યા"
+     "en": "ભુજથી કાશ્મીર • 9 દિવસ • 15 જગ્યા"
     },
     {
      "k": "home.kw.book",
@@ -290,7 +290,7 @@
     {
      "k": "kgt.hero.gu",
      "label": "Title ke niche Gujarati line",
-     "en": "ભુજથી કાશ્મીર • 10 દિવસ • 15 જગ્યા"
+     "en": "ભુજથી કાશ્મીર • 9 દિવસ • 15 જગ્યા"
     }
    ]
   },
@@ -509,10 +509,10 @@
    "title": "Kashmir page: Quick facts",
    "items": [
     {
-     "k": "kgt:10 days",
-     "label": "10 days",
-     "en": "10 days",
-     "gu": "10 દિવસ"
+     "k": "kgt:9 days",
+     "label": "9 days",
+     "en": "9 days",
+     "gu": "9 દિવસ"
     },
     {
      "k": "kgt:Bhuj to Bhuj",
@@ -743,28 +743,17 @@
      "gu": "જમ્મુથી સ્લીપર ટ્રેનમાં ઘર તરફ પરત."
     },
     {
-     "k": "kgt:On the way home",
-     "label": "On the way home",
-     "en": "On the way home",
-     "gu": "ઘર તરફ"
-    },
-    {
-     "k": "kgt:Sleeper bus towards Bhuj.",
-     "label": "Sleeper bus towards Bhuj.",
-     "en": "Sleeper bus towards Bhuj.",
-     "gu": "સ્લીપર બસમાં ભુજ તરફ."
-    },
-    {
      "k": "kgt:Home in Bhuj",
      "label": "Home in Bhuj",
      "en": "Home in Bhuj",
      "gu": "ભુજ આગમન"
     },
     {
-     "k": "kgt:Back in Bhuj. The end of a Kashmir trip to remember.",
-     "label": "Back in Bhuj. The end of a Kashmir trip to re…",
-     "en": "Back in Bhuj. The end of a Kashmir trip to remember.",
-     "gu": "ભુજ આગમન. યાદગાર કાશ્મીર સફરનો અંત."
+     "k": "kgt:Sleeper bus into Bhuj. The end of a Kashmir trip to remember.",
+     "label": "Sleeper bus into Bhuj. The end of a Kashmir t…",
+     "en": "Sleeper bus into Bhuj. The end of a Kashmir trip to remember.",
+     "gu": "સ્લીપર બસમાં ભુજ આગમન. યાદગાર કાશ્મીર સફરનો અંત.",
+     "long": true
     },
     {
      "k": "kgt:Home",
@@ -773,10 +762,10 @@
      "gu": "ઘર"
     },
     {
-     "k": "kgt:10 days, Bhuj to Bhuj",
-     "label": "10 days, Bhuj to Bhuj",
-     "en": "10 days, Bhuj to Bhuj",
-     "gu": "10 દિવસ, ભુજથી ભુજ"
+     "k": "kgt:9 days, Bhuj to Bhuj",
+     "label": "9 days, Bhuj to Bhuj",
+     "en": "9 days, Bhuj to Bhuj",
+     "gu": "9 દિવસ, ભુજથી ભુજ"
     },
     {
      "k": "kgt:Day",
@@ -923,10 +912,10 @@
      "gu": "જગ્યાઓ"
     },
     {
-     "k": "kgt:15 places in 10 days",
-     "label": "15 places in 10 days",
-     "en": "15 places in 10 days",
-     "gu": "10 દિવસમાં 15 જગ્યા"
+     "k": "kgt:15 places in 9 days",
+     "label": "15 places in 9 days",
+     "en": "15 places in 9 days",
+     "gu": "9 દિવસમાં 15 જગ્યા"
     },
     {
      "k": "kgt:Some place photos from Wikimedia Commons.",

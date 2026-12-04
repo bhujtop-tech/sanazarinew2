@@ -14,7 +14,7 @@ public final class Data {
     // Texts that can be changed live from app-content.json
     public static String HERO_KICKER = "KASHMIR GROUP TOUR · BHUJ SE";
     public static String HERO_TITLE = "Snow, Dal Lake aur Gulmarg";
-    public static String HERO_SUB = "10 din · 15 jagah · Breakfast + dinner · Private car";
+    public static String HERO_SUB = "9 din · 15 jagah · Breakfast + dinner · Private car";
     public static String PRICE_FROM = "₹14,000";
     public static String COUPLE_NOTE = "Couple ke liye private room: ₹4,000 extra per couple.";
     public static String BANNER_TEXT = "";   // offer / announcement strip on Home, empty = hidden
@@ -47,7 +47,7 @@ public final class Data {
     };
 
     /** Group tour length in days (Bhuj to Bhuj). */
-    public static int TRIP_DAYS = 10;
+    public static int TRIP_DAYS = 9;
 
     /** Day-by-day plan; day 1 is the departure date. place, what happens, image, night stay, emoji (when no image). */
     public static String[][] DAYS = {
@@ -59,7 +59,6 @@ public final class Data {
             {"Pahalgam", "Shankaracharya, Shalimar, Nishat bagh, Mughal garden. Phir Kesar khet, Apple valley aur Bat factory hote hue Pahalgam", ROUTE[7][2], "Pahalgam hotel", ""},
             {"Jammu", "Pahalgam valley aur Aishmuqam, phir private car se Jammu", ROUTE[8][2], "Jammu hotel", ""},
             {"Jammu", "Jammu se sleeper train, ghar ki taraf", ROUTE[0][2], "Train me", "🚆"},
-            {"Ghar ki taraf", "Sleeper bus, Bhuj ki taraf", "", "Bus me", "🚌"},
             {"Bhuj", "Sleeper bus se Bhuj, ghar 🏠", "", "", "🚌"},
     };
 
@@ -73,8 +72,7 @@ public final class Data {
             {"Srinagar → Pahalgam", "Shankaracharya|Mughal gardens|Kesar fields|Apple valley", "car", "Pahalgam", "1", "asset:hero/pahalgam.jpg"},
             {"Pahalgam → Jammu", "Pahalgam valley|Aishmuqam", "car", "Jammu", "1", ""},
             {"Back from Jammu", "Sleeper train", "train", "Train", "0", ""},
-            {"On the way home", "Sleeper bus", "bus", "Bus", "0", ""},
-            {"Home, Bhuj", "Welcome home", "home", "Home", "0", ""},
+            {"Home, Bhuj", "Sleeper bus|Welcome home", "bus", "Home", "0", ""},
     };
 
     /** Hotels: city, nights, check-in day (0 = departure day), photo. */
