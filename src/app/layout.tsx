@@ -12,7 +12,7 @@ import { usePathname } from 'next/navigation';
 import { SiteContentProvider } from '@/lib/site-content';
 
 // Landing pages designed for light mode only.
-const LIGHT_ONLY = ['/kashmirgrouptour'];
+const LIGHT_ONLY = ['/kashmirgrouptour', '/trip-demo'];
 
 // export const metadata: Metadata = {
 //   title: "Create Next App",
