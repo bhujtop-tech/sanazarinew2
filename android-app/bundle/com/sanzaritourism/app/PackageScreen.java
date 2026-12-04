@@ -65,13 +65,18 @@ public class PackageScreen extends DetailBase {
             body.addView(hs);
         }
 
+        final Plan[] plan = new Plan[1];
         if (!p.itinerary.isEmpty()) {
-            body.addView(U.section(this, "Din ba din plan", "Din pe tap karke details dekho"));
+            java.util.List<String[]> days = new java.util.ArrayList<String[]>();
+            java.util.List<String> photos = new java.util.ArrayList<String>(p.gallery);
+            if (photos.isEmpty() && p.image.length() > 0) photos.add(p.image);
             for (int i = 0; i < p.itinerary.size(); i++) {
                 String[] d = p.itinerary.get(i);
-                String day = d[0].length() > 0 ? L.f("Day %s · ", d[0]) : "";
-                body.addView(expandable(day + d[1], d[2].length() > 0 ? d[2] : " ", i == 0));
+                String photo = photos.isEmpty() ? "" : photos.get(i % photos.size());
+                days.add(new String[]{d[1], d[2], photo, ""});
             }
+            plan[0] = new Plan(this, p.name, days, Plan.upcoming(p.departures), false, true);
+            body.addView(plan[0].build());
         }
         if (!p.inclusions.isEmpty()) {
             body.addView(U.section(this, "Shamil hai", null));
@@ -86,7 +91,8 @@ public class PackageScreen extends DetailBase {
             public void onClick(View v) { U.call(PackageScreen.this, U.PHONE_OFFICE); }
         }, "Enquire karo", new View.OnClickListener() {
             public void onClick(View v) {
-                U.whatsapp(PackageScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism, mane \"" + p.name + "\" package ni details joiye che.");
+                U.whatsapp(PackageScreen.this, U.WA_OFFICE, plan[0] != null && plan[0].picked != null ? plan[0].bookMessage()
+                        : "Hi Sanzari Tourism, mane \"" + p.name + "\" package ni details joiye che.");
             }
         });
     }

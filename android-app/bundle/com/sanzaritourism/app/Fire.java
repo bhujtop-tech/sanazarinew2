@@ -31,6 +31,7 @@ public final class Fire {
         public List<String> gallery = new ArrayList<String>();
         public List<String> inclusions = new ArrayList<String>();
         public List<String> exclusions = new ArrayList<String>();
+        public List<String> departures = new ArrayList<String>(); // yyyy-MM-dd, set by the office in admin
         public String json; // raw plain JSON for passing between screens
     }
 
@@ -80,6 +81,7 @@ public final class Fire {
         strings(o.optJSONArray("gallery"), p.gallery, true);
         strings(o.optJSONArray("inclusions"), p.inclusions, false);
         strings(o.optJSONArray("exclusions"), p.exclusions, false);
+        strings(o.optJSONArray("departures"), p.departures, false);
         return p;
     }
 
@@ -401,6 +403,12 @@ public final class Fire {
             if (token != null && token.length() == 0) token = null;
         } while (token != null && out.size() < max);
         return out;
+    }
+
+    /** Office notifications (admin sends them to everyone), newest first. Test hook: testDocs "notifications". */
+    public static String notificationsRaw() throws Exception {
+        if (disabled) { String t = testDocs.get("notifications"); if (t != null) return t; throw new Exception("disabled"); }
+        return get(BASE + "notifications?pageSize=40&orderBy=timestamp%20desc&key=" + KEY);
     }
 
     static final String CRM_BASE = "https://firestore.googleapis.com/v1/projects/gen-lang-client-0782309990/databases/(default)/documents/";

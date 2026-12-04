@@ -506,6 +506,16 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
               <span className="text-2xl font-bold text-white">{st('price.sleeper')}</span> {t(PER_PERSON)}
               {lang === 'gu' && 'થી શરૂ'}
             </p>
+            <a
+              href="/downloads/kashmir-itinerary-2026.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track('kashmir_tour_itinerary_pdf', { from: 'hero' })}
+              className="tap inline-flex items-center gap-2 self-start rounded-full border border-white/40 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur sm:self-auto"
+            >
+              <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold">PDF</span>
+              {t({ en: 'Itinerary PDF', gu: 'પ્રવાસ યોજના PDF' })}
+            </a>
           </div>
           </div>
 
