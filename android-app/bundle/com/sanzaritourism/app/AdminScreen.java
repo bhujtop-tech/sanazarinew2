@@ -86,7 +86,7 @@ public class AdminScreen extends Screen {
             head("Plans aur price"),
             f("plans", "Plans", TABLE).cols(f("name", "Naam", TEXT), f("price", "Price", TEXT), f("note", "Note", TEXT)),
             f("coupleNote", "Couple note", TEXT),
-            head("Route (9 din, 15 jagah)"),
+            head("Route (10 din, 15 jagah)"),
             f("route", "Route cards", TABLE).cols(f("title", "Title", TEXT), f("places", "Jagah", TEXT), f("image", "Photo", IMAGE), f("stay", "Raat (jaise 2 nights)", TEXT)),
             head("Kya included hai"),
             f("included", "Included", LIST), f("notIncluded", "Not included", LIST),

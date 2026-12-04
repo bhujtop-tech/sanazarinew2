@@ -525,7 +525,7 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
 /* ---------- Quick facts ---------- */
 
 const FACTS: { icon: React.ElementType; value: L; label: L; tint: string }[] = [
-  { icon: CalendarBlank, value: { en: '9 days', gu: '9 દિવસ' }, label: { en: 'Bhuj to Bhuj', gu: 'ભુજથી ભુજ' }, tint: 'bg-emerald-100 text-emerald-700' },
+  { icon: CalendarBlank, value: { en: '10 days', gu: '10 દિવસ' }, label: { en: 'Bhuj to Bhuj', gu: 'ભુજથી ભુજ' }, tint: 'bg-emerald-100 text-emerald-700' },
   { icon: Mountains, value: { en: '15 places', gu: '15 જગ્યા' }, label: { en: 'Srinagar to Pahalgam', gu: 'શ્રીનગરથી પહેલગામ' }, tint: 'bg-sky-100 text-sky-700' },
   { icon: Moon, value: { en: '5 nights', gu: '5 રાત' }, label: { en: '2 star hotels', gu: '2 સ્ટાર હોટલ' }, tint: 'bg-indigo-100 text-indigo-700' },
   { icon: ForkKnife, value: { en: '2 meals a day', gu: 'રોજ 2 ટાઈમ જમવાનું' }, label: { en: 'Breakfast and dinner', gu: 'નાસ્તો અને રાતનું જમવાનું' }, tint: 'bg-amber-100 text-amber-700' },
@@ -731,16 +731,16 @@ function Tagline() {
 
 /* ---------- Day by day ---------- */
 
-// Day by day plan, as in the Kashmir Winter Tour 2026 itinerary PDF.
+// Day by day plan, as in the office notebook (26 Nov group). Every group follows the same 10 days.
 const DAYS: { title: L; text: L; night: L }[] = [
   {
     title: { en: 'Leave Bhuj', gu: 'ભુજથી પ્રસ્થાન' },
-    text: { en: 'AC sleeper bus from Bhuj, then the Sleeper or 3AC train towards Jammu.', gu: 'ભુજથી AC સ્લીપર બસ, પછી સ્લીપર / 3AC ટ્રેનમાં જમ્મુ તરફ સફરની શરૂઆત.' },
-    night: { en: 'Train', gu: 'ટ્રેન' },
+    text: { en: 'AC sleeper bus from Bhuj towards Jodhpur.', gu: 'ભુજથી AC સ્લીપર બસમાં જોધપુર તરફ.' },
+    night: { en: 'Bus', gu: 'બસ' },
   },
   {
-    title: { en: 'On the train', gu: 'ટ્રેન મુસાફરી' },
-    text: { en: 'A full day on the train through Rajasthan and Punjab towards Jammu.', gu: 'આખો દિવસ આરામદાયક ટ્રેન મુસાફરી, રાજસ્થાન અને પંજાબ થઈને જમ્મુ તરફ.' },
+    title: { en: 'Jodhpur to Jammu', gu: 'જોધપુર → જમ્મુ' },
+    text: { en: 'Sleeper or 3AC train from Jodhpur, through Rajasthan and Punjab towards Jammu.', gu: 'જોધપુરથી સ્લીપર / 3AC ટ્રેન, રાજસ્થાન અને પંજાબ થઈને જમ્મુ તરફ.' },
     night: { en: 'Train', gu: 'ટ્રેન' },
   },
   {
@@ -749,13 +749,13 @@ const DAYS: { title: L; text: L; night: L }[] = [
     night: { en: 'Srinagar', gu: 'શ્રીનગર' },
   },
   {
-    title: { en: 'Gulmarg', gu: 'ગુલમર્ગ' },
-    text: { en: 'Gulmarg hill station, snow fields and mountains. Hazratbal in the evening.', gu: 'ગુલમર્ગ હિલ સ્ટેશન, બરફથી ઢંકાયેલા મેદાન અને પહાડો. સાંજે હઝરતબલ.' },
+    title: { en: 'Sonamarg', gu: 'સોનમર્ગ' },
+    text: { en: 'Along the Sindh river at Ganderbal to Sonamarg and the glacier.', gu: 'ગંદરબલની સિંધ નદી કિનારે થઈને સોનમર્ગ અને ગ્લેશિયર.' },
     night: { en: 'Srinagar', gu: 'શ્રીનગર' },
   },
   {
-    title: { en: 'Sonamarg', gu: 'સોનમર્ગ' },
-    text: { en: 'Along the Sindh river at Ganderbal to Sonamarg and the glacier.', gu: 'ગંદરબલની સિંધ નદી કિનારે થઈને સોનમર્ગ અને ગ્લેશિયર.' },
+    title: { en: 'Gulmarg', gu: 'ગુલમર્ગ' },
+    text: { en: 'Gulmarg hill station, snow fields and mountains. Hazratbal in the evening.', gu: 'ગુલમર્ગ હિલ સ્ટેશન, બરફથી ઢંકાયેલા મેદાન અને પહાડો. સાંજે હઝરતબલ.' },
     night: { en: 'Srinagar', gu: 'શ્રીનગર' },
   },
   {
@@ -769,13 +769,18 @@ const DAYS: { title: L; text: L; night: L }[] = [
     night: { en: 'Jammu', gu: 'જમ્મુ' },
   },
   {
-    title: { en: 'Back from Jammu', gu: 'જમ્મુથી પરત' },
-    text: { en: 'Sleeper train from Jammu back towards Bhuj.', gu: 'જમ્મુથી સ્લીપર ટ્રેનમાં ભુજ તરફ પરત મુસાફરી.' },
+    title: { en: 'Jammu to Jodhpur', gu: 'જમ્મુ → જોધપુર' },
+    text: { en: 'Sleeper train from Jammu back towards Jodhpur.', gu: 'જમ્મુથી સ્લીપર ટ્રેનમાં જોધપુર તરફ પરત.' },
     night: { en: 'Train', gu: 'ટ્રેન' },
   },
   {
+    title: { en: 'Jodhpur to Bhuj', gu: 'જોધપુર → ભુજ' },
+    text: { en: 'Sleeper bus from Jodhpur towards Bhuj.', gu: 'જોધપુરથી સ્લીપર બસમાં ભુજ તરફ.' },
+    night: { en: 'Bus', gu: 'બસ' },
+  },
+  {
     title: { en: 'Home in Bhuj', gu: 'ભુજ આગમન' },
-    text: { en: 'Sleeper bus into Bhuj. The end of a Kashmir trip to remember.', gu: 'સ્લીપર બસમાં ભુજ આગમન. યાદગાર કાશ્મીર સફરનો અંત.' },
+    text: { en: 'Back in Bhuj. The end of a Kashmir trip to remember.', gu: 'ભુજ આગમન. યાદગાર કાશ્મીર સફરનો અંત.' },
     night: { en: 'Home', gu: 'ઘર' },
   },
 ];
@@ -789,7 +794,7 @@ function DayByDay() {
           <Heading
             id="days-title"
             eyebrow={{ en: 'Day by day', gu: 'દિવસ પ્રમાણે કાર્યક્રમ' }}
-            title={{ en: '9 days, Bhuj to Bhuj', gu: '9 દિવસ, ભુજથી ભુજ' }}
+            title={{ en: '10 days, Bhuj to Bhuj', gu: '10 દિવસ, ભુજથી ભુજ' }}
             sub={t({
               en: 'The order can change with the weather and the roads.',
               gu: 'કાર્યક્રમનો ક્રમ હવામાન અને રસ્તાની સ્થિતિ મુજબ બદલાઈ શકે છે.',
@@ -934,7 +939,7 @@ function Places() {
         <Reveal>
           <Heading
             eyebrow={{ en: 'The places', gu: 'જગ્યાઓ' }}
-            title={{ en: '15 places in 9 days', gu: '9 દિવસમાં 15 જગ્યા' }}
+            title={{ en: '15 places in 10 days', gu: '10 દિવસમાં 15 જગ્યા' }}
             gu="ભુજથી કાશ્મીર અને પાછા"
             sub={t({
               en: 'In travel order, from the first bus out of Bhuj to the train back home.',
