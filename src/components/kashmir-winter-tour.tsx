@@ -9,21 +9,21 @@ import { SectionHeader } from '@/components/home/section-header';
 import { useSiteImage, useSiteText } from '@/lib/site-content';
 
 // Kashmir Winter Tour 2026 - group tour from Bhuj. Content mirrors the promo reel.
-export const DEPARTURES = ['2026-10-24', '2026-11-05', '2026-11-15', '2026-11-26', '2026-12-05', '2026-12-15', '2026-12-26'];
+export const DEPARTURES = ['2026-11-26', '2026-12-05', '2026-12-15', '2026-12-26', '2027-01-06', '2027-01-17', '2027-01-28'];
 
 const wiki = (path: string) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}`;
 
 // The route, in travel order. Place photos are from Wikimedia Commons (500px thumbnails).
 export const ROUTE: { title: string; gu: string; places: string; image: string; stay?: string; icon?: React.ElementType }[] = [
-  { title: 'Bhuj to Jammu', gu: 'ભુજથી જમ્મુ', places: 'AC sleeper bus, then train', image: wiki('c/cc/Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg/500px-Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg'), icon: Train },
-  { title: 'Srinagar', gu: 'શ્રીનગર', places: 'City tour, Shankaracharya Temple, Hazratbal', image: wiki('a/ad/Shankaracharya_Temple%2C_Srinagar_and_views_around_-_vrvvkbjk2k23iph_%2867%29.jpg/500px-Shankaracharya_Temple%2C_Srinagar_and_views_around_-_vrvvkbjk2k23iph_%2867%29.jpg'), stay: '2 nights' },
-  { title: 'Mughal gardens', gu: 'મુગલ ગાર્ડન', places: 'Shalimar Garden, Mughal Garden, Nishat Bagh', image: wiki('1/1d/Shalimar_Bagh%2C_Srinagar.jpg/500px-Shalimar_Bagh%2C_Srinagar.jpg') },
-  { title: 'Dal Lake', gu: 'દાલ લેક', places: 'Night on a deluxe houseboat', image: wiki('2/24/Dal_lake_by_Ahanger_HOBO.jpg/500px-Dal_lake_by_Ahanger_HOBO.jpg'), stay: '1 night' },
+  { title: 'Bhuj to Jammu', gu: 'ભુજથી જમ્મુ', places: 'AC sleeper bus, then Sleeper or 3AC train', image: wiki('c/cc/Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg/500px-Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg'), icon: Train },
+  { title: 'Srinagar', gu: 'શ્રીનગર', places: 'City tour, evening by Dal Lake', image: wiki('a/ad/Shankaracharya_Temple%2C_Srinagar_and_views_around_-_vrvvkbjk2k23iph_%2867%29.jpg/500px-Shankaracharya_Temple%2C_Srinagar_and_views_around_-_vrvvkbjk2k23iph_%2867%29.jpg'), stay: '3 nights' },
+  { title: 'Dal Lake', gu: 'દાલ લેક', places: 'Evening walk along the lake', image: wiki('2/24/Dal_lake_by_Ahanger_HOBO.jpg/500px-Dal_lake_by_Ahanger_HOBO.jpg') },
+  { title: 'Gulmarg', gu: 'ગુલમર્ગ', places: 'Snow hill station, Hazratbal in the evening', image: wiki('f/fe/Abandoned_Gulmarg_Hotel.jpg/500px-Abandoned_Gulmarg_Hotel.jpg') },
   { title: 'Sonamarg', gu: 'સોનમર્ગ', places: 'Ganderbal Sindh River, Sonamarg Glacier', image: wiki('8/8f/SonamargValley.jpg/500px-SonamargValley.jpg') },
-  { title: 'Gulmarg', gu: 'ગુલમર્ગ', places: 'A day in the snow', image: wiki('f/fe/Abandoned_Gulmarg_Hotel.jpg/500px-Abandoned_Gulmarg_Hotel.jpg') },
-  { title: 'Kesar & apple valleys', gu: 'કેસર વેલી', places: 'Kesar Valley, Apple Valley, Bat Factory', image: wiki('a/ad/Saffron_From_Pampore.jpg/500px-Saffron_From_Pampore.jpg') },
+  { title: 'Mughal gardens', gu: 'મુગલ ગાર્ડન', places: 'Shankaracharya Temple, Shalimar Garden, Nishat Bagh, Mughal Garden', image: wiki('1/1d/Shalimar_Bagh%2C_Srinagar.jpg/500px-Shalimar_Bagh%2C_Srinagar.jpg') },
+  { title: 'Kesar & apple valleys', gu: 'કેસર વેલી', places: 'Kesar fields, Apple Valley, Bat Factory', image: wiki('a/ad/Saffron_From_Pampore.jpg/500px-Saffron_From_Pampore.jpg') },
   { title: 'Pahalgam', gu: 'પહેલગામ', places: 'Pahalgam, Aishmuqam', image: wiki('1/19/Betaab_Valley_Pahalgam.jpg/500px-Betaab_Valley_Pahalgam.jpg'), stay: '1 night' },
-  { title: 'Jammu, then home', gu: 'જમ્મુ → ભુજ', places: 'Night in Jammu, train and bus to Bhuj', image: wiki('c/c2/Bahu_Fort%2C_Jammu.jpg/500px-Bahu_Fort%2C_Jammu.jpg'), stay: '1 night', icon: Home },
+  { title: 'Jammu, then home', gu: 'જમ્મુ → ભુજ', places: 'Night in Jammu, sleeper train and bus to Bhuj', image: wiki('c/c2/Bahu_Fort%2C_Jammu.jpg/500px-Bahu_Fort%2C_Jammu.jpg'), stay: '1 night', icon: Home },
 ];
 
 const FACTS = [
@@ -236,7 +236,7 @@ function Prices() {
           </div>
         ))}
         <p className="py-3 text-sm text-muted-foreground">
-          Private couple room: <span className="font-semibold text-foreground">+₹3,000</span> per couple
+          Private couple room: <span className="font-semibold text-foreground">+₹4,000</span> per couple
         </p>
       </div>
     </div>

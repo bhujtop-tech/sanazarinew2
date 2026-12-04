@@ -137,6 +137,7 @@ const NOT_INCLUDED: L[] = [
   { en: 'Personal expenses', gu: 'અંગત ખર્ચ' },
 ];
 const NIGHTS: Record<string, L> = {
+  '3 nights': { en: '3 nights', gu: '3 રાત' },
   '2 nights': { en: '2 nights', gu: '2 રાત' },
   '1 night': { en: '1 night', gu: '1 રાત' },
 };
@@ -197,6 +198,7 @@ function TiltCard({ children, className }: { children: React.ReactNode; classNam
 const NAV: { label: L; href: string }[] = [
   { label: { en: 'Dates', gu: 'તારીખ' }, href: '#dates' },
   { label: { en: 'Journey', gu: 'સફર' }, href: '#journey' },
+  { label: { en: 'Day by day', gu: 'કાર્યક્રમ' }, href: '#days' },
   { label: { en: 'Price', gu: 'ભાવ' }, href: '#price' },
   { label: { en: 'FAQ', gu: 'પ્રશ્નો' }, href: '#faq' },
 ];
@@ -525,7 +527,7 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
 const FACTS: { icon: React.ElementType; value: L; label: L; tint: string }[] = [
   { icon: CalendarBlank, value: { en: '9 days', gu: '9 દિવસ' }, label: { en: 'Bhuj to Bhuj', gu: 'ભુજથી ભુજ' }, tint: 'bg-emerald-100 text-emerald-700' },
   { icon: Mountains, value: { en: '15 places', gu: '15 જગ્યા' }, label: { en: 'Srinagar to Pahalgam', gu: 'શ્રીનગરથી પહેલગામ' }, tint: 'bg-sky-100 text-sky-700' },
-  { icon: Moon, value: { en: '5 nights', gu: '5 રાત' }, label: { en: 'Hotels and houseboat', gu: 'હોટલ અને હાઉસબોટ' }, tint: 'bg-indigo-100 text-indigo-700' },
+  { icon: Moon, value: { en: '5 nights', gu: '5 રાત' }, label: { en: '2 star hotels', gu: '2 સ્ટાર હોટલ' }, tint: 'bg-indigo-100 text-indigo-700' },
   { icon: ForkKnife, value: { en: '2 meals a day', gu: 'રોજ 2 ટાઈમ જમવાનું' }, label: { en: 'Breakfast and dinner', gu: 'નાસ્તો અને રાતનું જમવાનું' }, tint: 'bg-amber-100 text-amber-700' },
 ];
 
@@ -584,8 +586,8 @@ function Dates() {
   const sub =
     daysToNext === null
       ? t({
-          en: 'Seven groups leave Bhuj between October and December 2026. Tap a date to ask for seats.',
-          gu: 'ઓક્ટોબરથી ડિસેમ્બર 2026 વચ્ચે 7 ગ્રુપ ભુજથી નીકળશે. સીટ માટે તારીખ પર ટેપ કરો.',
+          en: 'Seven groups leave Bhuj between November 2026 and January 2027. Tap a date to ask for seats.',
+          gu: 'નવેમ્બર 2026થી જાન્યુઆરી 2027 વચ્ચે 7 ગ્રુપ ભુજથી નીકળશે. સીટ માટે તારીખ પર ટેપ કરો.',
         })
       : daysToNext === 0
         ? t({
@@ -674,8 +676,8 @@ function Dates() {
 /* ---------- Tagline reveal ---------- */
 
 const TAGLINE: L = {
-  en: 'Snow in Gulmarg, gardens in Srinagar and a quiet night on Dal Lake. You enjoy Kashmir, we look after the trains, rooms and meals.',
-  gu: 'ગુલમર્ગમાં બરફ, શ્રીનગરના બગીચા અને દાલ લેક પર શાંત રાત. તમે કાશ્મીરની મજા માણો, ટ્રેન, રૂમ અને જમવાનું અમે સંભાળીશું.',
+  en: 'Snow in Gulmarg, gardens in Srinagar and a quiet evening by Dal Lake. You enjoy Kashmir, we look after the trains, rooms and meals.',
+  gu: 'ગુલમર્ગમાં બરફ, શ્રીનગરના બગીચા અને દાલ લેક કિનારે શાંત સાંજ. તમે કાશ્મીરની મજા માણો, ટ્રેન, રૂમ અને જમવાનું અમે સંભાળીશું.',
 };
 
 function Tagline() {
@@ -727,11 +729,99 @@ function Tagline() {
   );
 }
 
+/* ---------- Day by day ---------- */
+
+// Day by day plan, as in the Kashmir Winter Tour 2026 itinerary PDF.
+const DAYS: { title: L; text: L; night: L }[] = [
+  {
+    title: { en: 'Leave Bhuj', gu: 'ભુજથી પ્રસ્થાન' },
+    text: { en: 'AC sleeper bus from Bhuj, then the Sleeper or 3AC train towards Jammu.', gu: 'ભુજથી AC સ્લીપર બસ, પછી સ્લીપર / 3AC ટ્રેનમાં જમ્મુ તરફ સફરની શરૂઆત.' },
+    night: { en: 'Train', gu: 'ટ્રેન' },
+  },
+  {
+    title: { en: 'On the train', gu: 'ટ્રેન મુસાફરી' },
+    text: { en: 'A full day on the train through Rajasthan and Punjab towards Jammu.', gu: 'આખો દિવસ આરામદાયક ટ્રેન મુસાફરી, રાજસ્થાન અને પંજાબ થઈને જમ્મુ તરફ.' },
+    night: { en: 'Train', gu: 'ટ્રેન' },
+  },
+  {
+    title: { en: 'Jammu to Srinagar', gu: 'જમ્મુ → શ્રીનગર' },
+    text: { en: 'Reach Jammu and drive to Srinagar by private car. Evening walk by Dal Lake and Srinagar city.', gu: 'જમ્મુ પહોંચી પ્રાઈવેટ કારમાં શ્રીનગર. સાંજે દાલ લેક કિનારે ફરવાનું અને શ્રીનગર સિટી.' },
+    night: { en: 'Srinagar', gu: 'શ્રીનગર' },
+  },
+  {
+    title: { en: 'Gulmarg', gu: 'ગુલમર્ગ' },
+    text: { en: 'Gulmarg hill station, snow fields and mountains. Hazratbal in the evening.', gu: 'ગુલમર્ગ હિલ સ્ટેશન, બરફથી ઢંકાયેલા મેદાન અને પહાડો. સાંજે હઝરતબલ.' },
+    night: { en: 'Srinagar', gu: 'શ્રીનગર' },
+  },
+  {
+    title: { en: 'Sonamarg', gu: 'સોનમર્ગ' },
+    text: { en: 'Along the Sindh river at Ganderbal to Sonamarg and the glacier.', gu: 'ગંદરબલની સિંધ નદી કિનારે થઈને સોનમર્ગ અને ગ્લેશિયર.' },
+    night: { en: 'Srinagar', gu: 'શ્રીનગર' },
+  },
+  {
+    title: { en: 'Srinagar to Pahalgam', gu: 'શ્રીનગર → પહેલગામ' },
+    text: { en: 'Shankaracharya Temple, Shalimar Garden, Nishat Bagh and Mughal Garden. Then Kesar fields, Apple Valley and the bat factory on the way to Pahalgam.', gu: 'શંકરાચાર્ય મંદિર, શાલીમાર ગાર્ડન, નિશાત બાગ, મુગલ ગાર્ડન. પછી કેસરના ખેતર, એપલ વેલી અને બેટ ફેક્ટરી થઈને પહેલગામ.' },
+    night: { en: 'Pahalgam', gu: 'પહેલગામ' },
+  },
+  {
+    title: { en: 'Pahalgam to Jammu', gu: 'પહેલગામ → જમ્મુ' },
+    text: { en: 'The Pahalgam valley and Aishmuqam, then by private car to Jammu.', gu: 'પહેલગામની સુંદર ખીણ અને એશમુકામ દર્શન, પછી પ્રાઈવેટ કારમાં જમ્મુ.' },
+    night: { en: 'Jammu', gu: 'જમ્મુ' },
+  },
+  {
+    title: { en: 'Back from Jammu', gu: 'જમ્મુથી પરત' },
+    text: { en: 'Sleeper train from Jammu back towards Bhuj.', gu: 'જમ્મુથી સ્લીપર ટ્રેનમાં ભુજ તરફ પરત મુસાફરી.' },
+    night: { en: 'Train', gu: 'ટ્રેન' },
+  },
+  {
+    title: { en: 'Home in Bhuj', gu: 'ભુજ આગમન' },
+    text: { en: 'Sleeper bus into Bhuj. The end of a Kashmir trip to remember.', gu: 'સ્લીપર બસમાં ભુજ આગમન. યાદગાર કાશ્મીર સફરનો અંત.' },
+    night: { en: 'Home', gu: 'ઘર' },
+  },
+];
+
+function DayByDay() {
+  const { t } = useLang();
+  return (
+    <section id="days" aria-labelledby="days-title" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
+      <div className="mx-auto max-w-6xl">
+        <Reveal>
+          <Heading
+            id="days-title"
+            eyebrow={{ en: 'Day by day', gu: 'દિવસ પ્રમાણે કાર્યક્રમ' }}
+            title={{ en: '9 days, Bhuj to Bhuj', gu: '9 દિવસ, ભુજથી ભુજ' }}
+            sub={t({
+              en: 'The order can change with the weather and the roads.',
+              gu: 'કાર્યક્રમનો ક્રમ હવામાન અને રસ્તાની સ્થિતિ મુજબ બદલાઈ શકે છે.',
+            })}
+          />
+        </Reveal>
+        <ol className="mt-10 grid gap-3 md:grid-cols-3 md:gap-4">
+          {DAYS.map((d, i) => (
+            <Reveal as="li" key={d.title.en} delay={(i % 3) * 60} className={cn(card, 'flex gap-4 p-4 md:p-5')}>
+              <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                <span className="text-[10px] font-semibold uppercase leading-none">{t({ en: 'Day', gu: 'દિવસ' })}</span>
+                <span className="text-lg font-bold leading-none">{i + 1}</span>
+              </span>
+              <span className="min-w-0">
+                <span className="block text-base font-bold leading-snug md:text-lg">{t(d.title)}</span>
+                <span className="mt-1 block text-sm text-black/60">{t(d.text)}</span>
+                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-black/[0.04] px-2.5 py-1 text-xs font-semibold text-black/60">
+                  <Moon weight="fill" className="h-3 w-3" /> {t(d.night)}
+                </span>
+              </span>
+            </Reveal>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- Stays ---------- */
 
 const STAYS: { nights: L; place: L; note: L; image: string }[] = [
-  { nights: NIGHTS['2 nights'], place: { en: 'Srinagar', gu: 'શ્રીનગર' }, note: { en: 'Hotel, deluxe 4 bed rooms', gu: 'હોટલ, ડીલક્સ 4 બેડ રૂમ' }, image: ROUTE[1].image },
-  { nights: NIGHTS['1 night'], place: { en: 'Dal Lake houseboat', gu: 'દાલ લેક હાઉસબોટ' }, note: { en: 'Deluxe houseboat on the lake', gu: 'તળાવ પર ડીલક્સ હાઉસબોટ' }, image: ROUTE[3].image },
+  { nights: NIGHTS['3 nights'], place: { en: 'Srinagar', gu: 'શ્રીનગર' }, note: { en: 'Hotel, deluxe 4 bed rooms', gu: 'હોટલ, ડીલક્સ 4 બેડ રૂમ' }, image: ROUTE[1].image },
   { nights: NIGHTS['1 night'], place: { en: 'Pahalgam', gu: 'પહેલગામ' }, note: { en: 'Hotel in Pahalgam', gu: 'પહેલગામમાં હોટલ' }, image: ROUTE[7].image },
   { nights: NIGHTS['1 night'], place: { en: 'Jammu', gu: 'જમ્મુ' }, note: { en: 'Rest before the train home', gu: 'ઘરે જતી ટ્રેન પહેલાં આરામ' }, image: ROUTE[8].image },
 ];
@@ -747,12 +837,12 @@ function Stays() {
             eyebrow={{ en: 'Where you stay', gu: 'ક્યાં રોકાશો' }}
             title={{ en: '5 nights, breakfast and dinner included', gu: '5 રાત, નાસ્તો અને જમવાનું સાથે' }}
             sub={t({
-              en: '2 star hotels with deluxe 4 bed rooms. Couples can take a private room for ₹3,000 extra per couple.',
-              gu: '2 સ્ટાર હોટલમાં ડીલક્સ 4 બેડ રૂમ. કપલ માટે પ્રાઈવેટ રૂમ, કપલ દીઠ ₹3,000 વધારે.',
+              en: '2 star hotels with deluxe 4 bed rooms. Couples can take a private room for ₹4,000 extra per couple.',
+              gu: '2 સ્ટાર હોટલમાં ડીલક્સ 4 બેડ રૂમ. કપલ માટે પ્રાઈવેટ રૂમ, કપલ દીઠ ₹4,000 વધારે.',
             })}
           />
         </Reveal>
-        <ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3">
           {STAYS.map((s, i) => (
             <Reveal as="li" key={s.place.en} delay={i * 60}>
               <TiltCard className={cn(card, 'h-full overflow-hidden p-2')}>
@@ -825,15 +915,15 @@ function Packing() {
 
 // Gujarati versions of the place lists in ROUTE, same order.
 const ROUTE_PLACES_GU = [
-  'AC સ્લીપર બસ, પછી ટ્રેન',
-  'સિટી ટૂર, શંકરાચાર્ય મંદિર, હઝરતબલ',
-  'શાલીમાર ગાર્ડન, મુગલ ગાર્ડન, નિશાત બાગ',
-  'ડીલક્સ હાઉસબોટમાં એક રાત',
-  'ગાંદરબલ સિંધ નદી, સોનમર્ગ ગ્લેશિયર',
-  'બરફમાં એક દિવસ',
-  'કેસર વેલી, એપલ વેલી, બેટ ફેક્ટરી',
-  'પહેલગામ, ઐશમુકામ',
-  'જમ્મુમાં રાત, ટ્રેન અને બસથી ભુજ',
+  'AC સ્લીપર બસ, પછી સ્લીપર / 3AC ટ્રેન',
+  'સિટી ટૂર, દાલ લેક કિનારે સાંજ',
+  'સાંજે તળાવ કિનારે ફરવાનું',
+  'બરફવાળું હિલ સ્ટેશન, સાંજે હઝરતબલ',
+  'ગંદરબલ સિંધ નદી, સોનમર્ગ ગ્લેશિયર',
+  'શંકરાચાર્ય મંદિર, શાલીમાર ગાર્ડન, નિશાત બાગ, મુગલ ગાર્ડન',
+  'કેસરના ખેતર, એપલ વેલી, બેટ ફેક્ટરી',
+  'પહેલગામ, એશમુકામ',
+  'જમ્મુમાં રાત, સ્લીપર ટ્રેન અને બસથી ભુજ',
 ];
 
 function Places() {
@@ -894,16 +984,17 @@ function Places() {
 /* ---------- Price ---------- */
 
 const PLANS: { name: L; price: string; train: L }[] = [
-  { name: { en: 'Sleeper class', gu: 'સ્લીપર ક્લાસ' }, price: '₹13,999', train: { en: 'Sleeper class train, Bhuj to Jammu and back', gu: 'સ્લીપર ક્લાસ ટ્રેન, ભુજથી જમ્મુ અને પાછા' } },
-  { name: { en: '3AC', gu: '3AC' }, price: '₹15,999', train: { en: '3AC train, Bhuj to Jammu and back', gu: '3AC ટ્રેન, ભુજથી જમ્મુ અને પાછા' } },
+  { name: { en: 'Sleeper class', gu: 'સ્લીપર ક્લાસ' }, price: '₹14,000', train: { en: 'Sleeper class train, Bhuj to Jammu and back', gu: 'સ્લીપર ક્લાસ ટ્રેન, ભુજથી જમ્મુ અને પાછા' } },
+  { name: { en: '3AC', gu: '3AC' }, price: '₹16,000', train: { en: '3AC train, Bhuj to Jammu and back', gu: '3AC ટ્રેન, ભુજથી જમ્મુ અને પાછા' } },
 ];
 
 const INCLUDED: L[] = [
   { en: 'AC sleeper bus between Bhuj and the train', gu: 'ભુજથી ટ્રેન સુધી AC સ્લીપર બસ' },
-  { en: '2 nights Srinagar, 1 night Dal Lake houseboat', gu: 'શ્રીનગર 2 રાત, દાલ લેક હાઉસબોટ 1 રાત' },
-  { en: '1 night Pahalgam, 1 night Jammu', gu: 'પહેલગામ 1 રાત, જમ્મુ 1 રાત' },
+  { en: '3 nights Srinagar, 1 night Pahalgam, 1 night Jammu', gu: 'શ્રીનગર 3 રાત, પહેલગામ 1 રાત, જમ્મુ 1 રાત' },
+  { en: '2 star hotels, deluxe 4 bed rooms', gu: '2 સ્ટાર હોટલ, ડીલક્સ 4 બેડ રૂમ' },
   { en: 'Breakfast and dinner every day', gu: 'રોજ સવારનો નાસ્તો અને રાતનું જમવાનું' },
-  { en: 'Tempo traveller for all sightseeing in Kashmir', gu: 'કાશ્મીરમાં ફરવા માટે ટેમ્પો ટ્રાવેલર' },
+  { en: 'Private car for 6 days in Kashmir', gu: 'કાશ્મીરમાં 6 દિવસ પ્રાઈવેટ કાર' },
+  { en: 'Sightseeing of all 15 places', gu: '15 જગ્યાની સાઈટસીઈંગ' },
 ];
 
 /* ---------- Guest feedback ---------- */
@@ -942,8 +1033,8 @@ const FEEDBACK: { id: string; length: string; title: L; summary: L }[] = [
     length: '0:37',
     title: { en: 'Go at least once', gu: 'એક વાર જરૂર જાઓ' },
     summary: {
-      en: 'A great experience, from the places to the night on the houseboat. He says everyone should do this trip with Rizwan bhai at least once.',
-      gu: 'જગ્યાઓથી લઈને હાઉસબોટની રાત સુધી બહુ સરસ અનુભવ. તે કહે છે કે દરેકે રિઝવાન ભાઈ સાથે આ ટ્રીપ એક વાર જરૂર કરવી.',
+      en: 'A great experience, from the places to the hotels and the food. He says everyone should do this trip with Rizwan bhai at least once.',
+      gu: 'જગ્યાઓથી લઈને હોટલ અને જમવાનું, બધું બહુ સરસ અનુભવ. તે કહે છે કે દરેકે રિઝવાન ભાઈ સાથે આ ટ્રીપ એક વાર જરૂર કરવી.',
     },
   },
 ];
@@ -1192,7 +1283,7 @@ function Price() {
         <Reveal className="mt-4 grid gap-4 md:grid-cols-[1fr_2fr]">
           <div className={cn(card, 'p-6')}>
             <p className="text-sm font-semibold text-black/60">{t({ en: 'Private couple room', gu: 'પ્રાઈવેટ કપલ રૂમ' })}</p>
-            <p className="mt-2 text-2xl font-bold">+₹3,000</p>
+            <p className="mt-2 text-2xl font-bold">+₹4,000</p>
             <p className="text-sm text-black/50">{t({ en: 'per couple, on top of the per person price', gu: 'કપલ દીઠ, વ્યક્તિ દીઠ ભાવ ઉપરાંત' })}</p>
           </div>
           <div className={cn(card, 'p-6')}>
@@ -1217,22 +1308,29 @@ const FAQS: { q: L; a: L }[] = [
   {
     q: { en: 'Where does the tour start?', gu: 'ટૂર ક્યાંથી શરૂ થાય છે?' },
     a: {
-      en: 'From Bhuj. The group goes by AC sleeper bus to Rajasthan, then by train through Chandigarh to Jammu. Our office is at 210 Laxmi Chambers, New Station Road, Bhuj.',
-      gu: 'ભુજથી. ગ્રુપ AC સ્લીપર બસમાં રાજસ્થાન જાય છે, પછી ટ્રેનમાં ચંડીગઢ થઈને જમ્મુ. અમારી ઓફિસ 210 લક્ષ્મી ચેમ્બર્સ, ન્યૂ સ્ટેશન રોડ, ભુજ પર છે.',
+      en: 'From Bhuj. The group goes by AC sleeper bus, then by Sleeper or 3AC train through Rajasthan and Punjab to Jammu. Our office is at 210 Laxmi Chambers, New Station Road, Bhuj.',
+      gu: 'ભુજથી. ગ્રુપ AC સ્લીપર બસમાં નીકળે છે, પછી સ્લીપર કે 3AC ટ્રેનમાં રાજસ્થાન અને પંજાબ થઈને જમ્મુ. અમારી ઓફિસ 210 લક્ષ્મી ચેમ્બર્સ, ન્યૂ સ્ટેશન રોડ, ભુજ પર છે.',
     },
   },
   {
-    q: { en: 'What is the difference between ₹13,999 and ₹15,999?', gu: '₹13,999 અને ₹15,999 માં શું ફરક છે?' },
+    q: { en: 'What is the difference between ₹14,000 and ₹16,000?', gu: '₹14,000 અને ₹16,000 માં શું ફરક છે?' },
     a: {
-      en: 'Only the train class. ₹13,999 is sleeper class and ₹15,999 is 3AC. Hotels, houseboat, meals and the tempo traveller in Kashmir are the same.',
-      gu: 'ફક્ત ટ્રેનનો ક્લાસ. ₹13,999 માં સ્લીપર ક્લાસ અને ₹15,999 માં 3AC. હોટલ, હાઉસબોટ, જમવાનું અને કાશ્મીરમાં ટેમ્પો ટ્રાવેલર બંનેમાં સરખું છે.',
+      en: 'Only the train class. ₹14,000 is sleeper class and ₹16,000 is 3AC. Hotels, meals and the private car in Kashmir are the same.',
+      gu: 'ફક્ત ટ્રેનનો ક્લાસ. ₹14,000 માં સ્લીપર ક્લાસ અને ₹16,000 માં 3AC. હોટલ, જમવાનું અને કાશ્મીરમાં પ્રાઈવેટ કાર બંનેમાં સરખું છે.',
     },
   },
   {
     q: { en: 'Can couples get their own room?', gu: 'કપલને અલગ રૂમ મળશે?' },
     a: {
-      en: 'Yes. A private couple room costs ₹3,000 extra per couple. Otherwise rooms are deluxe 4 bed rooms shared within the group.',
-      gu: 'હા. પ્રાઈવેટ કપલ રૂમ માટે કપલ દીઠ ₹3,000 વધારે. નહીંતર ગ્રુપમાં ડીલક્સ 4 બેડ રૂમ શેર કરવાના હોય છે.',
+      en: 'Yes. A private couple room costs ₹4,000 extra per couple. Otherwise rooms are deluxe 4 bed rooms shared within the group.',
+      gu: 'હા. પ્રાઈવેટ કપલ રૂમ માટે કપલ દીઠ ₹4,000 વધારે. નહીંતર ગ્રુપમાં ડીલક્સ 4 બેડ રૂમ શેર કરવાના હોય છે.',
+    },
+  },
+  {
+    q: { en: 'What do children pay?', gu: 'બાળકોનું ભાડું કેટલું?' },
+    a: {
+      en: 'Children up to 4 years travel free. From 5 to 11 years the ticket is 82% of the price, and from 12 years it is the full price.',
+      gu: '0 થી 4 વર્ષના બાળકો ફ્રી. 5 થી 11 વર્ષ માટે 82% ટિકિટ અને 12 વર્ષથી ઉપર ફુલ ટિકિટ.',
     },
   },
   {
@@ -1252,8 +1350,8 @@ const FAQS: { q: L; a: L }[] = [
   {
     q: { en: 'Which places do we see?', gu: 'કઈ કઈ જગ્યા જોવા મળશે?' },
     a: {
-      en: 'Srinagar, Shankaracharya Temple, Hazratbal, Shalimar, Nishat and Mughal gardens, Dal Lake, Sonamarg, Gulmarg, Kesar and Apple valleys, Pahalgam, Aishmuqam and Jammu.',
-      gu: 'શ્રીનગર, શંકરાચાર્ય મંદિર, હઝરતબલ, શાલીમાર, નિશાત અને મુગલ ગાર્ડન, દાલ લેક, સોનમર્ગ, ગુલમર્ગ, કેસર અને એપલ વેલી, પહેલગામ, ઐશમુકામ અને જમ્મુ.',
+      en: 'Srinagar city, Dal Lake, Shankaracharya Temple, Shalimar Garden, Mughal Garden, Nishat Bagh, Hazratbal, the Sindh river at Ganderbal, Sonamarg Glacier, Gulmarg, Apple Valley, Kesar Valley, the bat factory, Pahalgam and Aishmuqam.',
+      gu: 'શ્રીનગર સિટી, દાલ લેક, શંકરાચાર્ય મંદિર, શાલીમાર ગાર્ડન, મુગલ ગાર્ડન, નિશાત બાગ, હઝરતબલ, ગંદરબલ સિંધ નદી, સોનમર્ગ ગ્લેશિયર, ગુલમર્ગ, એપલ વેલી, કેસર વેલી, બેટ ફેક્ટરી, પહેલગામ અને એશમુકામ.',
     },
   },
   {
@@ -1481,6 +1579,7 @@ export default function KashmirGroupTourLanding() {
           <Dates />
           <Tagline />
           <JourneyMap lang={lang} />
+          <DayByDay />
           <Stays />
           <Places />
           <Feedback />

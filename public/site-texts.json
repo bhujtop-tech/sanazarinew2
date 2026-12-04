@@ -8,12 +8,12 @@
     {
      "k": "price.sleeper",
      "label": "Kashmir tour price, sleeper train",
-     "en": "₹13,999"
+     "en": "₹14,000"
     },
     {
      "k": "price.3ac",
      "label": "Kashmir tour price, 3AC train",
-     "en": "₹15,999"
+     "en": "₹16,000"
     }
    ]
   },
@@ -353,6 +353,12 @@
      "gu": "અંગત ખર્ચ"
     },
     {
+     "k": "kgt:3 nights",
+     "label": "3 nights",
+     "en": "3 nights",
+     "gu": "3 રાત"
+    },
+    {
      "k": "kgt:2 nights",
      "label": "2 nights",
      "en": "2 nights",
@@ -381,6 +387,12 @@
      "label": "Journey",
      "en": "Journey",
      "gu": "સફર"
+    },
+    {
+     "k": "kgt:Day by day",
+     "label": "Day by day",
+     "en": "Day by day",
+     "gu": "કાર્યક્રમ"
     },
     {
      "k": "kgt:Price",
@@ -527,10 +539,10 @@
      "gu": "5 રાત"
     },
     {
-     "k": "kgt:Hotels and houseboat",
-     "label": "Hotels and houseboat",
-     "en": "Hotels and houseboat",
-     "gu": "હોટલ અને હાઉસબોટ"
+     "k": "kgt:2 star hotels",
+     "label": "2 star hotels",
+     "en": "2 star hotels",
+     "gu": "2 સ્ટાર હોટલ"
     },
     {
      "k": "kgt:2 meals a day",
@@ -601,9 +613,54 @@
    ]
   },
   {
-   "id": "kgt-stays",
-   "title": "Kashmir page: Stays",
+   "id": "kgt-day-by-day",
+   "title": "Kashmir page: Day by day",
    "items": [
+    {
+     "k": "kgt:Leave Bhuj",
+     "label": "Leave Bhuj",
+     "en": "Leave Bhuj",
+     "gu": "ભુજથી પ્રસ્થાન"
+    },
+    {
+     "k": "kgt:AC sleeper bus from Bhuj, then the Sleeper or 3AC train towards Jammu.",
+     "label": "AC sleeper bus from Bhuj, then the Sleeper or…",
+     "en": "AC sleeper bus from Bhuj, then the Sleeper or 3AC train towards Jammu.",
+     "gu": "ભુજથી AC સ્લીપર બસ, પછી સ્લીપર / 3AC ટ્રેનમાં જમ્મુ તરફ સફરની શરૂઆત.",
+     "long": true
+    },
+    {
+     "k": "kgt:Train",
+     "label": "Train",
+     "en": "Train",
+     "gu": "ટ્રેન"
+    },
+    {
+     "k": "kgt:On the train",
+     "label": "On the train",
+     "en": "On the train",
+     "gu": "ટ્રેન મુસાફરી"
+    },
+    {
+     "k": "kgt:A full day on the train through Rajasthan and Punjab towards Jammu.",
+     "label": "A full day on the train through Rajasthan and…",
+     "en": "A full day on the train through Rajasthan and Punjab towards Jammu.",
+     "gu": "આખો દિવસ આરામદાયક ટ્રેન મુસાફરી, રાજસ્થાન અને પંજાબ થઈને જમ્મુ તરફ.",
+     "long": true
+    },
+    {
+     "k": "kgt:Jammu to Srinagar",
+     "label": "Jammu to Srinagar",
+     "en": "Jammu to Srinagar",
+     "gu": "જમ્મુ → શ્રીનગર"
+    },
+    {
+     "k": "kgt:Reach Jammu and drive to Srinagar by private car. Evening walk by Dal Lake and Srinagar city.",
+     "label": "Reach Jammu and drive to Srinagar by private …",
+     "en": "Reach Jammu and drive to Srinagar by private car. Evening walk by Dal Lake and Srinagar city.",
+     "gu": "જમ્મુ પહોંચી પ્રાઈવેટ કારમાં શ્રીનગર. સાંજે દાલ લેક કિનારે ફરવાનું અને શ્રીનગર સિટી.",
+     "long": true
+    },
     {
      "k": "kgt:Srinagar",
      "label": "Srinagar",
@@ -611,22 +668,37 @@
      "gu": "શ્રીનગર"
     },
     {
-     "k": "kgt:Hotel, deluxe 4 bed rooms",
-     "label": "Hotel, deluxe 4 bed rooms",
-     "en": "Hotel, deluxe 4 bed rooms",
-     "gu": "હોટલ, ડીલક્સ 4 બેડ રૂમ"
+     "k": "kgt:Gulmarg",
+     "label": "Gulmarg",
+     "en": "Gulmarg",
+     "gu": "ગુલમર્ગ"
     },
     {
-     "k": "kgt:Dal Lake houseboat",
-     "label": "Dal Lake houseboat",
-     "en": "Dal Lake houseboat",
-     "gu": "દાલ લેક હાઉસબોટ"
+     "k": "kgt:Gulmarg hill station, snow fields and mountains. Hazratbal in the evening.",
+     "label": "Gulmarg hill station, snow fields and mountai…",
+     "en": "Gulmarg hill station, snow fields and mountains. Hazratbal in the evening.",
+     "gu": "ગુલમર્ગ હિલ સ્ટેશન, બરફથી ઢંકાયેલા મેદાન અને પહાડો. સાંજે હઝરતબલ.",
+     "long": true
     },
     {
-     "k": "kgt:Deluxe houseboat on the lake",
-     "label": "Deluxe houseboat on the lake",
-     "en": "Deluxe houseboat on the lake",
-     "gu": "તળાવ પર ડીલક્સ હાઉસબોટ"
+     "k": "kgt:Sonamarg",
+     "label": "Sonamarg",
+     "en": "Sonamarg",
+     "gu": "સોનમર્ગ"
+    },
+    {
+     "k": "kgt:Along the Sindh river at Ganderbal to Sonamarg and the glacier.",
+     "label": "Along the Sindh river at Ganderbal to Sonamar…",
+     "en": "Along the Sindh river at Ganderbal to Sonamarg and the glacier.",
+     "gu": "ગંદરબલની સિંધ નદી કિનારે થઈને સોનમર્ગ અને ગ્લેશિયર.",
+     "long": true
+    },
+    {
+     "k": "kgt:Shankaracharya Temple, Shalimar Garden, Nishat Bagh and Mughal Garden. Then Kesar fields, Apple Valley and the bat factory on the way to Pahalgam.",
+     "label": "Shankaracharya Temple, Shalimar Garden, Nisha…",
+     "en": "Shankaracharya Temple, Shalimar Garden, Nishat Bagh and Mughal Garden. Then Kesar fields, Apple Valley and the bat factory on the way to Pahalgam.",
+     "gu": "શંકરાચાર્ય મંદિર, શાલીમાર ગાર્ડન, નિશાત બાગ, મુગલ ગાર્ડન. પછી કેસરના ખેતર, એપલ વેલી અને બેટ ફેક્ટરી થઈને પહેલગામ.",
+     "long": true
     },
     {
      "k": "kgt:Pahalgam",
@@ -635,16 +707,84 @@
      "gu": "પહેલગામ"
     },
     {
-     "k": "kgt:Hotel in Pahalgam",
-     "label": "Hotel in Pahalgam",
-     "en": "Hotel in Pahalgam",
-     "gu": "પહેલગામમાં હોટલ"
+     "k": "kgt:Pahalgam to Jammu",
+     "label": "Pahalgam to Jammu",
+     "en": "Pahalgam to Jammu",
+     "gu": "પહેલગામ → જમ્મુ"
+    },
+    {
+     "k": "kgt:The Pahalgam valley and Aishmuqam, then by private car to Jammu.",
+     "label": "The Pahalgam valley and Aishmuqam, then by pr…",
+     "en": "The Pahalgam valley and Aishmuqam, then by private car to Jammu.",
+     "gu": "પહેલગામની સુંદર ખીણ અને એશમુકામ દર્શન, પછી પ્રાઈવેટ કારમાં જમ્મુ.",
+     "long": true
     },
     {
      "k": "kgt:Jammu",
      "label": "Jammu",
      "en": "Jammu",
      "gu": "જમ્મુ"
+    },
+    {
+     "k": "kgt:Back from Jammu",
+     "label": "Back from Jammu",
+     "en": "Back from Jammu",
+     "gu": "જમ્મુથી પરત"
+    },
+    {
+     "k": "kgt:Sleeper train from Jammu back towards Bhuj.",
+     "label": "Sleeper train from Jammu back towards Bhuj.",
+     "en": "Sleeper train from Jammu back towards Bhuj.",
+     "gu": "જમ્મુથી સ્લીપર ટ્રેનમાં ભુજ તરફ પરત મુસાફરી."
+    },
+    {
+     "k": "kgt:Home in Bhuj",
+     "label": "Home in Bhuj",
+     "en": "Home in Bhuj",
+     "gu": "ભુજ આગમન"
+    },
+    {
+     "k": "kgt:Sleeper bus into Bhuj. The end of a Kashmir trip to remember.",
+     "label": "Sleeper bus into Bhuj. The end of a Kashmir t…",
+     "en": "Sleeper bus into Bhuj. The end of a Kashmir trip to remember.",
+     "gu": "સ્લીપર બસમાં ભુજ આગમન. યાદગાર કાશ્મીર સફરનો અંત.",
+     "long": true
+    },
+    {
+     "k": "kgt:Home",
+     "label": "Home",
+     "en": "Home",
+     "gu": "ઘર"
+    },
+    {
+     "k": "kgt:9 days, Bhuj to Bhuj",
+     "label": "9 days, Bhuj to Bhuj",
+     "en": "9 days, Bhuj to Bhuj",
+     "gu": "9 દિવસ, ભુજથી ભુજ"
+    },
+    {
+     "k": "kgt:Day",
+     "label": "Day",
+     "en": "Day",
+     "gu": "દિવસ"
+    }
+   ]
+  },
+  {
+   "id": "kgt-stays",
+   "title": "Kashmir page: Stays",
+   "items": [
+    {
+     "k": "kgt:Hotel, deluxe 4 bed rooms",
+     "label": "Hotel, deluxe 4 bed rooms",
+     "en": "Hotel, deluxe 4 bed rooms",
+     "gu": "હોટલ, ડીલક્સ 4 બેડ રૂમ"
+    },
+    {
+     "k": "kgt:Hotel in Pahalgam",
+     "label": "Hotel in Pahalgam",
+     "en": "Hotel in Pahalgam",
+     "gu": "પહેલગામમાં હોટલ"
     },
     {
      "k": "kgt:Rest before the train home",
@@ -815,16 +955,16 @@
      "gu": "ભુજથી ટ્રેન સુધી AC સ્લીપર બસ"
     },
     {
-     "k": "kgt:2 nights Srinagar, 1 night Dal Lake houseboat",
-     "label": "2 nights Srinagar, 1 night Dal Lake houseboat",
-     "en": "2 nights Srinagar, 1 night Dal Lake houseboat",
-     "gu": "શ્રીનગર 2 રાત, દાલ લેક હાઉસબોટ 1 રાત"
+     "k": "kgt:3 nights Srinagar, 1 night Pahalgam, 1 night Jammu",
+     "label": "3 nights Srinagar, 1 night Pahalgam, 1 night …",
+     "en": "3 nights Srinagar, 1 night Pahalgam, 1 night Jammu",
+     "gu": "શ્રીનગર 3 રાત, પહેલગામ 1 રાત, જમ્મુ 1 રાત"
     },
     {
-     "k": "kgt:1 night Pahalgam, 1 night Jammu",
-     "label": "1 night Pahalgam, 1 night Jammu",
-     "en": "1 night Pahalgam, 1 night Jammu",
-     "gu": "પહેલગામ 1 રાત, જમ્મુ 1 રાત"
+     "k": "kgt:2 star hotels, deluxe 4 bed rooms",
+     "label": "2 star hotels, deluxe 4 bed rooms",
+     "en": "2 star hotels, deluxe 4 bed rooms",
+     "gu": "2 સ્ટાર હોટલ, ડીલક્સ 4 બેડ રૂમ"
     },
     {
      "k": "kgt:Breakfast and dinner every day",
@@ -833,10 +973,16 @@
      "gu": "રોજ સવારનો નાસ્તો અને રાતનું જમવાનું"
     },
     {
-     "k": "kgt:Tempo traveller for all sightseeing in Kashmir",
-     "label": "Tempo traveller for all sightseeing in Kashmir",
-     "en": "Tempo traveller for all sightseeing in Kashmir",
-     "gu": "કાશ્મીરમાં ફરવા માટે ટેમ્પો ટ્રાવેલર"
+     "k": "kgt:Private car for 6 days in Kashmir",
+     "label": "Private car for 6 days in Kashmir",
+     "en": "Private car for 6 days in Kashmir",
+     "gu": "કાશ્મીરમાં 6 દિવસ પ્રાઈવેટ કાર"
+    },
+    {
+     "k": "kgt:Sightseeing of all 15 places",
+     "label": "Sightseeing of all 15 places",
+     "en": "Sightseeing of all 15 places",
+     "gu": "15 જગ્યાની સાઈટસીઈંગ"
     }
    ]
   },
@@ -953,16 +1099,22 @@
      "gu": "ટૂર ક્યાંથી શરૂ થાય છે?"
     },
     {
-     "k": "kgt:What is the difference between ₹13,999 and ₹15,999?",
-     "label": "What is the difference between ₹13,999 and ₹1…",
-     "en": "What is the difference between ₹13,999 and ₹15,999?",
-     "gu": "₹13,999 અને ₹15,999 માં શું ફરક છે?"
+     "k": "kgt:What is the difference between ₹14,000 and ₹16,000?",
+     "label": "What is the difference between ₹14,000 and ₹1…",
+     "en": "What is the difference between ₹14,000 and ₹16,000?",
+     "gu": "₹14,000 અને ₹16,000 માં શું ફરક છે?"
     },
     {
      "k": "kgt:Can couples get their own room?",
      "label": "Can couples get their own room?",
      "en": "Can couples get their own room?",
      "gu": "કપલને અલગ રૂમ મળશે?"
+    },
+    {
+     "k": "kgt:What do children pay?",
+     "label": "What do children pay?",
+     "en": "What do children pay?",
+     "gu": "બાળકોનું ભાડું કેટલું?"
     },
     {
      "k": "kgt:Which meals are included?",

@@ -4,18 +4,18 @@
   "bannerLink": "",
   "heroKicker": "KASHMIR GROUP TOUR · BHUJ SE",
   "heroTitle": "Snow, Dal Lake aur Gulmarg",
-  "heroSub": "9 din · 15 jagah · Breakfast + dinner · Houseboat",
-  "priceFrom": "₹13,999",
-  "coupleNote": "Couple ke liye private room: ₹3,000 extra per couple.",
+  "heroSub": "9 din · 15 jagah · Breakfast + dinner · Private car",
+  "priceFrom": "₹14,000",
+  "coupleNote": "Couple ke liye private room: ₹4,000 extra per couple.",
   "bookMessage": "Hi Sanzari Tourism, mane Kashmir Group Tour 2026 (Bhuj thi) ma seat book karvi che.",
   "departures": [
-    "2026-10-24",
-    "2026-11-05",
-    "2026-11-15",
     "2026-11-26",
     "2026-12-05",
     "2026-12-15",
-    "2026-12-26"
+    "2026-12-26",
+    "2027-01-06",
+    "2027-01-17",
+    "2027-01-28"
   ],
   "hero": [
     {
@@ -38,39 +38,39 @@
   "plans": [
     {
       "name": "Sleeper class",
-      "price": "₹13,999",
+      "price": "₹14,000",
       "note": "Sleeper class train, Bhuj to Jammu and back"
     },
     {
       "name": "3AC",
-      "price": "₹15,999",
+      "price": "₹16,000",
       "note": "3AC train, Bhuj to Jammu and back"
     }
   ],
   "route": [
     {
       "title": "Bhuj to Jammu",
-      "places": "AC sleeper bus, then train via Chandigarh",
+      "places": "AC sleeper bus, then Sleeper or 3AC train",
       "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg/500px-Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg",
       "stay": ""
     },
     {
       "title": "Srinagar",
-      "places": "City tour, Shankaracharya Temple, Hazratbal",
+      "places": "City tour, evening by Dal Lake",
       "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Shankaracharya_Temple%2C_Srinagar_and_views_around_-_vrvvkbjk2k23iph_%2867%29.jpg/500px-Shankaracharya_Temple%2C_Srinagar_and_views_around_-_vrvvkbjk2k23iph_%2867%29.jpg",
-      "stay": "2 nights"
-    },
-    {
-      "title": "Mughal gardens",
-      "places": "Shalimar Garden, Mughal Garden, Nishat Bagh",
-      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Shalimar_Bagh%2C_Srinagar.jpg/500px-Shalimar_Bagh%2C_Srinagar.jpg",
-      "stay": ""
+      "stay": "3 nights"
     },
     {
       "title": "Dal Lake",
-      "places": "Night on a deluxe houseboat",
+      "places": "Evening walk along the lake",
       "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Dal_lake_by_Ahanger_HOBO.jpg/500px-Dal_lake_by_Ahanger_HOBO.jpg",
-      "stay": "1 night"
+      "stay": ""
+    },
+    {
+      "title": "Gulmarg",
+      "places": "Snow hill station, Hazratbal in the evening",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Abandoned_Gulmarg_Hotel.jpg/500px-Abandoned_Gulmarg_Hotel.jpg",
+      "stay": ""
     },
     {
       "title": "Sonamarg",
@@ -79,14 +79,14 @@
       "stay": ""
     },
     {
-      "title": "Gulmarg",
-      "places": "A day in the snow",
-      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Abandoned_Gulmarg_Hotel.jpg/500px-Abandoned_Gulmarg_Hotel.jpg",
+      "title": "Mughal gardens",
+      "places": "Shankaracharya Temple, Shalimar Garden, Nishat Bagh, Mughal Garden",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Shalimar_Bagh%2C_Srinagar.jpg/500px-Shalimar_Bagh%2C_Srinagar.jpg",
       "stay": ""
     },
     {
       "title": "Kesar & apple valleys",
-      "places": "Kesar Valley, Apple Valley, Bat Factory",
+      "places": "Kesar fields, Apple Valley, Bat Factory",
       "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Saffron_From_Pampore.jpg/500px-Saffron_From_Pampore.jpg",
       "stay": ""
     },
@@ -98,7 +98,7 @@
     },
     {
       "title": "Jammu, then home",
-      "places": "Night in Jammu, train and bus back to Bhuj",
+      "places": "Night in Jammu, sleeper train and bus back to Bhuj",
       "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Bahu_Fort%2C_Jammu.jpg/500px-Bahu_Fort%2C_Jammu.jpg",
       "stay": "1 night"
     }
@@ -106,10 +106,11 @@
   "included": [
     "AC sleeper bus between Bhuj and the train",
     "Train both ways (Sleeper or 3AC)",
-    "2 nights Srinagar, 1 night Dal Lake houseboat",
-    "1 night Pahalgam, 1 night Jammu",
+    "3 nights Srinagar, 1 night Pahalgam, 1 night Jammu",
+    "2 star hotels, deluxe 4 bed rooms",
     "Breakfast and dinner every day",
-    "Tempo traveller for all sightseeing in Kashmir"
+    "Private car for 6 days in Kashmir",
+    "Sightseeing of all 15 places"
   ],
   "notIncluded": [
     "Shikara",
@@ -123,15 +124,19 @@
   "faq": [
     {
       "q": "Tour kahan se shuru hota hai?",
-      "a": "Bhuj se. Group AC sleeper bus se Rajasthan jaata hai, phir train se Chandigarh hote hue Jammu. Hamara office 210 Laxmi Chambers, New Station Road, Bhuj me hai."
+      "a": "Bhuj se. Group AC sleeper bus se nikalta hai, phir Sleeper ya 3AC train se Rajasthan aur Punjab hote hue Jammu. Hamara office 210 Laxmi Chambers, New Station Road, Bhuj me hai."
     },
     {
-      "q": "₹13,999 aur ₹15,999 me kya fark hai?",
-      "a": "Sirf train ka class. ₹13,999 sleeper class hai aur ₹15,999 3AC. Hotel, houseboat, khana aur Kashmir me tempo traveller dono me same hai."
+      "q": "₹14,000 aur ₹16,000 me kya fark hai?",
+      "a": "Sirf train ka class. ₹14,000 sleeper class hai aur ₹16,000 3AC. Hotel, khana aur Kashmir me private car dono me same hai."
     },
     {
       "q": "Couple ko alag room mil sakta hai?",
-      "a": "Haan. Private couple room ₹3,000 extra per couple. Baaki rooms deluxe 4 bed rooms hain jo group me share hote hain."
+      "a": "Haan. Private couple room ₹4,000 extra per couple. Baaki rooms deluxe 4 bed rooms hain jo group me share hote hain."
+    },
+    {
+      "q": "Bachchon ka kiraya kitna hai?",
+      "a": "0 se 4 saal ke bachche free. 5 se 11 saal ke liye 82% ticket, aur 12 saal se upar full ticket."
     },
     {
       "q": "Kaunsa khana included hai?",
@@ -143,7 +148,7 @@
     },
     {
       "q": "Kaunsi jagah dekhenge?",
-      "a": "Srinagar, Shankaracharya Temple, Hazratbal, Shalimar, Nishat aur Mughal gardens, Dal Lake, Sonamarg, Gulmarg, Kesar aur Apple valley, Pahalgam, Aishmuqam aur Jammu."
+      "a": "Srinagar city, Dal Lake, Shankaracharya Temple, Shalimar Garden, Mughal Garden, Nishat Bagh, Hazratbal, Ganderbal Sindh river, Sonamarg Glacier, Gulmarg, Apple Valley, Kesar Valley, Bat factory, Pahalgam aur Aishmuqam."
     },
     {
       "q": "Seat kaise book kare?",
@@ -158,5 +163,70 @@
     "Goa",
     "Rajasthan",
     "Other"
+  ],
+  "days": [
+    {
+      "place": "Bhuj",
+      "desc": "Bhuj se AC sleeper bus, phir Sleeper / 3AC train se Jammu ki taraf",
+      "image": "",
+      "stay": "Train me",
+      "emoji": "🚌"
+    },
+    {
+      "place": "Train safar",
+      "desc": "Poora din train safar, Rajasthan aur Punjab hote hue Jammu ki taraf",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg/500px-Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg",
+      "stay": "Train me",
+      "emoji": "🚆"
+    },
+    {
+      "place": "Srinagar",
+      "desc": "Jammu se private car me Srinagar. Shaam ko Dal Lake kinare ghoomna aur Srinagar city",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Dal_lake_by_Ahanger_HOBO.jpg/500px-Dal_lake_by_Ahanger_HOBO.jpg",
+      "stay": "Srinagar hotel",
+      "emoji": ""
+    },
+    {
+      "place": "Gulmarg",
+      "desc": "Gulmarg hill station, snow aur pahad. Shaam ko Hazratbal",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Abandoned_Gulmarg_Hotel.jpg/500px-Abandoned_Gulmarg_Hotel.jpg",
+      "stay": "Srinagar hotel",
+      "emoji": ""
+    },
+    {
+      "place": "Sonmarg",
+      "desc": "Ganderbal ki Sindh river ke kinare se Sonamarg aur glacier",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/SonamargValley.jpg/500px-SonamargValley.jpg",
+      "stay": "Srinagar hotel",
+      "emoji": ""
+    },
+    {
+      "place": "Pahalgam",
+      "desc": "Shankaracharya, Shalimar, Nishat bagh, Mughal garden. Phir Kesar khet, Apple valley aur Bat factory hote hue Pahalgam",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Betaab_Valley_Pahalgam.jpg/500px-Betaab_Valley_Pahalgam.jpg",
+      "stay": "Pahalgam hotel",
+      "emoji": ""
+    },
+    {
+      "place": "Jammu",
+      "desc": "Pahalgam valley aur Aishmuqam, phir private car se Jammu",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Bahu_Fort%2C_Jammu.jpg/500px-Bahu_Fort%2C_Jammu.jpg",
+      "stay": "Jammu hotel",
+      "emoji": ""
+    },
+    {
+      "place": "Jammu",
+      "desc": "Jammu se sleeper train, wapas Bhuj ki taraf",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg/500px-Humsafar_Express_TPTY_JAMMU_TAWI_02102019.jpg",
+      "stay": "Train me",
+      "emoji": "🚆"
+    },
+    {
+      "place": "Bhuj",
+      "desc": "Sleeper bus se Bhuj, ghar 🏠",
+      "image": "",
+      "stay": "",
+      "emoji": "🚌"
+    }
   ]
 }

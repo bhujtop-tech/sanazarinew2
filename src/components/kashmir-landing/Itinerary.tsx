@@ -9,9 +9,9 @@ const Itinerary = () => {
       day: 1,
       title: "Srinagar Arrival",
       time: "10:00 AM",
-      stops: ["Airport Transfer", "Houseboat Check-in", "Sunset Shikara"],
+      stops: ["Airport Transfer", "Hotel Check-in", "Sunset Shikara"],
       image: "https://images.unsplash.com/photo-1598324789736-4861f89564a0?w=800&auto=format&fit=crop",
-      desc: "Touch down in paradise. Your private concierge awaits at the airport for a seamless transition to the floating marvels of Dal Lake."
+      desc: "Touch down in paradise. Your private concierge awaits at the airport for a seamless transfer to your hotel near Dal Lake."
     },
     {
       day: 2,

@@ -16,8 +16,8 @@ const sections = [
     id: 'prices',
     title: 'Prices (website par har jagah)',
     items: [
-      T('price.sleeper', 'Kashmir tour price, sleeper train', '₹13,999'),
-      T('price.3ac', 'Kashmir tour price, 3AC train', '₹15,999'),
+      T('price.sleeper', 'Kashmir tour price, sleeper train', '₹14,000'),
+      T('price.3ac', 'Kashmir tour price, 3AC train', '₹16,000'),
     ],
   },
   {

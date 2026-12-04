@@ -79,7 +79,7 @@ public class AdminScreen extends Screen {
             f("bannerText", "Banner text (khali = band)", TEXT), f("bannerLink", "Banner link (optional)", TEXT),
             head("Home hero"),
             f("heroKicker", "Chhoti line upar", TEXT), f("heroTitle", "Bada title", TEXT), f("heroSub", "Neeche ki line", TEXT),
-            f("priceFrom", "Price (jaise ₹13,999)", TEXT),
+            f("priceFrom", "Price (jaise ₹14,000)", TEXT),
             f("hero", "Hero photos (slideshow)", TABLE).cols(f("image", "Photo", IMAGE), f("caption", "Caption", TEXT)),
             head("Group departure dates"),
             f("departures", "Dates (YYYY-MM-DD)", LIST),
