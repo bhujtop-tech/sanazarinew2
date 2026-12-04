@@ -279,6 +279,17 @@ public final class L {
         e("Jammu hotel", "Jammu hotel", "જમ્મુ હોટેલ");
 
         // ---------- My Trip v3 (boarding pass) ----------
+        e("TRIP HELPLINE", "TRIP HELPLINE", "ટ્રિપ હેલ્પલાઇન", "TRIP HELPLINE");
+        e("Koi bhi sawal? Hum saath hain", "Any question? We're with you", "કોઈ પ્રશ્ન? અમે સાથે છીએ", "Koi bhi sawal? Hum saath hain");
+        e("Call ya WhatsApp karo, turant jawab milega", "Call or WhatsApp, we reply fast", "કૉલ કે WhatsApp કરો, તરત જવાબ મળશે", "Call ya WhatsApp karo, turant jawab milega");
+        e("Tour manager", "Tour manager", "ટૂર મેનેજર", "Tour manager");
+        e("Bhuj · since 1990", "Bhuj · since 1990", "ભુજ · 1990 થી", "Bhuj · since 1990");
+        e("Chat", "Chat", "ચેટ", "Chat");
+        e("Trip ke dauran emergency me pehle Rizwan ko call karo", "In an emergency on the trip, call Rizwan first", "ટ્રિપ દરમિયાન ઇમરજન્સીમાં પહેલા રિઝવાનને કૉલ કરો", "Trip ke dauran emergency me pehle Rizwan ko call karo");
+        e("Plan dekho", "View plan", "પ્લાન જુઓ", "Plan dekho");
+        e("+%d more", "+%d more", "+%d વધુ", "+%d aur");
+        e("Family packages", "Family packages", "ફેમિલી પેકેજ", "Family packages");
+        e("Private tour, aapki dates par", "Private tours, your dates", "પ્રાઇવેટ ટૂર, તમારી તારીખે", "Private tour, aapki dates par");
         e("Bhuj se AC sleeper bus", "AC sleeper bus from Bhuj", "ભુજથી AC સ્લીપર બસ", "Bhuj se AC sleeper bus");
         e("Sleeper / 3AC train, Jammu ki taraf", "Sleeper / 3AC train towards Jammu", "સ્લીપર / 3AC ટ્રેન, જમ્મુ તરફ", "Sleeper / 3AC train, Jammu ki taraf");
         e("Jammu se sleeper train, ghar ki taraf", "Sleeper train from Jammu, on the way home", "જમ્મુથી સ્લીપર ટ્રેન, ઘર તરફ", "Jammu se sleeper train, ghar ki taraf");

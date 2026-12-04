@@ -813,7 +813,7 @@ public class MainScreen extends Screen {
         U.clip(k, dp(24));
         ImageView iv = new ImageView(this);
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        Img.load(iv, Data.HERO[1], 1000);
+        Img.load(iv, Data.HERO[0], 1000);
         k.addView(iv, new FrameLayout.LayoutParams(-1, -1));
         k.addView(U.scrim(this));
         TextView badge = U.chip(this, "⭐ Sabse popular", U.GOLD, U.INK);
@@ -825,12 +825,25 @@ public class MainScreen extends Screen {
         kt.setPadding(dp(18), 0, dp(18), dp(18));
         kt.addView(U.text(this, "Kashmir Group Tour 2026", 22, Color.WHITE, U.BOLD));
         kt.addView(U.text(this, "Bhuj se · 9 din · 15 jagah · Train + private car", 13.5f, 0xE6FFFFFF, U.REGULAR));
+        // next departure dates as glassy chips
+        java.util.List<String> up = Data.upcoming();
+        LinearLayout chips = U.row(this);
+        chips.setPadding(0, dp(10), 0, 0);
+        for (int i = 0; i < Math.min(3, up.size()); i++) chips.addView(glassChip(Data.pretty(up.get(i))), U.lpm(this, -2, -2, 0, 0, 6, 0));
+        if (up.size() > 3) chips.addView(glassChip(L.f("+%d more", up.size() - 3)), U.lpm(this, -2, -2, 0, 0, 6, 0));
+        if (up.size() > 0) kt.addView(chips);
         LinearLayout pr = U.row(this);
-        pr.setPadding(0, dp(10), 0, 0);
+        pr.setGravity(Gravity.CENTER_VERTICAL);
+        pr.setPadding(0, dp(12), 0, 0);
         pr.addView(U.text(this, Data.PRICE_FROM, 24, Color.WHITE, U.BOLD));
-        pr.addView(U.text(this, "  per person se", 13, 0xCCFFFFFF, U.REGULAR));
+        pr.addView(U.text(this, "  per person se", 13, 0xCCFFFFFF, U.REGULAR), new LinearLayout.LayoutParams(0, -2, 1));
         kt.addView(pr);
         U.shadow(kt);
+        TextView view = U.text(this, "Plan dekho", 13.5f, Color.WHITE, U.BOLD);
+        view.setShadowLayer(0, 0, 0, 0);
+        view.setBackground(U.round(0xFFEF7B10, dp(22)));
+        view.setPadding(dp(16), dp(9), dp(16), dp(9));
+        pr.addView(view);
         FrameLayout.LayoutParams ktp = new FrameLayout.LayoutParams(-1, -2);
         ktp.gravity = Gravity.BOTTOM;
         k.addView(kt, ktp);
@@ -838,15 +851,18 @@ public class MainScreen extends Screen {
         k.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(screenIntent(KashmirScreen.class)); }
         });
-        c.addView(k, U.lpm(this, -1, dp(300), 16, 16, 16, 0));
+        c.addView(k, U.lpm(this, -1, dp(320), 16, 16, 16, 0));
 
-        c.addView(U.section(this, "Packages", "Apni family ke liye private tour"));
+        c.addView(U.section(this, "Family packages", "Private tour, aapki dates par"));
         final LinearLayout list = U.col(this);
-        list.setPadding(dp(16), 0, dp(16), 0);
+        final LinearLayout strip = U.row(this);
         c.addView(list);
+        c.addView(hscroll(strip));
         onPackages(new Runnable() {
             public void run() {
                 list.removeAllViews();
+                strip.removeAllViews();
+                list.setPadding(dp(16), 0, dp(16), 0);
                 if (pkgLoading) {
                     ProgressBar pb = new ProgressBar(MainScreen.this);
                     pb.setIndeterminateTintList(ColorStateList.valueOf(U.GREEN));
@@ -873,10 +889,61 @@ public class MainScreen extends Screen {
                     list.addView(e);
                     return;
                 }
-                for (Fire.Pkg p : packages) list.addView(packageRow(p));
+                for (Fire.Pkg p : packages) strip.addView(packageTall(p), U.lpm(MainScreen.this, dp(172), dp(240), 0, 0, 12, 0));
             }
         });
         return scroller(c);
+    }
+
+    TextView glassChip(String label) {
+        TextView t = U.text(this, label, 11.5f, Color.WHITE, U.BOLD);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setCornerRadius(dp(14));
+        g.setColor(0x33FFFFFF);
+        g.setStroke(dp(1), 0x59FFFFFF);
+        t.setBackground(g);
+        t.setPadding(dp(10), dp(5), dp(10), dp(5));
+        return t;
+    }
+
+    /** Tall photo card for the horizontal package strip on Tours. */
+    View packageTall(final Fire.Pkg p) {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(U.round(0xFFE5E7EB, dp(22)));
+        U.clip(f, dp(22));
+        f.setElevation(dp(2));
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        Img.load(iv, p.image, 600);
+        f.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+        f.addView(U.scrim(this));
+        if (p.offer.length() > 0) {
+            TextView o = U.chip(this, "Offer", U.GOLD_LIGHT, 0xFF92400E);
+            o.setTypeface(U.BOLD);
+            FrameLayout.LayoutParams op = new FrameLayout.LayoutParams(-2, -2);
+            op.setMargins(dp(10), dp(10), 0, 0);
+            f.addView(o, op);
+        }
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(12), 0, dp(12), dp(12));
+        TextView n = U.text(this, p.name, 15, Color.WHITE, U.BOLD);
+        n.setMaxLines(2);
+        t.addView(n);
+        String meta = join(" · ", p.duration, p.groupSize);
+        if (meta.length() > 0) t.addView(U.text(this, meta, 11.5f, 0xE6FFFFFF, U.REGULAR));
+        U.shadow(t);
+        if (p.price.length() > 0) {
+            TextView pr = U.text(this, price(p.price), 13, U.GREEN, U.BOLD);
+            pr.setBackground(U.round(Color.WHITE, dp(12)));
+            pr.setPadding(dp(10), dp(4), dp(10), dp(4));
+            t.addView(pr, U.lpm(this, -2, -2, 0, 8, 0, 0));
+        }
+        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-1, -2);
+        tp.gravity = Gravity.BOTTOM;
+        f.addView(t, tp);
+        f.setForeground(U.ripple(U.round(Color.TRANSPARENT, dp(22)), 0x33FFFFFF));
+        f.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openPackage(p); } });
+        return f;
     }
 
     View packageRow(final Fire.Pkg p) {
@@ -1255,38 +1322,70 @@ public class MainScreen extends Screen {
         bar.addView(barFill, new FrameLayout.LayoutParams(0, -1));
         pk.addView(bar, U.lpm(this, -1, dp(6), 8, 2, 8, 8));
         final int[] count = {0};
-        for (final String[] item : Data.PACKING) {
-            LinearLayout row = U.row(this);
-            row.setPadding(dp(6), dp(4), dp(6), dp(4));
-            ImageView im = new ImageView(this);
-            im.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            im.setBackground(U.round(0xFFF3F4F6, dp(10)));
-            U.clip(im, dp(10));
-            Img.load(im, item.length > 2 && item[2] != null && item[2].length() > 0 ? Live.fix(item[2]) : "asset:packing/" + item[0] + ".jpg", 200);
-            row.addView(im, new LinearLayout.LayoutParams(dp(44), dp(44)));
-            final CheckBox cb = new CheckBox(this);
-            cb.setText(L.t(item[1]));
-            cb.setTypeface(L.face(this, cb.getText().toString(), U.REGULAR));
-            cb.setTextSize(15);
-            cb.setTextColor(U.INK);
-            cb.setButtonTintList(ColorStateList.valueOf(U.GREEN));
-            cb.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-            cb.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        // 2-column grid: whole photo (no crop) on a soft tile, label under it, tick badge in the corner
+        LinearLayout gridRow = null;
+        for (int idx = 0; idx < Data.PACKING.length; idx++) {
+            final String[] item = Data.PACKING[idx];
+            if (idx % 2 == 0) {
+                gridRow = U.row(this);
+                pk.addView(gridRow, U.lpm(this, -1, -2, 2, 0, 2, 0));
+            }
             final String key = "pack_" + item[0];
-            cb.setChecked(prefs.getBoolean(key, false));
-            if (cb.isChecked()) count[0]++;
-            cb.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
-                public void onCheckedChanged(android.widget.CompoundButton b, boolean on) {
-                    prefs.edit().putBoolean(key, on).apply();
-                    count[0] += on ? 1 : -1;
+            final boolean[] on = {prefs.getBoolean(key, false)};
+            if (on[0]) count[0]++;
+            final LinearLayout tile = U.col(this);
+            tile.setPadding(dp(8), dp(8), dp(8), dp(10));
+            FrameLayout pic = new FrameLayout(this);
+            pic.setBackground(U.round(Color.WHITE, dp(12)));
+            ImageView im = new ImageView(this);
+            im.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            im.setAdjustViewBounds(false);
+            Img.load(im, item.length > 2 && item[2] != null && item[2].length() > 0 ? Live.fix(item[2]) : "asset:packing/" + item[0] + ".jpg", 300);
+            FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(-1, -1);
+            ip.setMargins(dp(10), dp(8), dp(10), dp(8));
+            pic.addView(im, ip);
+            final TextView tick = U.text(this, "✓", 13, Color.WHITE, U.BOLD);
+            tick.setGravity(Gravity.CENTER);
+            FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.TOP | Gravity.END);
+            tp.setMargins(0, dp(6), dp(6), 0);
+            pic.addView(tick, tp);
+            tile.addView(pic, new LinearLayout.LayoutParams(-1, dp(96)));
+            TextView label = U.text(this, L.t(item[1]), 13, U.INK, U.MEDIUM);
+            label.setTypeface(L.face(this, label.getText().toString(), U.MEDIUM));
+            label.setGravity(Gravity.CENTER);
+            label.setMaxLines(2);
+            label.setPadding(dp(2), dp(8), dp(2), 0);
+            tile.addView(label, new LinearLayout.LayoutParams(-1, -2));
+            final Runnable paint = new Runnable() {
+                public void run() {
+                    android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                    bg.setCornerRadius(dp(16));
+                    bg.setColor(on[0] ? 0xFFF0F8F3 : Color.WHITE);
+                    bg.setStroke(dp(on[0] ? 2 : 1), on[0] ? U.GREEN : 0xFFE7E9E4);
+                    tile.setBackground(bg);
+                    android.graphics.drawable.GradientDrawable tb = new android.graphics.drawable.GradientDrawable();
+                    tb.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                    tb.setColor(on[0] ? U.GREEN : Color.WHITE);
+                    tb.setStroke(dp(on[0] ? 0 : 2), 0xFFC9CDC6);
+                    tick.setBackground(tb);
+                    tick.setTextColor(on[0] ? Color.WHITE : Color.TRANSPARENT);
+                }
+            };
+            paint.run();
+            tile.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    on[0] = !on[0];
+                    prefs.edit().putBoolean(key, on[0]).apply();
+                    count[0] += on[0] ? 1 : -1;
+                    paint.run();
                     packProgress(progress, barFill, count[0]);
                 }
             });
-            LinearLayout.LayoutParams cbp = new LinearLayout.LayoutParams(0, -2, 1);
-            cbp.setMargins(dp(10), 0, 0, 0);
-            row.addView(cb, cbp);
-            pk.addView(row);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -1, 1);
+            tl.setMargins(dp(4), dp(4), dp(4), dp(4));
+            gridRow.addView(tile, tl);
         }
+        if (Data.PACKING.length % 2 == 1 && gridRow != null) gridRow.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         packProgress(progress, barFill, count[0]);
         c.addView(pk, U.lpm(this, -1, -2, 16, 0, 16, 0));
 
@@ -1294,9 +1393,7 @@ public class MainScreen extends Screen {
 
     void addTripTail(LinearLayout c) {
         // contacts
-        c.addView(U.section(this, "Zaroori contacts", null));
-        c.addView(personCard("Sanzari office", "63551 35992", U.PHONE_OFFICE, U.WA_OFFICE));
-        c.addView(personCard("Rizwan (tour manager)", "78746 35992", U.PHONE_RIZWAN, "917874635992"));
+        c.addView(helpCard());
 
         TextView edit = U.text(this, "Booking badlo / hatao", 14, U.MUTED, U.MEDIUM);
         edit.setGravity(Gravity.CENTER);
@@ -1599,6 +1696,87 @@ public class MainScreen extends Screen {
     }
 
     /** Round avatar with the person's first letter. */
+    /** Bottom of My Trip: green "help" card with the office and the tour manager side by side. */
+    View helpCard() {
+        LinearLayout card = U.col(this);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{0xFF0B7A3E, 0xFF024A35});
+        g.setCornerRadius(dp(24));
+        card.setBackground(g);
+        card.setElevation(dp(3));
+        card.setPadding(dp(16), dp(18), dp(16), dp(16));
+        LinearLayout top = U.row(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout tt = U.col(this);
+        tt.addView(U.text(this, "TRIP HELPLINE", 11, 0xFFFFC98F, U.BOLD));
+        tt.addView(U.text(this, "Koi bhi sawal? Hum saath hain", 18, Color.WHITE, U.BOLD), U.lpm(this, -2, -2, 0, 4, 0, 0));
+        tt.addView(U.text(this, "Call ya WhatsApp karo, turant jawab milega", 12.5f, 0xD9FFFFFF, U.REGULAR), U.lpm(this, -2, -2, 0, 3, 0, 0));
+        top.addView(tt, new LinearLayout.LayoutParams(0, -2, 1));
+        ImageView sh = new ImageView(this);
+        sh.setImageResource(R.drawable.ic_shield);
+        sh.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+        sh.setPadding(dp(11), dp(11), dp(11), dp(11));
+        sh.setBackground(U.round(0x26FFFFFF, dp(24)));
+        top.addView(sh, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        card.addView(top);
+        LinearLayout row = U.row(this);
+        row.addView(helpTile("Rizwan", "Tour manager", "78746 35992", U.PHONE_RIZWAN, "917874635992", 0xFFEF7B10), tileLp(0));
+        row.addView(helpTile("Sanzari office", "Bhuj · since 1990", "63551 35992", U.PHONE_OFFICE, U.WA_OFFICE, 0xFF0B7A3E), tileLp(10));
+        card.addView(row, U.lpm(this, -1, -2, 0, 16, 0, 0));
+        TextView note = U.text(this, "Trip ke dauran emergency me pehle Rizwan ko call karo", 11.5f, 0xE6FFFFFF, U.MEDIUM);
+        note.setGravity(Gravity.CENTER);
+        note.setBackground(U.round(0x1FFFFFFF, dp(12)));
+        note.setPadding(dp(10), dp(8), dp(10), dp(8));
+        card.addView(note, U.lpm(this, -1, -2, 0, 12, 0, 0));
+        card.setLayoutParams(U.lpm(this, -1, -2, 16, 28, 16, 0));
+        return card;
+    }
+
+    LinearLayout.LayoutParams tileLp(int leftDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
+        lp.setMargins(dp(leftDp), 0, 0, 0);
+        return lp;
+    }
+
+    View helpTile(String name, String role, String display, final String tel, final String wa, int accent) {
+        LinearLayout t = U.col(this);
+        t.setBackground(U.round(Color.WHITE, dp(18)));
+        t.setPadding(dp(12), dp(12), dp(12), dp(12));
+        TextView av = U.text(this, name.substring(0, 1), 17, Color.WHITE, U.BOLD);
+        av.setGravity(Gravity.CENTER);
+        av.setBackground(U.round(accent, dp(20)));
+        t.addView(av, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        TextView n = U.text(this, name, 14.5f, U.INK, U.BOLD);
+        n.setMaxLines(1);
+        t.addView(n, U.lpm(this, -2, -2, 0, 10, 0, 0));
+        t.addView(U.text(this, role, 11.5f, U.MUTED, U.REGULAR));
+        t.addView(U.text(this, display, 12.5f, accent, U.BOLD), U.lpm(this, -2, -2, 0, 6, 0, 0));
+        LinearLayout b = U.row(this);
+        TextView call = pillBtn("Call", R.drawable.ic_call, U.GREEN_LIGHT, U.GREEN);
+        call.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.call(MainScreen.this, tel); } });
+        TextView w = pillBtn("Chat", R.drawable.ic_chat, U.WA, Color.WHITE);
+        w.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.whatsapp(MainScreen.this, wa, "Hi Sanzari Tourism, "); } });
+        b.addView(call, new LinearLayout.LayoutParams(0, dp(36), 1));
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, dp(36), 1);
+        wl.setMargins(dp(6), 0, 0, 0);
+        b.addView(w, wl);
+        t.addView(b, U.lpm(this, -1, -2, 0, 10, 0, 0));
+        return t;
+    }
+
+    TextView pillBtn(String label, int icon, int bg, int fg) {
+        TextView t = U.text(this, label, 12.5f, fg, U.BOLD);
+        t.setGravity(Gravity.CENTER);
+        android.graphics.drawable.Drawable d = getResources().getDrawable(icon).mutate();
+        d.setTint(fg);
+        d.setBounds(0, 0, dp(15), dp(15));
+        t.setCompoundDrawables(d, null, null, null);
+        t.setCompoundDrawablePadding(dp(4));
+        t.setPadding(dp(8), 0, dp(8), 0);
+        t.setBackground(U.ripple(U.round(bg, dp(18)), 0x33000000));
+        return t;
+    }
+
     View avatar(String who, int bg, int fg) {
         TextView a = U.text(this, who.substring(0, 1).toUpperCase(), 18, fg, U.BOLD);
         a.setGravity(Gravity.CENTER);
