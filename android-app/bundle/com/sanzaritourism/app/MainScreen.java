@@ -1255,38 +1255,70 @@ public class MainScreen extends Screen {
         bar.addView(barFill, new FrameLayout.LayoutParams(0, -1));
         pk.addView(bar, U.lpm(this, -1, dp(6), 8, 2, 8, 8));
         final int[] count = {0};
-        for (final String[] item : Data.PACKING) {
-            LinearLayout row = U.row(this);
-            row.setPadding(dp(6), dp(4), dp(6), dp(4));
-            ImageView im = new ImageView(this);
-            im.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            im.setBackground(U.round(0xFFF3F4F6, dp(10)));
-            U.clip(im, dp(10));
-            Img.load(im, item.length > 2 && item[2] != null && item[2].length() > 0 ? Live.fix(item[2]) : "asset:packing/" + item[0] + ".jpg", 200);
-            row.addView(im, new LinearLayout.LayoutParams(dp(44), dp(44)));
-            final CheckBox cb = new CheckBox(this);
-            cb.setText(L.t(item[1]));
-            cb.setTypeface(L.face(this, cb.getText().toString(), U.REGULAR));
-            cb.setTextSize(15);
-            cb.setTextColor(U.INK);
-            cb.setButtonTintList(ColorStateList.valueOf(U.GREEN));
-            cb.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-            cb.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        // 2-column grid: whole photo (no crop) on a soft tile, label under it, tick badge in the corner
+        LinearLayout gridRow = null;
+        for (int idx = 0; idx < Data.PACKING.length; idx++) {
+            final String[] item = Data.PACKING[idx];
+            if (idx % 2 == 0) {
+                gridRow = U.row(this);
+                pk.addView(gridRow, U.lpm(this, -1, -2, 2, 0, 2, 0));
+            }
             final String key = "pack_" + item[0];
-            cb.setChecked(prefs.getBoolean(key, false));
-            if (cb.isChecked()) count[0]++;
-            cb.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
-                public void onCheckedChanged(android.widget.CompoundButton b, boolean on) {
-                    prefs.edit().putBoolean(key, on).apply();
-                    count[0] += on ? 1 : -1;
+            final boolean[] on = {prefs.getBoolean(key, false)};
+            if (on[0]) count[0]++;
+            final LinearLayout tile = U.col(this);
+            tile.setPadding(dp(8), dp(8), dp(8), dp(10));
+            FrameLayout pic = new FrameLayout(this);
+            pic.setBackground(U.round(Color.WHITE, dp(12)));
+            ImageView im = new ImageView(this);
+            im.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            im.setAdjustViewBounds(false);
+            Img.load(im, item.length > 2 && item[2] != null && item[2].length() > 0 ? Live.fix(item[2]) : "asset:packing/" + item[0] + ".jpg", 300);
+            FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(-1, -1);
+            ip.setMargins(dp(10), dp(8), dp(10), dp(8));
+            pic.addView(im, ip);
+            final TextView tick = U.text(this, "✓", 13, Color.WHITE, U.BOLD);
+            tick.setGravity(Gravity.CENTER);
+            FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.TOP | Gravity.END);
+            tp.setMargins(0, dp(6), dp(6), 0);
+            pic.addView(tick, tp);
+            tile.addView(pic, new LinearLayout.LayoutParams(-1, dp(96)));
+            TextView label = U.text(this, L.t(item[1]), 13, U.INK, U.MEDIUM);
+            label.setTypeface(L.face(this, label.getText().toString(), U.MEDIUM));
+            label.setGravity(Gravity.CENTER);
+            label.setMaxLines(2);
+            label.setPadding(dp(2), dp(8), dp(2), 0);
+            tile.addView(label, new LinearLayout.LayoutParams(-1, -2));
+            final Runnable paint = new Runnable() {
+                public void run() {
+                    android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                    bg.setCornerRadius(dp(16));
+                    bg.setColor(on[0] ? 0xFFF0F8F3 : Color.WHITE);
+                    bg.setStroke(dp(on[0] ? 2 : 1), on[0] ? U.GREEN : 0xFFE7E9E4);
+                    tile.setBackground(bg);
+                    android.graphics.drawable.GradientDrawable tb = new android.graphics.drawable.GradientDrawable();
+                    tb.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                    tb.setColor(on[0] ? U.GREEN : Color.WHITE);
+                    tb.setStroke(dp(on[0] ? 0 : 2), 0xFFC9CDC6);
+                    tick.setBackground(tb);
+                    tick.setTextColor(on[0] ? Color.WHITE : Color.TRANSPARENT);
+                }
+            };
+            paint.run();
+            tile.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    on[0] = !on[0];
+                    prefs.edit().putBoolean(key, on[0]).apply();
+                    count[0] += on[0] ? 1 : -1;
+                    paint.run();
                     packProgress(progress, barFill, count[0]);
                 }
             });
-            LinearLayout.LayoutParams cbp = new LinearLayout.LayoutParams(0, -2, 1);
-            cbp.setMargins(dp(10), 0, 0, 0);
-            row.addView(cb, cbp);
-            pk.addView(row);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -1, 1);
+            tl.setMargins(dp(4), dp(4), dp(4), dp(4));
+            gridRow.addView(tile, tl);
         }
+        if (Data.PACKING.length % 2 == 1 && gridRow != null) gridRow.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         packProgress(progress, barFill, count[0]);
         c.addView(pk, U.lpm(this, -1, -2, 16, 0, 16, 0));
 
