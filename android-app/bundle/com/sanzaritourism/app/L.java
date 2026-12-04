@@ -191,7 +191,6 @@ public final class L {
         e("Group tours aur private packages", "Group tours and private packages", "ગ્રુપ ટૂર અને પ્રાઇવેટ પેકેજ");
         e("⭐ Sabse popular", "⭐ Most popular", "⭐ સૌથી લોકપ્રિય");
         e("Kashmir Group Tour 2026", "Kashmir Group Tour 2026", "કાશ્મીર ગ્રુપ ટૂર 2026");
-        e("Bhuj se · 9 din · 15 jagah · Train + houseboat", "From Bhuj · 9 days · 15 places · Train + houseboat", "ભુજથી · 9 દિવસ · 15 જગ્યા · ટ્રેન + હાઉસબોટ");
         e("  per person se", "  per person", "  વ્યક્તિ દીઠ થી");
         e("Packages", "Packages", "પેકેજ");
         e("Apni family ke liye private tour", "Private tours for your family", "તમારા પરિવાર માટે પ્રાઇવેટ ટૂર");
@@ -209,8 +208,6 @@ public final class L {
         e("%s · Kashmir Group Tour", "%s · Kashmir Group Tour", "%s · કાશ્મીર ગ્રુપ ટૂર");
         e("Doosri date chuno…", "Pick another date…", "બીજી તારીખ પસંદ કરો…");
         e("Safar kaise", "Travel by", "મુસાફરી");
-        e("Train · Sleeper class (₹13,999)", "Train · Sleeper class (₹13,999)", "ટ્રેન · સ્લીપર ક્લાસ (₹13,999)");
-        e("Train · 3AC (₹15,999)", "Train · 3AC (₹15,999)", "ટ્રેન · 3AC (₹15,999)");
         e("Flight package", "Flight package", "ફ્લાઇટ પેકેજ");
         e("Private tour / other", "Private tour / other", "પ્રાઇવેટ ટૂર / અન્ય");
         e("Date: %s", "Date: %s", "તારીખ: %s");
@@ -228,7 +225,6 @@ public final class L {
         e("Date badlo", "Change date", "તારીખ બદલો");
         e("BHUJ", "BHUJ", "ભુજ");
         e("Wapas %s", "Back %s", "પરત %s");
-        e("%d din · Jodhpur, Jammu, Kashmir", "%d days · Jodhpur, Jammu, Kashmir", "%d દિવસ · જોધપુર, જમ્મુ, કાશ્મીર");
         e("Guest", "Guest", "મહેમાન");
         e("Log", "People", "લોકો");
         e("Safar", "Travel", "મુસાફરી");
@@ -277,21 +273,65 @@ public final class L {
         e("Pahalgam", "Pahalgam", "પહેલગામ");
         e("Sonamarg", "Sonamarg", "સોનમર્ગ");
         e("Dal Lake", "Dal Lake", "દાલ લેક");
-        e("Bhuj se AC sleeper bus me safar shuru", "The journey starts from Bhuj by AC sleeper bus", "ભુજથી AC સ્લીપર બસમાં મુસાફરી શરૂ");
-        e("Jodhpur se train, Chandigarh hote hue Jammu", "Train from Jodhpur to Jammu via Chandigarh", "જોધપુરથી ટ્રેન, ચંડીગઢ થઈને જમ્મુ");
-        e("Jammu pahunch ke Kashmir ki taraf", "Reach Jammu, then on to Kashmir", "જમ્મુ પહોંચી કાશ્મીર તરફ");
-        e("Sindh river aur Sonamarg glacier", "Sindh River and Sonamarg Glacier", "સિંધ નદી અને સોનમર્ગ ગ્લેશિયર");
-        e("Poora din snow me", "A full day in the snow", "આખો દિવસ બરફમાં");
         e("Shankaracharya, Hazratbal, Mughal gardens, Dal Lake", "Shankaracharya Temple, Hazratbal, Mughal gardens, Dal Lake", "શંકરાચાર્ય મંદિર, હઝરતબલ, મુઘલ ગાર્ડન, દાલ લેક");
-        e("Kesar aur Apple valley, Bat factory, Aishmuqam", "Saffron and Apple valleys, bat factory, Aishmuqam", "કેસર અને એપલ વેલી, બેટ ફેક્ટરી, ઐશમુકામ");
-        e("Pahalgam se Jammu, raat Jammu me", "Pahalgam to Jammu, night in Jammu", "પહેલગામથી જમ્મુ, રાત જમ્મુમાં");
-        e("Jammu se train, wapas Jodhpur", "Train from Jammu back to Jodhpur", "જમ્મુથી ટ્રેન, પાછા જોધપુર");
-        e("Bus se wapas Bhuj, ghar 🏠", "Bus back home to Bhuj 🏠", "બસથી પાછા ભુજ, ઘરે 🏠");
         e("Train me", "On the train", "ટ્રેનમાં");
         e("Srinagar hotel", "Srinagar hotel", "શ્રીનગર હોટેલ");
-        e("Dal Lake houseboat", "Dal Lake houseboat", "દાલ લેક હાઉસબોટ");
         e("Pahalgam hotel", "Pahalgam hotel", "પહેલગામ હોટેલ");
         e("Jammu hotel", "Jammu hotel", "જમ્મુ હોટેલ");
+
+        // ---------- Kashmir itinerary 2026 (new PDF) ----------
+        e("%d din · Jammu, Kashmir", "%d days · Jammu, Kashmir", "%d દિવસ · જમ્મુ, કાશ્મીર");
+        e("Train safar", "On the train", "ટ્રેન મુસાફરી");
+        e("Bhuj se AC sleeper bus, phir Sleeper / 3AC train se Jammu ki taraf", "AC sleeper bus from Bhuj, then the Sleeper or 3AC train towards Jammu", "ભુજથી AC સ્લીપર બસ, પછી સ્લીપર / 3AC ટ્રેનમાં જમ્મુ તરફ");
+        e("Poora din train safar, Rajasthan aur Punjab hote hue Jammu ki taraf", "A full day on the train through Rajasthan and Punjab towards Jammu", "આખો દિવસ ટ્રેન મુસાફરી, રાજસ્થાન અને પંજાબ થઈને જમ્મુ તરફ");
+        e("Jammu se private car me Srinagar. Shaam ko Dal Lake kinare ghoomna aur Srinagar city", "Private car from Jammu to Srinagar. Evening walk by Dal Lake and Srinagar city", "જમ્મુથી પ્રાઈવેટ કારમાં શ્રીનગર. સાંજે દાલ લેક કિનારે ફરવાનું અને શ્રીનગર સિટી");
+        e("Gulmarg hill station, snow aur pahad. Shaam ko Hazratbal", "Gulmarg hill station, snow and mountains. Hazratbal in the evening", "ગુલમર્ગ હિલ સ્ટેશન, બરફ અને પહાડો. સાંજે હઝરતબલ");
+        e("Ganderbal ki Sindh river ke kinare se Sonamarg aur glacier", "Along the Sindh river at Ganderbal to Sonamarg and the glacier", "ગંદરબલની સિંધ નદી કિનારે થઈને સોનમર્ગ અને ગ્લેશિયર");
+        e("Shankaracharya, Shalimar, Nishat bagh, Mughal garden. Phir Kesar khet, Apple valley aur Bat factory hote hue Pahalgam", "Shankaracharya, Shalimar, Nishat Bagh, Mughal Garden. Then Kesar fields, Apple Valley and the bat factory on the way to Pahalgam", "શંકરાચાર્ય, શાલીમાર, નિશાત બાગ, મુગલ ગાર્ડન. પછી કેસરના ખેતર, એપલ વેલી અને બેટ ફેક્ટરી થઈને પહેલગામ");
+        e("Pahalgam valley aur Aishmuqam, phir private car se Jammu", "Pahalgam valley and Aishmuqam, then by private car to Jammu", "પહેલગામની ખીણ અને એશમુકામ, પછી પ્રાઈવેટ કારમાં જમ્મુ");
+        e("Jammu se sleeper train, wapas Bhuj ki taraf", "Sleeper train from Jammu back towards Bhuj", "જમ્મુથી સ્લીપર ટ્રેનમાં ભુજ તરફ પરત");
+        e("Sleeper bus se Bhuj, ghar 🏠", "Sleeper bus into Bhuj, home 🏠", "સ્લીપર બસમાં ભુજ આગમન, ઘરે 🏠");
+        e("Din %d", "Day %d", "દિવસ %d");
+        e("Din ke hisaab se plan", "Day by day plan", "દિવસ પ્રમાણે કાર્યક્રમ");
+        e("Mausam aur raste ke hisaab se kram badal sakta hai", "The order can change with the weather and the roads", "હવામાન અને રસ્તાની સ્થિતિ મુજબ ક્રમ બદલાઈ શકે છે");
+        e("9 din · 15 jagah · Train, snow aur private car", "9 days · 15 places · Train, snow and a private car", "9 દિવસ · 15 જગ્યા · ટ્રેન, બરફ અને પ્રાઈવેટ કાર");
+        e("2 star hotels", "2 star hotels", "2 સ્ટાર હોટેલ");
+        e("Private car", "Private car", "પ્રાઈવેટ કાર");
+        e("6 din Kashmir me", "6 days in Kashmir", "કાશ્મીરમાં 6 દિવસ");
+        e("9 din · 15 jagah · Breakfast + dinner · Private car", "9 days · 15 places · Breakfast + dinner · Private car", "9 દિવસ · 15 જગ્યા · નાસ્તો + રાત્રિભોજન · પ્રાઈવેટ કાર");
+        e("Couple ke liye private room: ₹4,000 extra per couple.", "Private room for couples: ₹4,000 extra per couple.", "કપલ માટે પ્રાઇવેટ રૂમ: કપલ દીઠ ₹4,000 વધારે.");
+        e("Bhuj se · 9 din · 15 jagah · Train + private car", "From Bhuj · 9 days · 15 places · Train + private car", "ભુજથી · 9 દિવસ · 15 જગ્યા · ટ્રેન + પ્રાઈવેટ કાર");
+        e("Train · Sleeper class (₹14,000)", "Train · Sleeper class (₹14,000)", "ટ્રેન · સ્લીપર ક્લાસ (₹14,000)");
+        e("Train · 3AC (₹16,000)", "Train · 3AC (₹16,000)", "ટ્રેન · 3AC (₹16,000)");
+        e("AC sleeper bus, then Sleeper or 3AC train", "AC sleeper bus, then Sleeper or 3AC train", "AC સ્લીપર બસ, પછી સ્લીપર / 3AC ટ્રેન", "AC sleeper bus, phir Sleeper ya 3AC train");
+        e("City tour, evening by Dal Lake", "City tour, evening by Dal Lake", "સિટી ટૂર, દાલ લેક કિનારે સાંજ", "City tour, shaam Dal Lake kinare");
+        e("Evening walk along the lake", "Evening walk along the lake", "સાંજે તળાવ કિનારે ફરવાનું", "Shaam ko lake kinare ghoomna");
+        e("Snow hill station, Hazratbal in the evening", "Snow hill station, Hazratbal in the evening", "બરફવાળું હિલ સ્ટેશન, સાંજે હઝરતબલ", "Snow wala hill station, shaam ko Hazratbal");
+        e("Shankaracharya Temple, Shalimar Garden, Nishat Bagh, Mughal Garden", "Shankaracharya Temple, Shalimar Garden, Nishat Bagh, Mughal Garden", "શંકરાચાર્ય મંદિર, શાલીમાર ગાર્ડન, નિશાત બાગ, મુગલ ગાર્ડન");
+        e("Kesar fields, Apple Valley, Bat Factory", "Kesar fields, Apple Valley, Bat Factory", "કેસરના ખેતર, એપલ વેલી, બેટ ફેક્ટરી", "Kesar ke khet, Apple Valley, Bat Factory");
+        e("Night in Jammu, sleeper train and bus back to Bhuj", "Night in Jammu, sleeper train and bus back to Bhuj", "જમ્મુમાં રાત, સ્લીપર ટ્રેન અને બસથી પાછા ભુજ", "Jammu me raat, sleeper train aur bus se wapas Bhuj");
+        e("3 nights", "3 nights", "3 રાત", "3 raat");
+        e("3 nights Srinagar, 1 night Pahalgam, 1 night Jammu", "3 nights Srinagar, 1 night Pahalgam, 1 night Jammu", "3 રાત શ્રીનગર, 1 રાત પહેલગામ, 1 રાત જમ્મુ", "3 raat Srinagar, 1 raat Pahalgam, 1 raat Jammu");
+        e("2 star hotels, deluxe 4 bed rooms", "2 star hotels, deluxe 4 bed rooms", "2 સ્ટાર હોટેલ, ડીલક્સ 4 બેડ રૂમ", "2 star hotel, deluxe 4 bed room");
+        e("Private car for 6 days in Kashmir", "Private car for 6 days in Kashmir", "કાશ્મીરમાં 6 દિવસ પ્રાઈવેટ કાર", "Kashmir me 6 din private car");
+        e("Sightseeing of all 15 places", "Sightseeing of all 15 places", "15 જગ્યાની સાઈટસીઈંગ", "15 jagah ki sightseeing");
+        e("Bhuj se. Group AC sleeper bus se nikalta hai, phir Sleeper ya 3AC train se Rajasthan aur Punjab hote hue Jammu. Hamara office 210 Laxmi Chambers, New Station Road, Bhuj me hai.",
+                "From Bhuj. The group leaves by AC sleeper bus, then takes the Sleeper or 3AC train through Rajasthan and Punjab to Jammu. Our office is at 210 Laxmi Chambers, New Station Road, Bhuj.",
+                "ભુજથી. ગ્રુપ AC સ્લીપર બસમાં નીકળે છે, પછી સ્લીપર કે 3AC ટ્રેનમાં રાજસ્થાન અને પંજાબ થઈને જમ્મુ. અમારી ઓફિસ 210 લક્ષ્મી ચેમ્બર્સ, ન્યૂ સ્ટેશન રોડ, ભુજ પર છે.");
+        e("₹14,000 aur ₹16,000 me kya fark hai?", "What's the difference between ₹14,000 and ₹16,000?", "₹14,000 અને ₹16,000 માં શું ફરક છે?");
+        e("Sirf train ka class. ₹14,000 sleeper class hai aur ₹16,000 3AC. Hotel, khana aur Kashmir me private car dono me same hai.",
+                "Only the train class. ₹14,000 is sleeper class and ₹16,000 is 3AC. Hotels, food and the private car in Kashmir are the same in both.",
+                "ફક્ત ટ્રેનનો ક્લાસ. ₹14,000 સ્લીપર ક્લાસ છે અને ₹16,000 3AC. હોટેલ, જમવાનું અને કાશ્મીરમાં પ્રાઈવેટ કાર બંનેમાં સરખું છે.");
+        e("Haan. Private couple room ₹4,000 extra per couple. Baaki rooms deluxe 4 bed rooms hain jo group me share hote hain.",
+                "Yes. A private couple room is ₹4,000 extra per couple. Other rooms are deluxe 4 bed rooms shared within the group.",
+                "હા. પ્રાઇવેટ કપલ રૂમ કપલ દીઠ ₹4,000 વધારે. બાકી રૂમ ડીલક્સ 4 બેડ રૂમ છે જે ગ્રુપમાં શેર થાય છે.");
+        e("Bachchon ka kiraya kitna hai?", "What do children pay?", "બાળકોનું ભાડું કેટલું?");
+        e("0 se 4 saal ke bachche free. 5 se 11 saal ke liye 82% ticket, aur 12 saal se upar full ticket.",
+                "Children up to 4 years travel free. From 5 to 11 years the ticket is 82%, and from 12 years it is the full price.",
+                "0 થી 4 વર્ષના બાળકો ફ્રી. 5 થી 11 વર્ષ માટે 82% ટિકિટ અને 12 વર્ષથી ઉપર ફુલ ટિકિટ.");
+        e("Srinagar city, Dal Lake, Shankaracharya Temple, Shalimar Garden, Mughal Garden, Nishat Bagh, Hazratbal, Ganderbal Sindh river, Sonamarg Glacier, Gulmarg, Apple Valley, Kesar Valley, Bat factory, Pahalgam aur Aishmuqam.",
+                "Srinagar city, Dal Lake, Shankaracharya Temple, Shalimar Garden, Mughal Garden, Nishat Bagh, Hazratbal, the Sindh river at Ganderbal, Sonamarg Glacier, Gulmarg, Apple Valley, Kesar Valley, the bat factory, Pahalgam and Aishmuqam.",
+                "શ્રીનગર સિટી, દાલ લેક, શંકરાચાર્ય મંદિર, શાલીમાર ગાર્ડન, મુગલ ગાર્ડન, નિશાત બાગ, હઝરતબલ, ગંદરબલ સિંધ નદી, સોનમર્ગ ગ્લેશિયર, ગુલમર્ગ, એપલ વેલી, કેસર વેલી, બેટ ફેક્ટરી, પહેલગામ અને એશમુકામ.");
 
         // ---------- contact ----------
         e("Kaise madad karein?", "How can we help?", "શું મદદ કરીએ?");
@@ -341,15 +381,11 @@ public final class L {
         // ---------- kashmir & package pages ----------
         e("KASHMIR GROUP TOUR 2026", "KASHMIR GROUP TOUR 2026", "કાશ્મીર ગ્રુપ ટૂર 2026");
         e("Bhuj se Kashmir", "Bhuj to Kashmir", "ભુજથી કાશ્મીર");
-        e("9 din · 15 jagah · Train, houseboat aur snow", "9 days · 15 places · Train, houseboat and snow", "9 દિવસ · 15 જગ્યા · ટ્રેન, હાઉસબોટ અને બરફ");
         e("Per person. Sirf train ka class alag hai, baaki sab same.", "Per person. Only the train class differs, everything else is the same.", "વ્યક્તિ દીઠ. ફક્ત ટ્રેનનો ક્લાસ અલગ, બાકી બધું સરખું.");
         e("Kya milega", "What you get", "શું મળશે");
         e("5 raat", "5 nights", "5 રાત");
-        e("2 star hotels + houseboat", "2 star hotels + houseboat", "2 સ્ટાર હોટેલ + હાઉસબોટ");
         e("Breakfast + dinner", "Breakfast + dinner", "નાસ્તો + રાત્રિભોજન");
         e("Roz", "Every day", "દરરોજ");
-        e("Tempo traveller", "Tempo traveller", "ટેમ્પો ટ્રાવેલર");
-        e("Kashmir me sab sightseeing", "All sightseeing in Kashmir", "કાશ્મીરમાં બધું ફરવાનું");
         e("4 bed room", "4 bed room", "4 બેડ રૂમ");
         e("Deluxe", "Deluxe", "ડીલક્સ");
         e("Departure dates", "Departure dates", "પ્રસ્થાન તારીખો");
@@ -424,33 +460,21 @@ public final class L {
         // ---------- data (website texts) ----------
         e("KASHMIR GROUP TOUR · BHUJ SE", "KASHMIR GROUP TOUR · FROM BHUJ", "કાશ્મીર ગ્રુપ ટૂર · ભુજથી");
         e("Snow, Dal Lake aur Gulmarg", "Snow, Dal Lake and Gulmarg", "બરફ, દાલ લેક અને ગુલમર્ગ");
-        e("9 din · 15 jagah · Breakfast + dinner · Houseboat", "9 days · 15 places · Breakfast + dinner · Houseboat", "9 દિવસ · 15 જગ્યા · નાસ્તો + રાત્રિભોજન · હાઉસબોટ");
-        e("Couple ke liye private room: ₹3,000 extra per couple.", "Private room for couples: ₹3,000 extra per couple.", "કપલ માટે પ્રાઇવેટ રૂમ: કપલ દીઠ ₹3,000 વધારે.");
         e("Kashmir in winter", "Kashmir in winter", "શિયાળામાં કાશ્મીર", "Sardi me Kashmir");
         e("Bhuj to Jammu", "Bhuj to Jammu", "ભુજથી જમ્મુ", "Bhuj se Jammu");
-        e("AC sleeper bus, then train via Chandigarh", "AC sleeper bus, then train via Chandigarh", "AC સ્લીપર બસ, પછી ચંડીગઢ થઈને ટ્રેન", "AC sleeper bus, phir Chandigarh hote hue train");
-        e("City tour, Shankaracharya Temple, Hazratbal", "City tour, Shankaracharya Temple, Hazratbal", "સિટી ટૂર, શંકરાચાર્ય મંદિર, હઝરતબલ");
         e("2 nights", "2 nights", "2 રાત", "2 raat");
         e("1 night", "1 night", "1 રાત", "1 raat");
         e("Mughal gardens", "Mughal gardens", "મુઘલ ગાર્ડન");
-        e("Shalimar Garden, Mughal Garden, Nishat Bagh", "Shalimar Garden, Mughal Garden, Nishat Bagh", "શાલીમાર ગાર્ડન, મુઘલ ગાર્ડન, નિશાત બાગ");
-        e("Night on a deluxe houseboat", "Night on a deluxe houseboat", "ડીલક્સ હાઉસબોટમાં રાત", "Deluxe houseboat me raat");
         e("Ganderbal Sindh River, Sonamarg Glacier", "Ganderbal Sindh River, Sonamarg Glacier", "ગાંદરબલ સિંધ નદી, સોનમર્ગ ગ્લેશિયર");
-        e("A day in the snow", "A day in the snow", "બરફમાં એક દિવસ", "Snow me ek din");
         e("Kesar & apple valleys", "Saffron & apple valleys", "કેસર અને એપલ વેલી", "Kesar aur apple valley");
-        e("Kesar Valley, Apple Valley, Bat Factory", "Kesar Valley, Apple Valley, Bat Factory", "કેસર વેલી, એપલ વેલી, બેટ ફેક્ટરી");
-        e("Pahalgam, Aishmuqam", "Pahalgam, Aishmuqam", "પહેલગામ, ઐશમુકામ");
+        e("Pahalgam, Aishmuqam", "Pahalgam, Aishmuqam", "પહેલગામ, એશમુકામ");
         e("Jammu, then home", "Jammu, then home", "જમ્મુ, પછી ઘરે", "Jammu, phir ghar");
-        e("Night in Jammu, train and bus back to Bhuj", "Night in Jammu, train and bus back to Bhuj", "જમ્મુમાં રાત, ટ્રેન અને બસથી પાછા ભુજ", "Jammu me raat, train aur bus se wapas Bhuj");
         e("Sleeper class", "Sleeper class", "સ્લીપર ક્લાસ");
         e("Sleeper class train, Bhuj to Jammu and back", "Sleeper class train, Bhuj to Jammu and back", "સ્લીપર ક્લાસ ટ્રેન, ભુજથી જમ્મુ અને પાછા", "Sleeper class train, Bhuj se Jammu aur wapas");
         e("3AC train, Bhuj to Jammu and back", "3AC train, Bhuj to Jammu and back", "3AC ટ્રેન, ભુજથી જમ્મુ અને પાછા", "3AC train, Bhuj se Jammu aur wapas");
         e("AC sleeper bus between Bhuj and the train", "AC sleeper bus between Bhuj and the train", "ભુજ અને ટ્રેન વચ્ચે AC સ્લીપર બસ", "Bhuj se train tak AC sleeper bus");
         e("Train both ways (Sleeper or 3AC)", "Train both ways (Sleeper or 3AC)", "બંને તરફ ટ્રેન (સ્લીપર અથવા 3AC)", "Aane jaane ki train (Sleeper ya 3AC)");
-        e("2 nights Srinagar, 1 night Dal Lake houseboat", "2 nights Srinagar, 1 night Dal Lake houseboat", "2 રાત શ્રીનગર, 1 રાત દાલ લેક હાઉસબોટ", "2 raat Srinagar, 1 raat Dal Lake houseboat");
-        e("1 night Pahalgam, 1 night Jammu", "1 night Pahalgam, 1 night Jammu", "1 રાત પહેલગામ, 1 રાત જમ્મુ", "1 raat Pahalgam, 1 raat Jammu");
         e("Breakfast and dinner every day", "Breakfast and dinner every day", "દરરોજ નાસ્તો અને રાત્રિભોજન", "Roz breakfast aur dinner");
-        e("Tempo traveller for all sightseeing in Kashmir", "Tempo traveller for all sightseeing in Kashmir", "કાશ્મીરમાં બધું ફરવા ટેમ્પો ટ્રાવેલર", "Kashmir me sab ghoomne ke liye tempo traveller");
         e("Shikara", "Shikara", "શિકારા");
         e("Gondola", "Gondola", "ગોંડોલા");
         e("Horse ride", "Horse ride", "ઘોડેસવારી", "Ghode ki sawari");
@@ -459,7 +483,6 @@ public final class L {
         e("Shopping", "Shopping", "શોપિંગ");
         e("Personal expenses", "Personal expenses", "અંગત ખર્ચ", "Personal kharcha");
         e("Hotel, deluxe 4 bed rooms", "Hotel, deluxe 4 bed rooms", "હોટેલ, ડીલક્સ 4 બેડ રૂમ");
-        e("Deluxe houseboat on the lake", "Deluxe houseboat on the lake", "લેક પર ડીલક્સ હાઉસબોટ", "Lake pe deluxe houseboat");
         e("Hotel in Pahalgam", "Hotel in Pahalgam", "પહેલગામમાં હોટેલ", "Pahalgam me hotel");
         e("Rest before the train home", "Rest before the train home", "ઘરની ટ્રેન પહેલા આરામ", "Ghar ki train se pehle aaram");
         e("Thermals", "Thermals", "થર્મલ્સ");
@@ -481,17 +504,7 @@ public final class L {
 
         // FAQ
         e("Tour kahan se shuru hota hai?", "Where does the tour start?", "ટૂર ક્યાંથી શરૂ થાય છે?");
-        e("Bhuj se. Group AC sleeper bus se Rajasthan jaata hai, phir train se Chandigarh hote hue Jammu. Hamara office 210 Laxmi Chambers, New Station Road, Bhuj me hai.",
-                "From Bhuj. The group goes to Rajasthan by AC sleeper bus, then by train to Jammu via Chandigarh. Our office is at 210 Laxmi Chambers, New Station Road, Bhuj.",
-                "ભુજથી. ગ્રુપ AC સ્લીપર બસથી રાજસ્થાન જાય છે, પછી ટ્રેનથી ચંડીગઢ થઈને જમ્મુ. અમારી ઑફિસ 210 લક્ષ્મી ચેમ્બર્સ, ન્યૂ સ્ટેશન રોડ, ભુજમાં છે.");
-        e("₹13,999 aur ₹15,999 me kya fark hai?", "What's the difference between ₹13,999 and ₹15,999?", "₹13,999 અને ₹15,999 માં શું ફરક છે?");
-        e("Sirf train ka class. ₹13,999 sleeper class hai aur ₹15,999 3AC. Hotel, houseboat, khana aur Kashmir me tempo traveller dono me same hai.",
-                "Only the train class. ₹13,999 is sleeper class and ₹15,999 is 3AC. Hotels, houseboat, food and the tempo traveller in Kashmir are the same in both.",
-                "ફક્ત ટ્રેનનો ક્લાસ. ₹13,999 સ્લીપર ક્લાસ છે અને ₹15,999 3AC. હોટેલ, હાઉસબોટ, જમવાનું અને કાશ્મીરમાં ટેમ્પો ટ્રાવેલર બંનેમાં સરખું છે.");
         e("Couple ko alag room mil sakta hai?", "Can a couple get a separate room?", "કપલને અલગ રૂમ મળી શકે?");
-        e("Haan. Private couple room ₹3,000 extra per couple. Baaki rooms deluxe 4 bed rooms hain jo group me share hote hain.",
-                "Yes. A private couple room is ₹3,000 extra per couple. Other rooms are deluxe 4 bed rooms shared within the group.",
-                "હા. પ્રાઇવેટ કપલ રૂમ કપલ દીઠ ₹3,000 વધારે. બાકી રૂમ ડીલક્સ 4 બેડ રૂમ છે જે ગ્રુપમાં શેર થાય છે.");
         e("Kaunsa khana included hai?", "Which meals are included?", "કયું જમવાનું સામેલ છે?");
         e("Kashmir aur Jammu me rehne ke dauran roz breakfast aur dinner. Raste ka lunch aur nashta included nahi hai.",
                 "Breakfast and dinner every day during the stay in Kashmir and Jammu. Lunch and snacks on the way are not included.",
@@ -501,9 +514,6 @@ public final class L {
                 "Shikara, gondola, horse rides, union cab, garden entry, shopping and personal expenses. You only pay there for what you choose to do.",
                 "શિકારા, ગોંડોલા, ઘોડેસવારી, યુનિયન કેબ, ગાર્ડન એન્ટ્રી, શોપિંગ અને અંગત ખર્ચ. ત્યાં જે કરવું હોય તેના જ પૈસા આપવાના.");
         e("Kaunsi jagah dekhenge?", "Which places will we see?", "કઈ જગ્યાઓ જોઈશું?");
-        e("Srinagar, Shankaracharya Temple, Hazratbal, Shalimar, Nishat aur Mughal gardens, Dal Lake, Sonamarg, Gulmarg, Kesar aur Apple valley, Pahalgam, Aishmuqam aur Jammu.",
-                "Srinagar, Shankaracharya Temple, Hazratbal, Shalimar, Nishat and Mughal gardens, Dal Lake, Sonamarg, Gulmarg, Saffron and Apple valleys, Pahalgam, Aishmuqam and Jammu.",
-                "શ્રીનગર, શંકરાચાર્ય મંદિર, હઝરતબલ, શાલીમાર, નિશાત અને મુઘલ ગાર્ડન, દાલ લેક, સોનમર્ગ, ગુલમર્ગ, કેસર અને એપલ વેલી, પહેલગામ, ઐશમુકામ અને જમ્મુ.");
         e("Seat kaise book kare?", "How do I book a seat?", "સીટ કેવી રીતે બુક કરવી?");
         e("WhatsApp karo 63551 35992 pe ya call karo 78746 35992 pe, apni date aur kitne log hain bata do. Seat WhatsApp pe confirm hoti hai.",
                 "WhatsApp 63551 35992 or call 78746 35992 with your date and number of people. Seats are confirmed on WhatsApp.",

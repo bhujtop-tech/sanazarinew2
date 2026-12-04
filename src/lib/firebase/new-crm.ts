@@ -660,7 +660,7 @@ export async function seedNewCrmDatabase(): Promise<void> {
         notes: 'Honeymoon couple trip. Private cab wanted.',
         timeline: [
           { type: 'system', message: 'Lead created.', timestamp: new Date() },
-          { type: 'incoming_msg', message: 'Need private package with 4-star houseboats.', timestamp: new Date() }
+          { type: 'incoming_msg', message: 'Need private package with 4-star hotels.', timestamp: new Date() }
         ],
         assignedTo: 'Rijvan',
         followUpAlert: true,
@@ -803,7 +803,7 @@ export async function seedNewCrmDatabase(): Promise<void> {
         currentStage: 'QUALIFIED',
         status: 'pending',
         type: 'Call',
-        notes: 'Discuss houseboat category and flight dates.'
+        notes: 'Discuss hotel category and flight dates.'
       }
     ];
 

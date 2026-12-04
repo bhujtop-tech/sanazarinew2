@@ -3087,7 +3087,7 @@ export default function NextGenCRM() {
                   <input
                     type="text"
                     name="notes"
-                    placeholder="e.g. Needs veg food, customized houseboats stay..."
+                    placeholder="e.g. Needs veg food, customized hotel stay..."
                     className="w-full rounded-xl h-10 border border-slate-800 bg-slate-900/30 pl-10 pr-3.5 text-xs font-semibold text-white outline-none hover:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all duration-200 placeholder:text-slate-500"
                   />
                 </div>

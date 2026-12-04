@@ -823,7 +823,7 @@ public class MainScreen extends Screen {
         LinearLayout kt = U.col(this);
         kt.setPadding(dp(18), 0, dp(18), dp(18));
         kt.addView(U.text(this, "Kashmir Group Tour 2026", 22, Color.WHITE, U.BOLD));
-        kt.addView(U.text(this, "Bhuj se · 9 din · 15 jagah · Train + houseboat", 13.5f, 0xE6FFFFFF, U.REGULAR));
+        kt.addView(U.text(this, "Bhuj se · 9 din · 15 jagah · Train + private car", 13.5f, 0xE6FFFFFF, U.REGULAR));
         LinearLayout pr = U.row(this);
         pr.setPadding(0, dp(10), 0, 0);
         pr.addView(U.text(this, Data.PRICE_FROM, 24, Color.WHITE, U.BOLD));
@@ -1089,7 +1089,7 @@ public class MainScreen extends Screen {
 
         card.addView(label("Safar kaise"));
         final int[] planCodes = {0, 1, 2};
-        final Spinner plan = spinner(card, java.util.Arrays.asList(L.t("Train · Sleeper class (₹13,999)"), L.t("Train · 3AC (₹15,999)"), L.t("Private tour / other")));
+        final Spinner plan = spinner(card, java.util.Arrays.asList(L.t("Train · Sleeper class (₹14,000)"), L.t("Train · 3AC (₹16,000)"), L.t("Private tour / other")));
 
         final String[] customDate = {null};
         date.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
@@ -1185,7 +1185,7 @@ public class MainScreen extends Screen {
         endStop.setGravity(Gravity.END);
         r2.addView(endStop, new LinearLayout.LayoutParams(0, -2, 1));
         t.addView(r2);
-        TextView via = U.text(this, L.f("%d din · Jodhpur, Jammu, Kashmir", Data.TRIP_DAYS), 12.5f, 0xCCFFFFFF, U.MEDIUM);
+        TextView via = U.text(this, L.f("%d din · Jammu, Kashmir", Data.TRIP_DAYS), 12.5f, 0xCCFFFFFF, U.MEDIUM);
         via.setPadding(0, dp(10), 0, 0);
         t.addView(via);
         View dash = new View(this);

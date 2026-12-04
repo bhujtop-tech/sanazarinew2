@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Bus, Train, Van, MapPin, CaretRight, House } from '@phosphor-icons/react';
+import { Bus, Train, Car, MapPin, CaretRight, House } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 import { ROUTE } from '@/components/kashmir-winter-tour';
 import { STATES, project } from './india-map';
@@ -19,7 +19,7 @@ type Mode = 'bus' | 'train' | 'van' | 'home';
 const MODE: Record<Mode, { icon: React.ElementType; label: L }> = {
   bus: { icon: Bus, label: { en: 'AC sleeper bus', gu: 'AC સ્લીપર બસ' } },
   train: { icon: Train, label: { en: 'Train', gu: 'ટ્રેન' } },
-  van: { icon: Van, label: { en: 'Tempo traveller', gu: 'ટેમ્પો ટ્રાવેલર' } },
+  van: { icon: Car, label: { en: 'Private car', gu: 'પ્રાઈવેટ કાર' } },
   home: { icon: House, label: { en: 'Home', gu: 'ઘર' } },
 };
 
@@ -41,13 +41,13 @@ const STOPS: Stop[] = [
   { name: { en: 'Bhuj', gu: 'ભુજ' }, note: { en: 'Day 1. The group leaves Bhuj by AC sleeper bus.', gu: 'દિવસ 1. ગ્રુપ AC સ્લીપર બસમાં ભુજથી નીકળે છે.' }, lon: 69.67, lat: 23.25, mode: 'bus', zoom: 0, label: 'below' },
   { name: { en: 'Rajasthan', gu: 'રાજસ્થાન' }, note: { en: 'Off the bus and onto the train north.', gu: 'બસમાંથી ઉતરીને ઉત્તર તરફની ટ્રેનમાં.' }, lon: 72.78, lat: 24.48, mode: 'train', zoom: 1.25, label: 'right' },
   { name: { en: 'Chandigarh', gu: 'ચંડીગઢ' }, note: { en: 'The train runs on through Chandigarh towards Jammu.', gu: 'ટ્રેન ચંડીગઢ થઈને જમ્મુ તરફ આગળ વધે છે.' }, lon: 76.78, lat: 30.73, mode: 'train', zoom: 1.7, label: 'right' },
-  { name: { en: 'Jammu', gu: 'જમ્મુ' }, note: { en: 'Off the train and into the tempo traveller up to Srinagar.', gu: 'ટ્રેનમાંથી ઉતરીને ટેમ્પો ટ્રાવેલરમાં શ્રીનગર.' }, lon: 74.86, lat: 32.73, mode: 'van', zoom: 2.6, image: ROUTE[0].image, label: 'left' },
-  { name: { en: 'Srinagar', gu: 'શ્રીનગર' }, note: { en: '2 nights in Srinagar and 1 night on a Dal Lake houseboat. Mughal gardens, Hazratbal, Shankaracharya.', gu: 'શ્રીનગરમાં 2 રાત અને દાલ લેક હાઉસબોટમાં 1 રાત. મુગલ ગાર્ડન, હઝરતબલ, શંકરાચાર્ય.' }, lon: 74.8, lat: 34.08, mode: 'van', zoom: 9, image: ROUTE[3].image, label: 'above' },
-  { name: { en: 'Sonamarg', gu: 'સોનમર્ગ' }, note: { en: 'The Sindh river at Ganderbal and Sonamarg glacier.', gu: 'ગાંદરબલમાં સિંધ નદી અને સોનમર્ગ ગ્લેશિયર.' }, lon: 75.29, lat: 34.3, mode: 'van', zoom: 9, image: ROUTE[4].image, label: 'right' },
-  { name: { en: 'Gulmarg', gu: 'ગુલમર્ગ' }, note: { en: 'A full day in the snow.', gu: 'બરફમાં આખો દિવસ.' }, lon: 74.38, lat: 34.05, mode: 'van', zoom: 9, image: ROUTE[5].image, label: 'left' },
-  { name: { en: 'Pahalgam', gu: 'પહેલગામ' }, note: { en: '1 night. Kesar valley, Apple valley and the bat factory on the way.', gu: '1 રાત. રસ્તામાં કેસર વેલી, એપલ વેલી અને બેટ ફેક્ટરી.' }, lon: 75.32, lat: 34.01, mode: 'van', zoom: 9, image: ROUTE[7].image, label: 'right' },
-  { name: { en: 'Jammu', gu: 'જમ્મુ' }, note: { en: '1 night in Jammu, then the train home through Chandigarh.', gu: 'જમ્મુમાં 1 રાત, પછી ચંડીગઢ થઈને ઘર તરફ ટ્રેન.' }, lon: 74.86, lat: 32.73, mode: 'train', zoom: 2.6, image: ROUTE[8].image, label: 'left' },
-  { name: { en: 'Bhuj', gu: 'ભુજ' }, note: { en: 'Day 9. Train to Rajasthan, bus to Bhuj, home with your group.', gu: 'દિવસ 9. રાજસ્થાન સુધી ટ્રેન, પછી બસમાં ભુજ, ગ્રુપ સાથે ઘરે.' }, lon: 69.67, lat: 23.25, mode: 'home', zoom: 0, label: 'below' },
+  { name: { en: 'Jammu', gu: 'જમ્મુ' }, note: { en: 'Day 3. Off the train and into a private car up to Srinagar.', gu: 'દિવસ 3. ટ્રેનમાંથી ઉતરીને પ્રાઈવેટ કારમાં શ્રીનગર.' }, lon: 74.86, lat: 32.73, mode: 'van', zoom: 2.6, image: ROUTE[0].image, label: 'left' },
+  { name: { en: 'Srinagar', gu: 'શ્રીનગર' }, note: { en: '3 nights in a Srinagar hotel. City tour, an evening by Dal Lake, Hazratbal, Shankaracharya and the Mughal gardens.', gu: 'શ્રીનગરની હોટલમાં 3 રાત. સિટી ટૂર, દાલ લેક કિનારે સાંજ, હઝરતબલ, શંકરાચાર્ય અને મુગલ ગાર્ડન.' }, lon: 74.8, lat: 34.08, mode: 'van', zoom: 9, image: ROUTE[2].image, label: 'above' },
+  { name: { en: 'Gulmarg', gu: 'ગુલમર્ગ' }, note: { en: 'Day 4. Snow fields and mountains at Gulmarg hill station.', gu: 'દિવસ 4. ગુલમર્ગ હિલ સ્ટેશન, બરફના મેદાન અને પહાડો.' }, lon: 74.38, lat: 34.05, mode: 'van', zoom: 9, image: ROUTE[3].image, label: 'left' },
+  { name: { en: 'Sonamarg', gu: 'સોનમર્ગ' }, note: { en: 'Day 5. Along the Sindh river at Ganderbal to Sonamarg glacier.', gu: 'દિવસ 5. ગંદરબલની સિંધ નદી કિનારે થઈને સોનમર્ગ ગ્લેશિયર.' }, lon: 75.29, lat: 34.3, mode: 'van', zoom: 9, image: ROUTE[4].image, label: 'right' },
+  { name: { en: 'Pahalgam', gu: 'પહેલગામ' }, note: { en: 'Day 6. Kesar fields, Apple valley and the bat factory on the way. 1 night, then Aishmuqam.', gu: 'દિવસ 6. રસ્તામાં કેસરના ખેતર, એપલ વેલી અને બેટ ફેક્ટરી. 1 રાત, પછી એશમુકામ.' }, lon: 75.32, lat: 34.01, mode: 'van', zoom: 9, image: ROUTE[7].image, label: 'right' },
+  { name: { en: 'Jammu', gu: 'જમ્મુ' }, note: { en: 'Day 7. 1 night in Jammu, then the sleeper train home.', gu: 'દિવસ 7. જમ્મુમાં 1 રાત, પછી સ્લીપર ટ્રેનમાં ઘર તરફ.' }, lon: 74.86, lat: 32.73, mode: 'train', zoom: 2.6, image: ROUTE[8].image, label: 'left' },
+  { name: { en: 'Bhuj', gu: 'ભુજ' }, note: { en: 'Day 9. Sleeper bus back into Bhuj, home with your group.', gu: 'દિવસ 9. સ્લીપર બસમાં ભુજ આગમન, ગ્રુપ સાથે ઘરે.' }, lon: 69.67, lat: 23.25, mode: 'home', zoom: 0, label: 'below' },
 ];
 
 // Places drawn on the map (Jammu and Bhuj appear twice in the trip).

@@ -17,7 +17,7 @@ public class KashmirScreen extends DetailBase {
 
     @Override
     void build() {
-        hero("asset:hero/kashmir-winter.jpg", "Kashmir Group Tour 2026", "Bhuj se Kashmir", "9 din · 15 jagah · Train, houseboat aur snow");
+        hero("asset:hero/kashmir-winter.jpg", "Kashmir Group Tour 2026", "Bhuj se Kashmir", "9 din · 15 jagah · Train, snow aur private car");
 
         // price plans
         body.addView(U.section(this, "Price", "Per person. Sirf train ka class alag hai, baaki sab same."));
@@ -48,7 +48,7 @@ public class KashmirScreen extends DetailBase {
         g.setColumnCount(2);
         g.setPadding(dp(10), 0, dp(10), 0);
         int[] icons = {R.drawable.ic_moon, R.drawable.ic_food, R.drawable.ic_car, R.drawable.ic_hotel};
-        String[][] facts = {{"5 raat", "2 star hotels + houseboat"}, {"Breakfast + dinner", "Roz"}, {"Tempo traveller", "Kashmir me sab sightseeing"}, {"4 bed room", "Deluxe"}};
+        String[][] facts = {{"5 raat", "2 star hotels"}, {"Breakfast + dinner", "Roz"}, {"Private car", "6 din Kashmir me"}, {"4 bed room", "Deluxe"}};
         for (int i = 0; i < 4; i++) {
             LinearLayout c = U.card(this);
             c.addView(U.icon(this, icons[i], U.GOLD, 26));
@@ -88,6 +88,10 @@ public class KashmirScreen extends DetailBase {
         // route
         body.addView(U.section(this, "Route", "Bhuj se nikal ke wapas Bhuj tak"));
         for (int i = 0; i < Data.ROUTE.length; i++) body.addView(routeRow(i));
+
+        // day by day
+        body.addView(U.section(this, "Din ke hisaab se plan", "Mausam aur raste ke hisaab se kram badal sakta hai"));
+        for (int i = 0; i < Data.DAYS.length; i++) body.addView(dayRow(i));
 
         // stays
         body.addView(U.section(this, "Kahan rukenge", "5 raat, breakfast aur dinner ke saath"));
@@ -160,6 +164,29 @@ public class KashmirScreen extends DetailBase {
                 U.whatsapp(KashmirScreen.this, U.WA_OFFICE, Data.BOOK_MESSAGE);
             }
         });
+    }
+
+    View dayRow(int i) {
+        String[] d = Data.DAYS[i];
+        LinearLayout c = U.row(this);
+        c.setBackground(U.round(Color.WHITE, dp(18)));
+        U.soft(c);
+        c.setPadding(dp(10), dp(10), dp(14), dp(10));
+        LinearLayout badge = U.col(this);
+        badge.setGravity(Gravity.CENTER);
+        badge.setBackground(U.round(U.GREEN, dp(14)));
+        TextView dl = U.text(this, L.f("Din %d", i + 1), 11, Color.WHITE, U.BOLD);
+        dl.setGravity(Gravity.CENTER);
+        badge.addView(dl);
+        c.addView(badge, new LinearLayout.LayoutParams(dp(56), dp(48)));
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(14), 0, 0, 0);
+        t.addView(U.h3(this, d[0]));
+        t.addView(U.small(this, d[1]));
+        if (d[3].length() > 0) t.addView(U.chip(this, "🌙 " + L.t(d[3]), U.GOLD_LIGHT, 0xFF92400E), U.lpm(this, -2, -2, 0, 6, 0, 0));
+        c.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        c.setLayoutParams(U.lpm(this, -1, -2, 16, 0, 16, 10));
+        return c;
     }
 
     View routeRow(int i) {
