@@ -46,7 +46,7 @@ const STOPS: Stop[] = [
   { name: { en: 'Gulmarg', gu: 'ગુલમર્ગ' }, note: { en: 'Day 5. Snow fields and mountains at Gulmarg hill station.', gu: 'દિવસ 5. ગુલમર્ગ હિલ સ્ટેશન, બરફના મેદાન અને પહાડો.' }, lon: 74.38, lat: 34.05, mode: 'van', zoom: 9, image: ROUTE[3].image, label: 'left' },
   { name: { en: 'Pahalgam', gu: 'પહેલગામ' }, note: { en: 'Day 6. Kesar fields, Apple valley and the bat factory on the way. 1 night, then Aishmuqam.', gu: 'દિવસ 6. રસ્તામાં કેસરના ખેતર, એપલ વેલી અને બેટ ફેક્ટરી. 1 રાત, પછી એશમુકામ.' }, lon: 75.32, lat: 34.01, mode: 'van', zoom: 9, image: ROUTE[7].image, label: 'right' },
   { name: { en: 'Jammu', gu: 'જમ્મુ' }, note: { en: 'Day 7. 1 night in Jammu. Day 8, sleeper train home.', gu: 'દિવસ 7. જમ્મુમાં 1 રાત. દિવસ 8, સ્લીપર ટ્રેનમાં ઘર તરફ.' }, lon: 74.86, lat: 32.73, mode: 'train', zoom: 2.6, image: ROUTE[8].image, label: 'left' },
-  { name: { en: 'Bhuj', gu: 'ભુજ' }, note: { en: 'Day 10. Sleeper bus back into Bhuj, home with your group.', gu: 'દિવસ 10. સ્લીપર બસમાં ભુજ આગમન, ગ્રુપ સાથે ઘરે.' }, lon: 69.67, lat: 23.25, mode: 'home', zoom: 0, label: 'below' },
+  { name: { en: 'Bhuj', gu: 'ભુજ' }, note: { en: 'Day 9. Sleeper bus back into Bhuj, home with your group.', gu: 'દિવસ 9. સ્લીપર બસમાં ભુજ આગમન, ગ્રુપ સાથે ઘરે.' }, lon: 69.67, lat: 23.25, mode: 'home', zoom: 0, label: 'below' },
 ];
 
 // Places drawn on the map (Jammu and Bhuj appear twice in the trip).

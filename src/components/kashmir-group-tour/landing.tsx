@@ -525,7 +525,7 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
 /* ---------- Quick facts ---------- */
 
 const FACTS: { icon: React.ElementType; value: L; label: L; tint: string }[] = [
-  { icon: CalendarBlank, value: { en: '10 days', gu: '10 દિવસ' }, label: { en: 'Bhuj to Bhuj', gu: 'ભુજથી ભુજ' }, tint: 'bg-emerald-100 text-emerald-700' },
+  { icon: CalendarBlank, value: { en: '9 days', gu: '9 દિવસ' }, label: { en: 'Bhuj to Bhuj', gu: 'ભુજથી ભુજ' }, tint: 'bg-emerald-100 text-emerald-700' },
   { icon: Mountains, value: { en: '15 places', gu: '15 જગ્યા' }, label: { en: 'Srinagar to Pahalgam', gu: 'શ્રીનગરથી પહેલગામ' }, tint: 'bg-sky-100 text-sky-700' },
   { icon: Moon, value: { en: '5 nights', gu: '5 રાત' }, label: { en: '2 star hotels', gu: '2 સ્ટાર હોટલ' }, tint: 'bg-indigo-100 text-indigo-700' },
   { icon: ForkKnife, value: { en: '2 meals a day', gu: 'રોજ 2 ટાઈમ જમવાનું' }, label: { en: 'Breakfast and dinner', gu: 'નાસ્તો અને રાતનું જમવાનું' }, tint: 'bg-amber-100 text-amber-700' },
@@ -731,7 +731,7 @@ function Tagline() {
 
 /* ---------- Day by day ---------- */
 
-// Day by day plan, as in the office notebook (26 Nov group). Every group follows the same 10 days.
+// Day by day plan. Every group follows the same 9 days, counted from its start date.
 const DAYS: { title: L; text: L; night: L }[] = [
   {
     title: { en: 'Leave Bhuj', gu: 'ભુજથી પ્રસ્થાન' },
@@ -774,13 +774,8 @@ const DAYS: { title: L; text: L; night: L }[] = [
     night: { en: 'Train', gu: 'ટ્રેન' },
   },
   {
-    title: { en: 'On the way home', gu: 'ઘર તરફ' },
-    text: { en: 'Sleeper bus towards Bhuj.', gu: 'સ્લીપર બસમાં ભુજ તરફ.' },
-    night: { en: 'Bus', gu: 'બસ' },
-  },
-  {
     title: { en: 'Home in Bhuj', gu: 'ભુજ આગમન' },
-    text: { en: 'Back in Bhuj. The end of a Kashmir trip to remember.', gu: 'ભુજ આગમન. યાદગાર કાશ્મીર સફરનો અંત.' },
+    text: { en: 'Sleeper bus into Bhuj. The end of a Kashmir trip to remember.', gu: 'સ્લીપર બસમાં ભુજ આગમન. યાદગાર કાશ્મીર સફરનો અંત.' },
     night: { en: 'Home', gu: 'ઘર' },
   },
 ];
@@ -794,7 +789,7 @@ function DayByDay() {
           <Heading
             id="days-title"
             eyebrow={{ en: 'Day by day', gu: 'દિવસ પ્રમાણે કાર્યક્રમ' }}
-            title={{ en: '10 days, Bhuj to Bhuj', gu: '10 દિવસ, ભુજથી ભુજ' }}
+            title={{ en: '9 days, Bhuj to Bhuj', gu: '9 દિવસ, ભુજથી ભુજ' }}
             sub={t({
               en: 'The order can change with the weather and the roads.',
               gu: 'કાર્યક્રમનો ક્રમ હવામાન અને રસ્તાની સ્થિતિ મુજબ બદલાઈ શકે છે.',
@@ -939,7 +934,7 @@ function Places() {
         <Reveal>
           <Heading
             eyebrow={{ en: 'The places', gu: 'જગ્યાઓ' }}
-            title={{ en: '15 places in 10 days', gu: '10 દિવસમાં 15 જગ્યા' }}
+            title={{ en: '15 places in 9 days', gu: '9 દિવસમાં 15 જગ્યા' }}
             gu="ભુજથી કાશ્મીર અને પાછા"
             sub={t({
               en: 'In travel order, from the first bus out of Bhuj to the train back home.',

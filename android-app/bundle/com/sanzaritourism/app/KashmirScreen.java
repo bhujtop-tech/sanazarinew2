@@ -17,7 +17,7 @@ public class KashmirScreen extends DetailBase {
 
     @Override
     void build() {
-        hero("asset:hero/kashmir-winter.jpg", "Kashmir Group Tour 2026", "Bhuj se Kashmir", "10 din · 15 jagah · Train, snow aur private car");
+        hero("asset:hero/kashmir-winter.jpg", "Kashmir Group Tour 2026", "Bhuj se Kashmir", "9 din · 15 jagah · Train, snow aur private car");
 
         // price plans
         body.addView(U.section(this, "Price", "Per person. Sirf train ka class alag hai, baaki sab same."));

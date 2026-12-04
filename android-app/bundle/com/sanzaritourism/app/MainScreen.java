@@ -339,7 +339,7 @@ public class MainScreen extends Screen {
         c.addView(hscroll(deps));
 
         // route
-        c.addView(U.section(this, "10 din, 15 jagah", "Kashmir Group Tour ka poora route"));
+        c.addView(U.section(this, "9 din, 15 jagah", "Kashmir Group Tour ka poora route"));
         LinearLayout route = U.row(this);
         for (int i = 0; i < Data.ROUTE.length; i++) route.addView(routeCard(i));
         c.addView(hscroll(route));
@@ -824,7 +824,7 @@ public class MainScreen extends Screen {
         LinearLayout kt = U.col(this);
         kt.setPadding(dp(18), 0, dp(18), dp(18));
         kt.addView(U.text(this, "Kashmir Group Tour 2026", 22, Color.WHITE, U.BOLD));
-        kt.addView(U.text(this, "Bhuj se · 10 din · 15 jagah · Train + private car", 13.5f, 0xE6FFFFFF, U.REGULAR));
+        kt.addView(U.text(this, "Bhuj se · 9 din · 15 jagah · Train + private car", 13.5f, 0xE6FFFFFF, U.REGULAR));
         LinearLayout pr = U.row(this);
         pr.setPadding(0, dp(10), 0, 0);
         pr.addView(U.text(this, Data.PRICE_FROM, 24, Color.WHITE, U.BOLD));
