@@ -813,7 +813,7 @@ public class MainScreen extends Screen {
         U.clip(k, dp(24));
         ImageView iv = new ImageView(this);
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        Img.load(iv, Data.HERO[1], 1000);
+        Img.load(iv, Data.HERO[0], 1000);
         k.addView(iv, new FrameLayout.LayoutParams(-1, -1));
         k.addView(U.scrim(this));
         TextView badge = U.chip(this, "⭐ Sabse popular", U.GOLD, U.INK);
@@ -825,12 +825,25 @@ public class MainScreen extends Screen {
         kt.setPadding(dp(18), 0, dp(18), dp(18));
         kt.addView(U.text(this, "Kashmir Group Tour 2026", 22, Color.WHITE, U.BOLD));
         kt.addView(U.text(this, "Bhuj se · 9 din · 15 jagah · Train + private car", 13.5f, 0xE6FFFFFF, U.REGULAR));
+        // next departure dates as glassy chips
+        java.util.List<String> up = Data.upcoming();
+        LinearLayout chips = U.row(this);
+        chips.setPadding(0, dp(10), 0, 0);
+        for (int i = 0; i < Math.min(3, up.size()); i++) chips.addView(glassChip(Data.pretty(up.get(i))), U.lpm(this, -2, -2, 0, 0, 6, 0));
+        if (up.size() > 3) chips.addView(glassChip(L.f("+%d more", up.size() - 3)), U.lpm(this, -2, -2, 0, 0, 6, 0));
+        if (up.size() > 0) kt.addView(chips);
         LinearLayout pr = U.row(this);
-        pr.setPadding(0, dp(10), 0, 0);
+        pr.setGravity(Gravity.CENTER_VERTICAL);
+        pr.setPadding(0, dp(12), 0, 0);
         pr.addView(U.text(this, Data.PRICE_FROM, 24, Color.WHITE, U.BOLD));
-        pr.addView(U.text(this, "  per person se", 13, 0xCCFFFFFF, U.REGULAR));
+        pr.addView(U.text(this, "  per person se", 13, 0xCCFFFFFF, U.REGULAR), new LinearLayout.LayoutParams(0, -2, 1));
         kt.addView(pr);
         U.shadow(kt);
+        TextView view = U.text(this, "Plan dekho", 13.5f, Color.WHITE, U.BOLD);
+        view.setShadowLayer(0, 0, 0, 0);
+        view.setBackground(U.round(0xFFEF7B10, dp(22)));
+        view.setPadding(dp(16), dp(9), dp(16), dp(9));
+        pr.addView(view);
         FrameLayout.LayoutParams ktp = new FrameLayout.LayoutParams(-1, -2);
         ktp.gravity = Gravity.BOTTOM;
         k.addView(kt, ktp);
@@ -838,15 +851,18 @@ public class MainScreen extends Screen {
         k.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(screenIntent(KashmirScreen.class)); }
         });
-        c.addView(k, U.lpm(this, -1, dp(300), 16, 16, 16, 0));
+        c.addView(k, U.lpm(this, -1, dp(320), 16, 16, 16, 0));
 
-        c.addView(U.section(this, "Packages", "Apni family ke liye private tour"));
+        c.addView(U.section(this, "Family packages", "Private tour, aapki dates par"));
         final LinearLayout list = U.col(this);
-        list.setPadding(dp(16), 0, dp(16), 0);
+        final LinearLayout strip = U.row(this);
         c.addView(list);
+        c.addView(hscroll(strip));
         onPackages(new Runnable() {
             public void run() {
                 list.removeAllViews();
+                strip.removeAllViews();
+                list.setPadding(dp(16), 0, dp(16), 0);
                 if (pkgLoading) {
                     ProgressBar pb = new ProgressBar(MainScreen.this);
                     pb.setIndeterminateTintList(ColorStateList.valueOf(U.GREEN));
@@ -873,10 +889,61 @@ public class MainScreen extends Screen {
                     list.addView(e);
                     return;
                 }
-                for (Fire.Pkg p : packages) list.addView(packageRow(p));
+                for (Fire.Pkg p : packages) strip.addView(packageTall(p), U.lpm(MainScreen.this, dp(172), dp(240), 0, 0, 12, 0));
             }
         });
         return scroller(c);
+    }
+
+    TextView glassChip(String label) {
+        TextView t = U.text(this, label, 11.5f, Color.WHITE, U.BOLD);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setCornerRadius(dp(14));
+        g.setColor(0x33FFFFFF);
+        g.setStroke(dp(1), 0x59FFFFFF);
+        t.setBackground(g);
+        t.setPadding(dp(10), dp(5), dp(10), dp(5));
+        return t;
+    }
+
+    /** Tall photo card for the horizontal package strip on Tours. */
+    View packageTall(final Fire.Pkg p) {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(U.round(0xFFE5E7EB, dp(22)));
+        U.clip(f, dp(22));
+        f.setElevation(dp(2));
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        Img.load(iv, p.image, 600);
+        f.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+        f.addView(U.scrim(this));
+        if (p.offer.length() > 0) {
+            TextView o = U.chip(this, "Offer", U.GOLD_LIGHT, 0xFF92400E);
+            o.setTypeface(U.BOLD);
+            FrameLayout.LayoutParams op = new FrameLayout.LayoutParams(-2, -2);
+            op.setMargins(dp(10), dp(10), 0, 0);
+            f.addView(o, op);
+        }
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(12), 0, dp(12), dp(12));
+        TextView n = U.text(this, p.name, 15, Color.WHITE, U.BOLD);
+        n.setMaxLines(2);
+        t.addView(n);
+        String meta = join(" · ", p.duration, p.groupSize);
+        if (meta.length() > 0) t.addView(U.text(this, meta, 11.5f, 0xE6FFFFFF, U.REGULAR));
+        U.shadow(t);
+        if (p.price.length() > 0) {
+            TextView pr = U.text(this, price(p.price), 13, U.GREEN, U.BOLD);
+            pr.setBackground(U.round(Color.WHITE, dp(12)));
+            pr.setPadding(dp(10), dp(4), dp(10), dp(4));
+            t.addView(pr, U.lpm(this, -2, -2, 0, 8, 0, 0));
+        }
+        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-1, -2);
+        tp.gravity = Gravity.BOTTOM;
+        f.addView(t, tp);
+        f.setForeground(U.ripple(U.round(Color.TRANSPARENT, dp(22)), 0x33FFFFFF));
+        f.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openPackage(p); } });
+        return f;
     }
 
     View packageRow(final Fire.Pkg p) {

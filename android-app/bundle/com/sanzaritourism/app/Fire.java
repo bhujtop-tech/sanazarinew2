@@ -34,8 +34,11 @@ public final class Fire {
         public String json; // raw plain JSON for passing between screens
     }
 
+    /** Test hook: packages returned instead of the network when disabled. */
+    public static List<Pkg> testPkgs = null;
+
     public static List<Pkg> packages() throws Exception {
-        if (disabled) throw new Exception("disabled");
+        if (disabled) { if (testPkgs != null) return testPkgs; throw new Exception("disabled"); }
         String raw = get(BASE + "packages?pageSize=60&key=" + KEY);
         JSONArray docs = new JSONObject(raw).optJSONArray("documents");
         List<Pkg> out = new ArrayList<Pkg>();

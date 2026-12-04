@@ -279,6 +279,10 @@ public final class L {
         e("Jammu hotel", "Jammu hotel", "જમ્મુ હોટેલ");
 
         // ---------- My Trip v3 (boarding pass) ----------
+        e("Plan dekho", "View plan", "પ્લાન જુઓ", "Plan dekho");
+        e("+%d more", "+%d more", "+%d વધુ", "+%d aur");
+        e("Family packages", "Family packages", "ફેમિલી પેકેજ", "Family packages");
+        e("Private tour, aapki dates par", "Private tours, your dates", "પ્રાઇવેટ ટૂર, તમારી તારીખે", "Private tour, aapki dates par");
         e("Bhuj se AC sleeper bus", "AC sleeper bus from Bhuj", "ભુજથી AC સ્લીપર બસ", "Bhuj se AC sleeper bus");
         e("Sleeper / 3AC train, Jammu ki taraf", "Sleeper / 3AC train towards Jammu", "સ્લીપર / 3AC ટ્રેન, જમ્મુ તરફ", "Sleeper / 3AC train, Jammu ki taraf");
         e("Jammu se sleeper train, ghar ki taraf", "Sleeper train from Jammu, on the way home", "જમ્મુથી સ્લીપર ટ્રેન, ઘર તરફ", "Jammu se sleeper train, ghar ki taraf");

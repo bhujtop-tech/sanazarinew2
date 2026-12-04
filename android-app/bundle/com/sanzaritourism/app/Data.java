@@ -65,13 +65,13 @@ public final class Data {
     /** My Trip timeline (one row per day from the departure date): title, places (| separated), mode, night, meals 1/0, photo. */
     public static String[][] TIMELINE = {
             {"Leave Bhuj", "AC sleeper bus|Group departure", "bus", "Bus", "0", ""},
-            {"On the train", "Sleeper / 3AC train|Rajasthan|Punjab", "train", "Train", "0", ""},
+            {"On the train", "Sleeper / 3AC train|Rajasthan|Punjab", "train", "Train", "0", ROUTE[0][2]},
             {"Jammu → Srinagar", "Private car|Dal Lake walk|Srinagar city", "car", "Srinagar", "1", U.SITE + "/images/kashmir-winter-postcard.jpg"},
             {"Sonamarg", "Sindh river|Glacier", "car", "Srinagar", "1", "asset:hero/sonamarg.jpg"},
             {"Gulmarg", "Snow fields|Hazratbal", "car", "Srinagar", "1", "asset:hero/kashmir-winter.jpg"},
             {"Srinagar → Pahalgam", "Shankaracharya|Mughal gardens|Kesar fields|Apple valley", "car", "Pahalgam", "1", "asset:hero/pahalgam.jpg"},
-            {"Pahalgam → Jammu", "Pahalgam valley|Aishmuqam", "car", "Jammu", "1", ""},
-            {"Back from Jammu", "Sleeper train", "train", "Train", "0", ""},
+            {"Pahalgam → Jammu", "Pahalgam valley|Aishmuqam", "car", "Jammu", "1", ROUTE[8][2]},
+            {"Back from Jammu", "Sleeper train", "train", "Train", "0", ROUTE[0][2]},
             {"Home, Bhuj", "Sleeper bus|Welcome home", "bus", "Home", "0", ""},
     };
 
@@ -79,7 +79,7 @@ public final class Data {
     public static String[][] HOTELS = {
             {"Srinagar", "3", "2", U.SITE + "/images/kashmir-winter-postcard.jpg"},
             {"Pahalgam", "1", "5", "asset:hero/pahalgam.jpg"},
-            {"Jammu", "1", "6", ""},
+            {"Jammu", "1", "6", ROUTE[8][2]},
     };
 
     public static String[][] PLANS = {
