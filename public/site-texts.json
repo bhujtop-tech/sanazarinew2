@@ -73,7 +73,7 @@
     {
      "k": "home.next.gu",
      "label": "Gujarati line",
-     "en": "ભુજથી કાશ્મીર • 9 દિવસ"
+     "en": "ભુજથી કાશ્મીર • 10 દિવસ"
     },
     {
      "k": "home.next.per",
@@ -105,7 +105,7 @@
     {
      "k": "home.kw.gu",
      "label": "Gujarati line",
-     "en": "ભુજથી કાશ્મીર • 9 દિવસ • 15 જગ્યા"
+     "en": "ભુજથી કાશ્મીર • 10 દિવસ • 15 જગ્યા"
     },
     {
      "k": "home.kw.book",
@@ -290,7 +290,7 @@
     {
      "k": "kgt.hero.gu",
      "label": "Title ke niche Gujarati line",
-     "en": "ભુજથી કાશ્મીર • 9 દિવસ • 15 જગ્યા"
+     "en": "ભુજથી કાશ્મીર • 10 દિવસ • 15 જગ્યા"
     }
    ]
   },
@@ -509,10 +509,10 @@
    "title": "Kashmir page: Quick facts",
    "items": [
     {
-     "k": "kgt:9 days",
-     "label": "9 days",
-     "en": "9 days",
-     "gu": "9 દિવસ"
+     "k": "kgt:10 days",
+     "label": "10 days",
+     "en": "10 days",
+     "gu": "10 દિવસ"
     },
     {
      "k": "kgt:Bhuj to Bhuj",
@@ -623,10 +623,28 @@
      "gu": "ભુજથી પ્રસ્થાન"
     },
     {
-     "k": "kgt:AC sleeper bus from Bhuj, then the Sleeper or 3AC train towards Jammu.",
-     "label": "AC sleeper bus from Bhuj, then the Sleeper or…",
-     "en": "AC sleeper bus from Bhuj, then the Sleeper or 3AC train towards Jammu.",
-     "gu": "ભુજથી AC સ્લીપર બસ, પછી સ્લીપર / 3AC ટ્રેનમાં જમ્મુ તરફ સફરની શરૂઆત.",
+     "k": "kgt:AC sleeper bus from Bhuj towards Jodhpur.",
+     "label": "AC sleeper bus from Bhuj towards Jodhpur.",
+     "en": "AC sleeper bus from Bhuj towards Jodhpur.",
+     "gu": "ભુજથી AC સ્લીપર બસમાં જોધપુર તરફ."
+    },
+    {
+     "k": "kgt:Bus",
+     "label": "Bus",
+     "en": "Bus",
+     "gu": "બસ"
+    },
+    {
+     "k": "kgt:Jodhpur to Jammu",
+     "label": "Jodhpur to Jammu",
+     "en": "Jodhpur to Jammu",
+     "gu": "જોધપુર → જમ્મુ"
+    },
+    {
+     "k": "kgt:Sleeper or 3AC train from Jodhpur, through Rajasthan and Punjab towards Jammu.",
+     "label": "Sleeper or 3AC train from Jodhpur, through Ra…",
+     "en": "Sleeper or 3AC train from Jodhpur, through Rajasthan and Punjab towards Jammu.",
+     "gu": "જોધપુરથી સ્લીપર / 3AC ટ્રેન, રાજસ્થાન અને પંજાબ થઈને જમ્મુ તરફ.",
      "long": true
     },
     {
@@ -634,19 +652,6 @@
      "label": "Train",
      "en": "Train",
      "gu": "ટ્રેન"
-    },
-    {
-     "k": "kgt:On the train",
-     "label": "On the train",
-     "en": "On the train",
-     "gu": "ટ્રેન મુસાફરી"
-    },
-    {
-     "k": "kgt:A full day on the train through Rajasthan and Punjab towards Jammu.",
-     "label": "A full day on the train through Rajasthan and…",
-     "en": "A full day on the train through Rajasthan and Punjab towards Jammu.",
-     "gu": "આખો દિવસ આરામદાયક ટ્રેન મુસાફરી, રાજસ્થાન અને પંજાબ થઈને જમ્મુ તરફ.",
-     "long": true
     },
     {
      "k": "kgt:Jammu to Srinagar",
@@ -668,19 +673,6 @@
      "gu": "શ્રીનગર"
     },
     {
-     "k": "kgt:Gulmarg",
-     "label": "Gulmarg",
-     "en": "Gulmarg",
-     "gu": "ગુલમર્ગ"
-    },
-    {
-     "k": "kgt:Gulmarg hill station, snow fields and mountains. Hazratbal in the evening.",
-     "label": "Gulmarg hill station, snow fields and mountai…",
-     "en": "Gulmarg hill station, snow fields and mountains. Hazratbal in the evening.",
-     "gu": "ગુલમર્ગ હિલ સ્ટેશન, બરફથી ઢંકાયેલા મેદાન અને પહાડો. સાંજે હઝરતબલ.",
-     "long": true
-    },
-    {
      "k": "kgt:Sonamarg",
      "label": "Sonamarg",
      "en": "Sonamarg",
@@ -691,6 +683,19 @@
      "label": "Along the Sindh river at Ganderbal to Sonamar…",
      "en": "Along the Sindh river at Ganderbal to Sonamarg and the glacier.",
      "gu": "ગંદરબલની સિંધ નદી કિનારે થઈને સોનમર્ગ અને ગ્લેશિયર.",
+     "long": true
+    },
+    {
+     "k": "kgt:Gulmarg",
+     "label": "Gulmarg",
+     "en": "Gulmarg",
+     "gu": "ગુલમર્ગ"
+    },
+    {
+     "k": "kgt:Gulmarg hill station, snow fields and mountains. Hazratbal in the evening.",
+     "label": "Gulmarg hill station, snow fields and mountai…",
+     "en": "Gulmarg hill station, snow fields and mountains. Hazratbal in the evening.",
+     "gu": "ગુલમર્ગ હિલ સ્ટેશન, બરફથી ઢંકાયેલા મેદાન અને પહાડો. સાંજે હઝરતબલ.",
      "long": true
     },
     {
@@ -726,16 +731,28 @@
      "gu": "જમ્મુ"
     },
     {
-     "k": "kgt:Back from Jammu",
-     "label": "Back from Jammu",
-     "en": "Back from Jammu",
-     "gu": "જમ્મુથી પરત"
+     "k": "kgt:Jammu to Jodhpur",
+     "label": "Jammu to Jodhpur",
+     "en": "Jammu to Jodhpur",
+     "gu": "જમ્મુ → જોધપુર"
     },
     {
-     "k": "kgt:Sleeper train from Jammu back towards Bhuj.",
-     "label": "Sleeper train from Jammu back towards Bhuj.",
-     "en": "Sleeper train from Jammu back towards Bhuj.",
-     "gu": "જમ્મુથી સ્લીપર ટ્રેનમાં ભુજ તરફ પરત મુસાફરી."
+     "k": "kgt:Sleeper train from Jammu back towards Jodhpur.",
+     "label": "Sleeper train from Jammu back towards Jodhpur.",
+     "en": "Sleeper train from Jammu back towards Jodhpur.",
+     "gu": "જમ્મુથી સ્લીપર ટ્રેનમાં જોધપુર તરફ પરત."
+    },
+    {
+     "k": "kgt:Jodhpur to Bhuj",
+     "label": "Jodhpur to Bhuj",
+     "en": "Jodhpur to Bhuj",
+     "gu": "જોધપુર → ભુજ"
+    },
+    {
+     "k": "kgt:Sleeper bus from Jodhpur towards Bhuj.",
+     "label": "Sleeper bus from Jodhpur towards Bhuj.",
+     "en": "Sleeper bus from Jodhpur towards Bhuj.",
+     "gu": "જોધપુરથી સ્લીપર બસમાં ભુજ તરફ."
     },
     {
      "k": "kgt:Home in Bhuj",
@@ -744,11 +761,10 @@
      "gu": "ભુજ આગમન"
     },
     {
-     "k": "kgt:Sleeper bus into Bhuj. The end of a Kashmir trip to remember.",
-     "label": "Sleeper bus into Bhuj. The end of a Kashmir t…",
-     "en": "Sleeper bus into Bhuj. The end of a Kashmir trip to remember.",
-     "gu": "સ્લીપર બસમાં ભુજ આગમન. યાદગાર કાશ્મીર સફરનો અંત.",
-     "long": true
+     "k": "kgt:Back in Bhuj. The end of a Kashmir trip to remember.",
+     "label": "Back in Bhuj. The end of a Kashmir trip to re…",
+     "en": "Back in Bhuj. The end of a Kashmir trip to remember.",
+     "gu": "ભુજ આગમન. યાદગાર કાશ્મીર સફરનો અંત."
     },
     {
      "k": "kgt:Home",
@@ -757,10 +773,10 @@
      "gu": "ઘર"
     },
     {
-     "k": "kgt:9 days, Bhuj to Bhuj",
-     "label": "9 days, Bhuj to Bhuj",
-     "en": "9 days, Bhuj to Bhuj",
-     "gu": "9 દિવસ, ભુજથી ભુજ"
+     "k": "kgt:10 days, Bhuj to Bhuj",
+     "label": "10 days, Bhuj to Bhuj",
+     "en": "10 days, Bhuj to Bhuj",
+     "gu": "10 દિવસ, ભુજથી ભુજ"
     },
     {
      "k": "kgt:Day",
@@ -907,10 +923,10 @@
      "gu": "જગ્યાઓ"
     },
     {
-     "k": "kgt:15 places in 9 days",
-     "label": "15 places in 9 days",
-     "en": "15 places in 9 days",
-     "gu": "9 દિવસમાં 15 જગ્યા"
+     "k": "kgt:15 places in 10 days",
+     "label": "15 places in 10 days",
+     "en": "15 places in 10 days",
+     "gu": "10 દિવસમાં 15 જગ્યા"
     },
     {
      "k": "kgt:Some place photos from Wikimedia Commons.",

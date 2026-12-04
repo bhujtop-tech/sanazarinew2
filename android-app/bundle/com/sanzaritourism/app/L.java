@@ -151,7 +151,7 @@ public final class L {
         e("Agle group departures", "Next group departures", "આગામી ગ્રુપ પ્રસ્થાન");
         e("Bhuj se Kashmir. Date chuno aur WhatsApp pe seat book karo.", "Bhuj to Kashmir. Pick a date and book your seat on WhatsApp.", "ભુજથી કાશ્મીર. તારીખ પસંદ કરો અને WhatsApp પર સીટ બુક કરો.");
         e("Naye group dates jald aa rahe hain. WhatsApp karke pooch lo.", "New group dates are coming soon. Ask us on WhatsApp.", "નવી ગ્રુપ તારીખો જલ્દી આવે છે. WhatsApp પર પૂછી લો.");
-        e("9 din, 15 jagah", "9 days, 15 places", "9 દિવસ, 15 જગ્યા");
+        e("10 din, 15 jagah", "10 days, 15 places", "10 દિવસ, 15 જગ્યા");
         e("Kashmir Group Tour ka poora route", "The full Kashmir Group Tour route", "કાશ્મીર ગ્રુપ ટૂરનો આખો રૂટ");
         e("Aur packages", "More packages", "વધુ પેકેજ");
         e("Private aur family tours", "Private and family tours", "પ્રાઇવેટ અને ફેમિલી ટૂર");
@@ -367,13 +367,13 @@ public final class L {
         e("Din %d", "Day %d", "દિવસ %d");
         e("Din ke hisaab se plan", "Day by day plan", "દિવસ પ્રમાણે કાર્યક્રમ");
         e("Mausam aur raste ke hisaab se kram badal sakta hai", "The order can change with the weather and the roads", "હવામાન અને રસ્તાની સ્થિતિ મુજબ ક્રમ બદલાઈ શકે છે");
-        e("9 din · 15 jagah · Train, snow aur private car", "9 days · 15 places · Train, snow and a private car", "9 દિવસ · 15 જગ્યા · ટ્રેન, બરફ અને પ્રાઈવેટ કાર");
+        e("10 din · 15 jagah · Train, snow aur private car", "10 days · 15 places · Train, snow and a private car", "10 દિવસ · 15 જગ્યા · ટ્રેન, બરફ અને પ્રાઈવેટ કાર");
         e("2 star hotels", "2 star hotels", "2 સ્ટાર હોટેલ");
         e("Private car", "Private car", "પ્રાઈવેટ કાર");
         e("6 din Kashmir me", "6 days in Kashmir", "કાશ્મીરમાં 6 દિવસ");
-        e("9 din · 15 jagah · Breakfast + dinner · Private car", "9 days · 15 places · Breakfast + dinner · Private car", "9 દિવસ · 15 જગ્યા · નાસ્તો + રાત્રિભોજન · પ્રાઈવેટ કાર");
+        e("10 din · 15 jagah · Breakfast + dinner · Private car", "10 days · 15 places · Breakfast + dinner · Private car", "10 દિવસ · 15 જગ્યા · નાસ્તો + રાત્રિભોજન · પ્રાઈવેટ કાર");
         e("Couple ke liye private room: ₹4,000 extra per couple.", "Private room for couples: ₹4,000 extra per couple.", "કપલ માટે પ્રાઇવેટ રૂમ: કપલ દીઠ ₹4,000 વધારે.");
-        e("Bhuj se · 9 din · 15 jagah · Train + private car", "From Bhuj · 9 days · 15 places · Train + private car", "ભુજથી · 9 દિવસ · 15 જગ્યા · ટ્રેન + પ્રાઈવેટ કાર");
+        e("Bhuj se · 10 din · 15 jagah · Train + private car", "From Bhuj · 10 days · 15 places · Train + private car", "ભુજથી · 10 દિવસ · 15 જગ્યા · ટ્રેન + પ્રાઈવેટ કાર");
         e("Train · Sleeper class (₹14,000)", "Train · Sleeper class (₹14,000)", "ટ્રેન · સ્લીપર ક્લાસ (₹14,000)");
         e("Train · 3AC (₹16,000)", "Train · 3AC (₹16,000)", "ટ્રેન · 3AC (₹16,000)");
         e("AC sleeper bus, then Sleeper or 3AC train", "AC sleeper bus, then Sleeper or 3AC train", "AC સ્લીપર બસ, પછી સ્લીપર / 3AC ટ્રેન", "AC sleeper bus, phir Sleeper ya 3AC train");

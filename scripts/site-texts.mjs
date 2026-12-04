@@ -38,7 +38,7 @@ const sections = [
     items: [
       IMG('home.next.image', 'Card ka photo', heroPhotos[1] || ''),
       T('home.next.title', 'Card title', 'Kashmir Winter Tour 2026'),
-      T('home.next.gu', 'Gujarati line', 'ભુજથી કાશ્મીર • 9 દિવસ'),
+      T('home.next.gu', 'Gujarati line', 'ભુજથી કાશ્મીર • 10 દિવસ'),
       T('home.next.per', 'Price ke baad', 'per person'),
     ],
   },
@@ -49,7 +49,7 @@ const sections = [
       IMG('home.kw.image', 'Bada photo', '/images/kashmir-winter-postcard.jpg'),
       T('home.kw.kicker', 'Upar chhoti line', 'Group tour from Bhuj · 2026'),
       T('home.kw.title', 'Title', 'Kashmir Winter Tour'),
-      T('home.kw.gu', 'Gujarati line', 'ભુજથી કાશ્મીર • 9 દિવસ • 15 જગ્યા'),
+      T('home.kw.gu', 'Gujarati line', 'ભુજથી કાશ્મીર • 10 દિવસ • 15 જગ્યા'),
       T('home.kw.book', 'Book card title', 'Book your seat'),
       T('home.kw.bookSub', 'Book card line', 'We send the day by day plan on WhatsApp.'),
     ],
@@ -110,7 +110,7 @@ const kgt = [
     title: 'Kashmir page: upar ke photos aur line',
     items: [
       ...slides.map((s, i) => IMG(`kgt.slide${i + 1}`, `Slide photo ${i + 1}`, s.slice(1, -1))),
-      T('kgt.hero.gu', 'Title ke niche Gujarati line', 'ભુજથી કાશ્મીર • 9 દિવસ • 15 જગ્યા'),
+      T('kgt.hero.gu', 'Title ke niche Gujarati line', 'ભુજથી કાશ્મીર • 10 દિવસ • 15 જગ્યા'),
     ],
   },
 ];

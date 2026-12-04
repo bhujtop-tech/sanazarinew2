@@ -14,7 +14,7 @@ public final class Data {
     // Texts that can be changed live from app-content.json
     public static String HERO_KICKER = "KASHMIR GROUP TOUR · BHUJ SE";
     public static String HERO_TITLE = "Snow, Dal Lake aur Gulmarg";
-    public static String HERO_SUB = "9 din · 15 jagah · Breakfast + dinner · Private car";
+    public static String HERO_SUB = "10 din · 15 jagah · Breakfast + dinner · Private car";
     public static String PRICE_FROM = "₹14,000";
     public static String COUPLE_NOTE = "Couple ke liye private room: ₹4,000 extra per couple.";
     public static String BANNER_TEXT = "";   // offer / announcement strip on Home, empty = hidden
