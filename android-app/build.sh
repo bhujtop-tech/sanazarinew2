@@ -13,7 +13,7 @@ rm -rf build && mkdir -p build/res build/gen build/shell build/bundle build/dex 
 $BT/aapt2 compile --dir res -o build/res/res.zip
 link() {
   $BT/aapt2 link -I $AJ --manifest AndroidManifest.xml --min-sdk-version 21 --target-sdk-version 34 \
-    --version-code ${VERSION_CODE:-4} --version-name ${VERSION_NAME:-4.0} \
+    --version-code ${VERSION_CODE:-5} --version-name ${VERSION_NAME:-5.0} \
     -A assets --java build/gen -o build/unsigned.apk build/res/res.zip
 }
 link

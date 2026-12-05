@@ -1,229 +1,227 @@
 package com.sanzaritourism.app;
 
-import com.sanzaritourism.shell.Screen;
+import android.app.Dialog;
+import android.content.Intent;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.location.Location;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
+import android.view.Window;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
-/**
- * One way cab (design, compact green): riders search a route and see taxis already going that way;
- * drivers register and post their one way trip.
- */
-public class CabScreen extends Screen {
-    static final int SAFFRON = MainScreen.SAFFRON, BRAND_GREEN = MainScreen.BRAND_GREEN;
-    static final int LINE = 0xFFE6E9E4, FIELD = 0xFFF6F7F5, GREEN_SOFT = 0xFFE8F3EC, INK2 = 0xFF374151;
-    static final String[][] POPULAR = {{"Ahmedabad", "Bhuj", "4", "₹750"}, {"Bhuj", "Ahmedabad", "6", "₹700"}, {"Rajkot", "Bhuj", "3", "₹650"}, {"Gandhidham", "Ahmedabad", "5", "₹700"}, {"Bhuj", "Vadodara", "2", "₹1,100"}};
-    /** time, arrive, car, type, seats left, price/seat, full cab, driver, rating, via, trips, bags, car no, pickup */
-    static final String[][] SAMPLE = {
-            {"6:00 AM", "12:30 PM", "Maruti Ertiga", "SUV", "4", "₹900", "₹3,800", "Imran Khan", "4.9", "Bavla · Malia · Bhachau", "212", "4", "GJ 12 •• 4521", "Paldi"},
-            {"9:30 AM", "4:00 PM", "Innova Crysta", "Premium", "2", "₹1,200", "₹5,500", "Rameshbhai Ahir", "4.8", "Bavla · Malia", "148", "5", "GJ 12 •• 7710", "Iskcon"},
-            {"2:00 PM", "8:15 PM", "Swift Dzire", "Sedan", "3", "₹800", "₹3,000", "Hitesh Patel", "4.7", "Surendranagar · Malia", "96", "2", "GJ 01 •• 3388", "Naroda"},
-            {"10:30 PM", "5:00 AM", "Maruti Ertiga", "SUV", "6", "₹750", "₹3,600", "Salim Sumra", "4.9", "Bavla · Bhachau", "301", "4", "GJ 12 •• 9054", "Geeta Mandir"},
-    };
-    static final String[] BADGES = {"Sabse pehle", "Top rated", "", "Sabse sasta"};
+import org.json.JSONObject;
 
-    String mode;
-    LinearLayout page, form;
-    int dp(float v) { return U.dp(this, v); }
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+
+/**
+ * One way cab for customers: search a route, see cabs going that way, pick seats, pay (test mode
+ * for now), and follow the booking until the driver confirms and the cab comes live on the map.
+ * Modes (extra "mode"): search (default), results, book, status, mine.
+ */
+public class CabScreen extends CabUi {
+    String mode, from, to, date;
+    int want = 1;
+    boolean full;
+    List<Cab.Trip> trips;
 
     @Override
     public void onCreate(Bundle state) {
-        mode = getIntent().getStringExtra("mode");
+        Intent i = getIntent();
+        mode = i.getStringExtra("mode");
         if (mode == null) mode = "search";
-        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(U.BG));
-        ScrollView sv = new ScrollView(this);
-        sv.setVerticalScrollBarEnabled(false);
-        page = U.col(this);
-        page.setPadding(0, 0, 0, dp(32));
-        sv.addView(page);
-        setContentView(sv);
+        from = i.getStringExtra("from");
+        to = i.getStringExtra("to");
+        if (from == null) from = Cab.prefs(this).getString("cab_from", "Ahmedabad");
+        if (to == null) to = Cab.prefs(this).getString("cab_to", "Bhuj");
+        date = i.getStringExtra("date");
+        if (date == null) date = Cab.today();
+        want = i.getIntExtra("seats", 1);
+        full = i.getBooleanExtra("full", false);
+        root();
         if ("results".equals(mode)) results();
-        else if ("driver".equals(mode)) driver();
-        else if ("register".equals(mode)) register();
         else if ("book".equals(mode)) book();
         else if ("status".equals(mode)) status();
-        else if ("requests".equals(mode)) requests();
-        else if ("onTrip".equals(mode)) onTrip();
+        else if ("mine".equals(mode)) mine();
         else search();
     }
 
-    // ---------- shared ----------
-
-    LinearLayout header(String kicker, String title, String sub, int bottomPad) {
-        LinearLayout head = U.col(this);
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{BRAND_GREEN, 0xFF035E43});
-        g.setCornerRadii(new float[]{0, 0, 0, 0, dp(24), dp(24), dp(24), dp(24)});
-        head.setBackground(g);
-        head.setPadding(dp(16), dp(12), dp(16), dp(bottomPad));
-        LinearLayout top = U.row(this);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        FrameLayout back = new FrameLayout(this);
-        back.setBackground(U.ripple(U.round(0x26FFFFFF, dp(18)), 0x33FFFFFF));
-        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(20), dp(20));
-        ip.gravity = Gravity.CENTER;
-        back.addView(U.icon(this, R.drawable.ic_back, Color.WHITE, 20), ip);
-        back.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { finish(); } });
-        top.addView(back, new LinearLayout.LayoutParams(dp(36), dp(36)));
-        LinearLayout tt = U.col(this);
-        tt.setPadding(dp(12), 0, dp(8), 0);
-        tt.addView(U.text(this, title, 19, Color.WHITE, U.BOLD));
-        if (sub != null) tt.addView(U.text(this, sub, 12, 0xD9FFFFFF, U.MEDIUM));
-        top.addView(tt, new LinearLayout.LayoutParams(0, -2, 1));
-        if (kicker != null) {
-            TextView k = U.text(this, kicker, 11, Color.WHITE, U.BOLD);
-            k.setBackground(U.round(0x2EFFFFFF, dp(12)));
-            k.setPadding(dp(9), dp(4), dp(9), dp(4));
-            top.addView(k);
-        }
-        head.addView(top);
-        page.addView(head);
-        return head;
+    Intent go(String m) {
+        return screenIntent(CabScreen.class).putExtra("mode", m).putExtra("from", from).putExtra("to", to)
+                .putExtra("date", date).putExtra("seats", want).putExtra("full", full);
     }
 
-    LinearLayout overlapCard(int overlap) {
-        LinearLayout c = U.col(this);
-        c.setBackground(U.round(Color.WHITE, dp(20)));
-        c.setElevation(dp(5));
-        c.setPadding(dp(14), dp(14), dp(14), dp(14));
-        LinearLayout.LayoutParams lp = U.lpm(this, -1, -2, 14, 0, 14, 0);
-        lp.topMargin = -dp(overlap);
-        page.addView(c, lp);
-        return c;
-    }
+    // =============== 1. search ===============
 
-    TextView pill(String s, boolean on) {
-        TextView t = U.text(this, s, 12, on ? Color.WHITE : U.INK, U.BOLD);
-        t.setSingleLine(true);
-        t.setBackground(on ? U.round(BRAND_GREEN, dp(16)) : U.ripple(U.roundStroke(Color.WHITE, dp(16), dp(1), LINE), 0x22035E43));
-        t.setPadding(dp(12), dp(6), dp(12), dp(6));
-        return t;
-    }
-
-    TextView tag(String s, int bg, int fg) {
-        TextView t = U.text(this, s, 10, fg, U.BOLD);
-        t.setSingleLine(true);
-        t.setBackground(U.round(bg, dp(6)));
-        t.setPadding(dp(6), dp(1), dp(6), dp(2));
-        return t;
-    }
-
-    HorizontalScrollView hs(LinearLayout row) {
-        HorizontalScrollView h = new HorizontalScrollView(this);
-        h.setHorizontalScrollBarEnabled(false);
-        h.setClipToPadding(false);
-        h.addView(row);
-        return h;
-    }
-
-    TextView sectionTitle(String t, String right) {
-        LinearLayout r = U.row(this);
-        r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(dp(18), dp(18), dp(18), dp(8));
-        r.addView(U.text(this, t, 15, U.INK, U.BOLD), new LinearLayout.LayoutParams(0, -2, 1));
-        if (right != null) r.addView(U.text(this, right, 12, BRAND_GREEN, U.BOLD));
-        page.addView(r);
-        return null;
-    }
-
-    View routeBlock(String from, String fromSub, String to, String toSub) {
-        LinearLayout r = U.row(this);
-        r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setBackground(U.round(FIELD, dp(14)));
-        r.setPadding(dp(12), dp(10), dp(10), dp(10));
-        LinearLayout rail = U.col(this);
-        rail.setGravity(Gravity.CENTER_HORIZONTAL);
-        View d1 = new View(this);
-        d1.setBackground(U.roundStroke(Color.WHITE, dp(5), dp(3), BRAND_GREEN));
-        rail.addView(d1, new LinearLayout.LayoutParams(dp(10), dp(10)));
-        View ln = new View(this);
-        ln.setBackgroundColor(0xFFCFDCD3);
-        rail.addView(ln, U.lpm(this, dp(2), dp(30), 0, 2, 0, 2));
-        View d2 = new View(this);
-        d2.setBackground(U.round(SAFFRON, dp(5)));
-        rail.addView(d2, new LinearLayout.LayoutParams(dp(10), dp(10)));
-        r.addView(rail, new LinearLayout.LayoutParams(dp(14), -2));
-        LinearLayout f = U.col(this);
-        f.setPadding(dp(10), 0, 0, 0);
-        f.addView(place(from, fromSub));
-        View sep = new View(this);
-        sep.setBackgroundColor(LINE);
-        f.addView(sep, U.lpm(this, -1, 1, 0, 6, 0, 6));
-        f.addView(place(to, toSub));
-        r.addView(f, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView swap = U.text(this, "⇅", 17, BRAND_GREEN, U.BOLD);
-        swap.setGravity(Gravity.CENTER);
-        swap.setBackground(U.roundStroke(Color.WHITE, dp(17), dp(1), 0xFFCFE3D6));
-        r.addView(swap, U.lpm(this, dp(34), dp(34), 8, 0, 0, 0));
-        return r;
-    }
-
-    View place(String city, String sub) {
-        LinearLayout p = U.row(this);
-        p.setGravity(Gravity.CENTER_VERTICAL);
-        p.addView(U.text(this, city, 15.5f, U.INK, U.BOLD));
-        if (sub != null) p.addView(U.text(this, "  " + sub, 11.5f, U.MUTED, U.MEDIUM));
-        return p;
-    }
-
-    // ---------- 1. search ----------
+    TextView seatsTv;
+    LinearLayout datesRow, segRow, popularBox, todayBox;
 
     void search() {
-        header("Aadhe daam", "One way cab", "Wapas ja rahi taxi me seat ya poori cab", 52);
+        clear();
+        header(Cab.myBookingIds(this).isEmpty() && Cab.myPhone(this).length() == 0 ? "Aadhe daam" : "Meri bookings",
+                "One way cab", "Wapas ja rahi taxi me seat ya poori cab", 52);
+        if (kicker != null && !"Aadhe daam".equals(kicker.getText().toString()))
+            kicker.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { startActivity(go("mine")); } });
         LinearLayout c = overlapCard(38);
-        c.addView(routeBlock("Ahmedabad", "Paldi, Iskcon...", "Bhuj", "Bus stand, Mirzapar..."));
+        c.addView(routeBlock(from, to, new Runnable() {
+            public void run() { pickCity("Kahan se?", new Pick() { public void pick(String v) { from = v; setPlace(fromTv, v); saveRoute(); } }); }
+        }, new Runnable() {
+            public void run() { pickCity("Kahan tak?", new Pick() { public void pick(String v) { to = v; setPlace(toTv, v); saveRoute(); } }); }
+        }, new Runnable() {
+            public void run() { String t = from; from = to; to = t; setPlace(fromTv, from); setPlace(toTv, to); saveRoute(); }
+        }));
         LinearLayout r = U.row(this);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setPadding(0, dp(10), 0, 0);
-        String[] ds = {"Aaj", "Kal", "Mon 7"};
-        for (int i = 0; i < ds.length; i++) r.addView(pill(ds[i], i == 0), U.lpm(this, -2, -2, 0, 0, 6, 0));
-        TextView cal = pill("📅", false);
-        r.addView(cal);
+        datesRow = U.row(this);
+        r.addView(datesRow);
         r.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
-        TextView ppl = U.text(this, "👤 1 ▾", 12.5f, U.INK, U.BOLD);
-        ppl.setBackground(U.round(FIELD, dp(16)));
-        ppl.setPadding(dp(10), dp(6), dp(10), dp(6));
-        r.addView(ppl);
+        seatsTv = U.text(this, "👤 " + want + " ▾", 12.5f, U.INK, U.BOLD);
+        seatsTv.setBackground(U.ripple(U.round(FIELD, dp(16)), 0x22035E43));
+        seatsTv.setPadding(dp(10), dp(6), dp(10), dp(6));
+        seatsTv.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                final String[] n = {"1", "2", "3", "4", "5", "6"};
+                new android.app.AlertDialog.Builder(getActivity()).setTitle(L.t(CabScreen.this, "Kitne log?"))
+                        .setItems(n, new android.content.DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int w) { want = w + 1; seatsTv.setText("👤 " + want + " ▾"); }
+                        }).show();
+            }
+        });
+        r.addView(seatsTv);
         c.addView(r);
-        LinearLayout seg = U.row(this);
-        seg.setBackground(U.round(0xFFF0F2EE, dp(12)));
-        seg.setPadding(dp(3), dp(3), dp(3), dp(3));
-        String[][] sg = {{"Seat chahiye", "₹700 se"}, {"Poori cab", "₹3,000 se"}};
+        paintDates();
+        segRow = U.row(this);
+        segRow.setBackground(U.round(0xFFF0F2EE, dp(12)));
+        segRow.setPadding(dp(3), dp(3), dp(3), dp(3));
+        c.addView(segRow, U.lpm(this, -1, -2, 0, 10, 0, 0));
+        paintSeg(null);
+        TextView goBtn = U.button(this, "Cab dhundo", SAFFRON, Color.WHITE, R.drawable.ic_car);
+        goBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (from.equalsIgnoreCase(to)) { toast("Kahan se aur kahan tak alag chuno"); return; }
+                saveRoute();
+                startActivity(go("results"));
+            }
+        });
+        c.addView(goBtn, U.lpm(this, -1, -2, 0, 12, 0, 0));
+        LinearLayout trust = U.row(this);
+        trust.setGravity(Gravity.CENTER);
+        trust.setPadding(0, dp(10), 0, 0);
+        String[] tr = {"✓ Verified drivers", "🔒 App me booking", "📍 Live gaadi"};
+        for (int i = 0; i < tr.length; i++) trust.addView(U.text(this, L.t(this, tr[i]) + (i < 2 ? "   " : ""), 10.5f, INK2, U.BOLD));
+        c.addView(trust);
+
+        sectionTitle("Popular routes", null);
+        popularBox = U.row(this);
+        popularBox.setPadding(dp(14), 0, dp(8), 0);
+        page.addView(hs(popularBox));
+        TextView rt = sectionTitle("Aane wali cabs", "Sab dekho");
+        todayBox = U.col(this);
+        page.addView(todayBox);
+        todayBox.addView(loading("Cabs aa rahi hain…"));
+        if (rt != null) rt.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { startActivity(go("results").putExtra("any", true)); } });
+
+        View cta = driverCta();
+        cta.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { startActivity(screenIntent(CabDriverScreen.class)); } });
+        page.addView(cta, U.lpm(this, -1, -2, 14, 6, 14, 0));
+        LinearLayout links = U.row(this);
+        links.setPadding(dp(14), dp(10), dp(14), 0);
+        TextView bus = smallBtn("🚌 Kutch bus timetable", Color.WHITE, INK2);
+        bus.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { startActivity(screenIntent(BusScreen.class)); } });
+        links.addView(bus, new LinearLayout.LayoutParams(0, -2, 1));
+        links.addView(new View(this), new LinearLayout.LayoutParams(dp(8), 1));
+        TextView rent = smallBtn("🚗 Poori gaadi rent", Color.WHITE, INK2);
+        rent.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { startActivity(screenIntent(BookingScreen.class).putExtra("type", BookingScreen.CAB)); } });
+        links.addView(rent, new LinearLayout.LayoutParams(0, -2, 1));
+        page.addView(links);
+
+        bg(new Work() { public void call() throws Exception { trips = Cab.openTrips(); } }, new Done() {
+            public void done(String err) {
+                todayBox.removeAllViews();
+                if (err != null) { todayBox.addView(empty("📶", "Cabs load nahi hui", "Internet check karke dobara kholo"), U.lpm(CabScreen.this, -1, -2, 14, 0, 14, 0)); return; }
+                fillPopular();
+                int n = 0;
+                for (Cab.Trip t : trips) {
+                    if (!"open".equals(t.status) || t.left() == 0) continue;
+                    todayBox.addView(cabCard(t, true), U.lpm(CabScreen.this, -1, -2, 14, 0, 14, 10));
+                    if (++n >= 3) break;
+                }
+                if (n == 0) todayBox.addView(empty("🚕", "Abhi koi cab nahi", "Drivers trip daalte hi yahan dikhegi"), U.lpm(CabScreen.this, -1, -2, 14, 0, 14, 0));
+            }
+        });
+    }
+
+    void saveRoute() { Cab.prefs(this).edit().putString("cab_from", from).putString("cab_to", to).apply(); }
+
+    void paintDates() {
+        datesRow.removeAllViews();
+        String[][] ds = {{Cab.today(), "Aaj"}, {Cab.plusDays(1), "Kal"}, {Cab.plusDays(2), Cab.dateLabel(Cab.plusDays(2)).split(",")[0] + " " + Cab.plusDays(2).substring(8).replaceFirst("^0", "")}};
+        boolean other = true;
+        for (final String[] d : ds) {
+            boolean on = d[0].equals(date);
+            if (on) other = false;
+            TextView p = pill(d[1], on);
+            p.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { date = d[0]; paintDates(); } });
+            datesRow.addView(p, U.lpm(this, -2, -2, 0, 0, 6, 0));
+        }
+        TextView cal = pill(other ? Cab.dateLabel(date) : "📅", other);
+        cal.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { pickDate(date, new Pick() { public void pick(String v) { date = v; paintDates(); } }); }
+        });
+        datesRow.addView(cal);
+    }
+
+    void paintSeg(String priceHint) {
+        segRow.removeAllViews();
+        String[][] sg = {{"Seat chahiye", "Sirf aapki seats"}, {"Poori cab", "Puri gaadi aapki"}};
         for (int i = 0; i < 2; i++) {
+            final boolean f = i == 1;
             LinearLayout t = U.col(this);
             t.setGravity(Gravity.CENTER);
             t.setPadding(0, dp(6), 0, dp(6));
-            TextView a = U.text(this, sg[i][0], 13, i == 0 ? BRAND_GREEN : U.MUTED, U.BOLD);
+            boolean on = f == full;
+            TextView a = U.text(this, sg[i][0], 13, on ? BRAND_GREEN : U.MUTED, U.BOLD);
             a.setGravity(Gravity.CENTER);
             t.addView(a, new LinearLayout.LayoutParams(-1, -2));
             TextView b = U.text(this, sg[i][1], 10.5f, U.MUTED, U.MEDIUM);
             b.setGravity(Gravity.CENTER);
             t.addView(b, new LinearLayout.LayoutParams(-1, -2));
-            if (i == 0) { t.setBackground(U.round(Color.WHITE, dp(10))); t.setElevation(dp(1)); }
-            seg.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+            if (on) { t.setBackground(U.round(Color.WHITE, dp(10))); t.setElevation(dp(1)); }
+            t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { full = f; paintSeg(null); } });
+            segRow.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         }
-        c.addView(seg, U.lpm(this, -1, -2, 0, 10, 0, 0));
-        TextView go = U.button(this, "Cab dhundo", SAFFRON, Color.WHITE, R.drawable.ic_car);
-        c.addView(go, U.lpm(this, -1, -2, 0, 12, 0, 0));
-        LinearLayout trust = U.row(this);
-        trust.setGravity(Gravity.CENTER);
-        trust.setPadding(0, dp(10), 0, 0);
-        String[] tr = {"✓ Verified drivers", "📞 Seedha call", "₹0 commission"};
-        for (int i = 0; i < tr.length; i++) trust.addView(U.text(this, tr[i] + (i < 2 ? "   " : ""), 10.5f, INK2, U.BOLD));
-        c.addView(trust);
+    }
 
-        sectionTitle("Popular routes", "Sab dekho");
-        LinearLayout pr = U.row(this);
-        pr.setPadding(dp(14), 0, dp(8), 0);
-        for (String[] p : POPULAR) {
+    void fillPopular() {
+        popularBox.removeAllViews();
+        Map<String, int[]> agg = new LinkedHashMap<String, int[]>();
+        for (Cab.Trip t : trips) {
+            if (t.left() == 0 || !"open".equals(t.status)) continue;
+            String k = t.from + "→" + t.to;
+            int[] a = agg.get(k);
+            if (a == null) agg.put(k, a = new int[]{0, Integer.MAX_VALUE});
+            a[0]++;
+            if (t.price > 0) a[1] = Math.min(a[1], t.price);
+        }
+        List<String[]> items = new ArrayList<String[]>();
+        for (Map.Entry<String, int[]> e : agg.entrySet()) {
+            String[] p = e.getKey().split("→");
+            items.add(new String[]{p[0], p[1], e.getValue()[0] + " " + L.t(this, "cabs"), e.getValue()[1] == Integer.MAX_VALUE ? "" : Cab.rs(e.getValue()[1]) + " se"});
+        }
+        String[][] base = {{"Ahmedabad", "Bhuj"}, {"Bhuj", "Ahmedabad"}, {"Rajkot", "Bhuj"}, {"Gandhidham", "Ahmedabad"}};
+        for (String[] b : base) if (!agg.containsKey(b[0] + "→" + b[1])) items.add(new String[]{b[0], b[1], null, null});
+        for (final String[] p : items) {
             LinearLayout m = U.col(this);
             m.setBackground(U.ripple(U.round(Color.WHITE, dp(16)), 0x22035E43));
             U.soft(m);
@@ -233,23 +231,23 @@ public class CabScreen extends Screen {
             LinearLayout b = U.row(this);
             b.setGravity(Gravity.CENTER_VERTICAL);
             b.setPadding(0, dp(6), 0, 0);
-            b.addView(tag(p[2] + " cabs aaj", GREEN_SOFT, BRAND_GREEN));
-            b.addView(U.text(this, "  " + p[3], 11.5f, SAFFRON, U.BOLD));
+            if (p[2] != null) {
+                b.addView(tag(p[2], GREEN_SOFT, BRAND_GREEN));
+                if (p[3].length() > 0) b.addView(U.text(this, "  " + p[3], 11.5f, SAFFRON, U.BOLD));
+            } else b.addView(tag("Dekho", FIELD, U.MUTED));
             m.addView(b);
-            pr.addView(m, U.lpm(this, -2, -2, 0, 2, 8, 6));
+            m.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { from = p[0]; to = p[1]; saveRoute(); startActivity(go("results").putExtra("anyDate", true)); }
+            });
+            popularBox.addView(m, U.lpm(this, -2, -2, 0, 2, 8, 6));
         }
-        page.addView(hs(pr));
-
-        sectionTitle("Aaj nikal rahi cabs", "Ahmedabad → Bhuj");
-        for (int i = 0; i < 2; i++) page.addView(cabCard(SAMPLE[i], i), U.lpm(this, -1, -2, 14, 0, 14, 10));
-
-        page.addView(driverCta(), U.lpm(this, -1, -2, 14, 6, 14, 0));
     }
 
     View driverCta() {
         LinearLayout c = U.row(this);
         c.setGravity(Gravity.CENTER_VERTICAL);
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFFFFF4E8, 0xFFFDE3C8});
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{0xFFFFF4E8, 0xFFFDE3C8});
         g.setCornerRadius(dp(18));
         c.setBackground(g);
         c.setPadding(dp(12), dp(12), dp(12), dp(12));
@@ -261,944 +259,705 @@ public class CabScreen extends Screen {
         c.addView(ic, new LinearLayout.LayoutParams(dp(42), dp(42)));
         LinearLayout t = U.col(this);
         t.setPadding(dp(12), 0, dp(8), 0);
-        t.addView(U.text(this, "Taxi driver ho?", 14.5f, 0xFF7A3C03, U.BOLD));
-        t.addView(U.text(this, "Khali wapsi ki trip daalo, free", 12, 0xFF9A4A04, U.MEDIUM));
+        boolean isDriver = Cab.driverPhone(this).length() > 0;
+        t.addView(U.text(this, isDriver ? "Driver panel" : "Taxi driver ho?", 14.5f, 0xFF7A3C03, U.BOLD));
+        t.addView(U.text(this, isDriver ? "Apni trips aur bookings dekho" : "Khali wapsi ki trip daalo, free", 12, 0xFF9A4A04, U.MEDIUM));
         c.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView j = U.text(this, "Join", 12.5f, Color.WHITE, U.BOLD);
+        TextView j = U.text(this, isDriver ? "Kholo" : "Join", 12.5f, Color.WHITE, U.BOLD);
         j.setBackground(U.round(SAFFRON, dp(14)));
         j.setPadding(dp(14), dp(7), dp(14), dp(7));
         c.addView(j);
         return c;
     }
 
-    // ---------- 2. results ----------
+    // =============== 2. results ===============
+
+    int filter = 0;
+    LinearLayout list;
+    TextView countTv;
 
     void results() {
-        header("Sat 6 Dec", "Ahmedabad → Bhuj", "4 cabs · 330 km · ~6.5 ghante", 16);
+        clear();
+        final boolean any = getIntent().getBooleanExtra("any", false), anyDate = getIntent().getBooleanExtra("anyDate", false);
+        header(any || anyDate ? null : Cab.dateLabel(date), any ? "Saari cabs" : from + " → " + to,
+                any ? "Har route ki aane wali cabs" : anyDate ? "Aane wale saare din" : (full ? L.t(this, "Poori cab") : L.f("%d seat chahiye", want)), 16);
         LinearLayout f = U.row(this);
         f.setPadding(dp(14), dp(12), dp(8), dp(2));
-        String[] fl = {"Sab 4", "Subah 2", "Dopahar 1", "Raat 1", "SUV", "Sedan", "Premium"};
-        for (int i = 0; i < fl.length; i++) f.addView(pill(fl[i], i == 0), U.lpm(this, -2, -2, 0, 0, 6, 0));
+        final String[] fl = {"Sab", "Subah", "Dopahar", "Raat", "Sedan", "SUV", "Premium"};
+        final LinearLayout fr = f;
+        for (int i = 0; i < fl.length; i++) {
+            final int k = i;
+            TextView p = pill(fl[i], i == 0);
+            p.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    filter = k;
+                    for (int j = 0; j < fr.getChildCount(); j++) {
+                        TextView x = (TextView) fr.getChildAt(j);
+                        boolean on = j == k;
+                        x.setTextColor(on ? Color.WHITE : U.INK);
+                        x.setBackground(on ? U.round(BRAND_GREEN, dp(16)) : U.roundStroke(Color.WHITE, dp(16), dp(1), LINE));
+                    }
+                    fillResults(any, anyDate);
+                }
+            });
+            f.addView(p, U.lpm(this, -2, -2, 0, 0, 6, 0));
+        }
         page.addView(hs(f));
-        LinearLayout sort = U.row(this);
-        sort.setGravity(Gravity.CENTER_VERTICAL);
-        sort.setPadding(dp(18), dp(8), dp(18), dp(8));
-        sort.addView(U.text(this, "4 cabs · 15 seats khali", 12, INK2, U.BOLD), new LinearLayout.LayoutParams(0, -2, 1));
-        sort.addView(U.text(this, "⇅ Jaldi pehle", 12, BRAND_GREEN, U.BOLD));
-        page.addView(sort);
-        for (int i = 0; i < SAMPLE.length; i++) page.addView(cabCard(SAMPLE[i], i), U.lpm(this, -1, -2, 14, 0, 14, 10));
-        TextView note = U.text(this, "Book dabao, driver app me confirm karega. Paisa driver ko gaadi me do (cash/UPI).", 11.5f, U.MUTED, U.REGULAR);
+        countTv = U.text(this, "", 12, INK2, U.BOLD);
+        countTv.setPadding(dp(18), dp(8), dp(18), dp(8));
+        page.addView(countTv);
+        list = U.col(this);
+        page.addView(list);
+        list.addView(loading("Cabs dhoondh rahe hain…"));
+        TextView note = U.text(this, "Book dabao, seat chuno, driver app me confirm karega. Trip ke din gaadi map pe live dikhegi.", 11.5f, U.MUTED, U.REGULAR);
         note.setGravity(Gravity.CENTER);
         note.setPadding(dp(28), dp(4), dp(28), 0);
         page.addView(note);
-    }
-
-    static final int[] CAR_COLORS = {0xFFFFFFFF, 0xFF9CA3AF, 0xFFC0392B, 0xFF334155};
-    static final int[][] FACE = {{0xFFC68B59, 0xFF1F7A4D, 0xFF1A1A1A}, {0xFFB97A4B, 0xFF1D4ED8, 0xFF2B2B2B}, {0xFFD29A6A, 0xFF7C3AED, 0xFF111111}, {0xFFA8693E, 0xFFEA580C, 0xFF3A3A3A}};
-
-    /** Drawn car photo tile: side view, colour per cab, shape per type. */
-    class CarArt extends View {
-        int body; String type;
-        CarArt(int body, String type) { super(CabScreen.this); this.body = body; this.type = type; }
-        @Override protected void onDraw(android.graphics.Canvas c) {
-            float w = getWidth(), h = getHeight();
-            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            p.setColor(0xFFEAF2EC); c.drawRect(0, 0, w, h, p);
-            p.setColor(0xFFDCE6DE); c.drawRect(0, h * 0.8f, w, h, p);
-            p.setColor(0x22000000); c.drawOval(new android.graphics.RectF(w * 0.1f, h * 0.78f, w * 0.9f, h * 0.88f), p);
-            boolean suv = !"Sedan".equals(type);
-            float l = w * 0.08f, r = w * 0.92f, base = h * 0.76f, belt = h * (suv ? 0.5f : 0.55f), roof = h * (suv ? 0.2f : 0.28f);
-            android.graphics.Path bodyP = new android.graphics.Path();
-            bodyP.moveTo(l, base - h * 0.06f);
-            bodyP.quadTo(l, belt, l + w * 0.1f, belt - h * 0.02f);
-            if (suv) { bodyP.lineTo(l + w * 0.22f, belt - h * 0.04f); bodyP.lineTo(l + w * 0.3f, roof); bodyP.lineTo(r - w * 0.12f, roof); bodyP.quadTo(r - w * 0.04f, roof + h * 0.04f, r - w * 0.03f, belt); }
-            else { bodyP.lineTo(l + w * 0.24f, belt - h * 0.05f); bodyP.lineTo(l + w * 0.36f, roof); bodyP.lineTo(r - w * 0.3f, roof); bodyP.lineTo(r - w * 0.16f, belt - h * 0.04f); bodyP.lineTo(r - w * 0.04f, belt); }
-            bodyP.quadTo(r, belt + h * 0.02f, r, base - h * 0.08f);
-            bodyP.lineTo(r, base); bodyP.lineTo(l, base); bodyP.close();
-            p.setColor(body); c.drawPath(bodyP, p);
-            p.setColor(0x1AFFFFFF); c.drawRect(l, belt, r, belt + h * 0.05f, p);
-            p.setStyle(android.graphics.Paint.Style.STROKE); p.setStrokeWidth(dp(0.8f)); p.setColor(0x33000000); c.drawPath(bodyP, p); p.setStyle(android.graphics.Paint.Style.FILL);
-            // windows
-            p.setColor(0xFF2F3B4A);
-            android.graphics.Path win = new android.graphics.Path();
-            float wt = roof + h * 0.04f, wb = belt - h * 0.03f;
-            if (suv) { win.moveTo(l + w * 0.25f, wb); win.lineTo(l + w * 0.32f, wt); win.lineTo(r - w * 0.14f, wt); win.lineTo(r - w * 0.1f, wb); }
-            else { win.moveTo(l + w * 0.28f, wb); win.lineTo(l + w * 0.38f, wt); win.lineTo(r - w * 0.32f, wt); win.lineTo(r - w * 0.2f, wb); }
-            win.close(); c.drawPath(win, p);
-            p.setColor(lighten(body)); 
-            float px = suv ? w * 0.52f : w * 0.5f;
-            c.drawRect(px, wt, px + dp(2.5f), wb, p);
-            if (suv) c.drawRect(w * 0.72f, wt, w * 0.72f + dp(2.5f), wb, p);
-            p.setColor(0x55FFFFFF); c.drawRect(l + w * 0.36f, wt + dp(2), l + w * 0.42f, wt + dp(4), p);
-            // lights + handle
-            p.setColor(0xFFFFD86B); c.drawRoundRect(new android.graphics.RectF(l + dp(1), belt + h * 0.04f, l + w * 0.06f, belt + h * 0.1f), dp(2), dp(2), p);
-            p.setColor(0xFFE11D48); c.drawRoundRect(new android.graphics.RectF(r - w * 0.04f, belt + h * 0.03f, r - dp(1), belt + h * 0.09f), dp(2), dp(2), p);
-            p.setColor(0x44000000); c.drawLine(w * 0.3f, base - h * 0.02f, w * 0.7f, base - h * 0.02f, p);
-            // wheels
-            float wr = h * 0.13f;
-            for (float x : new float[]{l + w * 0.2f, r - w * 0.2f}) {
-                p.setColor(0xFF111111); c.drawCircle(x, base, wr, p);
-                p.setColor(0xFFB8BCC2); c.drawCircle(x, base, wr * 0.55f, p);
-                p.setColor(0xFF6B7280); c.drawCircle(x, base, wr * 0.2f, p);
+        bg(new Work() { public void call() throws Exception { trips = Cab.openTrips(); } }, new Done() {
+            public void done(String err) {
+                if (err != null) { list.removeAllViews(); list.addView(empty("📶", "Cabs load nahi hui", err), U.lpm(CabScreen.this, -1, -2, 14, 0, 14, 0)); return; }
+                fillResults(any, anyDate);
             }
-        }
-        int lighten(int col) {
-            int r = Math.min(255, Color.red(col) + 40), g = Math.min(255, Color.green(col) + 40), b = Math.min(255, Color.blue(col) + 40);
-            return Color.rgb(r, g, b);
+        });
+    }
+
+    boolean passes(Cab.Trip t) {
+        int m = Cab.minutes(t.time);
+        switch (filter) {
+            case 1: return m < 12 * 60;
+            case 2: return m >= 12 * 60 && m < 17 * 60;
+            case 3: return m >= 17 * 60;
+            case 4: return "Sedan".equals(t.carType);
+            case 5: return "SUV".equals(t.carType);
+            case 6: return "Premium".equals(t.carType) || "Tempo".equals(t.carType);
+            default: return true;
         }
     }
 
-    /** Drawn driver portrait (real app: driver uploads selfie). */
-    class FaceArt extends View {
-        int[] f;
-        FaceArt(int[] f) { super(CabScreen.this); this.f = f; }
-        @Override protected void onDraw(android.graphics.Canvas c) {
-            float w = getWidth(), h = getHeight(), cx = w / 2;
-            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            android.graphics.Path clip = new android.graphics.Path();
-            clip.addCircle(cx, h / 2, w / 2, android.graphics.Path.Direction.CW);
-            c.save(); c.clipPath(clip);
-            p.setColor(0xFFDDE9E0); c.drawRect(0, 0, w, h, p);
-            p.setColor(f[1]); c.drawOval(new android.graphics.RectF(w * 0.08f, h * 0.68f, w * 0.92f, h * 1.35f), p);
-            p.setColor(Color.WHITE); 
-            android.graphics.Path col = new android.graphics.Path();
-            col.moveTo(cx - w * 0.12f, h * 0.7f); col.lineTo(cx, h * 0.84f); col.lineTo(cx + w * 0.12f, h * 0.7f); col.close(); c.drawPath(col, p);
-            p.setColor(f[0]); c.drawRect(cx - w * 0.08f, h * 0.55f, cx + w * 0.08f, h * 0.72f, p);
-            c.drawOval(new android.graphics.RectF(cx - w * 0.21f, h * 0.2f, cx + w * 0.21f, h * 0.66f), p);
-            p.setColor(f[2]);
-            c.drawArc(new android.graphics.RectF(cx - w * 0.23f, h * 0.14f, cx + w * 0.23f, h * 0.5f), 180, 180, true, p);
-            c.drawRoundRect(new android.graphics.RectF(cx - w * 0.1f, h * 0.5f, cx + w * 0.1f, h * 0.535f), dp(2), dp(2), p);
-            p.setColor(0xFF1A1A1A); c.drawCircle(cx - w * 0.08f, h * 0.42f, w * 0.022f, p); c.drawCircle(cx + w * 0.08f, h * 0.42f, w * 0.022f, p);
-            c.restore();
+    void fillResults(boolean any, boolean anyDate) {
+        list.removeAllViews();
+        int n = 0, seats = 0;
+        List<Cab.Trip> sameRoute = new ArrayList<Cab.Trip>();
+        for (Cab.Trip t : trips) {
+            boolean route = any || (t.from.equalsIgnoreCase(from) && t.to.equalsIgnoreCase(to));
+            if (!route || !"open".equals(t.status)) continue;
+            if (!any && !anyDate && !t.date.equals(date)) { if (t.left() > 0) sameRoute.add(t); continue; }
+            if (full ? !t.whollyFree() : t.left() < want) continue;
+            if (!passes(t)) continue;
+            list.addView(cabCard(t, any || anyDate), U.lpm(this, -1, -2, 14, 0, 14, 10));
+            n++;
+            seats += t.left();
+        }
+        countTv.setText(L.f("%d cabs · %d seats khali", n, seats));
+        if (n > 0) return;
+        list.addView(empty("🚕", "Is din koi cab nahi mili", "Dusra din ya filter try karo. Naye drivers roz trip daalte hain."), U.lpm(this, -1, -2, 14, 0, 14, 10));
+        if (!sameRoute.isEmpty()) {
+            TextView h = U.text(this, "Isi route pe dusre din", 13, U.INK, U.BOLD);
+            h.setPadding(dp(18), dp(8), dp(18), dp(6));
+            list.addView(h);
+            LinearLayout r = U.row(this);
+            r.setPadding(dp(14), 0, dp(8), dp(6));
+            List<String> seen = new ArrayList<String>();
+            for (final Cab.Trip t : sameRoute) {
+                if (seen.contains(t.date)) continue;
+                seen.add(t.date);
+                TextView p = pill(Cab.dateLabel(t.date), false);
+                p.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { date = t.date; startActivity(go("results")); finish(); } });
+                r.addView(p, U.lpm(this, -2, -2, 0, 0, 6, 0));
+            }
+            list.addView(hs(r));
         }
     }
 
-    View cabCard(String[] s, int idx) {
+    View cabCard(final Cab.Trip t, boolean showDate) {
         LinearLayout c = U.col(this);
-        c.setBackground(U.round(Color.WHITE, dp(18)));
+        c.setBackground(U.ripple(U.round(Color.WHITE, dp(18)), 0x11035E43));
         U.soft(c);
         c.setPadding(dp(14), dp(12), dp(14), dp(10));
-        // row 1: times + price
         LinearLayout tr = U.row(this);
         tr.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout tl = U.col(this);
         LinearLayout times = U.row(this);
         times.setGravity(Gravity.CENTER_VERTICAL);
-        times.addView(U.text(this, s[0], 16, U.INK, U.BOLD));
-        LinearLayout mid = U.col(this);
-        mid.setGravity(Gravity.CENTER_HORIZONTAL);
-        TextView dur = U.text(this, "6h 30m", 9.5f, U.MUTED, U.BOLD);
-        dur.setGravity(Gravity.CENTER);
-        mid.addView(dur, new LinearLayout.LayoutParams(-1, -2));
-        View ln = new View(this);
-        ln.setBackgroundColor(0xFFCFDCD3);
-        mid.addView(ln, new LinearLayout.LayoutParams(-1, dp(2)));
-        times.addView(mid, U.lpm(this, dp(52), -2, 8, 0, 8, 0));
-        times.addView(U.text(this, s[1], 16, U.INK, U.BOLD));
+        times.addView(U.text(this, Cab.time12(t.time), 16, U.INK, U.BOLD));
+        if (t.arrive.length() > 0) {
+            LinearLayout mid = U.col(this);
+            mid.setGravity(Gravity.CENTER_HORIZONTAL);
+            TextView dur = U.text(this, Cab.duration(t.time, t.arrive), 9.5f, U.MUTED, U.BOLD);
+            dur.setGravity(Gravity.CENTER);
+            mid.addView(dur, new LinearLayout.LayoutParams(-1, -2));
+            View ln = new View(this);
+            ln.setBackgroundColor(0xFFCFDCD3);
+            mid.addView(ln, new LinearLayout.LayoutParams(-1, dp(2)));
+            times.addView(mid, U.lpm(this, dp(48), -2, 8, 0, 8, 0));
+            times.addView(U.text(this, Cab.time12(t.arrive), 16, U.INK, U.BOLD));
+        }
         tl.addView(times);
-        tl.addView(U.text(this, "Pickup: " + s[13] + ", Ahmedabad", 11.5f, U.MUTED, U.MEDIUM));
+        String sub = (showDate ? Cab.dateLabel(t.date) + " · " + t.from + " → " + t.to : L.t(this, "Pickup") + ": " + t.pickup);
+        TextView st = U.text(this, sub, 11.5f, U.MUTED, U.MEDIUM);
+        st.setSingleLine(true);
+        st.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        tl.addView(st);
         tr.addView(tl, new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout pr = U.col(this);
         pr.setGravity(Gravity.END);
         LinearLayout pp = U.row(this);
         pp.setGravity(Gravity.BOTTOM);
-        pp.addView(U.text(this, s[5], 18, BRAND_GREEN, U.BOLD));
+        pp.addView(U.text(this, Cab.rs(t.price), 18, BRAND_GREEN, U.BOLD));
         pp.addView(U.text(this, "/seat", 10.5f, U.MUTED, U.MEDIUM), U.lpm(this, -2, -2, 2, 0, 0, 2));
         pr.addView(pp);
-        pr.addView(U.text(this, "Cab " + s[6], 11, U.MUTED, U.MEDIUM));
+        if (t.priceFull > 0) pr.addView(U.text(this, L.t(this, "Cab") + " " + Cab.rs(t.priceFull), 11, U.MUTED, U.MEDIUM));
         tr.addView(pr);
         c.addView(tr);
-        // row 2: car + tags
         LinearLayout cr = U.row(this);
         cr.setGravity(Gravity.CENTER_VERTICAL);
         cr.setPadding(0, dp(9), 0, 0);
         cr.addView(U.icon(this, R.drawable.ic_car, INK2, 15), new LinearLayout.LayoutParams(dp(15), dp(15)));
-        cr.addView(U.text(this, " " + s[2], 13, U.INK, U.BOLD));
-        cr.addView(tag(s[3], GREEN_SOFT, BRAND_GREEN), U.lpm(this, -2, -2, 6, 0, 0, 0));
-        String badge = idx < BADGES.length ? BADGES[idx] : "";
-        if (badge.length() > 0) cr.addView(tag(badge, 0xFFFFF1E2, 0xFFB45309), U.lpm(this, -2, -2, 5, 0, 0, 0));
+        TextView cm = U.text(this, " " + t.carModel, 13, U.INK, U.BOLD);
+        cm.setSingleLine(true);
+        cr.addView(cm);
+        cr.addView(tag(t.carType, GREEN_SOFT, BRAND_GREEN), U.lpm(this, -2, -2, 6, 0, 0, 0));
         cr.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
-        int left = Integer.parseInt(s[4]);
-        cr.addView(U.text(this, L.f("%d seats khali", left), 11.5f, left <= 2 ? SAFFRON : BRAND_GREEN, U.BOLD));
+        int left = t.left();
+        cr.addView(U.text(this, left == 0 ? L.t(this, "Full") : L.f("%d seats khali", left), 11.5f, left == 0 ? RED : left <= 2 ? SAFFRON : BRAND_GREEN, U.BOLD));
         c.addView(cr);
-        // row 3: meta
-        TextView meta = U.text(this, "❄ AC  ·  🧳 " + s[11] + " bags  ·  Via " + s[9], 11, U.MUTED, U.MEDIUM);
-        meta.setSingleLine(true);
-        meta.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        meta.setPadding(0, dp(4), 0, 0);
-        c.addView(meta);
-        c.addView(seatStrip(s[3], Integer.parseInt(s[4]), idx), U.lpm(this, -1, -2, 0, 8, 0, 0));
-        // row 4: driver strip
+        StringBuilder meta = new StringBuilder();
+        meta.append(t.ac ? "❄ AC" : "Non AC").append("  ·  🧳 ").append(t.bags).append(" ").append(L.t(this, "bags"));
+        if (t.via.length() > 0) meta.append("  ·  ").append(L.t(this, "Via")).append(" ").append(t.via);
+        TextView mt = U.text(this, meta.toString(), 11, U.MUTED, U.MEDIUM);
+        mt.setSingleLine(true);
+        mt.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        mt.setPadding(0, dp(4), 0, 0);
+        c.addView(mt);
+        c.addView(seatStrip(t), U.lpm(this, -1, -2, 0, 8, 0, 0));
         View sep = new View(this);
         sep.setBackgroundColor(0xFFF0F2EE);
         c.addView(sep, U.lpm(this, -1, 1, 0, 9, 0, 8));
         LinearLayout dr = U.row(this);
         dr.setGravity(Gravity.CENTER_VERTICAL);
-        dr.addView(new FaceArt(FACE[idx % FACE.length]), new LinearLayout.LayoutParams(dp(32), dp(32)));
+        dr.addView(avatar(t.driverPhoto, t.driverId, 32));
         LinearLayout dn = U.col(this);
         dn.setPadding(dp(8), 0, 0, 0);
         LinearLayout nm = U.row(this);
         nm.setGravity(Gravity.CENTER_VERTICAL);
-        nm.addView(U.text(this, s[7], 12.5f, U.INK, U.BOLD));
+        nm.addView(U.text(this, t.driverName, 12.5f, U.INK, U.BOLD));
         TextView ver = U.text(this, "✓", 8, Color.WHITE, U.BOLD);
         ver.setGravity(Gravity.CENTER);
         ver.setBackground(U.round(0xFF2563EB, dp(6)));
         nm.addView(ver, U.lpm(this, dp(12), dp(12), 4, 0, 0, 0));
         dn.addView(nm);
-        dn.addView(U.text(this, "★ " + s[8] + " · " + s[10] + " trips · " + s[12], 10.5f, U.MUTED, U.MEDIUM));
+        String rating = "★ " + String.format(java.util.Locale.US, "%.1f", t.rating) + (t.tripsDone > 0 ? " · " + t.tripsDone + " " + L.t(this, "trips") : "") + " · " + t.carNoMasked();
+        dn.addView(U.text(this, rating, 10.5f, U.MUTED, U.MEDIUM));
         dr.addView(dn, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView bk = U.text(this, "Book", 13, Color.WHITE, U.BOLD);
+        TextView bk = U.text(this, left == 0 ? "Full" : "Book", 13, Color.WHITE, U.BOLD);
         bk.setGravity(Gravity.CENTER);
-        bk.setBackground(U.ripple(U.round(SAFFRON, dp(12)), 0x33FFFFFF));
+        bk.setBackground(U.ripple(U.round(left == 0 ? SEAT_TAKEN : SAFFRON, dp(12)), 0x33FFFFFF));
         bk.setPadding(dp(18), dp(7), dp(18), dp(7));
         dr.addView(bk);
         c.addView(dr);
-        return c;
-    }
-
-    View roundBtn(int icon, int bg, int fg) {
-        FrameLayout f = new FrameLayout(this);
-        f.setBackground(U.ripple(U.round(bg, dp(16)), 0x33000000));
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(16), dp(16));
-        p.gravity = Gravity.CENTER;
-        f.addView(U.icon(this, icon, fg, 16), p);
-        f.setLayoutParams(new LinearLayout.LayoutParams(dp(32), dp(32)));
-        return f;
-    }
-
-    // ---------- steps / form helpers ----------
-
-    View steps(int at) {
-        LinearLayout st = U.row(this);
-        st.setGravity(Gravity.CENTER_VERTICAL);
-        String[] names = {"Driver", "Gaadi", "Trip"};
-        for (int i = 0; i < 3; i++) {
-            boolean done = i < at, cur = i == at;
-            TextView n = U.text(this, done ? "✓" : String.valueOf(i + 1), 11, done || cur ? Color.WHITE : U.MUTED, U.BOLD);
-            n.setGravity(Gravity.CENTER);
-            n.setBackground(done ? U.round(BRAND_GREEN, dp(11)) : cur ? U.round(SAFFRON, dp(11)) : U.roundStroke(Color.WHITE, dp(11), dp(2), LINE));
-            st.addView(n, new LinearLayout.LayoutParams(dp(22), dp(22)));
-            TextView l = U.text(this, names[i], 11.5f, cur ? U.INK : U.MUTED, U.BOLD);
-            l.setPadding(dp(5), 0, dp(5), 0);
-            st.addView(l);
-            if (i < 2) { View ln = new View(this); ln.setBackgroundColor(done ? BRAND_GREEN : LINE); st.addView(ln, new LinearLayout.LayoutParams(0, dp(2), 1)); }
-        }
-        return st;
-    }
-
-    void group(String t) {
-        TextView g = U.text(this, t, 10.5f, SAFFRON, U.BOLD);
-        g.setText(L.t(this, t).toUpperCase());
-        g.setLetterSpacing(0.08f);
-        g.setPadding(dp(2), dp(12), 0, dp(2));
-        form.addView(g);
-    }
-
-    void label(String t) {
-        TextView l = U.text(this, t, 11.5f, INK2, U.BOLD);
-        l.setPadding(dp(2), dp(8), 0, dp(4));
-        form.addView(l);
-    }
-
-    View fieldBox(String label, String value, int icon) {
-        LinearLayout c = U.col(this);
-        TextView l = U.text(this, label, 11.5f, INK2, U.BOLD);
-        l.setPadding(dp(2), dp(8), 0, dp(4));
-        c.addView(l);
-        LinearLayout b = U.row(this);
-        b.setGravity(Gravity.CENTER_VERTICAL);
-        b.setBackground(U.roundStroke(FIELD, dp(12), dp(1), LINE));
-        b.setPadding(dp(12), dp(9), dp(10), dp(9));
-        TextView v = U.text(this, value, 14, U.INK, U.BOLD);
-        v.setSingleLine(true);
-        b.addView(v, new LinearLayout.LayoutParams(0, -2, 1));
-        if (icon != 0) b.addView(U.icon(this, icon, BRAND_GREEN, 16), new LinearLayout.LayoutParams(dp(16), dp(16)));
-        c.addView(b);
-        return c;
-    }
-
-    void two(View a, View b) {
-        LinearLayout r = U.row(this);
-        r.addView(a, new LinearLayout.LayoutParams(0, -2, 1));
-        r.addView(new View(this), new LinearLayout.LayoutParams(dp(8), 1));
-        r.addView(b, new LinearLayout.LayoutParams(0, -2, 1));
-        form.addView(r);
-    }
-
-    LinearLayout choiceRow(String[][] items, int on) {
-        LinearLayout ty = U.row(this);
-        for (int i = 0; i < items.length; i++) {
-            LinearLayout t = U.col(this);
-            t.setGravity(Gravity.CENTER);
-            t.setPadding(0, dp(7), 0, dp(7));
-            t.setBackground(i == on ? U.roundStroke(GREEN_SOFT, dp(12), dp(2), BRAND_GREEN) : U.roundStroke(FIELD, dp(12), dp(1), LINE));
-            TextView a = U.text(this, items[i][0], 13, i == on ? BRAND_GREEN : INK2, U.BOLD);
-            a.setGravity(Gravity.CENTER);
-            t.addView(a, new LinearLayout.LayoutParams(-1, -2));
-            if (items[i].length > 1) {
-                TextView b = U.text(this, items[i][1], 10, U.MUTED, U.MEDIUM);
-                b.setGravity(Gravity.CENTER);
-                t.addView(b, new LinearLayout.LayoutParams(-1, -2));
+        View.OnClickListener open = new View.OnClickListener() {
+            public void onClick(View v) {
+                if (t.left() == 0) { toast("Is cab me seat khali nahi"); return; }
+                startActivity(go("book").putExtra("trip", t.id));
             }
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
-            if (i > 0) lp.leftMargin = dp(6);
-            ty.addView(t, lp);
-        }
-        return ty;
-    }
-
-    TextView note(String s) {
-        TextView n = U.text(this, s, 11, U.MUTED, U.REGULAR);
-        n.setGravity(Gravity.CENTER);
-        n.setPadding(dp(8), dp(8), dp(8), 0);
-        return n;
-    }
-
-    // ---------- 3. driver: post trip ----------
-
-    void driver() {
-        header("Driver", "Apni trip daalo", "Khali wapsi ki trip, savari seedha call karegi", 52);
-        LinearLayout c = overlapCard(38);
-        form = c;
-        c.addView(steps(2), U.lpm(this, -1, -2, 0, 0, 0, 10));
-        LinearLayout sum = U.row(this);
-        sum.setGravity(Gravity.CENTER_VERTICAL);
-        sum.setBackground(U.round(GREEN_SOFT, dp(14)));
-        sum.setPadding(dp(10), dp(8), dp(12), dp(8));
-        TextView av = U.text(this, "I", 13, Color.WHITE, U.BOLD);
-        av.setGravity(Gravity.CENTER);
-        av.setBackground(U.round(BRAND_GREEN, dp(15)));
-        sum.addView(av, new LinearLayout.LayoutParams(dp(30), dp(30)));
-        LinearLayout st2 = U.col(this);
-        st2.setPadding(dp(10), 0, 0, 0);
-        LinearLayout nm = U.row(this);
-        nm.setGravity(Gravity.CENTER_VERTICAL);
-        nm.addView(U.text(this, "Imran Khan", 13, U.INK, U.BOLD));
-        nm.addView(tag("✓ Verified", BRAND_GREEN, Color.WHITE), U.lpm(this, -2, -2, 6, 0, 0, 0));
-        st2.addView(nm);
-        st2.addView(U.text(this, "Ertiga · GJ 12 AB 4521 · 6 seats · ★ 4.9", 11, INK2, U.MEDIUM));
-        sum.addView(st2, new LinearLayout.LayoutParams(0, -2, 1));
-        sum.addView(U.text(this, "Edit", 12, BRAND_GREEN, U.BOLD));
-        c.addView(sum);
-
-        group("Trip");
-        c.addView(routeBlock("Ahmedabad", null, "Bhuj", null), U.lpm(this, -1, -2, 0, 4, 0, 0));
-        two(fieldBox("Date", "Sat, 6 Dec", R.drawable.ic_calendar), fieldBox("Nikalne ka time", "6:00 AM", 0));
-        two(fieldBox("Pickup point", "Paldi char rasta", R.drawable.ic_place), fieldBox("Raste me", "Bavla, Malia", 0));
-        label("Khali seats");
-        LinearLayout seats = U.row(this);
-        for (int i = 1; i <= 6; i++) {
-            TextView t = U.text(this, String.valueOf(i), 14, i == 4 ? BRAND_GREEN : INK2, U.BOLD);
-            t.setGravity(Gravity.CENTER);
-            t.setBackground(i == 4 ? U.roundStroke(GREEN_SOFT, dp(10), dp(2), BRAND_GREEN) : U.roundStroke(FIELD, dp(10), dp(1), LINE));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(36), 1);
-            if (i > 1) lp.leftMargin = dp(5);
-            seats.addView(t, lp);
-        }
-        c.addView(seats);
-        LinearLayout pr = U.row(this);
-        pr.addView(fieldBox("Seat ka daam", "₹ 900", 0), new LinearLayout.LayoutParams(0, -2, 1));
-        pr.addView(new View(this), new LinearLayout.LayoutParams(dp(6), 1));
-        pr.addView(fieldBox("Poori cab", "₹ 3,800", 0), new LinearLayout.LayoutParams(0, -2, 1));
-        pr.addView(new View(this), new LinearLayout.LayoutParams(dp(6), 1));
-        pr.addView(fieldBox("Bags", "4", 0), new LinearLayout.LayoutParams(dp(64), -2));
-        c.addView(pr);
-        TextView post = U.button(this, "Trip post karo", SAFFRON, Color.WHITE, R.drawable.ic_send);
-        c.addView(post, U.lpm(this, -1, -2, 0, 14, 0, 0));
-        c.addView(note("Trip turant app me dikhegi. Seat bhar jaye to yahan se kam kar do."));
-
-        sectionTitle("Meri trips", "2 active");
-        page.addView(myTrip("Ahmedabad → Bhuj", "Sat 6 Dec · 6:00 AM · 4 seats · ₹900", "● Live", "3 calls aaye", true), U.lpm(this, -1, -2, 14, 0, 14, 8));
-        page.addView(myTrip("Bhuj → Rajkot", "Mon 8 Dec · 7:30 AM · 6 seats · ₹650", "Upcoming", "Edit · Band karo", false), U.lpm(this, -1, -2, 14, 0, 14, 0));
-    }
-
-    View myTrip(String route, String meta, String status, String foot, boolean live) {
-        LinearLayout t = U.col(this);
-        t.setBackground(U.round(Color.WHITE, dp(16)));
-        U.soft(t);
-        t.setPadding(dp(14), dp(10), dp(14), dp(10));
-        LinearLayout r = U.row(this);
-        r.setGravity(Gravity.CENTER_VERTICAL);
-        r.addView(U.text(this, route, 14, U.INK, U.BOLD), new LinearLayout.LayoutParams(0, -2, 1));
-        r.addView(tag(status, live ? GREEN_SOFT : 0xFFFFF1E2, live ? BRAND_GREEN : 0xFFB45309));
-        t.addView(r);
-        t.addView(U.text(this, meta, 11.5f, U.MUTED, U.MEDIUM));
-        TextView f = U.text(this, foot, 11.5f, live ? BRAND_GREEN : SAFFRON, U.BOLD);
-        f.setPadding(0, dp(4), 0, 0);
-        t.addView(f);
-        return t;
-    }
-
-    // ---------- 0. driver registration (one time) ----------
-
-    void register() {
-        header("Free", "Driver registration", "Ek baar register, phir har trip 1 minute me", 52);
-        LinearLayout c = overlapCard(38);
-        form = c;
-        c.addView(steps(0), U.lpm(this, -1, -2, 0, 0, 0, 2));
-        group("Driver");
-        two(fieldBox("Poora naam", "Imran Khan", 0), fieldBox("Shehar", "Bhuj", R.drawable.ic_place));
-        c.addView(fieldBox("Mobile (WhatsApp)", "98250 12345", R.drawable.ic_call));
-        group("Gaadi");
-        two(fieldBox("Gaadi model", "Maruti Ertiga", 0), fieldBox("Gaadi number", "GJ 12 AB 4521", 0));
-        label("Gaadi type");
-        c.addView(choiceRow(new String[][]{{"Sedan", "4 seats"}, {"SUV", "6 seats"}, {"Premium", "7 seats"}, {"Tempo", "12 seats"}}, 1));
-        label("Roz kis route pe chalte ho?");
-        LinearLayout rt = U.row(this);
-        String[] rs = {"Ahmedabad ⇄ Bhuj", "Rajkot ⇄ Bhuj", "＋"};
-        for (int i = 0; i < rs.length; i++) rt.addView(pill(rs[i], i == 0), U.lpm(this, -2, -2, 0, 0, 6, 0));
-        c.addView(rt);
-        group("Documents");
-        LinearLayout docs = U.row(this);
-        String[][] dd = {{"License", "Photo lo"}, {"RC book", "Photo lo"}, {"Gaadi photo", "✓ Added"}};
-        for (int i = 0; i < dd.length; i++) {
-            LinearLayout d = U.col(this);
-            d.setGravity(Gravity.CENTER);
-            boolean done = i == 2;
-            d.setBackground(done ? U.roundStroke(GREEN_SOFT, dp(12), dp(2), BRAND_GREEN) : U.roundStroke(0xFFFBFBFA, dp(12), dp(1), 0xFFD5D9D2));
-            d.setPadding(dp(4), dp(8), dp(4), dp(8));
-            TextView ic = U.text(this, done ? "✓" : "＋", 16, done ? BRAND_GREEN : U.MUTED, U.BOLD);
-            ic.setGravity(Gravity.CENTER);
-            d.addView(ic, new LinearLayout.LayoutParams(-1, -2));
-            TextView t = U.text(this, dd[i][0], 11, U.INK, U.BOLD);
-            t.setGravity(Gravity.CENTER);
-            d.addView(t, new LinearLayout.LayoutParams(-1, -2));
-            TextView sb = U.text(this, dd[i][1], 10, done ? BRAND_GREEN : U.MUTED, U.MEDIUM);
-            sb.setGravity(Gravity.CENTER);
-            d.addView(sb, new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
-            if (i > 0) lp.leftMargin = dp(6);
-            docs.addView(d, lp);
-        }
-        c.addView(docs, U.lpm(this, -1, -2, 0, 4, 0, 0));
-        TextView go = U.button(this, "Register karo", SAFFRON, Color.WHITE, R.drawable.ic_check);
-        c.addView(go, U.lpm(this, -1, -2, 0, 14, 0, 0));
-        c.addView(note("Office 24 ghante me check karke ✓ Verified lagayega. Number sirf savari ko dikhega."));
-
-        sectionTitle("Driver ko kya milega", null);
-        LinearLayout row = U.row(this);
-        row.setPadding(dp(10), 0, dp(10), 0);
-        String[][] ben = {{"🛣️", "Wapsi me kamai", "Diesel ka kharcha nikalo"}, {"📞", "Seedha call", "Koi commission nahi"}, {"⭐", "Verified badge", "Zyada bookings"}};
-        for (String[] b : ben) {
-            LinearLayout box = U.col(this);
-            box.setBackground(U.round(Color.WHITE, dp(16)));
-            U.soft(box);
-            box.setPadding(dp(10), dp(10), dp(10), dp(10));
-            TextView e = U.text(this, b[0], 17, U.INK, U.REGULAR);
-            e.setGravity(Gravity.CENTER);
-            e.setBackground(U.round(0xFFFFF4E8, dp(12)));
-            box.addView(e, new LinearLayout.LayoutParams(dp(34), dp(34)));
-            TextView t = U.text(this, b[1], 12.5f, U.INK, U.BOLD);
-            t.setPadding(0, dp(6), 0, 0);
-            box.addView(t);
-            box.addView(U.text(this, b[2], 10.5f, U.MUTED, U.REGULAR));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
-            lp.setMargins(dp(4), 0, dp(4), 0);
-            row.addView(box, lp);
-        }
-        page.addView(row);
-    }
-
-    // ================= in-app booking + live location (design) =================
-
-    /** Drawn mini map: soft roads, route Ahmedabad -> Bhuj, driver car marker at progress. */
-    class RouteMap extends View {
-        float progress; String carLabel; boolean pickupPin;
-        RouteMap(float progress, String carLabel, boolean pickupPin) { super(CabScreen.this); this.progress = progress; this.carLabel = carLabel; this.pickupPin = pickupPin; }
-        @Override protected void onDraw(android.graphics.Canvas c) {
-            int w = getWidth(), h = getHeight();
-            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            p.setColor(0xFFEFF3EC); c.drawRect(0, 0, w, h, p);
-            // water + parks
-            p.setColor(0xFFDCEBF5); c.drawCircle(w * 0.08f, h * 0.15f, dp(46), p);
-            p.setColor(0xFFDDEEDC); c.drawCircle(w * 0.9f, h * 0.85f, dp(40), p); c.drawCircle(w * 0.55f, h * 0.1f, dp(26), p);
-            // minor roads
-            p.setColor(Color.WHITE); p.setStrokeWidth(dp(5)); p.setStyle(android.graphics.Paint.Style.STROKE);
-            for (int i = 1; i < 5; i++) { c.drawLine(0, h * i / 5f + dp(8) * (i % 2), w, h * i / 5f - dp(10), p); }
-            for (int i = 1; i < 4; i++) { c.drawLine(w * i / 4f, 0, w * i / 4f + dp(16), h, p); }
-            // route path
-            android.graphics.Path path = new android.graphics.Path();
-            float sx = w * 0.88f, sy = h * 0.8f, ex = w * 0.12f, ey = h * 0.24f;
-            path.moveTo(sx, sy);
-            path.cubicTo(w * 0.62f, h * 0.95f, w * 0.48f, h * 0.2f, ex, ey);
-            p.setColor(0x33035E43); p.setStrokeWidth(dp(9)); p.setStrokeCap(android.graphics.Paint.Cap.ROUND); c.drawPath(path, p);
-            android.graphics.PathMeasure pm = new android.graphics.PathMeasure(path, false);
-            float len = pm.getLength();
-            android.graphics.Path done = new android.graphics.Path();
-            pm.getSegment(0, len * progress, done, true);
-            p.setColor(BRAND_GREEN); p.setStrokeWidth(dp(5)); c.drawPath(done, p);
-            p.setPathEffect(new android.graphics.DashPathEffect(new float[]{dp(6), dp(6)}, 0));
-            android.graphics.Path rest = new android.graphics.Path();
-            pm.getSegment(len * progress, len, rest, true);
-            p.setColor(0xFF7FA98F); p.setStrokeWidth(dp(3)); c.drawPath(rest, p);
-            p.setPathEffect(null);
-            // endpoints
-            p.setStyle(android.graphics.Paint.Style.FILL);
-            p.setColor(Color.WHITE); c.drawCircle(sx, sy, dp(8), p);
-            p.setColor(BRAND_GREEN); c.drawCircle(sx, sy, dp(5), p);
-            p.setColor(SAFFRON); c.drawCircle(ex, ey, dp(9), p);
-            p.setColor(Color.WHITE); c.drawCircle(ex, ey, dp(3.5f), p);
-            p.setTextSize(dp(11)); p.setTypeface(U.BOLD); p.setColor(0xFF1F2937);
-            c.drawText("Ahmedabad", sx - dp(62), sy + dp(22), p);
-            c.drawText("Bhuj", ex - dp(10), ey - dp(14), p);
-            float[] pos = new float[2];
-            if (pickupPin) {
-                pm.getPosTan(len * Math.min(1f, progress + 0.18f), pos, null);
-                p.setColor(0xFF2563EB); c.drawCircle(pos[0], pos[1], dp(7), p);
-                p.setColor(Color.WHITE); c.drawCircle(pos[0], pos[1], dp(2.5f), p);
-                p.setColor(0xFF1E3A8A); c.drawText("Aapka pickup", pos[0] + dp(10), pos[1] + dp(4), p);
-            }
-            pm.getPosTan(len * progress, pos, null);
-            p.setColor(0x33035E43); c.drawCircle(pos[0], pos[1], dp(20), p);
-            p.setColor(Color.WHITE); c.drawCircle(pos[0], pos[1], dp(13), p);
-            p.setColor(BRAND_GREEN); c.drawCircle(pos[0], pos[1], dp(10.5f), p);
-            p.setColor(Color.WHITE); p.setTextSize(dp(11)); p.setTextAlign(android.graphics.Paint.Align.CENTER);
-            c.drawText("🚕", pos[0], pos[1] + dp(4), p);
-            if (carLabel != null) {
-                p.setTextSize(dp(10.5f));
-                float tw = p.measureText(carLabel) + dp(14);
-                android.graphics.RectF r = new android.graphics.RectF(pos[0] - tw / 2, pos[1] - dp(42), pos[0] + tw / 2, pos[1] - dp(22));
-                p.setColor(0xFF111827); c.drawRoundRect(r, dp(10), dp(10), p);
-                p.setColor(Color.WHITE); c.drawText(carLabel, pos[0], pos[1] - dp(28), p);
-            }
-            p.setTextAlign(android.graphics.Paint.Align.LEFT);
-        }
-    }
-
-    View mapCard(float progress, String label, boolean pickup, int hDp) {
-        FrameLayout f = new FrameLayout(this);
-        f.setBackground(U.round(Color.WHITE, dp(18)));
-        f.setClipToOutline(true);
-        f.addView(new RouteMap(progress, label, pickup), new FrameLayout.LayoutParams(-1, dp(hDp)));
-        TextView live = U.text(this, "● LIVE · 1 min pehle", 10.5f, Color.WHITE, U.BOLD);
-        live.setBackground(U.round(0xE6DC2626, dp(10)));
-        live.setPadding(dp(8), dp(3), dp(8), dp(3));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2);
-        lp.gravity = Gravity.TOP | Gravity.END;
-        lp.setMargins(0, dp(10), dp(10), 0);
-        f.addView(live, lp);
-        return f;
-    }
-
-    View tripMini(String[] s) {
-        LinearLayout c = U.row(this);
-        c.setGravity(Gravity.CENTER_VERTICAL);
-        c.setBackground(U.round(FIELD, dp(14)));
-        c.setPadding(dp(12), dp(10), dp(12), dp(10));
-        LinearLayout a = U.col(this);
-        a.addView(U.text(this, "Ahmedabad → Bhuj", 14, U.INK, U.BOLD));
-        a.addView(U.text(this, "Sat 6 Dec · " + s[0] + " · " + s[2] + " · " + s[12], 11, U.MUTED, U.MEDIUM));
-        c.addView(a, new LinearLayout.LayoutParams(0, -2, 1));
-        c.addView(tag(L.f("%s seats khali", s[4]), GREEN_SOFT, BRAND_GREEN));
+        };
+        c.setOnClickListener(open);
+        bk.setOnClickListener(open);
         return c;
     }
 
-    View kv(String k, String v, boolean bold) {
-        LinearLayout r = U.row(this);
-        r.setPadding(0, dp(3), 0, dp(3));
-        r.addView(U.text(this, k, 12.5f, bold ? U.INK : U.MUTED, bold ? U.BOLD : U.MEDIUM), new LinearLayout.LayoutParams(0, -2, 1));
-        r.addView(U.text(this, v, bold ? 15 : 12.5f, bold ? BRAND_GREEN : U.INK, U.BOLD));
-        return r;
-    }
+    // =============== 3. book + test payment ===============
 
-    LinearLayout card() {
-        LinearLayout c = U.col(this);
-        c.setBackground(U.round(Color.WHITE, dp(18)));
-        U.soft(c);
-        c.setPadding(dp(14), dp(12), dp(14), dp(12));
-        page.addView(c, U.lpm(this, -1, -2, 14, 0, 14, 10));
-        return c;
-    }
-
-    // ---------- 5. customer: book seat in app ----------
+    Cab.Trip trip;
+    TreeSet<Integer> picked = new TreeSet<Integer>();
+    LinearLayout fare;
+    TextView payBtn;
+    EditText nameE, phoneE, pickE;
+    int pickMode = 0;
+    double lat, lng;
 
     void book() {
-        String[] s = SAMPLE[0];
+        clear();
         header("Step 1/2", "Seat book karo", "Driver app me confirm karega", 52);
-        LinearLayout c = overlapCard(38);
+        final LinearLayout c = overlapCard(38);
+        c.addView(loading("Trip khul rahi hai…"));
+        final String id = getIntent().getStringExtra("trip");
+        bg(new Work() { public void call() throws Exception { trip = Cab.tripById(id); } }, new Done() {
+            public void done(String err) {
+                c.removeAllViews();
+                if (err != null || trip == null) { c.addView(empty("😕", "Trip nahi mili", err)); return; }
+                fillBook(c);
+            }
+        });
+    }
+
+    void fillBook(LinearLayout c) {
         form = c;
-        c.addView(tripMini(s));
+        final Cab.Trip t = trip;
+        LinearLayout mini = U.row(this);
+        mini.setGravity(Gravity.CENTER_VERTICAL);
+        mini.setBackground(U.round(FIELD, dp(14)));
+        mini.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout a = U.col(this);
+        a.addView(U.text(this, t.from + " → " + t.to, 14, U.INK, U.BOLD));
+        a.addView(U.text(this, Cab.dateLabel(t.date) + " · " + Cab.time12(t.time) + " · " + t.carModel + " · " + t.carNoMasked(), 11, U.MUTED, U.MEDIUM));
+        mini.addView(a, new LinearLayout.LayoutParams(0, -2, 1));
+        mini.addView(tag(L.f("%d seats khali", t.left()), GREEN_SOFT, BRAND_GREEN));
+        c.addView(mini);
         LinearLayout dr = U.row(this);
         dr.setGravity(Gravity.CENTER_VERTICAL);
         dr.setPadding(0, dp(10), 0, 0);
-        TextView av = U.text(this, "I", 12, Color.WHITE, U.BOLD);
-        av.setGravity(Gravity.CENTER);
-        av.setBackground(U.round(BRAND_GREEN, dp(13)));
-        dr.addView(av, new LinearLayout.LayoutParams(dp(26), dp(26)));
-        dr.addView(U.text(this, "  Imran Khan ✓  ·  ★ 4.9  ·  212 trips", 12, INK2, U.BOLD));
+        dr.addView(avatar(t.driverPhoto, t.driverId, 26));
+        dr.addView(U.text(this, "  " + t.driverName + " ✓  ·  ★ " + String.format(java.util.Locale.US, "%.1f", t.rating) + (t.tripsDone > 0 ? "  ·  " + t.tripsDone + " " + L.t(this, "trips") : ""), 12, INK2, U.BOLD));
         c.addView(dr);
+
         group("Seat chuno");
-        c.addView(seatPicker("SUV", 4), U.lpm(this, -1, -2, 0, 4, 0, 0));
+        picked.clear();
+        if (full && t.whollyFree()) { for (int s = 1; s <= t.seats; s++) picked.add(s); }
+        else {
+            full = false;
+            for (int s = 1; s <= t.seats && picked.size() < want; s++) if (t.free(s)) picked.add(s);
+        }
+        final LinearLayout seatsBox = U.col(this);
+        c.addView(seatsBox, U.lpm(this, -1, -2, 0, 4, 0, 0));
+        final Runnable[] paintSeats = new Runnable[1];
+        paintSeats[0] = new Runnable() {
+            public void run() {
+                seatsBox.removeAllViews();
+                seatsBox.addView(seatPicker(t, picked, new SeatsChanged() { public void changed() { full = false; paintFare(); } }));
+                if (t.whollyFree() && t.priceFull > 0) {
+                    LinearLayout fc = U.row(CabScreen.this);
+                    fc.setGravity(Gravity.CENTER_VERTICAL);
+                    fc.setBackground(U.ripple(full ? U.roundStroke(GREEN_SOFT, dp(12), dp(2), BRAND_GREEN) : U.roundStroke(Color.WHITE, dp(12), dp(1), LINE), 0x22035E43));
+                    fc.setPadding(dp(12), dp(9), dp(12), dp(9));
+                    fc.addView(U.text(CabScreen.this, (full ? "☑ " : "☐ ") + L.t(CabScreen.this, "Poori cab book karo"), 13, full ? BRAND_GREEN : U.INK, U.BOLD), new LinearLayout.LayoutParams(0, -2, 1));
+                    fc.addView(U.text(CabScreen.this, Cab.rs(t.priceFull), 13, SAFFRON, U.BOLD));
+                    fc.setOnClickListener(new View.OnClickListener() {
+                        public void onClick(View v) {
+                            full = !full;
+                            picked.clear();
+                            if (full) for (int s = 1; s <= t.seats; s++) picked.add(s); else if (t.free(1)) picked.add(1);
+                            paintSeats[0].run();
+                            paintFare();
+                        }
+                    });
+                    seatsBox.addView(fc, U.lpm(CabScreen.this, -1, -2, 0, 8, 0, 0));
+                }
+            }
+        };
+        paintSeats[0].run();
+
         group("Pickup kahan se?");
-        c.addView(choiceRow(new String[][]{{"Paldi", "Driver ka point"}, {"Iskcon", "+10 min"}, {"📍 Meri jagah", "Live location"}}, 2));
+        final boolean canLoc = locDeclared();
+        String[][] opts = canLoc
+                ? new String[][]{{t.pickup.length() > 0 ? t.pickup : "Driver ka point", "Driver ka point"}, {"📍 Meri jagah", "Live location"}, {"✏️ Dusri jagah", "Address likho"}}
+                : new String[][]{{t.pickup.length() > 0 ? t.pickup : "Driver ka point", "Driver ka point"}, {"✏️ Dusri jagah", "Address likho"}};
+        final LinearLayout pickBox = U.col(this);
+        c.addView(choiceRow(opts, 0, new Chose() {
+            public void chose(int i) {
+                pickMode = canLoc ? i : (i == 1 ? 2 : 0);
+                pickBox.removeAllViews();
+                pickE = null;
+                if (pickMode == 1) {
+                    if (!locGranted()) { askLoc(); pickBox.addView(note("Location ki permission do, phir dobara 'Meri jagah' chuno")); return; }
+                    Location l = lastLocation();
+                    if (l == null) { pickBox.addView(note("Location nahi mili. GPS on karo ya address likho.")); return; }
+                    lat = l.getLatitude(); lng = l.getLongitude();
+                    pickBox.addView(note("✓ Aapki location driver ko dikhegi (" + String.format(java.util.Locale.US, "%.4f, %.4f", lat, lng) + ")"));
+                    pickE = input(pickBox, "Landmark (optional)", "Jaise: Vastrapur lake gate", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                } else if (pickMode == 2) {
+                    lat = 0; lng = 0;
+                    pickE = input(pickBox, "Pickup address", "Society, area, landmark", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                } else { lat = 0; lng = 0; }
+            }
+        }));
+        c.addView(pickBox);
+
         group("Savari");
-        two(fieldBox("Naam", "Rahul Shah", 0), fieldBox("Mobile", "98765 43210", 0));
-        LinearLayout fare = U.col(this);
+        LinearLayout[] tw = two(c);
+        nameE = input(tw[0], "Naam", "Aapka naam", Cab.myName(this), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        phoneE = input(tw[1], "Mobile", "10 digit", Cab.myPhone(this), InputType.TYPE_CLASS_PHONE);
+
+        fare = U.col(this);
         fare.setBackground(U.round(0xFFFFF8F0, dp(14)));
         fare.setPadding(dp(12), dp(8), dp(12), dp(8));
-        fare.addView(kv("Seat 3, 4 × ₹900", "₹1,800", false));
-        fare.addView(kv("Booking fee", "₹0", false));
-        View sep = new View(this); sep.setBackgroundColor(0xFFF3DFC8);
-        fare.addView(sep, U.lpm(this, -1, 1, 0, 4, 0, 4));
-        fare.addView(kv("Driver ko dena (cash/UPI)", "₹1,800", true));
         c.addView(fare, U.lpm(this, -1, -2, 0, 12, 0, 0));
-        TextView go = U.button(this, "Booking request bhejo", SAFFRON, Color.WHITE, R.drawable.ic_send);
-        c.addView(go, U.lpm(this, -1, -2, 0, 12, 0, 0));
-        c.addView(note("Driver 15 minute me app me confirm karega. Confirm hote hi aapko 🔔 aayega."));
-
-        sectionTitle("Kaise hota hai", null);
-        LinearLayout row = U.row(this);
-        row.setPadding(dp(10), 0, dp(10), 0);
-        String[][] how = {{"1", "Request bhejo", "App me seat chuno"}, {"2", "Driver confirm", "App me ✓ karega"}, {"3", "Live dekho", "Gaadi kahan hai"}};
-        for (String[] b : how) {
-            LinearLayout box = U.col(this);
-            box.setBackground(U.round(Color.WHITE, dp(16)));
-            U.soft(box);
-            box.setPadding(dp(10), dp(10), dp(10), dp(10));
-            TextView e = U.text(this, b[0], 12, Color.WHITE, U.BOLD);
-            e.setGravity(Gravity.CENTER);
-            e.setBackground(U.round(SAFFRON, dp(11)));
-            box.addView(e, new LinearLayout.LayoutParams(dp(22), dp(22)));
-            TextView t = U.text(this, b[1], 12.5f, U.INK, U.BOLD);
-            t.setPadding(0, dp(6), 0, 0);
-            box.addView(t);
-            box.addView(U.text(this, b[2], 10.5f, U.MUTED, U.REGULAR));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
-            lp.setMargins(dp(4), 0, dp(4), 0);
-            row.addView(box, lp);
-        }
-        page.addView(row);
+        payBtn = U.button(this, "Aage: Payment", SAFFRON, Color.WHITE, R.drawable.ic_send);
+        payBtn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { checkAndPay(); } });
+        c.addView(payBtn, U.lpm(this, -1, -2, 0, 12, 0, 0));
+        c.addView(note("Driver app me confirm karega. Confirm hote hi yahan aur 'Meri bookings' me dikhega."));
+        paintFare();
     }
 
-    // ---------- 6. customer: booking confirmed + live driver ----------
+    int amount() { return full ? trip.priceFull : trip.price * picked.size(); }
 
-    View stepper(String[] names, int at) {
-        LinearLayout st = U.row(this);
-        st.setGravity(Gravity.TOP);
-        for (int i = 0; i < names.length; i++) {
-            LinearLayout col = U.col(this);
-            col.setGravity(Gravity.CENTER_HORIZONTAL);
-            boolean done = i <= at;
-            TextView n = U.text(this, done ? "✓" : String.valueOf(i + 1), 11, done ? Color.WHITE : U.MUTED, U.BOLD);
-            n.setGravity(Gravity.CENTER);
-            n.setBackground(i == at ? U.round(SAFFRON, dp(11)) : done ? U.round(BRAND_GREEN, dp(11)) : U.roundStroke(Color.WHITE, dp(11), dp(2), LINE));
-            col.addView(n, new LinearLayout.LayoutParams(dp(22), dp(22)));
-            TextView l = U.text(this, names[i], 10, i == at ? U.INK : U.MUTED, U.BOLD);
-            l.setGravity(Gravity.CENTER);
-            l.setPadding(0, dp(4), 0, 0);
-            col.addView(l, new LinearLayout.LayoutParams(-1, -2));
-            st.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
-        }
-        return st;
+    void paintFare() {
+        if (fare == null) return;
+        fare.removeAllViews();
+        if (full) fare.addView(kv("Poori cab (" + trip.seats + " seats)", Cab.rs(trip.priceFull), false));
+        else fare.addView(kv((picked.isEmpty() ? L.t(this, "Seat chuno") : L.t(this, "Seat") + " " + Cab.join(picked).replace(",", ", ")) + " × " + Cab.rs(trip.price), Cab.rs(amount()), false));
+        fare.addView(kv("Booking fee", "₹0", false));
+        View sep = new View(this);
+        sep.setBackgroundColor(0xFFF3DFC8);
+        fare.addView(sep, U.lpm(this, -1, 1, 0, 4, 0, 4));
+        fare.addView(kv("Total", Cab.rs(amount()), true));
+        payBtn.setText(L.t(this, "Aage: Payment") + " · " + Cab.rs(amount()));
     }
+
+    void checkAndPay() {
+        String name = nameE.getText().toString().trim(), phone = Fire.phone10(phoneE.getText().toString());
+        if (picked.isEmpty()) { toast("Kam se kam ek seat chuno"); return; }
+        if (name.length() < 2) { nameE.setError(L.t(this, "Naam likho")); nameE.requestFocus(); return; }
+        if (phone.length() != 10) { phoneE.setError(L.t(this, "10 digit mobile number")); phoneE.requestFocus(); return; }
+        String pickup;
+        if (pickMode == 0) pickup = trip.pickup.length() > 0 ? trip.pickup : L.t(this, "Driver ka point");
+        else if (pickMode == 1) {
+            if (lat == 0 && lng == 0) { toast("Location nahi mili. 'Dusri jagah' me address likho."); return; }
+            pickup = L.t(this, "Meri location") + (pickE != null && pickE.getText().length() > 0 ? " · " + pickE.getText().toString().trim() : "");
+        } else {
+            if (pickE == null || pickE.getText().toString().trim().length() < 3) { toast("Pickup address likho"); return; }
+            pickup = pickE.getText().toString().trim();
+        }
+        payDialog(name, phone, pickup);
+    }
+
+    /** Payment sheet. Test mode until Cab.PAY_LIVE: nothing is charged. */
+    void payDialog(final String name, final String phone, final String pickup) {
+        final Dialog d = new Dialog(getActivity());
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        final LinearLayout box = U.col(this);
+        box.setBackground(U.round(Color.WHITE, dp(22)));
+        box.setPadding(dp(18), dp(16), dp(18), dp(16));
+        LinearLayout top = U.row(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.addView(U.text(this, "Payment", 18, U.INK, U.BOLD), new LinearLayout.LayoutParams(0, -2, 1));
+        top.addView(U.text(this, Cab.rs(amount()), 18, BRAND_GREEN, U.BOLD));
+        box.addView(top);
+        if (!Cab.PAY_LIVE) {
+            TextView test = U.text(this, "🧪 TEST MODE · Abhi koi paisa nahi katega. Office live karega tab asli payment hoga.", 11.5f, 0xFF7A5A00, U.BOLD);
+            test.setBackground(U.round(0xFFFFF7D6, dp(10)));
+            test.setPadding(dp(10), dp(8), dp(10), dp(8));
+            box.addView(test, U.lpm(this, -1, -2, 0, 10, 0, 4));
+        }
+        final String[][] ways = {{"📱  UPI", "GPay, PhonePe, Paytm", "test-upi"}, {"💳  Card", "Debit / Credit card", "test-card"}, {"💵  Gaadi me driver ko", "Cash ya UPI, safar ke time", "cash"}};
+        final int[] sel = {0};
+        final LinearLayout opts = U.col(this);
+        final Runnable[] paint = new Runnable[1];
+        paint[0] = new Runnable() {
+            public void run() {
+                opts.removeAllViews();
+                for (int i = 0; i < ways.length; i++) {
+                    final int k = i;
+                    LinearLayout r = U.row(CabScreen.this);
+                    r.setGravity(Gravity.CENTER_VERTICAL);
+                    boolean on = sel[0] == i;
+                    r.setBackground(on ? U.roundStroke(GREEN_SOFT, dp(14), dp(2), BRAND_GREEN) : U.roundStroke(FIELD, dp(14), dp(1), LINE));
+                    r.setPadding(dp(12), dp(10), dp(12), dp(10));
+                    LinearLayout tx = U.col(CabScreen.this);
+                    tx.addView(U.text(CabScreen.this, ways[i][0], 14, U.INK, U.BOLD));
+                    tx.addView(U.text(CabScreen.this, ways[i][1], 11, U.MUTED, U.MEDIUM));
+                    r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+                    r.addView(U.text(CabScreen.this, on ? "◉" : "○", 18, on ? BRAND_GREEN : U.MUTED, U.BOLD));
+                    r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { sel[0] = k; paint[0].run(); } });
+                    opts.addView(r, U.lpm(CabScreen.this, -1, -2, 0, 8, 0, 0));
+                }
+            }
+        };
+        paint[0].run();
+        box.addView(opts);
+        final TextView pay = U.button(this, "", SAFFRON, Color.WHITE, R.drawable.ic_check);
+        pay.setText(L.t(this, "Pay karo") + " " + Cab.rs(amount()) + (Cab.PAY_LIVE ? "" : " (test)"));
+        box.addView(pay, U.lpm(this, -1, -2, 0, 14, 0, 0));
+        final TextView status = U.text(this, "", 12, U.MUTED, U.MEDIUM);
+        status.setGravity(Gravity.CENTER);
+        box.addView(status, new LinearLayout.LayoutParams(-1, -2));
+        pay.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                pay.setEnabled(false);
+                pay.setAlpha(0.6f);
+                final boolean cash = "cash".equals(ways[sel[0]][2]);
+                status.setText(L.t(CabScreen.this, cash ? "Booking bhej rahe hain…" : "Payment ho raha hai… (test)"));
+                final String[] id = {null};
+                bg(new Work() {
+                    public void call() throws Exception {
+                        if (!cash) Thread.sleep(1400);
+                        id[0] = Cab.request(CabScreen.this, trip, name, phone, picked, full, pickup, lat, lng, ways[sel[0]][2]);
+                    }
+                }, new Done() {
+                    public void done(String err) {
+                        if (err != null) { pay.setEnabled(true); pay.setAlpha(1f); status.setTextColor(RED); status.setText(err); return; }
+                        d.dismiss();
+                        toast(cash ? "✓ Booking request bhej di" : "✓ Payment ho gaya (test). Request driver ko gayi.");
+                        startActivity(screenIntent(CabScreen.class).putExtra("mode", "status").putExtra("booking", id[0]));
+                        finish();
+                    }
+                });
+            }
+        });
+        d.setContentView(box);
+        if (d.getWindow() != null) {
+            d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            d.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels - dp(28), -2);
+        }
+        d.show();
+    }
+
+    // =============== 4. booking status + live cab ===============
+
+    Cab.Booking bk;
+    JSONObject liveDoc;
+    final Runnable poll = new Runnable() { public void run() { loadStatus(); } };
 
     void status() {
-        String[] s = SAMPLE[0];
-        header("SZ-CAB-2417", "Booking confirmed", "Driver ne aapki 2 seats pakki kar di", 52);
+        clear();
+        header(null, "Booking", null, 16);
+        page.addView(loading("Booking khul rahi hai…"));
+        loadStatus();
+    }
+
+    void loadStatus() {
+        final String id = getIntent().getStringExtra("booking");
+        final Cab.Booking[] b = {null};
+        final Cab.Trip[] t = {null};
+        final JSONObject[] lv = {null};
+        bg(new Work() {
+            public void call() throws Exception {
+                b[0] = Cab.bookingById(id);
+                if (b[0] != null) t[0] = Cab.tripById(b[0].tripId);
+                if (t[0] != null && "started".equals(t[0].status)) lv[0] = Cab.live(t[0].id);
+            }
+        }, new Done() {
+            public void done(String err) {
+                if (err == null && b[0] != null) { bk = b[0]; trip = t[0]; liveDoc = lv[0]; paintStatus(); }
+                else if (bk == null) { clear(); header(null, "Booking", null, 16); page.addView(empty("📶", "Booking load nahi hui", err), U.lpm(CabScreen.this, -1, -2, 14, 14, 14, 0)); }
+                ui.removeCallbacks(poll);
+                if (bk == null || bk.open()) ui.postDelayed(poll, trip != null && "started".equals(trip.status) ? 15000 : 30000);
+            }
+        });
+    }
+
+    void paintStatus() {
+        int y = scroll.getScrollY();
+        clear();
+        final Cab.Booking b = bk;
+        boolean started = trip != null && "started".equals(trip.status);
+        boolean doneTrip = "done".equals(b.status) || (trip != null && "done".equals(trip.status));
+        String title, sub;
+        int at;
+        if ("rejected".equals(b.status)) { title = "Driver ne mana kiya"; sub = "Koi aur cab chuno, seats khali hain"; at = 0; }
+        else if ("cancelled".equals(b.status)) { title = "Booking cancel ho gayi"; sub = "Ye booking ab band hai"; at = 0; }
+        else if (doneTrip) { title = "Safar poora hua"; sub = "Sanzari ke saath safar ke liye shukriya"; at = 3; }
+        else if ("boarded".equals(b.status)) { title = "Safar chal raha hai"; sub = "Aap gaadi me ho"; at = 2; }
+        else if ("confirmed".equals(b.status)) { title = started ? "Gaadi raste me hai" : "Booking confirmed"; sub = started ? "Driver aapke pickup ki taraf aa raha hai" : L.f("Driver ne aapki %d seats pakki kar di", b.seats.size()); at = started ? 2 : 1; }
+        else { title = "Request bheji gayi"; sub = "Driver app me confirm karega"; at = 0; }
+        header("SZ-" + b.id.substring(0, Math.min(6, b.id.length())).toUpperCase(), title, sub, 52);
         LinearLayout c = overlapCard(38);
-        c.addView(stepper(new String[]{"Request", "Confirmed", "Raste me", "Pahunche"}, 2));
-        c.addView(mapCard(0.32f, "Bavla ke paas · 60 km/h", true, 190), U.lpm(this, -1, -2, 0, 12, 0, 0));
-        LinearLayout eta = U.row(this);
-        eta.setGravity(Gravity.CENTER_VERTICAL);
-        eta.setPadding(0, dp(10), 0, 0);
-        LinearLayout ea = U.col(this);
-        ea.addView(U.text(this, "Gaadi 25 min me pickup pe", 15, U.INK, U.BOLD));
-        ea.addView(U.text(this, "18 km door · 6:42 AM tak pahunchegi", 11.5f, U.MUTED, U.MEDIUM));
-        eta.addView(ea, new LinearLayout.LayoutParams(0, -2, 1));
-        LinearLayout otp = U.col(this);
-        otp.setGravity(Gravity.CENTER);
-        otp.setBackground(U.roundStroke(GREEN_SOFT, dp(12), dp(1), 0xFFBFDCC9));
-        otp.setPadding(dp(12), dp(5), dp(12), dp(5));
-        otp.addView(U.text(this, "Boarding OTP", 9.5f, BRAND_GREEN, U.BOLD));
-        otp.addView(U.text(this, "4 7 1 9", 17, BRAND_GREEN, U.BOLD));
-        eta.addView(otp);
-        c.addView(eta);
+        boolean closed = "rejected".equals(b.status) || "cancelled".equals(b.status);
+        if (!closed) c.addView(stepper(new String[]{"Request", "Confirmed", "Raste me", "Pahunche"}, at));
+        if (started && liveDoc != null && !closed && !doneTrip) {
+            FrameLayout mf = new FrameLayout(this);
+            mf.setBackground(U.round(FIELD, dp(16)));
+            mf.setClipToOutline(true);
+            CabMap map = new CabMap(this);
+            double la = liveDoc.optDouble("lat", 0), lo = liveDoc.optDouble("lng", 0);
+            long age = Cab.ageMin(liveDoc.optString("at"));
+            map.setCar(la, lo, liveDoc.optInt("speed") > 3 ? liveDoc.optInt("speed") + " km/h" : L.t(this, "Gaadi yahan hai"));
+            if (b.lat != 0) map.setPin(b.lat, b.lng, L.t(this, "Aapka pickup"));
+            mf.addView(map, new FrameLayout.LayoutParams(-1, dp(200)));
+            TextView live = U.text(this, age <= 2 ? "● LIVE" : "● " + L.f("%d min pehle", (int) Math.min(age, 999)), 10.5f, Color.WHITE, U.BOLD);
+            live.setBackground(U.round(age <= 5 ? 0xE6DC2626 : 0xE66B7280, dp(10)));
+            live.setPadding(dp(8), dp(3), dp(8), dp(3));
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2);
+            lp.gravity = Gravity.TOP | Gravity.END;
+            lp.setMargins(0, dp(10), dp(10), 0);
+            mf.addView(live, lp);
+            c.addView(mf, U.lpm(this, -1, -2, 0, 12, 0, 0));
+            if (b.lat != 0 && !"boarded".equals(b.status)) {
+                double km = Cab.km(la, lo, b.lat, b.lng);
+                int mins = (int) Math.max(1, Math.round(km / 40 * 60));
+                c.addView(etaRow(L.f("Gaadi lagbhag %d min me pickup pe", mins), String.format(java.util.Locale.US, "%.1f km door", km), b));
+            } else c.addView(etaRow("boarded".equals(b.status) ? L.t(this, "Safar chal raha hai") : L.t(this, "Gaadi live chal rahi hai"), L.t(this, "Map pe tap karo: Google Maps me khulega"), b));
+        } else if (!closed) {
+            String info = doneTrip ? "Safar poora. Agli baar fir milte hain!" : "confirmed".equals(b.status)
+                    ? L.f("Trip %s %s ko shuru hogi. Tab gaadi yahan map pe live dikhegi.", Cab.dateLabel(b.date), Cab.time12(b.time))
+                    : "Driver ke confirm ka intezaar… Aam taur pe 15 minute me jawab aata hai.";
+            TextView it = U.text(this, info, 12.5f, INK2, U.MEDIUM);
+            it.setBackground(U.round(FIELD, dp(12)));
+            it.setPadding(dp(12), dp(10), dp(12), dp(10));
+            c.addView(it, U.lpm(this, -1, -2, 0, 12, 0, 0));
+            if ("confirmed".equals(b.status)) c.addView(etaRow(L.t(this, "Gaadi me baithte waqt driver ko OTP batao"), null, b));
+        } else {
+            TextView again = U.button(this, "Dusri cab dhundo", SAFFRON, Color.WHITE, R.drawable.ic_car);
+            again.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { from = b.from; to = b.to; date = b.date; startActivity(go("results")); }
+            });
+            c.addView(again);
+        }
 
         LinearLayout d = card();
         LinearLayout dr = U.row(this);
         dr.setGravity(Gravity.CENTER_VERTICAL);
-        TextView av = U.text(this, "I", 15, Color.WHITE, U.BOLD);
-        av.setGravity(Gravity.CENTER);
-        av.setBackground(U.round(BRAND_GREEN, dp(19)));
-        dr.addView(av, new LinearLayout.LayoutParams(dp(38), dp(38)));
+        dr.addView(avatar(b.driverPhoto, b.driverId, 38));
         LinearLayout dn = U.col(this);
         dn.setPadding(dp(10), 0, 0, 0);
-        dn.addView(U.text(this, "Imran Khan ✓", 14, U.INK, U.BOLD));
-        dn.addView(U.text(this, "★ 4.9 · Maruti Ertiga · White", 11.5f, U.MUTED, U.MEDIUM));
+        dn.addView(U.text(this, b.driverName + " ✓", 14, U.INK, U.BOLD));
+        dn.addView(U.text(this, b.carModel, 11.5f, U.MUTED, U.MEDIUM));
         dr.addView(dn, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView plate = U.text(this, "GJ 12 AB 4521", 12, U.INK, U.BOLD);
+        TextView plate = U.text(this, "confirmed".equals(b.status) || "boarded".equals(b.status) ? b.carNo : maskPlate(b.carNo), 12, U.INK, U.BOLD);
         plate.setBackground(U.roundStroke(0xFFFFF7D6, dp(6), dp(1), 0xFFE5C64A));
         plate.setPadding(dp(8), dp(4), dp(8), dp(4));
         dr.addView(plate);
         d.addView(dr);
-        View sep = new View(this); sep.setBackgroundColor(0xFFF0F2EE);
+        View sep = new View(this);
+        sep.setBackgroundColor(0xFFF0F2EE);
         d.addView(sep, U.lpm(this, -1, 1, 0, 10, 0, 6));
-        d.addView(kv("Pickup", "Meri jagah · Vastrapur", false));
-        d.addView(kv("Nikalna", "Sat 6 Dec · 6:00 AM", false));
-        d.addView(kv("Seats", "2 (Seat 3, 4)", false));
-        d.addView(kv("Driver ko dena", "₹1,800", true));
+        d.addView(kv("Route", b.from + " → " + b.to, false));
+        d.addView(kv("Nikalna", Cab.dateLabel(b.date) + " · " + Cab.time12(b.time), false));
+        d.addView(kv("Pickup", b.pickup, false));
+        d.addView(kv("Seats", b.full ? L.t(this, "Poori cab") : Cab.join(b.seats).replace(",", ", "), false));
+        d.addView(kv("Payment", "cash".equals(b.pay) ? L.t(this, "Gaadi me driver ko") : b.pay.startsWith("test") ? L.t(this, "Test payment ✓") : L.t(this, "Paid ✓"), false));
+        d.addView(kv("cash".equals(b.pay) ? "Driver ko dena" : "Total", Cab.rs(b.amount), true));
         LinearLayout acts = U.row(this);
         acts.setPadding(0, dp(10), 0, 0);
-        String[] an = {"💬 Message", "📤 Share trip", "✕ Cancel"};
-        for (int i = 0; i < an.length; i++) {
-            TextView t = U.text(this, an[i], 12, i == 2 ? 0xFFDC2626 : BRAND_GREEN, U.BOLD);
-            t.setGravity(Gravity.CENTER);
-            t.setPadding(0, dp(9), 0, dp(9));
-            t.setBackground(U.round(i == 2 ? 0xFFFDECEC : GREEN_SOFT, dp(12)));
+        List<TextView> btns = new ArrayList<TextView>();
+        if (("confirmed".equals(b.status) || "boarded".equals(b.status)) && b.driverPhone.length() > 0) {
+            TextView m = smallBtn("💬 Driver ko message", GREEN_SOFT, BRAND_GREEN);
+            m.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { U.whatsapp(CabScreen.this, "91" + Fire.phone10(b.driverPhone), "Meri Sanzari one way cab booking SZ-" + b.id.substring(0, 6).toUpperCase() + " (" + b.from + " → " + b.to + ")"); }
+            });
+            btns.add(m);
+        }
+        TextView share = smallBtn("📤 Share", GREEN_SOFT, BRAND_GREEN);
+        share.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Intent s = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,
+                        "Meri cab: " + b.from + " → " + b.to + ", " + Cab.dateLabel(b.date) + " " + Cab.time12(b.time) + "\n" + b.carModel + " " + b.carNo + "\nDriver: " + b.driverName + "\nSanzari Tourism app");
+                startActivity(Intent.createChooser(s, "Share"));
+            }
+        });
+        btns.add(share);
+        boolean canCancel = ("requested".equals(b.status) || "confirmed".equals(b.status)) && !started;
+        if (canCancel) {
+            TextView x = smallBtn("✕ Cancel", 0xFFFDECEC, RED);
+            x.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    ask("Booking cancel karein?", "Seats wapas khali ho jayengi.", "Haan, cancel", new Runnable() {
+                        public void run() {
+                            bg(new Work() { public void call() throws Exception { Cab.cancel(b); } }, new Done() {
+                                public void done(String err) { if (err != null) toast(err); else { toast("Booking cancel ho gayi"); loadStatus(); } }
+                            });
+                        }
+                    });
+                }
+            });
+            btns.add(x);
+        }
+        for (int i = 0; i < btns.size(); i++) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
             if (i > 0) lp.leftMargin = dp(6);
-            acts.addView(t, lp);
+            acts.addView(btns.get(i), lp);
         }
         d.addView(acts);
-
-        sectionTitle("Updates", null);
-        LinearLayout u = card();
-        String[][] ups = {{"6:16 AM", "Imran ne trip shuru ki, live location on"}, {"Kal 9:12 PM", "Driver ne booking confirm ki ✓"}, {"Kal 9:05 PM", "Aapne 2 seats ki request bheji"}};
-        for (String[] x : ups) {
-            LinearLayout r = U.row(this);
-            r.setPadding(0, dp(4), 0, dp(4));
-            TextView dot = U.text(this, "●", 10, BRAND_GREEN, U.BOLD);
-            r.addView(dot);
-            r.addView(U.text(this, "  " + x[1], 12.5f, U.INK, U.MEDIUM), new LinearLayout.LayoutParams(0, -2, 1));
-            r.addView(U.text(this, x[0], 11, U.MUTED, U.MEDIUM));
-            u.addView(r);
-        }
+        TextView mine = U.text(this, "Meri saari bookings ›", 12.5f, BRAND_GREEN, U.BOLD);
+        mine.setGravity(Gravity.CENTER);
+        mine.setPadding(0, dp(10), 0, dp(4));
+        mine.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { startActivity(go("mine")); } });
+        page.addView(mine);
+        final int sy = y;
+        scroll.post(new Runnable() { public void run() { scroll.scrollTo(0, sy); } });
     }
 
-    // ---------- 7. driver: booking requests ----------
+    static String maskPlate(String p) { return p.length() < 6 ? p : p.substring(0, 5).trim() + " •• " + p.substring(p.length() - 4); }
 
-    void requests() {
-        header("2 naye", "Booking requests", "Ahmedabad → Bhuj · Sat 6 Dec · 6:00 AM", 16);
-        LinearLayout sum = U.row(this);
-        sum.setPadding(dp(14), dp(12), dp(14), dp(2));
-        String[][] ss = {{"6", "Kul seats"}, {"2", "Confirmed"}, {"3", "Request"}, {"1", "Khali"}};
-        for (int i = 0; i < ss.length; i++) {
-            LinearLayout b = U.col(this);
-            b.setGravity(Gravity.CENTER);
-            b.setBackground(U.round(i == 2 ? 0xFFFFF1E2 : Color.WHITE, dp(14)));
-            U.soft(b);
-            b.setPadding(0, dp(8), 0, dp(8));
-            TextView a = U.text(this, ss[i][0], 18, i == 2 ? SAFFRON : i == 1 ? BRAND_GREEN : U.INK, U.BOLD); a.setGravity(Gravity.CENTER);
-            b.addView(a, new LinearLayout.LayoutParams(-1, -2));
-            TextView l = U.text(this, ss[i][1], 10.5f, U.MUTED, U.BOLD); l.setGravity(Gravity.CENTER);
-            b.addView(l, new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
-            if (i > 0) lp.leftMargin = dp(6);
-            sum.addView(b, lp);
+    View etaRow(String title, String sub, Cab.Booking b) {
+        LinearLayout eta = U.row(this);
+        eta.setGravity(Gravity.CENTER_VERTICAL);
+        eta.setPadding(0, dp(10), 0, 0);
+        LinearLayout ea = U.col(this);
+        ea.addView(U.text(this, title, 14, U.INK, U.BOLD));
+        if (sub != null) ea.addView(U.text(this, sub, 11.5f, U.MUTED, U.MEDIUM));
+        eta.addView(ea, new LinearLayout.LayoutParams(0, -2, 1));
+        if (("confirmed".equals(b.status)) && b.otp.length() > 0) {
+            LinearLayout otp = U.col(this);
+            otp.setGravity(Gravity.CENTER);
+            otp.setBackground(U.roundStroke(GREEN_SOFT, dp(12), dp(1), 0xFFBFDCC9));
+            otp.setPadding(dp(12), dp(5), dp(12), dp(5));
+            otp.addView(U.text(this, "Boarding OTP", 9.5f, BRAND_GREEN, U.BOLD));
+            StringBuilder s = new StringBuilder();
+            for (char ch : b.otp.toCharArray()) s.append(ch).append(' ');
+            otp.addView(U.text(this, s.toString().trim(), 17, BRAND_GREEN, U.BOLD));
+            eta.addView(otp);
         }
-        page.addView(sum);
-        sectionTitle("Naye requests", "Jaldi jawab do");
-        String[][] req = {{"Rahul Shah", "2 seats", "Pickup: Vastrapur (live location)", "₹1,800", "3 min pehle"}, {"Priya Joshi", "1 seat", "Pickup: Paldi (aapka point)", "₹900", "12 min pehle"}};
-        for (String[] r : req) {
-            LinearLayout c = card();
-            LinearLayout top = U.row(this);
-            top.setGravity(Gravity.CENTER_VERTICAL);
-            TextView av = U.text(this, r[0].substring(0, 1), 13, Color.WHITE, U.BOLD);
-            av.setGravity(Gravity.CENTER);
-            av.setBackground(U.round(0xFF2563EB, dp(16)));
-            top.addView(av, new LinearLayout.LayoutParams(dp(32), dp(32)));
-            LinearLayout nm = U.col(this);
-            nm.setPadding(dp(10), 0, 0, 0);
-            nm.addView(U.text(this, r[0] + " · " + r[1], 14, U.INK, U.BOLD));
-            nm.addView(U.text(this, r[2], 11.5f, U.MUTED, U.MEDIUM));
-            top.addView(nm, new LinearLayout.LayoutParams(0, -2, 1));
-            LinearLayout pr = U.col(this);
-            pr.setGravity(Gravity.END);
-            pr.addView(U.text(this, r[3], 16, BRAND_GREEN, U.BOLD));
-            pr.addView(U.text(this, r[4], 10.5f, U.MUTED, U.MEDIUM));
-            top.addView(pr);
-            c.addView(top);
-            LinearLayout acts = U.row(this);
-            acts.setPadding(0, dp(10), 0, 0);
-            TextView no = U.text(this, "✕  Mana karo", 13, 0xFFDC2626, U.BOLD);
-            no.setGravity(Gravity.CENTER);
-            no.setPadding(0, dp(10), 0, dp(10));
-            no.setBackground(U.round(0xFFFDECEC, dp(12)));
-            acts.addView(no, new LinearLayout.LayoutParams(0, -2, 1));
-            TextView yes = U.text(this, "✓  Confirm karo", 13, Color.WHITE, U.BOLD);
-            yes.setGravity(Gravity.CENTER);
-            yes.setPadding(0, dp(10), 0, dp(10));
-            yes.setBackground(U.round(BRAND_GREEN, dp(12)));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1.4f);
-            lp.leftMargin = dp(8);
-            acts.addView(yes, lp);
-            c.addView(acts);
-        }
-        sectionTitle("Confirmed savari", "2 seats");
-        LinearLayout c = card();
-        String[][] ok = {{"Amit Patel", "2 seats · Paldi · OTP se board", "₹1,800"}};
-        for (String[] o : ok) {
-            LinearLayout r = U.row(this);
-            r.setGravity(Gravity.CENTER_VERTICAL);
-            TextView av = U.text(this, "A", 13, Color.WHITE, U.BOLD);
-            av.setGravity(Gravity.CENTER);
-            av.setBackground(U.round(BRAND_GREEN, dp(16)));
-            r.addView(av, new LinearLayout.LayoutParams(dp(32), dp(32)));
-            LinearLayout nm = U.col(this);
-            nm.setPadding(dp(10), 0, 0, 0);
-            nm.addView(U.text(this, o[0] + " ✓", 14, U.INK, U.BOLD));
-            nm.addView(U.text(this, o[1], 11.5f, U.MUTED, U.MEDIUM));
-            r.addView(nm, new LinearLayout.LayoutParams(0, -2, 1));
-            r.addView(U.text(this, o[2], 14, U.INK, U.BOLD));
-            c.addView(r);
-        }
-        TextView start = U.button(this, "Trip shuru karo · live location on", SAFFRON, Color.WHITE, R.drawable.ic_car);
-        page.addView(start, U.lpm(this, -1, -2, 14, 8, 14, 0));
-        TextView n = note("Trip shuru karte hi confirmed savari ko aapki gaadi map pe live dikhegi.");
-        n.setPadding(dp(28), dp(8), dp(28), 0);
-        page.addView(n);
+        return eta;
     }
 
-    // ---------- 8. driver: on trip, sharing live location ----------
+    // =============== 5. my bookings ===============
 
-    void onTrip() {
-        header("● Live", "Trip chal rahi hai", "Location share ho rahi hai · 3 savari", 16);
-        LinearLayout m = U.col(this);
-        m.addView(mapCard(0.32f, "Aap yahan ho", false, 210));
-        page.addView(m, U.lpm(this, -1, -2, 14, 12, 14, 0));
-        LinearLayout sh = U.row(this);
-        sh.setGravity(Gravity.CENTER_VERTICAL);
-        sh.setBackground(U.round(GREEN_SOFT, dp(14)));
-        sh.setPadding(dp(12), dp(10), dp(12), dp(10));
-        LinearLayout tx = U.col(this);
-        tx.addView(U.text(this, "📡 Live location ON", 13.5f, BRAND_GREEN, U.BOLD));
-        tx.addView(U.text(this, "Har 30 second update · app band ho to bhi", 11, INK2, U.MEDIUM));
-        sh.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView sw = U.text(this, "ON", 11, Color.WHITE, U.BOLD);
-        sw.setBackground(U.round(BRAND_GREEN, dp(10)));
-        sw.setPadding(dp(10), dp(4), dp(10), dp(4));
-        sh.addView(sw);
-        page.addView(sh, U.lpm(this, -1, -2, 14, 10, 14, 0));
-        sectionTitle("Pickup list", "Raste ke kram se");
-        String[][] pk = {{"Rahul Shah", "2 seats · Vastrapur · 18 km", "OTP daalo", "0"}, {"Amit Patel", "2 seats · Paldi · Boarded 6:05 AM", "✓ Baith gaye", "1"}, {"Priya Joshi", "1 seat · Paldi · Boarded 6:05 AM", "✓ Baith gaye", "1"}};
-        for (String[] p : pk) {
-            LinearLayout c = card();
-            LinearLayout r = U.row(this);
-            r.setGravity(Gravity.CENTER_VERTICAL);
-            boolean done = "1".equals(p[3]);
-            TextView av = U.text(this, p[0].substring(0, 1), 13, Color.WHITE, U.BOLD);
-            av.setGravity(Gravity.CENTER);
-            av.setBackground(U.round(done ? BRAND_GREEN : 0xFF2563EB, dp(16)));
-            r.addView(av, new LinearLayout.LayoutParams(dp(32), dp(32)));
-            LinearLayout nm = U.col(this);
-            nm.setPadding(dp(10), 0, 0, 0);
-            nm.addView(U.text(this, p[0], 14, U.INK, U.BOLD));
-            nm.addView(U.text(this, p[1], 11.5f, U.MUTED, U.MEDIUM));
-            r.addView(nm, new LinearLayout.LayoutParams(0, -2, 1));
-            TextView b = U.text(this, p[2], 12, done ? BRAND_GREEN : Color.WHITE, U.BOLD);
-            b.setBackground(U.round(done ? GREEN_SOFT : SAFFRON, dp(12)));
-            b.setPadding(dp(10), dp(6), dp(10), dp(6));
-            r.addView(b);
-            c.addView(r);
+    void mine() {
+        clear();
+        header(null, "Meri cab bookings", "Request, confirmed aur purani", 16);
+        final LinearLayout box = U.col(this);
+        box.setPadding(0, dp(12), 0, 0);
+        page.addView(box);
+        if (Cab.myPhone(this).length() == 0 && Cab.myBookingIds(this).isEmpty()) {
+            form = U.col(this);
+            form.setBackground(U.round(Color.WHITE, dp(18)));
+            U.soft(form);
+            form.setPadding(dp(14), dp(8), dp(14), dp(14));
+            final EditText ph = input(form, "Booking wala mobile number", "10 digit", "", InputType.TYPE_CLASS_PHONE);
+            TextView go = U.button(this, "Bookings dekho", SAFFRON, Color.WHITE, R.drawable.ic_check);
+            go.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    String p = Fire.phone10(ph.getText().toString());
+                    if (p.length() != 10) { ph.setError("10 digit"); return; }
+                    Cab.saveMe(CabScreen.this, Cab.myName(CabScreen.this), p);
+                    mine();
+                }
+            });
+            form.addView(go, U.lpm(this, -1, -2, 0, 12, 0, 0));
+            box.addView(form, U.lpm(this, -1, -2, 14, 0, 14, 0));
+            return;
         }
-        TextView end = U.button(this, "Bhuj pahunch gaye · Trip khatam", BRAND_GREEN, Color.WHITE, R.drawable.ic_check);
-        page.addView(end, U.lpm(this, -1, -2, 14, 6, 14, 0));
-    }
-
-    // ---------- seat visuals ----------
-
-    static int totalSeats(String type) { return "Sedan".equals(type) ? 4 : "Premium".equals(type) ? 7 : 6; }
-    static int[][] rows(String type) { return "Sedan".equals(type) ? new int[][]{{1}, {2, 3, 4}} : "Premium".equals(type) ? new int[][]{{1}, {2, 3, 4}, {5, 6, 7}} : new int[][]{{1}, {2, 3, 4}, {5, 6}}; }
-    static final int[] BOOK_ORDER = {2, 1, 5, 3, 6, 4, 7};
-    static boolean booked(int seat, int total, int left) {
-        int k = total - left;
-        for (int i = 0, n = 0; i < BOOK_ORDER.length && n < k; i++) { if (BOOK_ORDER[i] > total) continue; if (BOOK_ORDER[i] == seat) return true; n++; }
-        return false;
-    }
-    static final int SEAT_FREE = 0xFF16A34A, SEAT_TAKEN = 0xFFC9CDD2, SEAT_MINE = SAFFRON;
-
-    /** small seat icon: backrest + cushion */
-    class SeatIcon extends View {
-        int color; String label;
-        SeatIcon(int color, String label) { super(CabScreen.this); this.color = color; this.label = label; }
-        @Override protected void onDraw(android.graphics.Canvas c) {
-            float w = getWidth(), h = getHeight();
-            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            p.setColor(color);
-            c.drawRoundRect(new android.graphics.RectF(w * 0.12f, 0, w * 0.88f, h * 0.3f), w * 0.15f, w * 0.15f, p);
-            c.drawRoundRect(new android.graphics.RectF(0, h * 0.36f, w, h), w * 0.2f, w * 0.2f, p);
-            if (label != null) {
-                p.setColor(Color.WHITE); p.setTypeface(U.BOLD); p.setTextSize(h * 0.42f); p.setTextAlign(android.graphics.Paint.Align.CENTER);
-                c.drawText(label, w / 2, h * 0.82f, p);
+        box.addView(loading("Bookings aa rahi hain…"));
+        final List<Cab.Booking>[] got = new List[]{null};
+        bg(new Work() { public void call() throws Exception { got[0] = Cab.myBookings(CabScreen.this); } }, new Done() {
+            public void done(String err) {
+                box.removeAllViews();
+                if (err != null) { box.addView(empty("📶", "Load nahi hui", err), U.lpm(CabScreen.this, -1, -2, 14, 0, 14, 0)); return; }
+                if (got[0].isEmpty()) { box.addView(empty("🎫", "Abhi koi booking nahi", "Cab dhundo aur seat book karo"), U.lpm(CabScreen.this, -1, -2, 14, 0, 14, 0)); return; }
+                for (final Cab.Booking b : got[0]) {
+                    LinearLayout r = U.row(CabScreen.this);
+                    r.setGravity(Gravity.CENTER_VERTICAL);
+                    r.setBackground(U.ripple(U.round(Color.WHITE, dp(16)), 0x11035E43));
+                    U.soft(r);
+                    r.setPadding(dp(14), dp(12), dp(14), dp(12));
+                    LinearLayout tx = U.col(CabScreen.this);
+                    tx.addView(U.text(CabScreen.this, b.from + " → " + b.to, 14.5f, U.INK, U.BOLD));
+                    tx.addView(U.text(CabScreen.this, Cab.dateLabel(b.date) + " · " + Cab.time12(b.time) + " · " + (b.full ? L.t(CabScreen.this, "Poori cab") : b.seats.size() + " " + L.t(CabScreen.this, "seats")) + " · " + Cab.rs(b.amount), 11.5f, U.MUTED, U.MEDIUM));
+                    r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+                    r.addView(statusTag(b.status));
+                    r.setOnClickListener(new View.OnClickListener() {
+                        public void onClick(View v) { startActivity(screenIntent(CabScreen.class).putExtra("mode", "status").putExtra("booking", b.id)); }
+                    });
+                    box.addView(r, U.lpm(CabScreen.this, -1, -2, 14, 0, 14, 8));
+                }
             }
-        }
+        });
     }
 
-    View seatStrip(String type, int left, int idx) {
-        int total = totalSeats(type);
-        LinearLayout r = U.row(this);
-        r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setBackground(U.round(FIELD, dp(12)));
-        r.setPadding(dp(10), dp(7), dp(10), dp(7));
-        r.addView(U.text(this, "Seats", 11, U.MUTED, U.BOLD), U.lpm(this, -2, -2, 0, 0, 8, 0));
-        int[][] rw = rows(type);
-        for (int ri = 0; ri < rw.length; ri++) {
-            LinearLayout g = U.row(this);
-            if (ri == 0) g.addView(new SeatIcon(0xFF4B5563, null), U.lpm(this, dp(15), dp(16), 0, 0, 3, 0)); // driver
-            for (int sN : rw[ri]) g.addView(new SeatIcon(booked(sN, total, left) ? SEAT_TAKEN : SEAT_FREE, null), U.lpm(this, dp(15), dp(16), 0, 0, 3, 0));
-            r.addView(g, U.lpm(this, -2, -2, 0, 0, 8, 0));
-        }
-        r.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
-        TextView t = U.text(this, left + "/" + total + " khali", 12, left <= 2 ? SAFFRON : SEAT_FREE, U.BOLD);
-        r.addView(t);
-        return r;
+    TextView statusTag(String s) {
+        if ("confirmed".equals(s)) return tag("✓ Confirmed", GREEN_SOFT, BRAND_GREEN);
+        if ("boarded".equals(s)) return tag("Safar me", GREEN_SOFT, BRAND_GREEN);
+        if ("done".equals(s)) return tag("Poora", FIELD, U.MUTED);
+        if ("rejected".equals(s)) return tag("Mana", 0xFFFDECEC, RED);
+        if ("cancelled".equals(s)) return tag("Cancel", FIELD, U.MUTED);
+        return tag("Request", 0xFFFFF1E2, 0xFFB45309);
     }
 
-    View legend(int color, String label) {
-        LinearLayout r = U.row(this);
-        r.setGravity(Gravity.CENTER_VERTICAL);
-        r.addView(new SeatIcon(color, null), new LinearLayout.LayoutParams(dp(13), dp(14)));
-        r.addView(U.text(this, " " + label, 11, INK2, U.BOLD));
-        return r;
+    @Override
+    public void onResume() {
+        if ("status".equals(mode) && bk != null) loadStatus();
     }
 
-    /** top-down car with tappable seats (design: seats 2,3 picked) */
-    View seatPicker(String type, int left) {
-        int total = totalSeats(type);
-        LinearLayout wrap = U.col(this);
-        wrap.setGravity(Gravity.CENTER_HORIZONTAL);
-        wrap.setBackground(U.roundStroke(FIELD, dp(14), dp(1), LINE));
-        wrap.setPadding(dp(12), dp(12), dp(12), dp(10));
-        LinearLayout car = U.col(this);
-        car.setGravity(Gravity.CENTER_HORIZONTAL);
-        GradientDrawable body = new GradientDrawable();
-        body.setColor(Color.WHITE);
-        body.setStroke(dp(2), 0xFFCBD5CE);
-        body.setCornerRadii(new float[]{dp(46), dp(46), dp(46), dp(46), dp(22), dp(22), dp(22), dp(22)});
-        car.setBackground(body);
-        car.setPadding(dp(16), dp(14), dp(16), dp(14));
-        View glass = new View(this);
-        glass.setBackground(U.round(0xFFDCE7F2, dp(10)));
-        car.addView(glass, U.lpm(this, dp(120), dp(14), 0, 0, 0, 10));
-        int[][] rw = rows(type);
-        for (int ri = 0; ri < rw.length; ri++) {
-            LinearLayout row = U.row(this);
-            row.setGravity(Gravity.CENTER);
-            if (ri == 0) {
-                LinearLayout dcol = U.col(this);
-                dcol.setGravity(Gravity.CENTER_HORIZONTAL);
-                dcol.addView(new SeatIcon(0xFF4B5563, "D"), new LinearLayout.LayoutParams(dp(36), dp(38)));
-                row.addView(dcol, U.lpm(this, -2, -2, 0, 0, 30, 0));
-            }
-            for (int sN : rw[ri]) {
-                boolean b = booked(sN, total, left), mine = !b && (sN == 3 || sN == 4) ;
-                int col = b ? SEAT_TAKEN : mine ? SEAT_MINE : SEAT_FREE;
-                row.addView(new SeatIcon(col, String.valueOf(sN)), U.lpm(this, dp(36), dp(38), 4, 0, 4, 0));
-            }
-            car.addView(row, U.lpm(this, -2, -2, 0, ri == 0 ? 0 : 10, 0, 0));
-        }
-        wrap.addView(car, new LinearLayout.LayoutParams(-2, -2));
-        LinearLayout lg = U.row(this);
-        lg.setGravity(Gravity.CENTER);
-        lg.setPadding(0, dp(10), 0, 0);
-        lg.addView(legend(SEAT_FREE, "Khali"), U.lpm(this, -2, -2, 0, 0, 14, 0));
-        lg.addView(legend(SEAT_TAKEN, "Bhari"), U.lpm(this, -2, -2, 0, 0, 14, 0));
-        lg.addView(legend(SEAT_MINE, "Aapki"), U.lpm(this, -2, -2, 0, 0, 0, 0));
-        wrap.addView(lg, new LinearLayout.LayoutParams(-1, -2));
-        TextView sel = U.text(this, "2 seats chuni: Seat 3, 4  ·  ya poori cab ₹3,800", 11.5f, SAFFRON, U.BOLD);
-        sel.setGravity(Gravity.CENTER);
-        sel.setPadding(0, dp(6), 0, 0);
-        wrap.addView(sel, new LinearLayout.LayoutParams(-1, -2));
-        return wrap;
-    }
+    @Override public void onPause() { ui.removeCallbacks(poll); }
 }
