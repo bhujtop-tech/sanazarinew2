@@ -287,76 +287,147 @@ public class CabScreen extends Screen {
         sort.addView(U.text(this, "⇅ Jaldi pehle", 12, BRAND_GREEN, U.BOLD));
         page.addView(sort);
         for (int i = 0; i < SAMPLE.length; i++) page.addView(cabCard(SAMPLE[i], i), U.lpm(this, -1, -2, 14, 0, 14, 10));
-        TextView note = U.text(this, "Daam driver tay karta hai. Seat pakki karne se pehle driver se call pe baat kar lo.", 11.5f, U.MUTED, U.REGULAR);
+        TextView note = U.text(this, "Book dabao, driver app me confirm karega. Paisa driver ko gaadi me do (cash/UPI).", 11.5f, U.MUTED, U.REGULAR);
         note.setGravity(Gravity.CENTER);
         note.setPadding(dp(28), dp(4), dp(28), 0);
         page.addView(note);
+    }
+
+    static final int[] CAR_COLORS = {0xFFFFFFFF, 0xFF9CA3AF, 0xFFC0392B, 0xFF334155};
+    static final int[][] FACE = {{0xFFC68B59, 0xFF1F7A4D, 0xFF1A1A1A}, {0xFFB97A4B, 0xFF1D4ED8, 0xFF2B2B2B}, {0xFFD29A6A, 0xFF7C3AED, 0xFF111111}, {0xFFA8693E, 0xFFEA580C, 0xFF3A3A3A}};
+
+    /** Drawn car photo tile: side view, colour per cab, shape per type. */
+    class CarArt extends View {
+        int body; String type;
+        CarArt(int body, String type) { super(CabScreen.this); this.body = body; this.type = type; }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), h = getHeight();
+            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            p.setColor(0xFFEAF2EC); c.drawRect(0, 0, w, h, p);
+            p.setColor(0xFFDCE6DE); c.drawRect(0, h * 0.8f, w, h, p);
+            p.setColor(0x22000000); c.drawOval(new android.graphics.RectF(w * 0.1f, h * 0.78f, w * 0.9f, h * 0.88f), p);
+            boolean suv = !"Sedan".equals(type);
+            float l = w * 0.08f, r = w * 0.92f, base = h * 0.76f, belt = h * (suv ? 0.5f : 0.55f), roof = h * (suv ? 0.2f : 0.28f);
+            android.graphics.Path bodyP = new android.graphics.Path();
+            bodyP.moveTo(l, base - h * 0.06f);
+            bodyP.quadTo(l, belt, l + w * 0.1f, belt - h * 0.02f);
+            if (suv) { bodyP.lineTo(l + w * 0.22f, belt - h * 0.04f); bodyP.lineTo(l + w * 0.3f, roof); bodyP.lineTo(r - w * 0.12f, roof); bodyP.quadTo(r - w * 0.04f, roof + h * 0.04f, r - w * 0.03f, belt); }
+            else { bodyP.lineTo(l + w * 0.24f, belt - h * 0.05f); bodyP.lineTo(l + w * 0.36f, roof); bodyP.lineTo(r - w * 0.3f, roof); bodyP.lineTo(r - w * 0.16f, belt - h * 0.04f); bodyP.lineTo(r - w * 0.04f, belt); }
+            bodyP.quadTo(r, belt + h * 0.02f, r, base - h * 0.08f);
+            bodyP.lineTo(r, base); bodyP.lineTo(l, base); bodyP.close();
+            p.setColor(body); c.drawPath(bodyP, p);
+            p.setColor(0x1AFFFFFF); c.drawRect(l, belt, r, belt + h * 0.05f, p);
+            p.setStyle(android.graphics.Paint.Style.STROKE); p.setStrokeWidth(dp(0.8f)); p.setColor(0x33000000); c.drawPath(bodyP, p); p.setStyle(android.graphics.Paint.Style.FILL);
+            // windows
+            p.setColor(0xFF2F3B4A);
+            android.graphics.Path win = new android.graphics.Path();
+            float wt = roof + h * 0.04f, wb = belt - h * 0.03f;
+            if (suv) { win.moveTo(l + w * 0.25f, wb); win.lineTo(l + w * 0.32f, wt); win.lineTo(r - w * 0.14f, wt); win.lineTo(r - w * 0.1f, wb); }
+            else { win.moveTo(l + w * 0.28f, wb); win.lineTo(l + w * 0.38f, wt); win.lineTo(r - w * 0.32f, wt); win.lineTo(r - w * 0.2f, wb); }
+            win.close(); c.drawPath(win, p);
+            p.setColor(lighten(body)); 
+            float px = suv ? w * 0.52f : w * 0.5f;
+            c.drawRect(px, wt, px + dp(2.5f), wb, p);
+            if (suv) c.drawRect(w * 0.72f, wt, w * 0.72f + dp(2.5f), wb, p);
+            p.setColor(0x55FFFFFF); c.drawRect(l + w * 0.36f, wt + dp(2), l + w * 0.42f, wt + dp(4), p);
+            // lights + handle
+            p.setColor(0xFFFFD86B); c.drawRoundRect(new android.graphics.RectF(l + dp(1), belt + h * 0.04f, l + w * 0.06f, belt + h * 0.1f), dp(2), dp(2), p);
+            p.setColor(0xFFE11D48); c.drawRoundRect(new android.graphics.RectF(r - w * 0.04f, belt + h * 0.03f, r - dp(1), belt + h * 0.09f), dp(2), dp(2), p);
+            p.setColor(0x44000000); c.drawLine(w * 0.3f, base - h * 0.02f, w * 0.7f, base - h * 0.02f, p);
+            // wheels
+            float wr = h * 0.13f;
+            for (float x : new float[]{l + w * 0.2f, r - w * 0.2f}) {
+                p.setColor(0xFF111111); c.drawCircle(x, base, wr, p);
+                p.setColor(0xFFB8BCC2); c.drawCircle(x, base, wr * 0.55f, p);
+                p.setColor(0xFF6B7280); c.drawCircle(x, base, wr * 0.2f, p);
+            }
+        }
+        int lighten(int col) {
+            int r = Math.min(255, Color.red(col) + 40), g = Math.min(255, Color.green(col) + 40), b = Math.min(255, Color.blue(col) + 40);
+            return Color.rgb(r, g, b);
+        }
+    }
+
+    /** Drawn driver portrait (real app: driver uploads selfie). */
+    class FaceArt extends View {
+        int[] f;
+        FaceArt(int[] f) { super(CabScreen.this); this.f = f; }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), h = getHeight(), cx = w / 2;
+            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            android.graphics.Path clip = new android.graphics.Path();
+            clip.addCircle(cx, h / 2, w / 2, android.graphics.Path.Direction.CW);
+            c.save(); c.clipPath(clip);
+            p.setColor(0xFFDDE9E0); c.drawRect(0, 0, w, h, p);
+            p.setColor(f[1]); c.drawOval(new android.graphics.RectF(w * 0.08f, h * 0.68f, w * 0.92f, h * 1.35f), p);
+            p.setColor(Color.WHITE); 
+            android.graphics.Path col = new android.graphics.Path();
+            col.moveTo(cx - w * 0.12f, h * 0.7f); col.lineTo(cx, h * 0.84f); col.lineTo(cx + w * 0.12f, h * 0.7f); col.close(); c.drawPath(col, p);
+            p.setColor(f[0]); c.drawRect(cx - w * 0.08f, h * 0.55f, cx + w * 0.08f, h * 0.72f, p);
+            c.drawOval(new android.graphics.RectF(cx - w * 0.21f, h * 0.2f, cx + w * 0.21f, h * 0.66f), p);
+            p.setColor(f[2]);
+            c.drawArc(new android.graphics.RectF(cx - w * 0.23f, h * 0.14f, cx + w * 0.23f, h * 0.5f), 180, 180, true, p);
+            c.drawRoundRect(new android.graphics.RectF(cx - w * 0.1f, h * 0.5f, cx + w * 0.1f, h * 0.535f), dp(2), dp(2), p);
+            p.setColor(0xFF1A1A1A); c.drawCircle(cx - w * 0.08f, h * 0.42f, w * 0.022f, p); c.drawCircle(cx + w * 0.08f, h * 0.42f, w * 0.022f, p);
+            c.restore();
+        }
     }
 
     View cabCard(String[] s, int idx) {
         LinearLayout c = U.col(this);
         c.setBackground(U.round(Color.WHITE, dp(18)));
         U.soft(c);
-        c.setPadding(dp(14), dp(12), dp(14), dp(10));
-        // row 1: times + price
-        LinearLayout tr = U.row(this);
-        tr.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout tl = U.col(this);
+        c.setPadding(dp(10), dp(10), dp(12), dp(10));
+        LinearLayout top = U.row(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        // car photo tile
+        FrameLayout ph = new FrameLayout(this);
+        ph.setBackground(U.round(0xFFEAF2EC, dp(14)));
+        ph.setClipToOutline(true);
+        ph.addView(new CarArt(CAR_COLORS[idx % CAR_COLORS.length], s[3]), new FrameLayout.LayoutParams(-1, -1));
+        TextView ty = tag(s[3], 0xE6FFFFFF, BRAND_GREEN);
+        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2);
+        tl.gravity = Gravity.TOP | Gravity.START;
+        tl.setMargins(dp(5), dp(5), 0, 0);
+        ph.addView(ty, tl);
+        top.addView(ph, new LinearLayout.LayoutParams(dp(96), dp(78)));
+        // info
+        LinearLayout info = U.col(this);
+        info.setPadding(dp(10), 0, dp(6), 0);
         LinearLayout times = U.row(this);
         times.setGravity(Gravity.CENTER_VERTICAL);
-        times.addView(U.text(this, s[0], 16, U.INK, U.BOLD));
-        LinearLayout mid = U.col(this);
-        mid.setGravity(Gravity.CENTER_HORIZONTAL);
-        TextView dur = U.text(this, "6h 30m", 9.5f, U.MUTED, U.BOLD);
-        dur.setGravity(Gravity.CENTER);
-        mid.addView(dur, new LinearLayout.LayoutParams(-1, -2));
-        View ln = new View(this);
-        ln.setBackgroundColor(0xFFCFDCD3);
-        mid.addView(ln, new LinearLayout.LayoutParams(-1, dp(2)));
-        times.addView(mid, U.lpm(this, dp(52), -2, 8, 0, 8, 0));
-        times.addView(U.text(this, s[1], 16, U.INK, U.BOLD));
-        tl.addView(times);
-        tl.addView(U.text(this, "Pickup: " + s[13] + ", Ahmedabad", 11.5f, U.MUTED, U.MEDIUM));
-        tr.addView(tl, new LinearLayout.LayoutParams(0, -2, 1));
+        times.addView(U.text(this, s[0], 14.5f, U.INK, U.BOLD));
+        times.addView(U.text(this, "  →  ", 12, U.MUTED, U.BOLD));
+        times.addView(U.text(this, s[1], 14.5f, U.INK, U.BOLD));
+        info.addView(times);
+        TextView car = U.text(this, s[2], 12.5f, INK2, U.BOLD);
+        car.setSingleLine(true);
+        info.addView(car);
+        TextView meta = U.text(this, "6h 30m · ❄ AC · 🧳 " + s[11], 10.5f, U.MUTED, U.MEDIUM);
+        meta.setSingleLine(true);
+        info.addView(meta);
+        TextView pk = U.text(this, "📍 " + s[13] + " · Via " + s[9], 10.5f, U.MUTED, U.MEDIUM);
+        pk.setSingleLine(true);
+        pk.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        info.addView(pk);
+        top.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout pr = U.col(this);
         pr.setGravity(Gravity.END);
-        LinearLayout pp = U.row(this);
-        pp.setGravity(Gravity.BOTTOM);
-        pp.addView(U.text(this, s[5], 18, BRAND_GREEN, U.BOLD));
-        pp.addView(U.text(this, "/seat", 10.5f, U.MUTED, U.MEDIUM), U.lpm(this, -2, -2, 2, 0, 0, 2));
-        pr.addView(pp);
-        pr.addView(U.text(this, "Cab " + s[6], 11, U.MUTED, U.MEDIUM));
-        tr.addView(pr);
-        c.addView(tr);
-        // row 2: car + tags
-        LinearLayout cr = U.row(this);
-        cr.setGravity(Gravity.CENTER_VERTICAL);
-        cr.setPadding(0, dp(9), 0, 0);
-        cr.addView(U.icon(this, R.drawable.ic_car, INK2, 15), new LinearLayout.LayoutParams(dp(15), dp(15)));
-        cr.addView(U.text(this, " " + s[2], 13, U.INK, U.BOLD));
-        cr.addView(tag(s[3], GREEN_SOFT, BRAND_GREEN), U.lpm(this, -2, -2, 6, 0, 0, 0));
+        pr.addView(U.text(this, s[5], 17, BRAND_GREEN, U.BOLD));
+        pr.addView(U.text(this, "/seat", 10, U.MUTED, U.MEDIUM));
+        pr.addView(U.text(this, "Cab " + s[6], 10, U.MUTED, U.MEDIUM));
         String badge = idx < BADGES.length ? BADGES[idx] : "";
-        if (badge.length() > 0) cr.addView(tag(badge, 0xFFFFF1E2, 0xFFB45309), U.lpm(this, -2, -2, 5, 0, 0, 0));
-        cr.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
-        int left = Integer.parseInt(s[4]);
-        cr.addView(U.text(this, L.f("%d seats khali", left), 11.5f, left <= 2 ? SAFFRON : BRAND_GREEN, U.BOLD));
-        c.addView(cr);
-        // row 3: meta
-        TextView meta = U.text(this, "❄ AC  ·  🧳 " + s[11] + " bags  ·  Via " + s[9], 11, U.MUTED, U.MEDIUM);
-        meta.setSingleLine(true);
-        meta.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        meta.setPadding(0, dp(4), 0, 0);
-        c.addView(meta);
-        // row 4: driver strip
+        if (badge.length() > 0) pr.addView(tag(badge, 0xFFFFF1E2, 0xFFB45309), U.lpm(this, -2, -2, 0, 3, 0, 0));
+        top.addView(pr);
+        c.addView(top);
         View sep = new View(this);
         sep.setBackgroundColor(0xFFF0F2EE);
-        c.addView(sep, U.lpm(this, -1, 1, 0, 9, 0, 8));
+        c.addView(sep, U.lpm(this, -1, 1, 2, 9, 0, 8));
+        // driver row
         LinearLayout dr = U.row(this);
         dr.setGravity(Gravity.CENTER_VERTICAL);
-        TextView av = U.text(this, s[7].substring(0, 1), 13, Color.WHITE, U.BOLD);
-        av.setGravity(Gravity.CENTER);
-        av.setBackground(U.round(BRAND_GREEN, dp(15)));
-        dr.addView(av, new LinearLayout.LayoutParams(dp(30), dp(30)));
+        dr.setPadding(dp(2), 0, 0, 0);
+        dr.addView(new FaceArt(FACE[idx % FACE.length]), new LinearLayout.LayoutParams(dp(34), dp(34)));
         LinearLayout dn = U.col(this);
         dn.setPadding(dp(8), 0, 0, 0);
         LinearLayout nm = U.row(this);
@@ -369,9 +440,16 @@ public class CabScreen extends Screen {
         dn.addView(nm);
         dn.addView(U.text(this, "★ " + s[8] + " · " + s[10] + " trips · " + s[12], 10.5f, U.MUTED, U.MEDIUM));
         dr.addView(dn, new LinearLayout.LayoutParams(0, -2, 1));
-        dr.addView(roundBtn(R.drawable.ic_call, U.GREEN_LIGHT, U.GREEN));
-        dr.addView(new View(this), new LinearLayout.LayoutParams(dp(6), 1));
-        dr.addView(roundBtn(R.drawable.ic_chat, U.WA, Color.WHITE));
+        int left = Integer.parseInt(s[4]);
+        LinearLayout bk = U.col(this);
+        bk.setGravity(Gravity.CENTER);
+        bk.setBackground(U.ripple(U.round(SAFFRON, dp(12)), 0x33FFFFFF));
+        bk.setPadding(dp(14), dp(5), dp(14), dp(5));
+        TextView b1 = U.text(this, "Book", 13, Color.WHITE, U.BOLD); b1.setGravity(Gravity.CENTER);
+        bk.addView(b1, new LinearLayout.LayoutParams(-1, -2));
+        TextView b2 = U.text(this, L.f("%d seats khali", left), 9.5f, 0xE6FFFFFF, U.BOLD); b2.setGravity(Gravity.CENTER);
+        bk.addView(b2, new LinearLayout.LayoutParams(-1, -2));
+        dr.addView(bk);
         c.addView(dr);
         return c;
     }
