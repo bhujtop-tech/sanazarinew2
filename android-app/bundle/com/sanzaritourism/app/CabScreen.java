@@ -420,9 +420,10 @@ public class CabScreen extends Screen {
         if (badge.length() > 0) pr.addView(tag(badge, 0xFFFFF1E2, 0xFFB45309), U.lpm(this, -2, -2, 0, 3, 0, 0));
         top.addView(pr);
         c.addView(top);
+        c.addView(seatStrip(s[3], Integer.parseInt(s[4]), idx), U.lpm(this, -1, -2, 0, 8, 0, 0));
         View sep = new View(this);
         sep.setBackgroundColor(0xFFF0F2EE);
-        c.addView(sep, U.lpm(this, -1, 1, 2, 9, 0, 8));
+        c.addView(sep, U.lpm(this, -1, 1, 2, 8, 0, 8));
         // driver row
         LinearLayout dr = U.row(this);
         dr.setGravity(Gravity.CENTER_VERTICAL);
@@ -825,27 +826,8 @@ public class CabScreen extends Screen {
         dr.addView(av, new LinearLayout.LayoutParams(dp(26), dp(26)));
         dr.addView(U.text(this, "  Imran Khan ✓  ·  ★ 4.9  ·  212 trips", 12, INK2, U.BOLD));
         c.addView(dr);
-        group("Kitni seats?");
-        LinearLayout st = U.row(this);
-        st.setGravity(Gravity.CENTER_VERTICAL);
-        st.setBackground(U.roundStroke(FIELD, dp(12), dp(1), LINE));
-        st.setPadding(dp(6), dp(6), dp(6), dp(6));
-        TextView minus = U.text(this, "−", 20, BRAND_GREEN, U.BOLD);
-        minus.setGravity(Gravity.CENTER);
-        minus.setBackground(U.round(Color.WHITE, dp(10)));
-        st.addView(minus, new LinearLayout.LayoutParams(dp(40), dp(36)));
-        LinearLayout mid = U.col(this);
-        mid.setGravity(Gravity.CENTER);
-        TextView n = U.text(this, "2 seats", 16, U.INK, U.BOLD); n.setGravity(Gravity.CENTER);
-        mid.addView(n, new LinearLayout.LayoutParams(-1, -2));
-        TextView n2 = U.text(this, "ya poori cab ₹3,800", 10.5f, SAFFRON, U.BOLD); n2.setGravity(Gravity.CENTER);
-        mid.addView(n2, new LinearLayout.LayoutParams(-1, -2));
-        st.addView(mid, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView plus = U.text(this, "+", 20, Color.WHITE, U.BOLD);
-        plus.setGravity(Gravity.CENTER);
-        plus.setBackground(U.round(BRAND_GREEN, dp(10)));
-        st.addView(plus, new LinearLayout.LayoutParams(dp(40), dp(36)));
-        c.addView(st, U.lpm(this, -1, -2, 0, 4, 0, 0));
+        group("Seat chuno");
+        c.addView(seatPicker("SUV", 4), U.lpm(this, -1, -2, 0, 4, 0, 0));
         group("Pickup kahan se?");
         c.addView(choiceRow(new String[][]{{"Paldi", "Driver ka point"}, {"Iskcon", "+10 min"}, {"📍 Meri jagah", "Live location"}}, 2));
         group("Savari");
@@ -853,7 +835,7 @@ public class CabScreen extends Screen {
         LinearLayout fare = U.col(this);
         fare.setBackground(U.round(0xFFFFF8F0, dp(14)));
         fare.setPadding(dp(12), dp(8), dp(12), dp(8));
-        fare.addView(kv("2 seats × ₹900", "₹1,800", false));
+        fare.addView(kv("Seat 3, 4 × ₹900", "₹1,800", false));
         fare.addView(kv("Booking fee", "₹0", false));
         View sep = new View(this); sep.setBackgroundColor(0xFFF3DFC8);
         fare.addView(sep, U.lpm(this, -1, 1, 0, 4, 0, 4));
@@ -952,7 +934,7 @@ public class CabScreen extends Screen {
         d.addView(sep, U.lpm(this, -1, 1, 0, 10, 0, 6));
         d.addView(kv("Pickup", "Meri jagah · Vastrapur", false));
         d.addView(kv("Nikalna", "Sat 6 Dec · 6:00 AM", false));
-        d.addView(kv("Seats", "2 (Seat 2, 3)", false));
+        d.addView(kv("Seats", "2 (Seat 3, 4)", false));
         d.addView(kv("Driver ko dena", "₹1,800", true));
         LinearLayout acts = U.row(this);
         acts.setPadding(0, dp(10), 0, 0);
@@ -1110,5 +1092,112 @@ public class CabScreen extends Screen {
         }
         TextView end = U.button(this, "Bhuj pahunch gaye · Trip khatam", BRAND_GREEN, Color.WHITE, R.drawable.ic_check);
         page.addView(end, U.lpm(this, -1, -2, 14, 6, 14, 0));
+    }
+
+    // ---------- seat visuals ----------
+
+    static int totalSeats(String type) { return "Sedan".equals(type) ? 4 : "Premium".equals(type) ? 7 : 6; }
+    static int[][] rows(String type) { return "Sedan".equals(type) ? new int[][]{{1}, {2, 3, 4}} : "Premium".equals(type) ? new int[][]{{1}, {2, 3, 4}, {5, 6, 7}} : new int[][]{{1}, {2, 3, 4}, {5, 6}}; }
+    static final int[] BOOK_ORDER = {2, 1, 5, 3, 6, 4, 7};
+    static boolean booked(int seat, int total, int left) {
+        int k = total - left;
+        for (int i = 0, n = 0; i < BOOK_ORDER.length && n < k; i++) { if (BOOK_ORDER[i] > total) continue; if (BOOK_ORDER[i] == seat) return true; n++; }
+        return false;
+    }
+    static final int SEAT_FREE = 0xFF16A34A, SEAT_TAKEN = 0xFFC9CDD2, SEAT_MINE = SAFFRON;
+
+    /** small seat icon: backrest + cushion */
+    class SeatIcon extends View {
+        int color; String label;
+        SeatIcon(int color, String label) { super(CabScreen.this); this.color = color; this.label = label; }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), h = getHeight();
+            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            p.setColor(color);
+            c.drawRoundRect(new android.graphics.RectF(w * 0.12f, 0, w * 0.88f, h * 0.3f), w * 0.15f, w * 0.15f, p);
+            c.drawRoundRect(new android.graphics.RectF(0, h * 0.36f, w, h), w * 0.2f, w * 0.2f, p);
+            if (label != null) {
+                p.setColor(Color.WHITE); p.setTypeface(U.BOLD); p.setTextSize(h * 0.42f); p.setTextAlign(android.graphics.Paint.Align.CENTER);
+                c.drawText(label, w / 2, h * 0.82f, p);
+            }
+        }
+    }
+
+    View seatStrip(String type, int left, int idx) {
+        int total = totalSeats(type);
+        LinearLayout r = U.row(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setBackground(U.round(FIELD, dp(12)));
+        r.setPadding(dp(10), dp(7), dp(10), dp(7));
+        r.addView(U.text(this, "Seats", 11, U.MUTED, U.BOLD), U.lpm(this, -2, -2, 0, 0, 8, 0));
+        int[][] rw = rows(type);
+        for (int ri = 0; ri < rw.length; ri++) {
+            LinearLayout g = U.row(this);
+            if (ri == 0) g.addView(new SeatIcon(0xFF4B5563, null), U.lpm(this, dp(15), dp(16), 0, 0, 3, 0)); // driver
+            for (int sN : rw[ri]) g.addView(new SeatIcon(booked(sN, total, left) ? SEAT_TAKEN : SEAT_FREE, null), U.lpm(this, dp(15), dp(16), 0, 0, 3, 0));
+            r.addView(g, U.lpm(this, -2, -2, 0, 0, 8, 0));
+        }
+        r.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+        TextView t = U.text(this, left + "/" + total + " khali", 12, left <= 2 ? SAFFRON : SEAT_FREE, U.BOLD);
+        r.addView(t);
+        return r;
+    }
+
+    View legend(int color, String label) {
+        LinearLayout r = U.row(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.addView(new SeatIcon(color, null), new LinearLayout.LayoutParams(dp(13), dp(14)));
+        r.addView(U.text(this, " " + label, 11, INK2, U.BOLD));
+        return r;
+    }
+
+    /** top-down car with tappable seats (design: seats 2,3 picked) */
+    View seatPicker(String type, int left) {
+        int total = totalSeats(type);
+        LinearLayout wrap = U.col(this);
+        wrap.setGravity(Gravity.CENTER_HORIZONTAL);
+        wrap.setBackground(U.roundStroke(FIELD, dp(14), dp(1), LINE));
+        wrap.setPadding(dp(12), dp(12), dp(12), dp(10));
+        LinearLayout car = U.col(this);
+        car.setGravity(Gravity.CENTER_HORIZONTAL);
+        GradientDrawable body = new GradientDrawable();
+        body.setColor(Color.WHITE);
+        body.setStroke(dp(2), 0xFFCBD5CE);
+        body.setCornerRadii(new float[]{dp(46), dp(46), dp(46), dp(46), dp(22), dp(22), dp(22), dp(22)});
+        car.setBackground(body);
+        car.setPadding(dp(16), dp(14), dp(16), dp(14));
+        View glass = new View(this);
+        glass.setBackground(U.round(0xFFDCE7F2, dp(10)));
+        car.addView(glass, U.lpm(this, dp(120), dp(14), 0, 0, 0, 10));
+        int[][] rw = rows(type);
+        for (int ri = 0; ri < rw.length; ri++) {
+            LinearLayout row = U.row(this);
+            row.setGravity(Gravity.CENTER);
+            if (ri == 0) {
+                LinearLayout dcol = U.col(this);
+                dcol.setGravity(Gravity.CENTER_HORIZONTAL);
+                dcol.addView(new SeatIcon(0xFF4B5563, "D"), new LinearLayout.LayoutParams(dp(36), dp(38)));
+                row.addView(dcol, U.lpm(this, -2, -2, 0, 0, 30, 0));
+            }
+            for (int sN : rw[ri]) {
+                boolean b = booked(sN, total, left), mine = !b && (sN == 3 || sN == 4) ;
+                int col = b ? SEAT_TAKEN : mine ? SEAT_MINE : SEAT_FREE;
+                row.addView(new SeatIcon(col, String.valueOf(sN)), U.lpm(this, dp(36), dp(38), 4, 0, 4, 0));
+            }
+            car.addView(row, U.lpm(this, -2, -2, 0, ri == 0 ? 0 : 10, 0, 0));
+        }
+        wrap.addView(car, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout lg = U.row(this);
+        lg.setGravity(Gravity.CENTER);
+        lg.setPadding(0, dp(10), 0, 0);
+        lg.addView(legend(SEAT_FREE, "Khali"), U.lpm(this, -2, -2, 0, 0, 14, 0));
+        lg.addView(legend(SEAT_TAKEN, "Bhari"), U.lpm(this, -2, -2, 0, 0, 14, 0));
+        lg.addView(legend(SEAT_MINE, "Aapki"), U.lpm(this, -2, -2, 0, 0, 0, 0));
+        wrap.addView(lg, new LinearLayout.LayoutParams(-1, -2));
+        TextView sel = U.text(this, "2 seats chuni: Seat 3, 4  ·  ya poori cab ₹3,800", 11.5f, SAFFRON, U.BOLD);
+        sel.setGravity(Gravity.CENTER);
+        sel.setPadding(0, dp(6), 0, 0);
+        wrap.addView(sel, new LinearLayout.LayoutParams(-1, -2));
+        return wrap;
     }
 }
