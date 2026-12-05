@@ -338,7 +338,6 @@ public class MainScreen extends Screen {
 
         if (Data.BANNER_TEXT.length() > 0) c.addView(banner());
         c.addView(heroCard());
-        c.addView(KashmirScreen.itineraryCard(this), U.lpm(this, -1, -2, 16, 14, 16, 0));
         c.addView(quickActions());
         c.addView(busCard());
 
@@ -560,22 +559,66 @@ public class MainScreen extends Screen {
         return f;
     }
 
+    static final String[][] SERVICES = {
+            {BookingScreen.CUSTOM, "Custom Package"}, {BookingScreen.CAB, "Cab/Bus"},
+            {BookingScreen.HOTEL, "Hotel Book"}, {BookingScreen.TICKET, "Train/Flight"}};
+
+    /** Booking services row (same as the website app): each opens a booking form. */
     View quickActions() {
         LinearLayout row = U.row(this);
         row.setPadding(dp(12), dp(16), dp(12), 0);
-        row.addView(quick(R.drawable.ic_chat, "WhatsApp", U.WA, new View.OnClickListener() {
-            public void onClick(View v) { U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism!"); }
-        }), new LinearLayout.LayoutParams(0, -2, 1));
-        row.addView(quick(R.drawable.ic_call, "Call", U.GREEN, new View.OnClickListener() {
-            public void onClick(View v) { U.call(MainScreen.this, U.PHONE_OFFICE); }
-        }), new LinearLayout.LayoutParams(0, -2, 1));
-        row.addView(quick(R.drawable.ic_send, "Enquiry", 0xFF2563EB, new View.OnClickListener() {
-            public void onClick(View v) { show(3); }
-        }), new LinearLayout.LayoutParams(0, -2, 1));
-        row.addView(quick(R.drawable.ic_bag, "My Trip", U.GOLD, new View.OnClickListener() {
-            public void onClick(View v) { show(2); }
-        }), new LinearLayout.LayoutParams(0, -2, 1));
+        for (final String[] sv : SERVICES) {
+            row.addView(serviceTile(sv[0], sv[1], 58), new LinearLayout.LayoutParams(0, -2, 1));
+        }
         return row;
+    }
+
+    /** Compact service button for the side menu: icon + label in a soft tile. */
+    View serviceChip(final String type, String label) {
+        LinearLayout c = U.row(this);
+        c.setGravity(Gravity.CENTER_VERTICAL);
+        c.setBackground(U.ripple(U.round(0xFFF4F6F3, dp(14)), 0x22035E43));
+        c.setPadding(dp(10), dp(10), dp(8), dp(10));
+        FrameLayout box = new FrameLayout(this);
+        box.setBackground(U.round(Color.WHITE, dp(10)));
+        View iv = BookingScreen.serviceIcon(this, type, BRAND_GREEN);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(18), dp(18));
+        p.gravity = Gravity.CENTER;
+        box.addView(iv, p);
+        c.addView(box, new LinearLayout.LayoutParams(dp(32), dp(32)));
+        TextView t = U.text(this, label, 12, U.INK, U.BOLD);
+        t.setMaxLines(2);
+        t.setLineSpacing(0, 1f);
+        t.setPadding(dp(8), 0, 0, 0);
+        c.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        c.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { closeDrawer(); startActivity(screenIntent(BookingScreen.class).putExtra("type", type)); }
+        });
+        return c;
+    }
+
+    View serviceTile(final String type, String label, int size) {
+        LinearLayout c = U.col(this);
+        c.setGravity(Gravity.CENTER_HORIZONTAL);
+        c.setPadding(0, dp(6), 0, dp(6));
+        c.setBackground(U.ripple(U.round(Color.TRANSPARENT, dp(16)), 0x22000000));
+        FrameLayout box = new FrameLayout(this);
+        box.setBackground(U.round(Color.WHITE, dp(size * 0.34f)));
+        U.soft(box);
+        View iv = BookingScreen.serviceIcon(this, type, U.INK);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(26), dp(26));
+        p.gravity = Gravity.CENTER;
+        box.addView(iv, p);
+        c.addView(box, new LinearLayout.LayoutParams(dp(size), dp(size)));
+        TextView t = U.text(this, label, 12, U.INK, U.MEDIUM);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        t.setPadding(0, dp(7), 0, 0);
+        c.addView(t);
+        c.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { closeDrawer(); startActivity(screenIntent(BookingScreen.class).putExtra("type", type)); }
+        });
+        return c;
     }
 
     /** Entry to the Kutch ST bus timetable. */
@@ -694,56 +737,117 @@ public class MainScreen extends Screen {
         drawer = new FrameLayout(this);
         drawer.setElevation(dp(40));
         final View scrim = new View(this);
-        scrim.setBackgroundColor(0x80000000);
+        scrim.setBackgroundColor(0x66101814);
         scrim.setAlpha(0f);
         drawer.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
-        final ScrollView panelScroll = new ScrollView(this);
-        panelScroll.setBackground(U.round(Color.WHITE, dp(0)));
-        panelScroll.setElevation(dp(16));
+        LinearLayout panel = U.col(this);
+        android.graphics.drawable.GradientDrawable pg = new android.graphics.drawable.GradientDrawable();
+        pg.setColor(U.BG);
+        pg.setCornerRadii(new float[]{0, 0, dp(28), dp(28), dp(28), dp(28), 0, 0});
+        panel.setBackground(pg);
+        panel.setClipToOutline(true);
+        panel.setElevation(dp(20));
+        ScrollView sc = new ScrollView(this);
+        sc.setVerticalScrollBarEnabled(false);
         LinearLayout p = U.col(this);
-        p.setPadding(0, 0, 0, dp(24));
-        panelScroll.addView(p);
-        // header
-        LinearLayout head = U.col(this);
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{BRAND_GREEN, 0xFF035E43});
-        head.setBackground(g);
-        head.setPadding(dp(20), dp(28), dp(20), dp(20));
+        p.setPadding(0, 0, 0, dp(16));
+        sc.addView(p);
+        panel.addView(sc, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        // header: logo + close
+        LinearLayout head = U.row(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(dp(20), dp(22), dp(14), dp(6));
         ImageView logo = new ImageView(this);
         logo.setAdjustViewBounds(true);
         logo.setScaleType(ImageView.ScaleType.FIT_START);
-        logo.setBackground(U.round(Color.WHITE, dp(12)));
-        logo.setPadding(dp(8), dp(6), dp(8), dp(6));
         Img.load(logo, "asset:logo.png", 400);
-        head.addView(logo, new LinearLayout.LayoutParams(-2, dp(48)));
-        TextView ht = U.text(this, "Sanzari Tourism", 19, Color.WHITE, U.BOLD);
-        ht.setPadding(0, dp(12), 0, 0);
-        head.addView(ht);
-        head.addView(U.text(this, "Bhuj · Since 1990", 12.5f, 0xD9FFFFFF, U.MEDIUM));
+        head.addView(logo, new LinearLayout.LayoutParams(0, dp(40), 1));
+        FrameLayout x = new FrameLayout(this);
+        x.setBackground(U.ripple(U.round(Color.WHITE, dp(18)), 0x22000000));
+        FrameLayout.LayoutParams xp = new FrameLayout.LayoutParams(dp(18), dp(18));
+        xp.gravity = Gravity.CENTER;
+        x.addView(U.icon(this, R.drawable.ic_close, U.INK, 18), xp);
+        x.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { closeDrawer(); } });
+        head.addView(x, new LinearLayout.LayoutParams(dp(36), dp(36)));
         p.addView(head);
-        p.addView(drawerItem(R.drawable.ic_home, null, "Home", 0, new Runnable() { public void run() { show(0); } }));
-        p.addView(drawerItem(R.drawable.ic_explore, null, "Tours", 0, new Runnable() { public void run() { show(1); } }));
-        p.addView(drawerItem(R.drawable.ic_bag, null, "My Trip", 0, new Runnable() { public void run() { show(2); } }));
-        p.addView(drawerItem(0, new Plus.Bell(U.INK), "Notifications", Plus.unread(this), new Runnable() { public void run() { startActivity(screenIntent(NotificationsScreen.class)); } }));
-        p.addView(drawerDivider());
-        p.addView(drawerItem(R.drawable.ic_star, null, "Kashmir Group Tour", 0, new Runnable() { public void run() { startActivity(screenIntent(KashmirScreen.class)); } }));
-        p.addView(drawerItem(R.drawable.ic_ticket, null, "Itinerary PDF", 0, new Runnable() { public void run() { startActivity(screenIntent(ItineraryScreen.class)); } }));
-        p.addView(drawerItem(R.drawable.ic_car, null, "Kutch bus timetable", 0, new Runnable() { public void run() { startActivity(screenIntent(BusScreen.class)); } }));
-        p.addView(drawerItem(R.drawable.ic_send, null, "Enquiry", 0, new Runnable() { public void run() { show(3); } }));
-        p.addView(drawerDivider());
-        p.addView(drawerItem(R.drawable.ic_chat, null, "WhatsApp", 0, new Runnable() { public void run() { U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism!"); } }));
-        p.addView(drawerItem(R.drawable.ic_call, null, "Call office", 0, new Runnable() { public void run() { U.call(MainScreen.this, U.PHONE_OFFICE); } }));
-        p.addView(drawerItem(R.drawable.ic_check, null, "Update check karo", 0, new Runnable() { public void run() { checkUpdatesNow(); } }));
-        TextView ver = U.text(this, L.f("App bundle %d", bundleVersion()), 11, U.MUTED, U.MEDIUM);
-        ver.setPadding(dp(22), dp(16), 0, 0);
-        p.addView(ver);
-        final int w = Math.min(dp(300), (int) (getResources().getDisplayMetrics().widthPixels * 0.84f));
-        drawer.addView(panelScroll, new FrameLayout.LayoutParams(w, -1));
-        panelScroll.setTranslationX(-w);
+        TextView tag = U.text(this, "Bhuj · Since 1990 · 35 saal ka bharosa", 11.5f, U.MUTED, U.MEDIUM);
+        tag.setPadding(dp(20), 0, dp(20), dp(14));
+        p.addView(tag);
+
+        // booking services card
+        LinearLayout svc = U.col(this);
+        svc.setBackground(U.round(Color.WHITE, dp(22)));
+        U.soft(svc);
+        svc.setPadding(dp(10), dp(14), dp(10), dp(10));
+        TextView st = U.text(this, "BOOK", 10.5f, SAFFRON, U.BOLD);
+        st.setLetterSpacing(0.12f);
+        st.setPadding(dp(8), 0, 0, dp(6));
+        svc.addView(st);
+        LinearLayout sr = null;
+        for (int i = 0; i < SERVICES.length; i++) {
+            if (i % 2 == 0) { sr = U.row(this); svc.addView(sr, U.lpm(this, -1, -2, 0, i == 0 ? 0 : 8, 0, 0)); }
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+            if (i % 2 == 1) lp.leftMargin = dp(8);
+            sr.addView(serviceChip(SERVICES[i][0], SERVICES[i][1]), lp);
+        }
+        p.addView(svc, U.lpm(this, -1, -2, 14, 0, 14, 8));
+
+        p.addView(drawerGroup("Menu"));
+        LinearLayout m1 = drawerCard();
+        m1.addView(drawerItem(R.drawable.ic_home, null, "Home", 0, new Runnable() { public void run() { show(0); } }));
+        m1.addView(drawerItem(R.drawable.ic_explore, null, "Tours", 0, new Runnable() { public void run() { show(1); } }));
+        m1.addView(drawerItem(R.drawable.ic_bag, null, "My Trip", 0, new Runnable() { public void run() { show(2); } }));
+        m1.addView(drawerItem(0, new Plus.Bell(0xFF374151), "Notifications", Plus.unread(this), new Runnable() { public void run() { startActivity(screenIntent(NotificationsScreen.class)); } }));
+        p.addView(m1, U.lpm(this, -1, -2, 14, 0, 14, 0));
+
+        p.addView(drawerGroup("Explore"));
+        LinearLayout m2 = drawerCard();
+        m2.addView(drawerItem(R.drawable.ic_star, null, "Kashmir Group Tour", 0, new Runnable() { public void run() { startActivity(screenIntent(KashmirScreen.class)); } }));
+        m2.addView(drawerItem(R.drawable.ic_car, null, "Kutch bus timetable", 0, new Runnable() { public void run() { startActivity(screenIntent(BusScreen.class)); } }));
+        m2.addView(drawerItem(R.drawable.ic_send, null, "Enquiry", 0, new Runnable() { public void run() { show(3); } }));
+        m2.addView(drawerItem(R.drawable.ic_check, null, "Update check karo", 0, new Runnable() { public void run() { checkUpdatesNow(); } }));
+        p.addView(m2, U.lpm(this, -1, -2, 14, 0, 14, 0));
+
+        // footer: contact buttons
+        LinearLayout foot = U.row(this);
+        foot.setPadding(dp(14), dp(10), dp(14), dp(14));
+        TextView wa = U.button(this, "WhatsApp", U.WA, Color.WHITE, R.drawable.ic_chat);
+        wa.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { closeDrawer(); U.whatsapp(MainScreen.this, U.WA_OFFICE, "Hi Sanzari Tourism!"); } });
+        foot.addView(wa, new LinearLayout.LayoutParams(0, -2, 1));
+        foot.addView(new View(this), new LinearLayout.LayoutParams(dp(10), 1));
+        TextView call = U.outlineButton(this, "Call", U.GREEN, R.drawable.ic_call);
+        call.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { closeDrawer(); U.call(MainScreen.this, U.PHONE_OFFICE); } });
+        foot.addView(call, new LinearLayout.LayoutParams(0, -2, 1));
+        panel.addView(foot);
+        TextView ver = U.text(this, L.f("App bundle %d", bundleVersion()), 10.5f, 0xFFAAB0B6, U.MEDIUM);
+        ver.setGravity(Gravity.CENTER);
+        ver.setPadding(0, 0, 0, dp(14));
+        panel.addView(ver);
+
+        final int w = Math.min(dp(320), (int) (getResources().getDisplayMetrics().widthPixels * 0.86f));
+        drawer.addView(panel, new FrameLayout.LayoutParams(w, -1));
+        panel.setTranslationX(-w);
         root.addView(drawer, new FrameLayout.LayoutParams(-1, -1));
         scrim.animate().alpha(1f).setDuration(220).start();
-        panelScroll.animate().translationX(0).setDuration(240).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        panel.animate().translationX(0).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
         scrim.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { closeDrawer(); } });
+    }
+
+    TextView drawerGroup(String t) {
+        TextView g = U.text(this, t, 10.5f, U.MUTED, U.BOLD);
+        g.setText(L.t(this, t).toUpperCase());
+        g.setLetterSpacing(0.12f);
+        g.setPadding(dp(24), dp(14), 0, dp(6));
+        return g;
+    }
+
+    LinearLayout drawerCard() {
+        LinearLayout c = U.col(this);
+        c.setBackground(U.round(Color.WHITE, dp(20)));
+        U.soft(c);
+        c.setPadding(dp(4), dp(4), dp(4), dp(4));
+        return c;
     }
 
     void closeDrawer() {
@@ -757,40 +861,31 @@ public class MainScreen extends Screen {
         }).start();
     }
 
-    View drawerDivider() {
-        View v = new View(this);
-        v.setBackgroundColor(0xFFEEF0EC);
-        v.setLayoutParams(U.lpm(this, -1, 1, 20, 8, 20, 8));
-        return v;
-    }
 
     View drawerItem(int icon, android.graphics.drawable.Drawable drawn, String label, int badge, final Runnable action) {
         LinearLayout r = U.row(this);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setBackground(U.ripple(U.round(Color.TRANSPARENT, dp(14)), 0x22035E43));
-        r.setPadding(dp(14), dp(12), dp(14), dp(12));
-        FrameLayout ic = new FrameLayout(this);
-        ic.setBackground(U.round(0xFFE8F3EC, dp(12)));
+        r.setBackground(U.ripple(U.round(Color.TRANSPARENT, dp(16)), 0x14035E43));
+        r.setPadding(dp(12), dp(11), dp(10), dp(11));
         View iv;
         if (drawn != null) { iv = new View(this); iv.setBackground(drawn); }
-        else iv = U.icon(this, icon, BRAND_GREEN, 20);
-        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(20), dp(20));
-        ip.gravity = Gravity.CENTER;
-        ic.addView(iv, ip);
-        r.addView(ic, new LinearLayout.LayoutParams(dp(38), dp(38)));
-        TextView t = U.text(this, label, 15, U.INK, U.BOLD);
+        else iv = U.icon(this, icon, 0xFF374151, 20);
+        r.addView(iv, new LinearLayout.LayoutParams(dp(20), dp(20)));
+        TextView t = U.text(this, label, 14.5f, U.INK, U.MEDIUM);
         t.setPadding(dp(14), 0, 0, 0);
         r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         if (badge > 0) {
-            TextView b = U.text(this, String.valueOf(badge), 11, Color.WHITE, U.BOLD);
+            TextView b = U.text(this, String.valueOf(badge), 10.5f, Color.WHITE, U.BOLD);
             b.setBackground(U.round(0xFFDC2626, dp(10)));
             b.setPadding(dp(7), dp(1), dp(7), dp(1));
-            r.addView(b);
+            r.addView(b, U.lpm(this, -2, -2, 0, 0, 6, 0));
         }
+        TextView chev = U.text(this, "›", 20, 0xFFC0C5CA, U.BOLD);
+        chev.setIncludeFontPadding(false);
+        r.addView(chev);
         r.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { closeDrawer(); action.run(); }
         });
-        r.setLayoutParams(U.lpm(this, -1, -2, 8, 2, 8, 0));
         return r;
     }
 

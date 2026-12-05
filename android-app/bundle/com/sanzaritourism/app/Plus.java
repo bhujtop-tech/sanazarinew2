@@ -285,6 +285,21 @@ public final class Plus {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
+    /** Plus sign icon. */
+    public static class Cross extends Drawable {
+        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        public Cross(int color) { p.setColor(color); p.setStrokeCap(Paint.Cap.ROUND); }
+        @Override public void draw(Canvas c) {
+            float w = getBounds().width(), h = getBounds().height(), l = getBounds().left, t = getBounds().top;
+            p.setStrokeWidth(w * 0.1f);
+            c.drawLine(l + w * 0.18f, t + h * 0.5f, l + w * 0.82f, t + h * 0.5f, p);
+            c.drawLine(l + w * 0.5f, t + h * 0.18f, l + w * 0.5f, t + h * 0.82f, p);
+        }
+        @Override public void setAlpha(int a) { p.setAlpha(a); }
+        @Override public void setColorFilter(ColorFilter cf) { p.setColorFilter(cf); }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
     /** Round icon button with a drawn icon and an optional red badge. */
     public static FrameLayout iconButton(Context c, Drawable icon, int bg, int badge, View.OnClickListener l) {
         FrameLayout f = new FrameLayout(c);
