@@ -217,7 +217,7 @@ public class CabScreen extends CabUi {
         List<String[]> items = new ArrayList<String[]>();
         for (Map.Entry<String, int[]> e : agg.entrySet()) {
             String[] p = e.getKey().split("→");
-            items.add(new String[]{p[0], p[1], e.getValue()[0] + " " + L.t(this, "cabs"), e.getValue()[1] == Integer.MAX_VALUE ? "" : Cab.rs(e.getValue()[1]) + " se"});
+            items.add(new String[]{p[0], p[1], e.getValue()[0] + " " + L.t(this, "cabs"), e.getValue()[1] == Integer.MAX_VALUE ? "" : L.f("%s se", Cab.rs(e.getValue()[1]))});
         }
         String[][] base = {{"Ahmedabad", "Bhuj"}, {"Bhuj", "Ahmedabad"}, {"Rajkot", "Bhuj"}, {"Gandhidham", "Ahmedabad"}};
         for (String[] b : base) if (!agg.containsKey(b[0] + "→" + b[1])) items.add(new String[]{b[0], b[1], null, null});
@@ -563,7 +563,7 @@ public class CabScreen extends CabUi {
                     Location l = lastLocation();
                     if (l == null) { pickBox.addView(note("Location nahi mili. GPS on karo ya address likho.")); return; }
                     lat = l.getLatitude(); lng = l.getLongitude();
-                    pickBox.addView(note("✓ Aapki location driver ko dikhegi (" + String.format(java.util.Locale.US, "%.4f, %.4f", lat, lng) + ")"));
+                    pickBox.addView(note(L.f("✓ Aapki location driver ko dikhegi (%s)", String.format(java.util.Locale.US, "%.4f, %.4f", lat, lng))));
                     pickE = input(pickBox, "Landmark (optional)", "Jaise: Vastrapur lake gate", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
                 } else if (pickMode == 2) {
                     lat = 0; lng = 0;
@@ -594,7 +594,7 @@ public class CabScreen extends CabUi {
     void paintFare() {
         if (fare == null) return;
         fare.removeAllViews();
-        if (full) fare.addView(kv("Poori cab (" + trip.seats + " seats)", Cab.rs(trip.priceFull), false));
+        if (full) fare.addView(kv(L.f("Poori cab (%d seats)", trip.seats), Cab.rs(trip.priceFull), false));
         else fare.addView(kv((picked.isEmpty() ? L.t(this, "Seat chuno") : L.t(this, "Seat") + " " + Cab.join(picked).replace(",", ", ")) + " × " + Cab.rs(trip.price), Cab.rs(amount()), false));
         fare.addView(kv("Booking fee", "₹0", false));
         View sep = new View(this);
@@ -775,7 +775,7 @@ public class CabScreen extends CabUi {
             if (b.lat != 0 && !"boarded".equals(b.status)) {
                 double km = Cab.km(la, lo, b.lat, b.lng);
                 int mins = (int) Math.max(1, Math.round(km / 40 * 60));
-                c.addView(etaRow(L.f("Gaadi lagbhag %d min me pickup pe", mins), String.format(java.util.Locale.US, "%.1f km door", km), b));
+                c.addView(etaRow(L.f("Gaadi lagbhag %d min me pickup pe", mins), L.f("%.1f km door", km), b));
             } else c.addView(etaRow("boarded".equals(b.status) ? L.t(this, "Safar chal raha hai") : L.t(this, "Gaadi live chal rahi hai"), L.t(this, "Map pe tap karo: Google Maps me khulega"), b));
         } else if (!closed) {
             String info = doneTrip ? "Safar poora. Agli baar fir milte hain!" : "confirmed".equals(b.status)
@@ -831,7 +831,7 @@ public class CabScreen extends CabUi {
         share.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 Intent s = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,
-                        "Meri cab: " + b.from + " → " + b.to + ", " + Cab.dateLabel(b.date) + " " + Cab.time12(b.time) + "\n" + b.carModel + " " + b.carNo + "\nDriver: " + b.driverName + "\nSanzari Tourism app");
+                        L.t(CabScreen.this, "Meri cab: ") + b.from + " → " + b.to + ", " + Cab.dateLabel(b.date) + " " + Cab.time12(b.time) + "\n" + b.carModel + " " + b.carNo + "\nDriver: " + b.driverName + "\nSanzari Tourism app");
                 startActivity(Intent.createChooser(s, "Share"));
             }
         });

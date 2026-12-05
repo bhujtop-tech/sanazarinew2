@@ -111,7 +111,7 @@ public class CabDriverScreen extends CabUi {
         final EditText number = input(r2[1], "Gaadi number", "GJ 12 AB 4521", edit ? existing.optString("carNo") : "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
         c.addView(label("Gaadi type"));
         String[][] types = new String[Cab.TYPES.length][];
-        for (int i = 0; i < types.length; i++) types[i] = new String[]{Cab.TYPES[i][0], Cab.TYPES[i][1] + " seats"};
+        for (int i = 0; i < types.length; i++) types[i] = new String[]{Cab.TYPES[i][0], L.f("%s seats", Cab.TYPES[i][1])};
         c.addView(choiceRow(types, typeIdx, new Chose() { public void chose(int i) { typeIdx = i; } }));
         c.addView(label("AC"));
         c.addView(choiceRow(new String[][]{{"❄ AC"}, {"Non AC"}}, ac ? 0 : 1, new Chose() { public void chose(int i) { ac = i == 0; } }));
@@ -207,7 +207,7 @@ public class CabDriverScreen extends CabUi {
 
     void login() {
         final EditText e = new EditText(this);
-        e.setHint("10 digit mobile");
+        e.setHint(L.t(this, "10 digit mobile"));
         e.setInputType(InputType.TYPE_CLASS_PHONE);
         new android.app.AlertDialog.Builder(getActivity()).setTitle(L.t(this, "Registered mobile number")).setView(e)
                 .setPositiveButton("OK", new android.content.DialogInterface.OnClickListener() {
@@ -541,7 +541,7 @@ public class CabDriverScreen extends CabUi {
             c.addView(acts);
             no.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
-                    ask("Request mana karein?", b.name + " ki seats wapas khali ho jayengi.", "Haan, mana", new Runnable() {
+                    ask("Request mana karein?", L.f("%s ki seats wapas khali ho jayengi.", b.name), "Haan, mana", new Runnable() {
                         public void run() { act(new Work() { public void call() throws Exception { Cab.reject(b); } }, "Request mana kar di"); }
                     });
                 }
@@ -680,7 +680,7 @@ public class CabDriverScreen extends CabUi {
         try {
             for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER})
                 if (lm.getAllProviders().contains(p)) lm.requestLocationUpdates(p, 10000, 25, listener);
-        } catch (Exception e) { toast("Location shuru nahi hui: " + e.getMessage()); }
+        } catch (Exception e) { toast(L.t(this, "Location shuru nahi hui: ") + e.getMessage()); }
         Location l = lastLocation();
         if (l != null) onLoc(l);
     }
@@ -807,7 +807,7 @@ public class CabDriverScreen extends CabUi {
                     public void onClick(android.content.DialogInterface d, int w) {
                         if (!e.getText().toString().trim().equals(b.otp)) { toast("OTP galat hai"); return; }
                         bg(new Work() { public void call() throws Exception { Cab.setBooking(b.id, "boarded"); } }, new Done() {
-                            public void done(String err) { toast(err != null ? err : "✓ " + b.name + " baith gaye"); loadTrip(); }
+                            public void done(String err) { toast(err != null ? err : L.f("✓ %s baith gaye", b.name)); loadTrip(); }
                         });
                     }
                 }).setNegativeButton(L.t(this, "Nahi"), null).show();

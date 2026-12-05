@@ -104,6 +104,7 @@ public final class L {
     }
 
     static {
+        LCab.load();
         // ---------- tabs, common ----------
         e("Home", "Home", "હોમ");
         e("Tours", "Tours", "ટૂર્સ");
