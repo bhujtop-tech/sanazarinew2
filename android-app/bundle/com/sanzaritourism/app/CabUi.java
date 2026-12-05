@@ -309,7 +309,7 @@ public abstract class CabUi extends Screen {
             public void onClick(DialogInterface d, int w) {
                 if (w < Cab.CITIES.length) { done.pick(Cab.CITIES[w]); return; }
                 final EditText e = new EditText(CabUi.this);
-                e.setHint("Shehar ka naam");
+                e.setHint(L.t(CabUi.this, "Shehar ka naam"));
                 e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
                 new AlertDialog.Builder(getActivity()).setTitle(L.t(CabUi.this, title)).setView(e)
                         .setPositiveButton("OK", new DialogInterface.OnClickListener() {
@@ -703,7 +703,7 @@ public abstract class CabUi extends Screen {
         final String[] ref = {null};
         bg(new Work() { public void call() throws Exception { ref[0] = "fs:" + uploadImage(uri); } }, new Done() {
             public void done(String err) {
-                if (err != null) { toast("Photo upload nahi hui: " + err); return; }
+                if (err != null) { toast(L.t(CabUi.this, "Photo upload nahi hui: ") + err); return; }
                 if (done != null) done.done(ref[0]);
             }
         });

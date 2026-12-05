@@ -342,7 +342,7 @@ public class Cab {
 
     public static void confirm(Booking b) throws Exception {
         Trip t = tripById(b.tripId);
-        if (t == null) throw new Exception("Trip nahi mili");
+        if (t == null) throw new Exception(L.t("Trip nahi mili"));
         TreeSet<Integer> held = new TreeSet<Integer>(t.held), taken = new TreeSet<Integer>(t.taken);
         held.removeAll(b.seats);
         taken.addAll(b.seats);
