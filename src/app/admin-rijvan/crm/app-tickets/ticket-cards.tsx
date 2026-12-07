@@ -30,6 +30,7 @@ export type AdminTicket = {
   arr?: string;
   pdfFile?: string;
   pdfParts?: number;
+  pdfCleaned?: string;
   passengers?: Pax[];
 };
 
@@ -180,7 +181,11 @@ export function TicketCard({ t, onRemove }: { t: AdminTicket; onRemove?: (t: Adm
               PDF dekho
             </Button>
           ) : (
+            t.pdfCleaned ? (
+            <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-600">PDF 3 mahine baad hata di</span>
+          ) : (
             <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800">PDF abhi nahi aayi</span>
+          )
           )}
         </div>
       </div>
