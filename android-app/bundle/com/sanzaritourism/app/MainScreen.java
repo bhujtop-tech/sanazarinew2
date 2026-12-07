@@ -1770,7 +1770,7 @@ public class MainScreen extends Screen {
         for (String type : order) for (final Fire.Ticket tk : all) {
             if (!type.equals(tk.type)) continue;
             any = true;
-            box.addView(ticketRow(tk));
+            box.addView(tk.auto ? TicketCard.card(this, tk) : ticketRow(tk));
         }
         if (!any) {
             LinearLayout empty = U.row(this);

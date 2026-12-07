@@ -246,6 +246,12 @@ public final class L {
         e("Ticket abhi upload nahi hui. Ticket bante hi yahan aa jayegi.", "No ticket uploaded yet. It will appear here as soon as it's booked.", "ટિકિટ હજી અપલોડ નથી થઈ. ટિકિટ બનતાં જ અહીં આવી જશે.");
         e("Train ticket abhi upload nahi hui. Ticket bante hi yahan aa jayegi.", "No train ticket uploaded yet. It will appear here as soon as it's booked.", "ટ્રેન ટિકિટ હજી અપલોડ નથી થઈ. ટિકિટ બનતાં જ અહીં આવી જશે.");
         e("Maango", "Ask", "માંગો");
+        e("Coach · Seat", "Coach · Seat", "કોચ · સીટ");
+        e("Status", "Status", "સ્ટેટસ");
+        e("Seat chart banne ke baad confirm hogi. Office aapko bata dega.", "Seat will be confirmed after the chart is prepared. The office will let you know.", "ચાર્ટ બન્યા પછી સીટ કન્ફર્મ થશે. ઓફિસ તમને જણાવશે.");
+        e("Download ticket (PDF)", "Download ticket (PDF)", "ટિકિટ ડાઉનલોડ (PDF)");
+        e("Ticket Downloads me save ho gayi", "Ticket saved in Downloads", "ટિકિટ Downloads માં સેવ થઈ ગઈ");
+        e("PDF nahi ban payi. Office se ticket maango.", "Could not make the PDF. Ask the office for the ticket.", "PDF બની નહીં. ઓફિસ પાસેથી ટિકિટ માંગો.");
         e("Download shuru. Notification se khol sakte ho.", "Download started. Open it from the notification.", "ડાઉનલોડ શરૂ. નોટિફિકેશનમાંથી ખોલી શકો છો.");
         e("Din ba din plan", "Day-by-day plan", "દિવસ પ્રમાણે પ્લાન");
         e("%s se %s tak, kis din kahan honge", "%s to %s, where you'll be each day", "%s થી %s સુધી, કયા દિવસે ક્યાં હશો");

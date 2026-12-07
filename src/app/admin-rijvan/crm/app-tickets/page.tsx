@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { FileText, Train, Trash2 } from 'lucide-react';
+import AutoTickets from './auto-tickets';
 
 type Ticket = {
   id: string;
@@ -19,6 +20,10 @@ type Ticket = {
   title?: string;
   travelDate?: string;
   url: string;
+  auto?: boolean;
+  status?: string;
+  pnr?: string;
+  passengers?: { name: string; age: number; coach: string; seat: string; status: string }[];
 };
 
 /** Last 10 digits, the same way the Android app matches a customer's number. */
@@ -78,7 +83,7 @@ export default function AppTicketsPage() {
   };
 
   const s = cleanPhone(search) || search.toLowerCase();
-  const shown = tickets.filter((t) => !search || t.phone.includes(s) || (t.name || '').toLowerCase().includes(s));
+  const shown = tickets.filter((t) => t.status !== 'review').filter((t) => !search || t.phone.includes(s) || (t.name || '').toLowerCase().includes(s));
 
   return (
     <div className="flex flex-col min-h-screen bg-muted/20 pb-20 lg:pb-10">
@@ -87,13 +92,15 @@ export default function AppTicketsPage() {
       <div>
         <h1 className="text-2xl font-black">App Tickets</h1>
         <p className="text-sm text-muted-foreground">
-          Train ticket ki PDF yahan add karo. Customer apne app me My Trip pe wahi mobile number save karega to ticket download kar sakega.
+          IRCTC ticket Gmail se har ghante apne aap aati hai. Har passenger naam + age se CRM booking se match hota hai aur customer ko My Trip me apna coach aur seat dikhta hai.
         </p>
       </div>
 
+      <AutoTickets />
+
       <Card className="rounded-3xl">
         <CardHeader>
-          <CardTitle className="text-lg">Nayi ticket</CardTitle>
+          <CardTitle className="text-lg">Purana tareeka: PDF link</CardTitle>
           <CardDescription>PDF ko Google Drive pe daalo, &quot;Anyone with the link&quot; share karo, aur link yahan paste karo.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -122,12 +129,17 @@ export default function AppTicketsPage() {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{t.title || 'Ticket'}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {t.name ? `${t.name} · ` : ''}{t.phone}{t.travelDate ? ` · ${t.travelDate}` : ''}
+                  {t.name ? `${t.name} · ` : ''}{t.phone}{t.travelDate ? ` · ${t.travelDate}` : ''}{t.pnr ? ` · PNR ${t.pnr}` : ''}
                 </p>
+                {t.auto && (t.passengers || []).map((p) => (
+                  <p key={p.name} className="truncate text-xs font-semibold text-emerald-700">{p.name} · {p.coach || p.status}{p.seat ? ` / ${p.seat}` : ''}</p>
+                ))}
               </div>
-              <a href={t.url} target="_blank" rel="noreferrer" className="text-primary" title="PDF kholo">
-                <FileText className="h-5 w-5" />
-              </a>
+              {t.url && (
+                <a href={t.url} target="_blank" rel="noreferrer" className="text-primary" title="PDF kholo">
+                  <FileText className="h-5 w-5" />
+                </a>
+              )}
               <Button variant="ghost" size="icon" onClick={() => remove(t)} title="Hatao">
                 <Trash2 className="h-5 w-5 text-destructive" />
               </Button>
