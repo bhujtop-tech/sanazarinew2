@@ -5,7 +5,7 @@ import AdminHeader from '@/components/admin/admin-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { PlusCircle, Loader2, IndianRupee, Trash2, ArrowUpCircle, ArrowDownCircle, Edit, Calendar, Info, ChevronDown, Check, MoreVertical, Archive, History } from 'lucide-react';
+import { PlusCircle, Loader2, IndianRupee, Trash2, ArrowUpCircle, ArrowDownCircle, Edit, Calendar, Info, ChevronDown, Check, MoreVertical, Archive, History, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, onSnapshot, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -948,6 +948,20 @@ export default function AdminPaymentsPage() {
     const [transactions, setTransactions] = React.useState<Transaction[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
     const [isAddAccountOpen, setIsAddAccountOpen] = React.useState(false);
+    // Stats hide/show: UI only, saved on this device (default hidden)
+    const [showStats, setShowStats] = React.useState(false);
+
+    React.useEffect(() => {
+        try { setShowStats(localStorage.getItem('crmPaymentsShowStats') === '1'); } catch {}
+    }, []);
+
+    const toggleStats = () => {
+        setShowStats(prev => {
+            const next = !prev;
+            try { localStorage.setItem('crmPaymentsShowStats', next ? '1' : '0'); } catch {}
+            return next;
+        });
+    };
 
     React.useEffect(() => {
         setIsLoading(true);
@@ -1019,6 +1033,9 @@ export default function AdminPaymentsPage() {
                     <div className="flex items-center justify-between mt-1 w-full gap-4">
                         <h1 className="text-2xl font-black text-slate-900 tracking-tight">Payments Dashboard</h1>
                         <div className="flex items-center gap-2 shrink-0">
+                            <Button variant="outline" size="icon" onClick={toggleStats} className="h-10 w-10 rounded-2xl border-slate-200/80 hover:bg-slate-50 text-slate-500 hover:text-emerald-800" title={showStats ? 'Hide statistics' : 'Show statistics'} aria-label={showStats ? 'Hide statistics' : 'Show statistics'}>
+                                {showStats ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                            </Button>
                             <Link href="/admin-rijvan/crm/payments/logs">
                                 <Button variant="outline" size="icon" className="h-10 w-10 rounded-2xl border-slate-200/80 hover:bg-slate-50 text-slate-500 hover:text-emerald-800" title="Activity Logs">
                                     <History className="w-5 h-5" />
@@ -1035,6 +1052,17 @@ export default function AdminPaymentsPage() {
                 </div>
 
                 {/* Premium iOS style balance metrics cards */}
+                {!showStats ? (
+                    <button type="button" onClick={toggleStats} className="w-full flex items-center justify-between gap-3 bg-gradient-to-tr from-emerald-800 to-emerald-950 text-white px-5 py-4 rounded-[2rem] shadow-md active:scale-[0.99] transition-all">
+                        <span className="flex flex-col items-start">
+                            <span className="text-[10px] font-bold text-emerald-300 uppercase tracking-widest">Statistics hidden</span>
+                            <span className="text-lg font-black tracking-widest mt-0.5">₹ ••••••</span>
+                        </span>
+                        <span className="flex items-center gap-1.5 text-[11px] font-bold bg-white/10 px-3 py-1.5 rounded-full">
+                            <Eye className="w-4 h-4" /> Show
+                        </span>
+                    </button>
+                ) : (
                 <div className="grid grid-cols-1 gap-3">
                     {/* Combined Balance Card */}
                     <div className="bg-gradient-to-tr from-emerald-800 to-emerald-950 p-5 rounded-[2rem] text-white shadow-xl flex flex-col justify-between h-36 relative overflow-hidden group active:scale-[0.99] transition-all duration-200">
@@ -1077,6 +1105,7 @@ export default function AdminPaymentsPage() {
                         </div>
                     </div>
                 </div>
+                )}
 
                 {/* Add Account Modal Trigger */}
                 <Dialog open={isAddAccountOpen} onOpenChange={setIsAddAccountOpen}>
