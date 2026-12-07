@@ -1,0 +1,355 @@
+// IRCTC train ticket -> Sanzari customer matching.
+// Shared by the website admin (App Tickets page) and scripts/tickets/ingest.mjs (the hourly Gmail job).
+// Plain JS (no deps) so both Next.js and Node can import it.
+//
+// Rules from Sanzari:
+// - The mobile number / email on an IRCTC ticket are the OFFICE ones, so a ticket is matched to a
+//   customer only by passenger NAME + AGE against CRM tourBookings members (read only).
+// - One ticket can carry passengers of several bookings (e.g. 2 couples = 4 pax): every passenger is
+//   matched on their own, and each booking only sees its own passengers.
+// - No guessing: a passenger that is not a clear match goes to the admin review list.
+// - Never show the word "Jodhpur" anywhere (station names that contain it are shown by code only).
+
+const MON = { JAN: '01', FEB: '02', MAR: '03', APR: '04', MAY: '05', JUN: '06', JUL: '07', AUG: '08', SEP: '09', OCT: '10', NOV: '11', DEC: '12' };
+
+/** "06-Dec-2026" -> "2026-12-06" */
+export function isoDate(d) {
+  const m = /(\d{1,2})-([A-Za-z]{3})-(\d{4})/.exec(d || '');
+  if (!m) return '';
+  return `${m[3]}-${MON[m[2].toUpperCase()] || '01'}-${m[1].padStart(2, '0')}`;
+}
+
+/** "BHAGAT KI KOTHI (BGKT)" -> { name: "Bhagat Ki Kothi", code: "BGKT" } */
+export function station(s) {
+  const raw = String(s || '').replace(/\s+/g, ' ').trim();
+  const m = /^(.*?)\s*\(\s*([A-Z0-9]+)\s*\)\s*$/.exec(raw);
+  let name = m ? m[1] : raw;
+  const code = m ? m[2] : '';
+  if (/jodhpur/i.test(name)) name = code; // user rule: never mention it
+  name = name.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\bJn\b/, 'Jn');
+  return { name, code };
+}
+
+function cell(text, label) {
+  // email tables look like: | *PNR No. :* | 5006863404 | *Train No. / Name : * | 14804 / JAT BGKT EXP |
+  const re = new RegExp(label + '[^|]*\\|\\s*([^|]*?)\\s*\\|', 'i');
+  const m = re.exec(text);
+  return m ? m[1].replace(/\*/g, '').trim() : '';
+}
+
+function paxStatus(status, coach, seat) {
+  const st = String(status || '').toUpperCase().trim();
+  if (st.startsWith('CNF') && coach) return { status: 'CNF', coach, seat: String(seat || '') };
+  return { status: st || 'WL', coach: coach || '', seat: String(seat || '') };
+}
+
+/** Parse the IRCTC "Booking Confirmation on IRCTC" email (plain text body). Returns null if it is not one. */
+export function parseEmail(text) {
+  const t = String(text || '');
+  const pnr = (/PNR No\.?\s*:?\**\s*\|\s*(\d{10})/i.exec(t) || [])[1];
+  if (!pnr) return null;
+  const train = cell(t, 'Train No\\. / Name');
+  const tm = /(\d{4,5})\s*\/\s*(.+)/.exec(train) || [];
+  const from = station(cell(t, '\\*From'));
+  const to = station(cell(t, '\\*To\\s*:'));
+  const board = cell(t, 'Boarding At');
+  const depRaw = cell(t, 'Scheduled Departure');
+  const arrRaw = cell(t, 'Scheduled Arrival');
+  const pax = [];
+  const rowRe = /^\|\s*(\d{1,2})\s*\|\s*([^|]+?)\s*\|\s*(\d{1,3})\s*\|\s*(Male|Female|Transgender)\s*\|[^|]*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|/gim;
+  let m;
+  while ((m = rowRe.exec(t))) {
+    pax.push({ n: Number(m[1]), name: m[2].trim(), age: Number(m[3]), gender: m[4][0].toUpperCase(), ...paxStatus(m[5], m[6].trim(), m[7].trim()) });
+  }
+  return finish({
+    pnr,
+    trainNo: tm[1] || '',
+    trainName: (tm[2] || '').trim(),
+    cls: cell(t, '\\*Class'),
+    quota: cell(t, '\\*Quota'),
+    from,
+    to,
+    boarding: board,
+    journeyDate: isoDate(cell(t, 'Date of Journey')),
+    dep: dateTime(depRaw),
+    arr: dateTime(arrRaw),
+    pax,
+  });
+}
+
+/**
+ * Parse text pulled out of the IRCTC e-ticket PDF (ERS). Works on `pdftotext -layout` output and on the
+ * line-joined text the website builds with pdf.js (columns separated by 2+ spaces).
+ */
+export function parsePdfText(text) {
+  const t = String(text || '');
+  const pnrM = /^\s*(\d{10})\s+(\d{4,5})\s*\/\s*(.+?)\s{2,}(.+?)\s*$/m.exec(t);
+  if (!pnrM) return null;
+  const row = /Booked From.*\n\s*(.+?)\s{2,}(.+?)\s{2,}(.+?)\s*$/m.exec(t) || [];
+  const dep = /Departure\*?\s*(\d\d:\d\d)\s+(\d\d-\w{3}-\d{4})/.exec(t);
+  const arr = /Arrival\*?\s*(\d\d:\d\d)\s+(\d\d-\w{3}-\d{4})/.exec(t);
+  const pax = [];
+  const re = /^\s*(\d{1,2})\.\s+(.+?)\s{2,}(\d{1,3})\s+(MALE|FEMALE|TRANSGENDER)\s+(.+?)\s{2,}(.+?)\s*$/gim;
+  let m;
+  while ((m = re.exec(t))) {
+    const cur = m[6].trim();
+    const parts = cur.split('/').map((x) => x.trim());
+    let p;
+    if (/^CNF/i.test(cur) && parts.length >= 3) p = { status: 'CNF', coach: parts[1], seat: parts[2] };
+    else p = { status: (/(RAC|RLWL|PQWL|GNWL|RSWL|WL)\s*\/?\s*(\d+)/i.exec(cur) || ['', cur])[0].replace(/\s*\/\s*/, ' ').trim() || 'WL', coach: '', seat: '' };
+    pax.push({ n: Number(m[1]), name: m[2].trim(), age: Number(m[3]), gender: m[4][0].toUpperCase(), ...p });
+  }
+  const from = station(row[2] || '');
+  const to = station(row[3] || '');
+  return finish({
+    pnr: pnrM[1],
+    trainNo: pnrM[2],
+    trainName: pnrM[3].trim(),
+    cls: pnrM[4].replace(/\s*\(.*/, '').trim(),
+    quota: '',
+    from,
+    to,
+    boarding: '',
+    journeyDate: dep ? isoDate(dep[2]) : '',
+    dep: dep ? `${isoDate(dep[2])} ${dep[1]}` : '',
+    arr: arr ? `${isoDate(arr[2])} ${arr[1]}` : '',
+    pax,
+  });
+}
+
+function dateTime(s) {
+  const m = /(\d{1,2}-[A-Za-z]{3}-\d{4})\s+(\d\d:\d\d)/.exec(s || '');
+  return m ? `${isoDate(m[1])} ${m[2]}` : '';
+}
+
+function finish(tk) {
+  tk.cls = tk.cls.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\bAc\b/, 'AC');
+  if (!tk.journeyDate && tk.dep) tk.journeyDate = tk.dep.slice(0, 10);
+  return tk;
+}
+
+export function parseAny(text) {
+  return parseEmail(text) || parsePdfText(text);
+}
+
+// ---------------- name matching ----------------
+
+const SUFFIX = /(BHAI|BHAAI|BEN|BAHEN|BAI|JI|KUMAR)$/;
+const DROP = new Set(['MR', 'MRS', 'MS', 'MISS', 'SHRI', 'SMT', 'MD', 'MOHD', 'BHAI', 'BEN', 'BAI', 'KUMAR', 'KUMARI', 'BHAIYA']);
+
+/** Spelling-tolerant form of one name part (Indian names are spelled many ways). */
+function sound(w) {
+  let s = w.toUpperCase().replace(/[^A-Z]/g, '');
+  if (s.length > 5) s = s.replace(SUFFIX, '');
+  s = s
+    .replace(/PH/g, 'F')
+    .replace(/([BCDGJKPST])H/g, '$1')
+    .replace(/W/g, 'V')
+    .replace(/Z/g, 'J')
+    .replace(/Q/g, 'K')
+    .replace(/CK/g, 'K')
+    .replace(/EE|IE|EI|Y(?=[^AEIOU]|$)/g, 'I')
+    .replace(/OO|OU/g, 'U')
+    .replace(/(.)\1+/g, '$1');
+  return s;
+}
+
+export function nameParts(name) {
+  return String(name || '')
+    .toUpperCase()
+    .replace(/[^A-Z ]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 1 && !DROP.has(w))
+    .map(sound)
+    .filter(Boolean);
+}
+
+function jaroWinkler(a, b) {
+  if (a === b) return 1;
+  if (!a || !b) return 0;
+  const md = Math.max(0, Math.floor(Math.max(a.length, b.length) / 2) - 1);
+  const am = new Array(a.length).fill(false);
+  const bm = new Array(b.length).fill(false);
+  let m = 0;
+  for (let i = 0; i < a.length; i++) {
+    for (let j = Math.max(0, i - md); j < Math.min(b.length, i + md + 1); j++) {
+      if (!bm[j] && a[i] === b[j]) { am[i] = bm[j] = true; m++; break; }
+    }
+  }
+  if (!m) return 0;
+  let k = 0, tr = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (!am[i]) continue;
+    while (!bm[k]) k++;
+    if (a[i] !== b[k]) tr++;
+    k++;
+  }
+  const j = (m / a.length + m / b.length + (m - tr / 2) / m) / 3;
+  let p = 0;
+  while (p < 4 && a[p] === b[p]) p++;
+  return j + p * 0.1 * (1 - j);
+}
+
+/**
+ * How alike two names are, 0..1. Word order does not matter ("KUMBHAR JUNED" = "Juned Kumbhar"),
+ * an IRCTC name may hold fewer words than the CRM one (and the other way), spellings may differ.
+ */
+export function nameScore(ticketName, crmName) {
+  const a = nameParts(ticketName);
+  const b = nameParts(crmName);
+  if (!a.length || !b.length) return 0;
+  const best = (x, ys) => Math.max(...ys.map((y) => (x === y ? 1 : x.length >= 3 && y.length >= 3 && (x.startsWith(y) || y.startsWith(x)) ? 0.93 : jaroWinkler(x, y))));
+  const short = a.length <= b.length ? a : b;
+  const long = short === a ? b : a;
+  // every word of the shorter name must be found in the longer one
+  const scores = short.map((x) => best(x, long));
+  // the weakest word decides: "Shaikh Salim" is not "Shaikh Sajid"
+  let s = Math.min(scores.reduce((p, c) => p + c, 0) / scores.length, Math.min(...scores));
+  // one word matching just one part of a longer name is never enough for an automatic match
+  if (short.length === 1 && long.length >= 2) s = Math.min(s, 0.85);
+  return Math.max(0, Math.min(1, s));
+}
+
+const DAY = 86400000;
+const days = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
+
+/** Bookings whose tour can include a train on this date (onward or return leg). */
+export function candidateBookings(ticket, bookings) {
+  return bookings.filter((b) => {
+    if (!b || !Array.isArray(b.members)) return false;
+    if (/cancel/i.test(String(b.bookingStatus || ''))) return false;
+    if (!b.tourDate || !ticket.journeyDate) return false;
+    const d = days(ticket.journeyDate, b.tourDate);
+    return d >= -2 && d <= 12;
+  });
+}
+
+const AUTO_NAME = 0.88; // name score needed for an automatic match
+const AUTO_AGE = 1; // years apart allowed for an automatic match
+
+/**
+ * Match every passenger of a ticket to a CRM booking member.
+ * Returns { matched: [{ booking, pax: [ { ...pax, member, score } ] }], review: [ { ...pax, suggestions } ] }.
+ */
+export function matchTicket(ticket, bookings) {
+  const cands = candidateBookings(ticket, bookings);
+  const per = ticket.pax.map((p) => {
+    const options = [];
+    for (const b of cands) {
+      b.members.forEach((mem, idx) => {
+        const ns = nameScore(p.name, mem.name);
+        const age = Number(mem.age);
+        const ageDiff = Number.isFinite(age) && age > 0 ? Math.abs(age - p.age) : 99;
+        // the booking's own name helps a weak member name ("karu Raja" booking for "RAJA KARU")
+        const bs = nameScore(p.name, b.customerName);
+        const score = Math.max(ns, bs * 0.9) - (ageDiff <= AUTO_AGE ? 0 : ageDiff <= 3 ? 0.08 : 0.2);
+        options.push({ bookingId: b.id, booking: b, memberIndex: idx, member: mem, nameScore: ns, ageDiff, score });
+      });
+    }
+    options.sort((x, y) => y.score - x.score);
+    return { p, options };
+  });
+
+  // automatic only when name AND age agree and no other member is just as good
+  const used = new Set();
+  const auto = new Map();
+  per.forEach(({ p, options }, i) => {
+    const sure = options.filter((o) => o.nameScore >= AUTO_NAME && o.ageDiff <= AUTO_AGE);
+    if (sure.length === 0) return;
+    const top = sure[0];
+    const rival = sure.find((o) => o !== top && (o.bookingId !== top.bookingId || o.memberIndex !== top.memberIndex) && o.nameScore >= top.nameScore - 0.03);
+    if (rival) return;
+    const key = top.bookingId + '#' + top.memberIndex;
+    if (used.has(key)) return;
+    used.add(key);
+    auto.set(i, top);
+  });
+
+  const groups = new Map();
+  const review = [];
+  per.forEach(({ p, options }, i) => {
+    const o = auto.get(i);
+    if (o) {
+      if (!groups.has(o.bookingId)) groups.set(o.bookingId, { booking: o.booking, pax: [] });
+      groups.get(o.bookingId).pax.push({ ...p, member: o.member.name, memberAge: o.member.age, score: Number(o.nameScore.toFixed(2)) });
+    } else {
+      const seen = new Set();
+      const suggestions = [];
+      for (const s of options) {
+        if (seen.has(s.bookingId) || s.score < 0.55) continue;
+        seen.add(s.bookingId);
+        suggestions.push({
+          bookingId: s.bookingId,
+          bookingNumber: s.booking.bookingNumber || '',
+          customerName: s.booking.customerName || '',
+          tourDate: s.booking.tourDate || '',
+          member: s.member.name || '',
+          memberAge: String(s.member.age ?? ''),
+          score: Number(s.score.toFixed(2)),
+        });
+        if (suggestions.length >= 3) break;
+      }
+      review.push({ ...p, suggestions });
+    }
+  });
+  return { matched: [...groups.values()], review };
+}
+
+const phone10 = (p) => String(p || '').replace(/[^0-9]/g, '').slice(-10);
+
+/** Common ticket fields stored on every appTickets doc made from one IRCTC ticket. */
+export function ticketFields(ticket, source) {
+  return {
+    type: 'train',
+    auto: true,
+    source,
+    pnr: ticket.pnr,
+    trainNo: ticket.trainNo,
+    trainName: ticket.trainName,
+    cls: ticket.cls,
+    fromName: ticket.from.name,
+    fromCode: ticket.from.code,
+    toName: ticket.to.name,
+    toCode: ticket.to.code,
+    dep: ticket.dep,
+    arr: ticket.arr,
+    travelDate: ticket.journeyDate,
+    title: `${ticket.from.code || ticket.from.name} → ${ticket.to.code || ticket.to.name} · ${ticket.trainNo}`,
+    url: '',
+  };
+}
+
+const cleanPax = (p) => ({ name: titleCase(p.name), age: p.age, gender: p.gender, status: p.status, coach: p.coach, seat: p.seat });
+
+export function titleCase(s) {
+  return String(s || '').toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+}
+
+/** Firestore docs (id -> plain fields) for one ticket. Review doc has no phone, so customers never see it. */
+export function ticketDocs(ticket, result, source) {
+  const base = ticketFields(ticket, source);
+  const docs = {};
+  for (const g of result.matched) {
+    const b = g.booking;
+    docs[`irctc-${ticket.pnr}-${b.id}`] = {
+      ...base,
+      status: 'ok',
+      phone: phone10(b.customerPhone),
+      name: b.customerName || '',
+      bookingId: b.id,
+      bookingNumber: b.bookingNumber || '',
+      tourDate: b.tourDate || '',
+      passengers: g.pax.map((p) => ({ ...cleanPax(p), member: p.member })),
+    };
+  }
+  if (result.review.length) {
+    docs[`irctc-${ticket.pnr}-review`] = {
+      ...base,
+      status: 'review',
+      phone: '',
+      name: '',
+      passengers: result.review.map((p) => ({ ...cleanPax(p), suggestions: p.suggestions })),
+    };
+  }
+  return docs;
+}

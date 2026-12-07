@@ -135,6 +135,13 @@ public final class Fire {
     /** A ticket PDF the office added for a customer (website admin: App Tickets). */
     public static class Ticket {
         public String type = "train", title = "", date = "", url = "";
+        /** Auto tickets (IRCTC mail matched to this customer by name + age). */
+        public boolean auto;
+        public String pdfFile = "", pnr = "", trainNo = "", trainName = "", cls = "", fromName = "", fromCode = "", toName = "", toCode = "", dep = "", arr = "";
+        /** name, age, gender, status, coach, seat */
+        public List<String[]> pax = new ArrayList<String[]>();
+        /** Branded PDF (cover + original IRCTC ticket) kept in Firestore appTicketFiles/<pdfFile>-<i>. */
+        public int pdfParts;
     }
 
     /** Set by screenshot tests: returned instead of a network call. */
@@ -162,8 +169,16 @@ public final class Fire {
             JSONObject d = res.getJSONObject(i).optJSONObject("document");
             if (d == null) continue;
             JSONObject f = plain(d.optJSONObject("fields"));
-            out.put(new JSONObject().put("type", f.optString("type", "train")).put("title", f.optString("title"))
-                    .put("date", f.optString("travelDate")).put("url", f.optString("url")).put("at", f.optString("createdAt")));
+            if ("review".equals(f.optString("status"))) continue;
+            JSONObject o = new JSONObject().put("type", f.optString("type", "train")).put("title", f.optString("title"))
+                    .put("date", f.optString("travelDate")).put("url", f.optString("url")).put("at", f.optString("createdAt"));
+            if (f.optBoolean("auto")) {
+                o.put("auto", true);
+                o.put("pdfFile", f.optString("pdfFile")).put("pdfParts", f.optInt("pdfParts"));
+                for (String k : new String[]{"pnr", "trainNo", "trainName", "cls", "fromName", "fromCode", "toName", "toCode", "dep", "arr"}) o.put(k, f.optString(k));
+                o.put("pax", f.optJSONArray("passengers") == null ? new JSONArray() : f.optJSONArray("passengers"));
+            }
+            out.put(o);
         }
         return out.toString();
     }
@@ -314,7 +329,20 @@ public final class Fire {
                 t.title = o.optString("title");
                 t.date = o.optString("date");
                 t.url = o.optString("url");
-                if (t.url.length() > 0) out.add(t);
+                t.auto = o.optBoolean("auto");
+                if (t.auto) {
+                    t.pdfFile = o.optString("pdfFile"); t.pdfParts = o.optInt("pdfParts");
+                    t.pnr = o.optString("pnr"); t.trainNo = o.optString("trainNo"); t.trainName = o.optString("trainName");
+                    t.cls = o.optString("cls"); t.fromName = o.optString("fromName"); t.fromCode = o.optString("fromCode");
+                    t.toName = o.optString("toName"); t.toCode = o.optString("toCode"); t.dep = o.optString("dep"); t.arr = o.optString("arr");
+                    JSONArray px = o.optJSONArray("pax");
+                    if (px != null) for (int k = 0; k < px.length(); k++) {
+                        JSONObject p = px.optJSONObject(k);
+                        if (p == null) continue;
+                        t.pax.add(new String[]{p.optString("name"), p.optString("age"), p.optString("gender"), p.optString("status"), p.optString("coach"), p.optString("seat")});
+                    }
+                }
+                if (t.url.length() > 0 || (t.auto && t.pax.size() > 0)) out.add(t);
             }
         } catch (Exception ignored) {}
         return out;
