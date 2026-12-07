@@ -805,7 +805,7 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
     );
 }
 
-const AccountCard = ({ account, index }: { account: PaymentAccount, index: number }) => {
+const AccountCard = ({ account, index, hideAmounts = false }: { account: PaymentAccount, index: number, hideAmounts?: boolean }) => {
     const { toast } = useToast();
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
@@ -900,9 +900,9 @@ const AccountCard = ({ account, index }: { account: PaymentAccount, index: numbe
                         <div className="flex justify-between items-end mt-2">
                             <div>
                                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Balance</span>
-                                <p className="text-2xl font-black text-slate-800 tracking-tight">₹{account.currentBalance.toLocaleString('en-IN')}</p>
+                                <p className="text-2xl font-black text-slate-800 tracking-tight">{hideAmounts ? '₹ ••••••' : `₹${account.currentBalance.toLocaleString('en-IN')}`}</p>
                             </div>
-                            {account.initialAmount > 0 && (
+                            {!hideAmounts && account.initialAmount > 0 && (
                                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50 border px-2 py-0.5 rounded-md shrink-0 mb-1">
                                     Initial: ₹{account.initialAmount.toLocaleString('en-IN')}
                                 </p>
@@ -1134,7 +1134,7 @@ export default function AdminPaymentsPage() {
                     ) : (
                         <div className="space-y-3">
                             {accounts.filter(acc => !acc.archived).length > 0 ? (
-                                accounts.filter(acc => !acc.archived).map((acc, index) => <AccountCard key={acc.id} account={acc} index={index} />)
+                                accounts.filter(acc => !acc.archived).map((acc, index) => <AccountCard key={acc.id} account={acc} index={index} hideAmounts={!showStats} />)
                             ) : (
                                 <Card className="text-center py-12 rounded-[2rem] border border-slate-100 bg-white shadow-xs p-6">
                                     <CardContent className="p-0">
