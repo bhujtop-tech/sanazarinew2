@@ -95,7 +95,7 @@ export function parsePdfText(text) {
     const cur = m[6].trim();
     const parts = cur.split('/').map((x) => x.trim());
     let p;
-    if (/^CNF/i.test(cur) && parts.length >= 3) p = { status: 'CNF', coach: parts[1], seat: parts[2] + (parts[3] ? ' ' + parts[3] : '') };
+    if (/^CNF/i.test(cur) && parts.length >= 3) p = { status: 'CNF', coach: parts[1], seat: parts[2] };
     else p = { status: (/(RAC|RLWL|PQWL|GNWL|RSWL|WL)\s*\/?\s*(\d+)/i.exec(cur) || ['', cur])[0].replace(/\s*\/\s*/, ' ').trim() || 'WL', coach: '', seat: '' };
     pax.push({ n: Number(m[1]), name: m[2].trim(), age: Number(m[3]), gender: m[4][0].toUpperCase(), ...p });
   }

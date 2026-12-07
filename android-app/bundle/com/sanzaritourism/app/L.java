@@ -247,6 +247,7 @@ public final class L {
         e("Train ticket abhi upload nahi hui. Ticket bante hi yahan aa jayegi.", "No train ticket uploaded yet. It will appear here as soon as it's booked.", "ટ્રેન ટિકિટ હજી અપલોડ નથી થઈ. ટિકિટ બનતાં જ અહીં આવી જશે.");
         e("Maango", "Ask", "માંગો");
         e("Coach · Seat", "Coach · Seat", "કોચ · સીટ");
+        e("Ticket download ho rahi hai...", "Downloading ticket...", "ટિકિટ ડાઉનલોડ થઈ રહી છે...");
         e("Status", "Status", "સ્ટેટસ");
         e("Seat chart banne ke baad confirm hogi. Office aapko bata dega.", "Seat will be confirmed after the chart is prepared. The office will let you know.", "ચાર્ટ બન્યા પછી સીટ કન્ફર્મ થશે. ઓફિસ તમને જણાવશે.");
         e("Download ticket (PDF)", "Download ticket (PDF)", "ટિકિટ ડાઉનલોડ (PDF)");

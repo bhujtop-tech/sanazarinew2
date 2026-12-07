@@ -158,6 +158,7 @@ export default function AutoTickets() {
         bookingNumber: b.bookingNumber || '',
         tourDate: b.tourDate || '',
         passengers: [...list, pax],
+        ...(t.pdfFile ? { pdfFile: t.pdfFile, pdfParts: t.pdfParts } : {}),
         adminLocked: true,
         updatedAt: new Date().toISOString(),
         ...(old.exists() ? {} : { createdAt: serverTimestamp() }),

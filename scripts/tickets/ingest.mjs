@@ -3,9 +3,14 @@
 //
 //   node scripts/tickets/ingest.mjs [--dry] [--force] [--source gmail] <file>...
 //
-// Each <file> holds the plain-text body of one "Booking Confirmation on IRCTC" email
-// (or text pulled out of an IRCTC e-ticket PDF). The first line may be "MESSAGE-ID: <gmail id>"
-// so the same email is never imported twice.
+// Each <file> is either
+//  - a .txt with the plain-text body of one "Booking Confirmation on IRCTC" email
+//    (first line may be "MESSAGE-ID: <gmail id>" so the same email is never imported twice), or
+//  - a .pdf IRCTC e-ticket (ERS, e.g. the "Train Ticket - T..." mail from tktinfo.com). For a PDF the
+//    Sanzari branded ticket (approved design: cover page + original ticket) is made with
+//    scripts/tickets/branded/sanzari_ticket.py and stored in Firestore appTicketFiles/<PNR>-<i>
+//    (base64 parts), so the customer's app downloads exactly that file.
+//    Put the Gmail message id in a sidecar "<file>.id" to skip it next time.
 //
 // What it does, per ticket:
 //  1. reads CRM tourBookings (READ ONLY, nothing is ever written to the CRM),
@@ -16,6 +21,10 @@
 // Never deletes anything. Docs the office confirmed by hand (adminLocked) are never overwritten.
 
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { parseAny, matchTicket, ticketDocs } from '../../src/lib/irctc/tickets.mjs';
 
 const SITE = 'https://firestore.googleapis.com/v1/projects/studio-8549149181-bd755/databases/(default)/documents/';
@@ -74,8 +83,10 @@ async function getDoc(path) {
   return fieldsToObj(j.fields);
 }
 
+/** Writes only the given fields (other fields on the doc, e.g. the branded PDF, stay). */
 async function putDoc(path, obj) {
-  const r = await fetch(`${SITE}${path}?key=${SITE_KEY}`, {
+  const mask = Object.keys(obj).map((k) => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&');
+  const r = await fetch(`${SITE}${path}?key=${SITE_KEY}&${mask}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ fields: Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, typed(v)])) }),
@@ -85,6 +96,30 @@ async function putDoc(path, obj) {
 
 const now = () => ({ timestampValue: new Date().toISOString() });
 
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const CHUNK = 700000; // base64 chars per Firestore doc (limit is 1 MiB)
+
+/** Make the Sanzari branded ticket for one IRCTC PDF and save it in Firestore parts. Returns the part count. */
+async function storeBranded(pdf, pnr) {
+  try {
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'sztk-'));
+    fs.mkdirSync(path.join(work, 'in'));
+    fs.copyFileSync(pdf, path.join(work, 'in', 'ticket.pdf'));
+    execFileSync('python3', ['-I', path.join(HERE, 'branded', 'sanzari_ticket.py'), path.join(work, 'in'), path.join(work, 'out'), path.join(HERE, 'branded', 'logo.png')], { stdio: 'pipe' });
+    const made = fs.readdirSync(path.join(work, 'out')).find((n) => n.startsWith('Sanzari_Ticket_'));
+    if (!made) return 0;
+    const b64 = fs.readFileSync(path.join(work, 'out', made)).toString('base64');
+    const n = Math.ceil(b64.length / CHUNK);
+    for (let i = 0; i < n; i++) {
+      await putDoc(`appTicketFiles/${pnr}-${i}`, { pnr, i, n, name: made, data: b64.slice(i * CHUNK, (i + 1) * CHUNK), at: new Date().toISOString() });
+    }
+    return n;
+  } catch (e) {
+    console.error('branded PDF failed:', e.message);
+    return 0;
+  }
+}
+
 async function main() {
   if (!files.length) {
     console.log('usage: node scripts/tickets/ingest.mjs [--dry] [--force] <email.txt>...');
@@ -93,21 +128,38 @@ async function main() {
   const bookings = await crmBookings();
   const summary = [];
   for (const f of files) {
-    let text = fs.readFileSync(f, 'utf8');
+    let text;
     let msgId = '';
-    const head = /^MESSAGE-ID:\s*(\S+)\s*\n/i.exec(text);
-    if (head) { msgId = head[1]; text = text.slice(head[0].length); }
+    let pdf = null;
+    if (/\.pdf$/i.test(f)) {
+      pdf = f;
+      text = execFileSync('pdftotext', ['-layout', f, '-'], { encoding: 'utf8' });
+      if (fs.existsSync(f + '.id')) msgId = fs.readFileSync(f + '.id', 'utf8').trim();
+    } else {
+      text = fs.readFileSync(f, 'utf8');
+      const head = /^MESSAGE-ID:\s*(\S+)\s*\n/i.exec(text);
+      if (head) { msgId = head[1]; text = text.slice(head[0].length); }
+    }
     const ticket = parseAny(text);
     if (!ticket || !ticket.pax.length) { summary.push(`${f}: not an IRCTC ticket, skipped`); continue; }
-    const importId = (msgId || `pnr-${ticket.pnr}`).replace(/[^A-Za-z0-9_-]/g, '');
+    const lines = [];
+    const importId = (msgId || `${pdf ? 'pdf' : 'pnr'}-${ticket.pnr}`).replace(/[^A-Za-z0-9_-]/g, '');
     if (!force && !dry && (await getDoc(`ticketImports/${importId}`))) { summary.push(`PNR ${ticket.pnr}: already imported, skipped`); continue; }
 
     const result = matchTicket(ticket, bookings);
     const docs = ticketDocs(ticket, result, source);
-    const lines = [];
+    if (pdf) {
+      const parts = dry ? 0 : await storeBranded(pdf, ticket.pnr);
+      for (const d of Object.values(docs)) if (parts) { d.pdfFile = ticket.pnr; d.pdfParts = parts; }
+      lines.push(`  branded PDF: ${parts ? parts + ' part(s) saved' : dry ? 'skipped (dry run)' : 'FAILED'}`);
+    }
     for (const [id, d] of Object.entries(docs)) {
       const existing = dry ? null : await getDoc(`appTickets/${id}`);
-      if (existing && existing.adminLocked) { lines.push(`  ${id}: confirmed by office earlier, left as is`); continue; }
+      if (existing && existing.adminLocked) {
+        if (d.pdfFile && !dry) await putDoc(`appTickets/${id}`, { pdfFile: d.pdfFile, pdfParts: d.pdfParts });
+        lines.push(`  ${id}: confirmed by office earlier, left as is${d.pdfFile ? ' (branded PDF added)' : ''}`);
+        continue;
+      }
       if (d.status === 'review' && existing && existing.status === 'review' && Array.isArray(existing.passengers)) {
         // keep only passengers the office has not handled yet
         const done = new Set((existing.done || []).map((x) => String(x).toUpperCase()));

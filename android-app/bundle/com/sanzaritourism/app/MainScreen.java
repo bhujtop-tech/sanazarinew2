@@ -1765,6 +1765,7 @@ public class MainScreen extends Screen {
 
     void fillTickets(LinearLayout box, List<Fire.Ticket> all, final String name, final String iso, int plan) {
         box.removeAllViews();
+        fitSeat(all);
         String[] order = {"train"};
         boolean any = false;
         for (String type : order) for (final Fire.Ticket tk : all) {
@@ -2573,6 +2574,19 @@ public class MainScreen extends Screen {
         return t;
     }
 
+    /** Boarding pass "COACH · SEAT" value; filled from the auto train tickets when they arrive. */
+    TextView seatCell;
+
+    void fitSeat(List<Fire.Ticket> all) {
+        if (seatCell == null) return;
+        String v = TicketCard.seatSummary(all);
+        if (v.length() == 0) return;
+        seatCell.setSingleLine(false);
+        seatCell.setMaxLines(2);
+        seatCell.setText(v);
+        seatCell.setTextSize(v.length() <= 12 ? 14 : v.length() <= 18 ? 12.5f : 11.5f);
+    }
+
     View passCell(String label, String value) {
         LinearLayout c = U.col(this);
         c.addView(lbl(label));
@@ -2694,7 +2708,12 @@ public class MainScreen extends Screen {
             GridLayout.LayoutParams gp = new GridLayout.LayoutParams(GridLayout.spec(i / 3), GridLayout.spec(i % 3, 1f));
             gp.width = 0;
             gp.setMargins(0, dp(10), dp(6), 0);
-            g.addView(passCell(cells[i][0], cells[i][1]), gp);
+            View cell = passCell(cells[i][0], cells[i][1]);
+            if (i == 4) {
+                seatCell = (TextView) ((LinearLayout) cell).getChildAt(1);
+                fitSeat(Fire.parseTickets(prefs.getString("tickets_cache", "[]")));
+            }
+            g.addView(cell, gp);
         }
         pb.addView(g);
         pass.addView(pb);

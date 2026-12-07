@@ -137,9 +137,11 @@ public final class Fire {
         public String type = "train", title = "", date = "", url = "";
         /** Auto tickets (IRCTC mail matched to this customer by name + age). */
         public boolean auto;
-        public String pnr = "", trainNo = "", trainName = "", cls = "", fromName = "", fromCode = "", toName = "", toCode = "", dep = "", arr = "";
+        public String pdfFile = "", pnr = "", trainNo = "", trainName = "", cls = "", fromName = "", fromCode = "", toName = "", toCode = "", dep = "", arr = "";
         /** name, age, gender, status, coach, seat */
         public List<String[]> pax = new ArrayList<String[]>();
+        /** Branded PDF (cover + original IRCTC ticket) kept in Firestore appTicketFiles/<pdfFile>-<i>. */
+        public int pdfParts;
     }
 
     /** Set by screenshot tests: returned instead of a network call. */
@@ -172,6 +174,7 @@ public final class Fire {
                     .put("date", f.optString("travelDate")).put("url", f.optString("url")).put("at", f.optString("createdAt"));
             if (f.optBoolean("auto")) {
                 o.put("auto", true);
+                o.put("pdfFile", f.optString("pdfFile")).put("pdfParts", f.optInt("pdfParts"));
                 for (String k : new String[]{"pnr", "trainNo", "trainName", "cls", "fromName", "fromCode", "toName", "toCode", "dep", "arr"}) o.put(k, f.optString(k));
                 o.put("pax", f.optJSONArray("passengers") == null ? new JSONArray() : f.optJSONArray("passengers"));
             }
@@ -328,6 +331,7 @@ public final class Fire {
                 t.url = o.optString("url");
                 t.auto = o.optBoolean("auto");
                 if (t.auto) {
+                    t.pdfFile = o.optString("pdfFile"); t.pdfParts = o.optInt("pdfParts");
                     t.pnr = o.optString("pnr"); t.trainNo = o.optString("trainNo"); t.trainName = o.optString("trainName");
                     t.cls = o.optString("cls"); t.fromName = o.optString("fromName"); t.fromCode = o.optString("fromCode");
                     t.toName = o.optString("toName"); t.toCode = o.optString("toCode"); t.dep = o.optString("dep"); t.arr = o.optString("arr");

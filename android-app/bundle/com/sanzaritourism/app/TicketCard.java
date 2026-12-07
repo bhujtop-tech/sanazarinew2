@@ -181,11 +181,67 @@ public class TicketCard {
         }
     }
 
-    // ---------------- branded PDF (A5, drawn on the phone) ----------------
+    /** "S1 · 58, 61" for the train that is next (or the last one), for the boarding pass card. */
+    public static String seatSummary(java.util.List<Fire.Ticket> all) {
+        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        Fire.Ticket pick = null;
+        for (Fire.Ticket t : all) {
+            if (!t.auto || t.pax.isEmpty()) continue;
+            boolean up = t.date.compareTo(today) >= 0;
+            if (pick == null) { pick = t; continue; }
+            boolean pu = pick.date.compareTo(today) >= 0;
+            if (up && (!pu || t.date.compareTo(pick.date) < 0)) pick = t;
+            else if (!up && !pu && t.date.compareTo(pick.date) > 0) pick = t;
+        }
+        if (pick == null) return "";
+        java.util.LinkedHashMap<String, StringBuilder> by = new java.util.LinkedHashMap<String, StringBuilder>();
+        int waiting = 0;
+        for (String[] p : pick.pax) {
+            if (!confirmed(p)) { waiting++; continue; }
+            StringBuilder b = by.get(p[4]);
+            if (b == null) by.put(p[4], b = new StringBuilder());
+            if (b.length() > 0) b.append(", ");
+            b.append(p[5]);
+        }
+        StringBuilder out = new StringBuilder();
+        for (java.util.Map.Entry<String, StringBuilder> e : by.entrySet()) {
+            if (out.length() > 0) out.append("\n");
+            out.append(e.getKey()).append(" · ").append(e.getValue());
+        }
+        if (waiting > 0) {
+            if (out.length() > 0) out.append(" +").append(waiting).append(" WL");
+            else out.append(pick.pax.get(0)[3]);
+        }
+        return out.toString();
+    }
 
-    public static void pdf(Context a, Fire.Ticket tk) {
+    // ---------------- download ----------------
+
+    /** The office's branded ticket (cover + original IRCTC pages) when it exists, else one drawn on the phone. */
+    public static void pdf(final Context a, final Fire.Ticket tk) {
+        if (tk.pdfFile.length() == 0 || tk.pdfParts <= 0) { drawn(a, tk); return; }
+        Toast.makeText(a, L.t("Ticket download ho rahi hai..."), Toast.LENGTH_SHORT).show();
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+                    for (int i = 0; i < tk.pdfParts; i++) {
+                        org.json.JSONObject d = Fire.getDoc("appTicketFiles/" + tk.pdfFile + "-" + i);
+                        if (d == null) throw new Exception("missing part " + i);
+                        all.write(android.util.Base64.decode(d.optString("data"), android.util.Base64.DEFAULT));
+                    }
+                    final byte[] bytes = all.toByteArray();
+                    h.post(new Runnable() { public void run() { open(a, tk, bytes); } });
+                } catch (final Throwable e) {
+                    h.post(new Runnable() { public void run() { drawn(a, tk); } });
+                }
+            }
+        }).start();
+    }
+
+    static void open(Context a, Fire.Ticket tk, byte[] bytes) {
         try {
-            byte[] bytes = draw(a, tk);
             String file = ("Sanzari-Ticket-" + tk.fromCode + "-" + tk.toCode + "-" + tk.pnr).replaceAll("[^A-Za-z0-9-]+", "-") + ".pdf";
             Uri uri = save(a, file, bytes);
             Toast.makeText(a, L.t("Ticket Downloads me save ho gayi"), Toast.LENGTH_LONG).show();
@@ -195,6 +251,16 @@ public class TicketCard {
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                 try { a.startActivity(i); } catch (Throwable ignored) {}
             }
+        } catch (Throwable e) {
+            Toast.makeText(a, L.t("PDF nahi ban payi. Office se ticket maango."), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // ---------------- fallback PDF (A5, drawn on the phone) ----------------
+
+    static void drawn(Context a, Fire.Ticket tk) {
+        try {
+            open(a, tk, draw(a, tk));
         } catch (Throwable e) {
             Toast.makeText(a, L.t("PDF nahi ban payi. Office se ticket maango."), Toast.LENGTH_LONG).show();
         }
