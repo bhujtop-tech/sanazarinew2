@@ -1767,6 +1767,7 @@ public class MainScreen extends Screen {
         box.removeAllViews();
         fitSeat(all);
         String[] order = {"train"};
+        all = TicketCard.byTime(all);
         boolean any = false;
         for (String type : order) for (final Fire.Ticket tk : all) {
             if (!type.equals(tk.type)) continue;

@@ -181,18 +181,31 @@ public class TicketCard {
         }
     }
 
-    /** "S1 · 58, 61" for the train that is next (or the last one), for the boarding pass card. */
+    /** "2026-12-12 08:40" style key; old tickets without a time use their date. */
+    static String when(Fire.Ticket t, boolean arrival) {
+        String s = arrival && t.arr.length() > 0 ? t.arr : t.dep;
+        return s.length() > 0 ? s : t.date + " 00:00";
+    }
+
+    /** Trains in travel order: onward, return, then the last leg home. */
+    public static java.util.List<Fire.Ticket> byTime(java.util.List<Fire.Ticket> all) {
+        java.util.List<Fire.Ticket> out = new java.util.ArrayList<Fire.Ticket>(all);
+        java.util.Collections.sort(out, new java.util.Comparator<Fire.Ticket>() {
+            public int compare(Fire.Ticket a, Fire.Ticket b) { return when(a, false).compareTo(when(b, false)); }
+        });
+        return out;
+    }
+
+    /** "S1 · 58, 61" for the train that is next (not yet arrived), else the last one, for the boarding pass card. */
     public static String seatSummary(java.util.List<Fire.Ticket> all) {
-        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
-        Fire.Ticket pick = null;
-        for (Fire.Ticket t : all) {
+        String now = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(new java.util.Date());
+        Fire.Ticket pick = null, last = null;
+        for (Fire.Ticket t : byTime(all)) {
             if (!t.auto || t.pax.isEmpty()) continue;
-            boolean up = t.date.compareTo(today) >= 0;
-            if (pick == null) { pick = t; continue; }
-            boolean pu = pick.date.compareTo(today) >= 0;
-            if (up && (!pu || t.date.compareTo(pick.date) < 0)) pick = t;
-            else if (!up && !pu && t.date.compareTo(pick.date) > 0) pick = t;
+            last = t;
+            if (pick == null && when(t, true).compareTo(now) > 0) pick = t;
         }
+        if (pick == null) pick = last;
         if (pick == null) return "";
         java.util.LinkedHashMap<String, StringBuilder> by = new java.util.LinkedHashMap<String, StringBuilder>();
         int waiting = 0;
