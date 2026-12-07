@@ -9,22 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { FileText, Train, Trash2 } from 'lucide-react';
 import AutoTickets from './auto-tickets';
+import TicketCards, { type AdminTicket } from './ticket-cards';
 
-type Ticket = {
-  id: string;
-  phone: string;
-  name?: string;
-  type: 'train' | 'flight';
-  title?: string;
-  travelDate?: string;
-  url: string;
-  auto?: boolean;
-  status?: string;
-  pnr?: string;
-  passengers?: { name: string; age: number; coach: string; seat: string; status: string }[];
-};
+type Ticket = AdminTicket;
 
 /** Last 10 digits, the same way the Android app matches a customer's number. */
 const cleanPhone = (p: string) => p.replace(/[^0-9]/g, '').slice(-10);
@@ -83,7 +71,7 @@ export default function AppTicketsPage() {
   };
 
   const s = cleanPhone(search) || search.toLowerCase();
-  const shown = tickets.filter((t) => t.status !== 'review').filter((t) => !search || t.phone.includes(s) || (t.name || '').toLowerCase().includes(s));
+  const shown = tickets.filter((t) => t.status !== 'review').filter((t) => !search || t.phone.includes(s) || (t.name || '').toLowerCase().includes(s) || (t.pnr || '').includes(search.trim()));
 
   return (
     <div className="flex flex-col min-h-screen bg-muted/20 pb-20 lg:pb-10">
@@ -118,34 +106,9 @@ export default function AppTicketsPage() {
       </Card>
 
       <div className="space-y-3">
-        <Input placeholder="Number ya naam se dhoondho" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <Input placeholder="Number, naam ya PNR se dhoondho" value={search} onChange={(e) => setSearch(e.target.value)} />
         {shown.length === 0 && <p className="text-sm text-muted-foreground">Abhi koi ticket nahi.</p>}
-        {shown.map((t) => (
-          <Card key={t.id} className="rounded-2xl">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Train className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-bold">{t.title || 'Ticket'}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {t.name ? `${t.name} · ` : ''}{t.phone}{t.travelDate ? ` · ${t.travelDate}` : ''}{t.pnr ? ` · PNR ${t.pnr}` : ''}
-                </p>
-                {t.auto && (t.passengers || []).map((p) => (
-                  <p key={p.name} className="truncate text-xs font-semibold text-emerald-700">{p.name} · {p.coach || p.status}{p.seat ? ` / ${p.seat}` : ''}</p>
-                ))}
-              </div>
-              {t.url && (
-                <a href={t.url} target="_blank" rel="noreferrer" className="text-primary" title="PDF kholo">
-                  <FileText className="h-5 w-5" />
-                </a>
-              )}
-              <Button variant="ghost" size="icon" onClick={() => remove(t)} title="Hatao">
-                <Trash2 className="h-5 w-5 text-destructive" />
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
+        <TicketCards tickets={shown} onRemove={remove} />
       </div>
     </main>
     <CrmBottomNavigation />
