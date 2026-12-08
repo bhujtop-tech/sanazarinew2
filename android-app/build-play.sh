@@ -46,7 +46,19 @@ cp $O/dex/classes.dex $O/aab/base/dex/
 cp -r $O/root/. $O/aab/base/root/
 # BundleConfig.pb = BundleConfig{bundletool{version:"1.17.2"}}, plus: keep assets/res uncompressed defaults
 python3 -c 'import sys; v=b"1.17.2"; inner=b"\x12"+bytes([len(v)])+v; sys.stdout.buffer.write(b"\x0a"+bytes([len(inner)])+inner)' > $O/aab/BundleConfig.pb
-(cd $O/aab && zip -q -r -X ../sanzari-tourism-unsigned.aab BundleConfig.pb base)
+# Pack like bundletool: files only (no directory entries), no unix attributes, BundleConfig.pb first.
+# Play rejects zip-made bundles with "invalid signature".
+python3 - "$O/aab" "$O/sanzari-tourism-unsigned.aab" <<'PY'
+import os, sys, zipfile
+src, out = sys.argv[1], sys.argv[2]
+files = sorted((os.path.relpath(os.path.join(r, f), src) for r, _, fs in os.walk(src) for f in fs),
+               key=lambda x: (x != "BundleConfig.pb", x))
+with zipfile.ZipFile(out, "w") as z:
+    for f in files:
+        zi = zipfile.ZipInfo(f, date_time=(2026, 1, 1, 0, 0, 0))
+        zi.compress_type, zi.create_system, zi.external_attr = zipfile.ZIP_DEFLATED, 0, 0
+        z.writestr(zi, open(os.path.join(src, f), "rb").read())
+PY
 cp $O/sanzari-tourism-unsigned.aab $O/sanzari-tourism.aab
 jarsigner -keystore ${KS:-../sanzari-release.jks} -storepass:env KS_PASS -keypass:env KS_PASS \
   -sigalg SHA256withRSA -digestalg SHA-256 $O/sanzari-tourism.aab sanzari >/dev/null
