@@ -38,7 +38,7 @@ async function listTickets() {
   return out;
 }
 
-async function main() {
+export async function cleanup() {
   const cutoff = new Date(Date.now() - DAYS * 86400000).toISOString().slice(0, 10);
   const tickets = await listTickets();
   // A PDF (one per PNR) is shared by every customer doc of that PNR: clean only when all are past.
@@ -74,4 +74,5 @@ async function main() {
   console.log(`${dry ? '[DRY RUN] ' : ''}PDF cleanup (older than ${DAYS} days, before ${cutoff}): ${lines.length ? '\n' + lines.join('\n') : 'nothing to remove'}`);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+// Run directly: node scripts/tickets/cleanup.mjs. ingest.mjs also calls cleanup() after every import.
+if (import.meta.url === `file://${process.argv[1]}`) cleanup().catch((e) => { console.error(e); process.exit(1); });
