@@ -9,7 +9,8 @@ cd "$(dirname "$0")"
 BT=/usr/lib/android-sdk/build-tools/debian
 AJ=/usr/lib/android-sdk/platforms/android-23/android.jar
 TARGET=${TARGET_SDK:-36}
-VC=${VERSION_CODE:-101}
+MIN=${MIN_SDK:-24}   # Play automatic protection needs 24+
+VC=${VERSION_CODE:-102}
 VN=${VERSION_NAME:-5.1}
 O=build-play
 rm -rf $O && mkdir -p $O/res $O/gen $O/classes $O/dex $O/assets $O/root/busdata $O/aab/base/manifest $O/aab/base/dex $O/aab/base/root
@@ -23,7 +24,7 @@ grep -q ApkProvider $O/AndroidManifest.xml && { echo "provider still in manifest
 cp -r assets/. $O/assets/ && rm -rf $O/assets/bundle
 $BT/aapt2 compile --dir res -o $O/res/res.zip
 link() { # $1 = extra flags, $2 = output
-  $BT/aapt2 link $1 -I $AJ --manifest $O/AndroidManifest.xml --min-sdk-version 21 --target-sdk-version $TARGET \
+  $BT/aapt2 link $1 -I $AJ --manifest $O/AndroidManifest.xml --min-sdk-version $MIN --target-sdk-version $TARGET \
     --version-code $VC --version-name $VN --replace-version -A $O/assets --java $O/gen -o $2 $O/res/res.zip
 }
 link "--proto-format" $O/proto.apk
@@ -33,7 +34,7 @@ SRC=$(find shell -name '*.java' ! -name Boot.java ! -name Flavor.java ! -name Ap
 javac -nowarn -Xlint:none -source 8 -target 8 -bootclasspath $AJ -classpath $AJ -d $O/classes $SRC 2>&1 | grep -v "^warning\|^Note:" || true
 test -f $O/classes/com/sanzaritourism/app/MainScreen.class
 test ! -e $O/classes/com/sanzaritourism/shell/ApkProvider.class
-$BT/dx --dex --min-sdk-version=21 --output=$O/dex/classes.dex $O/classes
+$BT/dx --dex --min-sdk-version=$MIN --output=$O/dex/classes.dex $O/classes
 # java resources the screens read with getResourceAsStream
 cp ../public/bus/kutch.json $O/root/busdata/ && cp -r bundle-res/* $O/root/
 # --- App Bundle ---
