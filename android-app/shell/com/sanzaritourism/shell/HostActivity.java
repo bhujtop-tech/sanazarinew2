@@ -26,6 +26,42 @@ public class HostActivity extends Activity {
             start(state);
         }
         if (entry) Boot.checkBundle(this, null, null);
+        edgeToEdge();
+        backCallback();
+    }
+
+    /** Apps that target Android 15+ are drawn behind the status and navigation bars: pad the content so nothing hides under them. */
+    void edgeToEdge() {
+        if (android.os.Build.VERSION.SDK_INT < 35 || getApplicationInfo().targetSdkVersion < 35) return;
+        final android.view.View content = findViewById(android.R.id.content);
+        getWindow().getDecorView().setBackgroundColor(0xFFF6F7F5);
+        content.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener() {
+            @SuppressWarnings("deprecation")
+            public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets in) {
+                v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
+                return in.consumeSystemWindowInsets();
+            }
+        });
+        content.requestApplyInsets();
+    }
+
+    /** Android 16 no longer calls onBackPressed for apps that target it: route the back gesture to the screen ourselves. */
+    void backCallback() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        try {
+            Object dispatcher = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(this);
+            final Class<?> cb = Class.forName("android.window.OnBackInvokedCallback");
+            Object proxy = java.lang.reflect.Proxy.newProxyInstance(cb.getClassLoader(), new Class<?>[]{cb}, new java.lang.reflect.InvocationHandler() {
+                public Object invoke(Object p, java.lang.reflect.Method m, Object[] a) {
+                    if ("onBackInvoked".equals(m.getName())) onBackPressed();
+                    else if ("hashCode".equals(m.getName())) return System.identityHashCode(p);
+                    else if ("equals".equals(m.getName())) return p == a[0];
+                    else if ("toString".equals(m.getName())) return "SanzariBack";
+                    return null;
+                }
+            });
+            dispatcher.getClass().getMethod("registerOnBackInvokedCallback", int.class, cb).invoke(dispatcher, 0, proxy);
+        } catch (Throwable ignored) {}
     }
 
     boolean start(Bundle state) {
@@ -65,5 +101,8 @@ public class HostActivity extends Activity {
     @Override public void onBackPressed() { if (screen != null) screen.onBackPressed(); else super.onBackPressed(); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); }
 
-    void superBack() { super.onBackPressed(); }
+    void superBack() {
+        if (android.os.Build.VERSION.SDK_INT >= 33) { if (isTaskRoot()) moveTaskToBack(true); else finish(); }
+        else super.onBackPressed();
+    }
 }
