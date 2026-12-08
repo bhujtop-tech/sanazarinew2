@@ -18,7 +18,8 @@
 //  3. writes appTickets/irctc-<PNR>-<bookingId> (one per customer booking, only their passengers)
 //     and appTickets/irctc-<PNR>-review for passengers that need a human to confirm,
 //  4. records ticketImports/<id> so the email is skipped next time.
-// Never deletes anything. Docs the office confirmed by hand (adminLocked) are never overwritten.
+// After importing, runs cleanup.mjs: branded PDFs of journeys 90+ days old are removed (user decision
+// 2026-12-08); ticket cards are never deleted. Docs the office confirmed by hand (adminLocked) are never overwritten.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -26,6 +27,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseAny, matchTicket, ticketDocs } from '../../src/lib/irctc/tickets.mjs';
+import { cleanup } from './cleanup.mjs';
 
 const SITE = 'https://firestore.googleapis.com/v1/projects/studio-8549149181-bd755/databases/(default)/documents/';
 const SITE_KEY = 'AIzaSyAMRtmmNzSGLN3Hf7qFef4L1P8iDFOJEbo';
@@ -184,6 +186,9 @@ async function main() {
     summary.push(`PNR ${ticket.pnr} ${ticket.trainNo} ${ticket.journeyDate} ${ticket.from.code}->${ticket.to.code}\n${lines.join('\n')}`);
   }
   console.log((dry ? '[DRY RUN, nothing saved]\n' : '') + summary.join('\n'));
+  if (!dry) {
+    try { await cleanup(); } catch (e) { console.error('PDF cleanup failed:', e.message); }
+  }
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
