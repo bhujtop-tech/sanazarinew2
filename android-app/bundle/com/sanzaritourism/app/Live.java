@@ -188,6 +188,10 @@ public final class Live {
 
     public static void checkForUpdate(final Screen a, final boolean userAsked) {
         if (disabled) return;
+        if (U.play()) { // Google Play installs update through the Play Store
+            if (userAsked) openPlayStore(a);
+            return;
+        }
         new Thread(new Runnable() {
             public void run() {
                 try {
@@ -277,7 +281,16 @@ public final class Live {
         }).start();
     }
 
+    static void openPlayStore(Screen a) {
+        try {
+            a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + a.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            U.open(a, "https://play.google.com/store/apps/details?id=" + a.getPackageName());
+        }
+    }
+
     static void install(Screen a, String name) {
+        if (U.play()) return;
         Intent i = new Intent(Intent.ACTION_VIEW);
         Uri uri = Uri.parse("content://" + a.getPackageName() + ".apk/" + name);
         i.setDataAndType(uri, "application/vnd.android.package-archive");

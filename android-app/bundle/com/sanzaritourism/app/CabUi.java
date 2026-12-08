@@ -675,7 +675,7 @@ public abstract class CabUi extends Screen {
         t.addView(U.text(this, "Naya version ek baar install karna hoga", 11, 0xFF9A4A04, U.MEDIUM));
         c.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         TextView b = smallBtn("Update", SAFFRON, Color.WHITE);
-        b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.open(CabUi.this, U.SITE + "/downloads/sanzari-tourism.apk"); } });
+        b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (U.play()) Live.openPlayStore(CabUi.this); else U.open(CabUi.this, U.SITE + "/downloads/sanzari-tourism.apk"); } });
         c.addView(b);
         return c;
     }

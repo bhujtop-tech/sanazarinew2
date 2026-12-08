@@ -46,6 +46,16 @@ public final class U {
 
     private U() {}
 
+    static Boolean play;
+    /** True in the Google Play build (no APK downloads there; updates come from Play). Older shells have no Flavor class. */
+    public static boolean play() {
+        if (play == null) {
+            try { play = Class.forName("com.sanzaritourism.shell.Flavor").getField("PLAY").getBoolean(null); }
+            catch (Throwable t) { play = false; }
+        }
+        return play;
+    }
+
     public static int dp(Context c, float v) {
         return (int) (v * c.getResources().getDisplayMetrics().density + 0.5f);
     }

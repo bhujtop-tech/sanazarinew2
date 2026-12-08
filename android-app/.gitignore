@@ -2,3 +2,4 @@ build/
 *.jks
 *.pem
 assets/bundle/
+build-play/
