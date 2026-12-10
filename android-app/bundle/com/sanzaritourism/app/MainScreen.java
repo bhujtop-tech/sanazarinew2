@@ -1540,7 +1540,7 @@ public class MainScreen extends Screen {
         c.addView(cdCard, U.lpm(this, -1, -2, 16, 14, 16, 0));
 
         // tickets
-        c.addView(U.section(this, "Train ticket", "Ticket aate hi yahan PDF milegi, download kar lo"));
+        c.addView(U.section(this, "Tickets", "Ticket aate hi yahan PDF milegi, download kar lo"));
         final LinearLayout tk = U.col(this);
         c.addView(tk);
         renderTickets(tk, name, iso, plan);
@@ -1766,11 +1766,10 @@ public class MainScreen extends Screen {
     void fillTickets(LinearLayout box, List<Fire.Ticket> all, final String name, final String iso, int plan) {
         box.removeAllViews();
         fitSeat(all);
-        String[] order = {"train"};
-        all = TicketCard.byTime(all);
+        all = TicketCard.byTime(all); // trains and flights together, in travel order
         boolean any = false;
-        for (String type : order) for (final Fire.Ticket tk : all) {
-            if (!type.equals(tk.type)) continue;
+        for (final Fire.Ticket tk : all) {
+            if (!"train".equals(tk.type) && !"flight".equals(tk.type)) continue;
             any = true;
             box.addView(tk.auto ? TicketCard.card(this, tk) : ticketRow(tk));
         }
@@ -1778,7 +1777,7 @@ public class MainScreen extends Screen {
             LinearLayout empty = U.row(this);
             empty.setBackground(U.roundStroke(Color.WHITE, dp(18), dp(1), U.LINE));
             empty.setPadding(dp(14), dp(12), dp(12), dp(12));
-            TextView t = U.small(this, "Train ticket abhi upload nahi hui. Ticket bante hi yahan aa jayegi.");
+            TextView t = U.small(this, "Ticket abhi upload nahi hui. Ticket bante hi yahan aa jayegi.");
             empty.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
             TextView ask = U.text(this, "Maango", 13.5f, U.GREEN, U.BOLD);
             ask.setPadding(dp(12), dp(6), dp(4), dp(6));
@@ -2453,7 +2452,7 @@ public class MainScreen extends Screen {
         c.addView(dayBox, U.lpm(this, -1, -2, 16, 0, 16, 0));
 
         // tickets: simple rows
-        c.addView(U.section(this, "Train ticket", "Ticket aate hi yahan PDF milegi, download kar lo"));
+        c.addView(U.section(this, "Tickets", "Ticket aate hi yahan PDF milegi, download kar lo"));
         LinearLayout tk = U.col(this);
         c.addView(tk);
         renderTickets(tk, name, iso, plan);
@@ -2909,7 +2908,7 @@ public class MainScreen extends Screen {
         c.addView(ni, U.lpm(this, -1, -2, 14, 6, 14, 0));
 
         // tickets, packing, contacts (existing blocks)
-        LinearLayout tAnchor = U.section(this, "Train ticket", "Ticket aate hi yahan PDF milegi, download kar lo");
+        LinearLayout tAnchor = U.section(this, "Tickets", "Ticket aate hi yahan PDF milegi, download kar lo");
         ticketsAnchor[0] = tAnchor;
         c.addView(tAnchor);
         LinearLayout tk = U.col(this);

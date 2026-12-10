@@ -240,6 +240,7 @@ public final class L {
         e("Aapki tickets", "Your tickets", "તમારી ટિકિટ");
         e("Ticket aate hi yahan PDF milegi, download kar lo", "Your ticket PDFs show up here as soon as they're ready", "ટિકિટ તૈયાર થતાં જ અહીં PDF મળશે, ડાઉનલોડ કરી લો");
         e("Train ticket", "Train ticket", "ટ્રેન ટિકિટ");
+        e("Tickets", "Tickets", "ટિકિટ");
         e("Flight ticket", "Flight ticket", "ફ્લાઇટ ટિકિટ");
         e("Download ke liye taiyar", "Ready to download", "ડાઉનલોડ માટે તૈયાર");
         e("Abhi nahi aayi", "Not added yet", "હજી નથી આવી");
