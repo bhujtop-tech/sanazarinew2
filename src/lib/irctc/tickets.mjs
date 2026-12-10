@@ -227,51 +227,147 @@ export function candidateBookings(ticket, bookings) {
 const AUTO_NAME = 0.88; // name score needed for an automatic match
 const AUTO_AGE = 1; // years apart allowed for an automatic match
 
+/** Key for "this exact person": same spelling-tolerant name and same ticket age. */
+export const paxKey = (name, age) => `${nameParts(name).sort().join(' ')}|${Number(age) || 0}`;
+
+/** True when two names share a real word (surname / given name), e.g. "CHAKI MAHEK" and "CHAKI MOHSIN". */
+function shareWord(a, b) {
+  const x = nameParts(a).filter((w) => w.length >= 3);
+  const y = nameParts(b).filter((w) => w.length >= 3);
+  return x.some((w) => y.some((v) => w === v || jaroWinkler(w, v) >= 0.93));
+}
+
+const LEAD_NAME = 0.9; // pax name vs booking's own customer name ("Mundra Mohsin Chaki")
+
 /**
- * Match every passenger of a ticket to a CRM booking member.
- * Returns { matched: [{ booking, pax: [ { ...pax, member, score } ] }], review: [ { ...pax, suggestions } ] }.
+ * Match every passenger of a ticket to a CRM booking. One ticket can hold several bookings
+ * (2 couples = 4 pax) and one booking can be split over several tickets.
+ *
+ * CRM member rows are often placeholders (wrong ages, "cha", "sama"), so it works in steps, each
+ * one only when the answer is unique:
+ *  0. known:     same name + age already sits on a booking in another ticket (or the office confirmed it),
+ *  1. member:    member name >= 0.88 and age within 1 year,
+ *  2. lead:      full ticket name (2+ words) found in the booking's own customer name; age ignored,
+ *  3. family:    an unmatched pax shares a surname/name word with a pax already placed in one
+ *                booking on this ticket that still has a free seat,
+ *  4. last seat: exactly one booking on this ticket still has free seats, the left-over pax fit in
+ *                them, and no left-over pax looks like any other booking.
+ * Anything else goes to the office ("Check karo").
+ * `known` is a Map paxKey -> bookingId.
+ * Returns { matched: [{ booking, pax: [ { ...pax, member, score, how } ] }], review: [ { ...pax, suggestions } ] }.
  */
-export function matchTicket(ticket, bookings) {
+export function matchTicket(ticket, bookings, known = new Map()) {
   const cands = candidateBookings(ticket, bookings);
+  const byId = new Map(cands.map((b) => [b.id, b]));
   const per = ticket.pax.map((p) => {
     const options = [];
     for (const b of cands) {
+      const bs = nameScore(p.name, b.customerName);
+      // CRM fills unknown ages with 30 (male) / 28 (female): then the age tells us nothing
+      const ageUnknown = b.members.every((m) => [28, 30].includes(Number(m.age)));
       b.members.forEach((mem, idx) => {
         const ns = nameScore(p.name, mem.name);
         const age = Number(mem.age);
         const ageDiff = Number.isFinite(age) && age > 0 ? Math.abs(age - p.age) : 99;
         // the booking's own name helps a weak member name ("karu Raja" booking for "RAJA KARU")
-        const bs = nameScore(p.name, b.customerName);
         const score = Math.max(ns, bs * 0.9) - (ageDiff <= AUTO_AGE ? 0 : ageDiff <= 3 ? 0.08 : 0.2);
-        options.push({ bookingId: b.id, booking: b, memberIndex: idx, member: mem, nameScore: ns, ageDiff, score });
+        options.push({ bookingId: b.id, booking: b, memberIndex: idx, member: mem, nameScore: ns, leadScore: bs, ageDiff, ageUnknown, score });
       });
     }
     options.sort((x, y) => y.score - x.score);
     return { p, options };
   });
 
-  // automatic only when name AND age agree and no other member is just as good
-  const used = new Set();
-  const auto = new Map();
-  per.forEach(({ p, options }, i) => {
-    const sure = options.filter((o) => o.nameScore >= AUTO_NAME && o.ageDiff <= AUTO_AGE);
-    if (sure.length === 0) return;
+  const usedMember = new Set(); // bookingId#memberIndex
+  const placed = new Map(); // pax index -> { bookingId, member, score, how }
+  const seats = (id) => (byId.get(id)?.members.length || 0) - [...placed.values()].filter((v) => v.bookingId === id).length;
+  const freeMember = (id, gender) => {
+    const b = byId.get(id);
+    const free = b.members.map((m, i) => ({ m, i })).filter(({ i }) => !usedMember.has(id + '#' + i));
+    return free.find(({ m }) => gender && String(m.gender || '')[0]?.toUpperCase() === gender[0]?.toUpperCase()) || free[0];
+  };
+  const place = (i, id, how, score, memberIndex) => {
+    let mi = memberIndex;
+    if (mi === undefined || usedMember.has(id + '#' + mi)) mi = freeMember(id, per[i].p.gender)?.i;
+    if (mi !== undefined) usedMember.add(id + '#' + mi);
+    const mem = mi !== undefined ? byId.get(id).members[mi] : {};
+    placed.set(i, { bookingId: id, member: mem, score, how });
+  };
+  const open = () => per.map((_, i) => i).filter((i) => !placed.has(i));
+
+  // 0. known from another ticket / office confirmation
+  for (const i of open()) {
+    const id = known.get(paxKey(per[i].p.name, per[i].p.age));
+    if (id && byId.has(id) && seats(id) > 0) place(i, id, 'known', 1);
+  }
+
+  // 1. member name + age
+  for (const i of open()) {
+    const { options } = per[i];
+    const sure = options.filter((o) => o.nameScore >= AUTO_NAME && o.ageDiff <= AUTO_AGE && !usedMember.has(o.bookingId + '#' + o.memberIndex));
+    if (!sure.length) continue;
     const top = sure[0];
-    const rival = sure.find((o) => o !== top && (o.bookingId !== top.bookingId || o.memberIndex !== top.memberIndex) && o.nameScore >= top.nameScore - 0.03);
-    if (rival) return;
-    const key = top.bookingId + '#' + top.memberIndex;
-    if (used.has(key)) return;
-    used.add(key);
-    auto.set(i, top);
-  });
+    const rival = sure.find((o) => (o.bookingId !== top.bookingId || o.memberIndex !== top.memberIndex) && o.nameScore >= top.nameScore - 0.03);
+    if (rival || seats(top.bookingId) <= 0) continue;
+    place(i, top.bookingId, 'member', top.nameScore, top.memberIndex);
+  }
+
+  // 1b. part of the member name (IRCTC "KADAR" = CRM "Mandhara Kadar") with the same age (or a booking with only placeholder ages)
+  for (const i of open()) {
+    const ok = per[i].options.filter((o) => o.nameScore >= 0.85 && (o.ageDiff <= AUTO_AGE || o.ageUnknown) && !usedMember.has(o.bookingId + '#' + o.memberIndex));
+    if (ok.length !== 1 || seats(ok[0].bookingId) <= 0) continue;
+    place(i, ok[0].bookingId, 'member', ok[0].nameScore, ok[0].memberIndex);
+  }
+
+  // 2. full name inside the booking's customer name
+  for (const i of open()) {
+    const { p } = per[i];
+    if (nameParts(p.name).length < 2) continue;
+    const scored = cands.map((b) => ({ b, s: nameScore(p.name, b.customerName) })).sort((x, y) => y.s - x.s);
+    const top = scored[0];
+    if (!top || top.s < LEAD_NAME) continue;
+    if (scored.some((x) => x !== top && x.s >= top.s - 0.05)) continue;
+    if (seats(top.b.id) <= 0) continue;
+    const best = per[i].options.filter((o) => o.bookingId === top.b.id).sort((x, y) => y.nameScore - x.nameScore)[0];
+    place(i, top.b.id, 'lead', top.s, best && best.nameScore >= 0.8 ? best.memberIndex : undefined);
+  }
+
+  // 3 + 4 repeat until nothing changes
+  for (let changed = true; changed; ) {
+    changed = false;
+    const onTicket = [...new Set([...placed.values()].map((v) => v.bookingId))].filter((id) => seats(id) > 0);
+    // 3. family word with a pax already placed in a booking on this ticket
+    for (const i of open()) {
+      const hits = onTicket.filter((id) =>
+        [...placed.entries()].some(([j, v]) => v.bookingId === id && shareWord(per[i].p.name, per[j].p.name)) ||
+        shareWord(per[i].p.name, byId.get(id).customerName));
+      if (hits.length === 1 && seats(hits[0]) > 0) { place(i, hits[0], 'family', 0.9); changed = true; }
+    }
+    // 3b. a free member of a booking on this ticket with a shared name word and about the same age
+    for (const i of open()) {
+      const { p } = per[i];
+      const hits = per[i].options.filter((o) => onTicket.includes(o.bookingId) && seats(o.bookingId) > 0 &&
+        !usedMember.has(o.bookingId + '#' + o.memberIndex) && o.ageDiff <= 2 && shareWord(p.name, o.member.name));
+      if (hits.length === 1) { place(i, hits[0].bookingId, 'family', 0.85, hits[0].memberIndex); changed = true; }
+    }
+    // 4. the only booking with free seats on this ticket takes the rest
+    const left = open();
+    const withSeats = [...new Set([...placed.values()].map((v) => v.bookingId))].filter((id) => seats(id) > 0);
+    if (left.length && withSeats.length === 1 && left.length <= seats(withSeats[0])) {
+      const id = withSeats[0];
+      // nobody left over may look like a different booking (that booking just has no anchor here)
+      const elsewhere = left.some((i) => per[i].options.some((o) => o.bookingId !== id && ((o.nameScore >= 0.85 && (o.ageDiff <= 3 || o.ageUnknown)) || o.leadScore >= 0.88)));
+      if (!elsewhere) { for (const i of left) place(i, id, 'last seat', 0.8); changed = true; }
+    }
+  }
 
   const groups = new Map();
   const review = [];
   per.forEach(({ p, options }, i) => {
-    const o = auto.get(i);
+    const o = placed.get(i);
     if (o) {
-      if (!groups.has(o.bookingId)) groups.set(o.bookingId, { booking: o.booking, pax: [] });
-      groups.get(o.bookingId).pax.push({ ...p, member: o.member.name, memberAge: o.member.age, score: Number(o.nameScore.toFixed(2)) });
+      if (!groups.has(o.bookingId)) groups.set(o.bookingId, { booking: byId.get(o.bookingId), pax: [] });
+      groups.get(o.bookingId).pax.push({ ...p, member: o.member?.name || '', memberAge: o.member?.age ?? '', score: Number(Number(o.score).toFixed(2)), how: o.how });
     } else {
       const seen = new Set();
       const suggestions = [];

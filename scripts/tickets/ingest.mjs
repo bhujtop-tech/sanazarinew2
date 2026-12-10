@@ -26,7 +26,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseAny, matchTicket, ticketDocs } from '../../src/lib/irctc/tickets.mjs';
+import { parseAny, matchTicket, ticketDocs, paxKey } from '../../src/lib/irctc/tickets.mjs';
 import { cleanup } from './cleanup.mjs';
 
 const SITE = 'https://firestore.googleapis.com/v1/projects/studio-8549149181-bd755/databases/(default)/documents/';
@@ -122,13 +122,47 @@ async function storeBranded(pdf, pnr) {
   }
 }
 
+/** All appTickets docs (for "this person already sits on that booking" across tickets). */
+async function allTickets() {
+  const out = [];
+  let token = '';
+  do {
+    const r = await fetch(`${SITE}appTickets?pageSize=300&key=${SITE_KEY}${token ? '&pageToken=' + token : ''}`);
+    if (!r.ok) throw new Error('appTickets read failed: HTTP ' + r.status);
+    const j = await r.json();
+    for (const d of j.documents || []) out.push({ id: d.name.split('/').pop(), ...fieldsToObj(d.fields) });
+    token = j.nextPageToken || '';
+  } while (token);
+  return out;
+}
+
+/** paxKey -> bookingId from matched docs; a person seen on two different bookings is dropped. */
+function knownFrom(docs) {
+  const known = new Map();
+  const clash = new Set();
+  for (const d of docs) {
+    if (d.status !== 'ok' || !d.bookingId) continue;
+    for (const p of d.passengers || []) {
+      const k = paxKey(p.name, p.age);
+      if (known.has(k) && known.get(k) !== d.bookingId) clash.add(k);
+      else known.set(k, d.bookingId);
+    }
+  }
+  for (const k of clash) known.delete(k);
+  return known;
+}
+
 async function main() {
   if (!files.length) {
     console.log('usage: node scripts/tickets/ingest.mjs [--dry] [--force] <email.txt>...');
     process.exit(1);
   }
   const bookings = await crmBookings();
+  const existingAll = await allTickets();
   const summary = [];
+
+  // read + parse every file first
+  const items = [];
   for (const f of files) {
     let text;
     let msgId = '';
@@ -144,19 +178,40 @@ async function main() {
     }
     const ticket = parseAny(text);
     if (!ticket || !ticket.pax.length) { summary.push(`${f}: not an IRCTC ticket, skipped`); continue; }
-    const lines = [];
     const importId = (msgId || `${pdf ? 'pdf' : 'pnr'}-${ticket.pnr}`).replace(/[^A-Za-z0-9_-]/g, '');
     if (!force && !dry && (await getDoc(`ticketImports/${importId}`))) { summary.push(`PNR ${ticket.pnr}: already imported, skipped`); continue; }
+    items.push({ f, msgId, pdf, ticket, importId });
+  }
 
-    const result = matchTicket(ticket, bookings);
+  // pass 1: match everything so one booking's tickets teach each other (onward -> return -> last leg)
+  const known = knownFrom(existingAll);
+  for (let round = 0; round < 2; round++) {
+    const learned = [];
+    for (const it of items) {
+      it.result = matchTicket(it.ticket, bookings, known);
+      for (const g of it.result.matched) for (const p of g.pax) learned.push({ status: 'ok', bookingId: g.booking.id, passengers: [p] });
+    }
+    for (const [k, v] of knownFrom([...existingAll, ...learned])) known.set(k, v);
+  }
+
+  const existingById = new Map(existingAll.map((d) => [d.id, d]));
+  for (const { msgId, pdf, ticket, importId, result } of items) {
+    const lines = [];
     const docs = ticketDocs(ticket, result, source);
     if (pdf) {
       const parts = dry ? 0 : await storeBranded(pdf, ticket.pnr);
       for (const d of Object.values(docs)) if (parts) { d.pdfFile = ticket.pnr; d.pdfParts = parts; }
       lines.push(`  branded PDF: ${parts ? parts + ' part(s) saved' : dry ? 'skipped (dry run)' : 'FAILED'}`);
     }
+    // an older "Check karo" entry for this PNR that is now fully matched: mark it resolved (never deleted)
+    const reviewId = `irctc-${ticket.pnr}-review`;
+    const oldReview = existingById.get(reviewId);
+    if (!docs[reviewId] && oldReview && oldReview.status === 'review') {
+      if (!dry) await putDoc(`appTickets/${reviewId}`, { status: 'resolved', passengers: [], updatedAt: new Date().toISOString() });
+      lines.push(`  ${reviewId}: all passengers matched now, removed from "Check karo"`);
+    }
     for (const [id, d] of Object.entries(docs)) {
-      const existing = dry ? null : await getDoc(`appTickets/${id}`);
+      const existing = existingById.get(id) || null;
       if (existing && existing.adminLocked) {
         if (d.pdfFile && !dry) await putDoc(`appTickets/${id}`, { pdfFile: d.pdfFile, pdfParts: d.pdfParts });
         lines.push(`  ${id}: confirmed by office earlier, left as is${d.pdfFile ? ' (branded PDF added)' : ''}`);
@@ -170,7 +225,8 @@ async function main() {
         if (!d.passengers.length) continue;
       }
       const who = d.status === 'ok' ? `${d.name} (${d.phone})` : 'NEEDS OFFICE CHECK';
-      lines.push(`  ${d.status.toUpperCase()} ${who}: ${d.passengers.map((p) => `${p.name} ${p.age} ${p.coach}/${p.seat || p.status}`).join(', ')}`);
+      const how = d.status === 'ok' ? ` [${[...new Set((result.matched.find((g) => g.booking.id === d.bookingId)?.pax || []).map((p) => p.how))].join(', ')}]` : '';
+      lines.push(`  ${d.status.toUpperCase()} ${who}: ${d.passengers.map((p) => `${p.name} ${p.age} ${p.coach}/${p.seat || p.status}`).join(', ')}${how}`);
       if (!dry) {
         const body = { ...d, emailId: msgId, updatedAt: new Date().toISOString() };
         await putDoc(`appTickets/${id}`, body);
