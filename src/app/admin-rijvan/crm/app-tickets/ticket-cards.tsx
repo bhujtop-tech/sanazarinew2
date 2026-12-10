@@ -4,7 +4,7 @@ import * as React from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { FileText, Loader2, Train, Trash2 } from 'lucide-react';
+import { FileText, Loader2, Plane, Train, Trash2 } from 'lucide-react';
 
 export type Pax = { name: string; age: number; gender?: string; coach: string; seat: string; status: string };
 export type AdminTicket = {
@@ -122,7 +122,7 @@ export function TicketCard({ t, onRemove }: { t: AdminTicket; onRemove?: (t: Adm
           <p className="truncate text-sm font-black">{t.trainNo} {t.trainName}</p>
           <p className="text-[11px] opacity-90">{t.cls}</p>
         </div>
-        <Train className="h-5 w-5 shrink-0 opacity-90" />
+        {t.type === 'flight' ? <Plane className="h-5 w-5 shrink-0 opacity-90" /> : <Train className="h-5 w-5 shrink-0 opacity-90" />}
       </div>
 
       <div className="space-y-3 p-4">
@@ -143,17 +143,17 @@ export function TicketCard({ t, onRemove }: { t: AdminTicket; onRemove?: (t: Adm
 
         <div className="space-y-1.5">
           {pax.map((p, i) => {
-            const ok = !!p.coach && !!p.seat;
+            const ok = (!!p.coach && !!p.seat) || t.type === 'flight';
             return (
               <div key={`${p.name}-${i}`} className="flex items-center gap-2">
                 <p className="min-w-0 flex-1 truncate text-sm">
-                  {p.name} <span className="text-xs text-muted-foreground">{p.age}{p.gender ? ` ${p.gender[0]}` : ''}</span>
+                  {p.name} <span className="text-xs text-muted-foreground">{p.age ? p.age : ''}{p.gender ? ` ${p.gender[0]}` : ''}</span>
                 </p>
                 <span
                   className="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold text-white"
                   style={{ background: ok ? SAFFRON : '#9CA3AF' }}
                 >
-                  {ok ? `${p.coach} · ${p.seat}` : p.status || 'WL'}
+                  {t.type === 'flight' ? p.seat || 'Web check-in' : ok ? `${p.coach} · ${p.seat}` : p.status || 'WL'}
                 </span>
               </div>
             );
