@@ -129,7 +129,83 @@ function finish(tk) {
 }
 
 export function parseAny(text) {
-  return parseEmail(text) || parsePdfText(text);
+  return parseEmail(text) || parsePdfText(text) || parseIndigo(text)[0] || null;
+}
+
+/** Every ticket in a mail/PDF text: IRCTC gives one, an IndiGo itinerary one per flight. */
+export function parseAll(text) {
+  const t = parseEmail(text) || parsePdfText(text);
+  return t ? [t] : parseIndigo(text);
+}
+
+// ---------------- IndiGo flights ----------------
+
+const AIRPORTS = {
+  SRINAGAR: 'SXR', AHMEDABAD: 'AMD', JAMMU: 'IXJ', BHUJ: 'BHJ', KANDLA: 'IXY', DELHI: 'DEL', 'NEW DELHI': 'DEL', MUMBAI: 'BOM',
+  AMRITSAR: 'ATQ', LEH: 'IXL', CHANDIGARH: 'IXC', JAIPUR: 'JAI', UDAIPUR: 'UDR', VADODARA: 'BDQ', RAJKOT: 'HSR', SURAT: 'STV',
+  GOA: 'GOI', 'NORTH GOA': 'GOX', BENGALURU: 'BLR', BANGALORE: 'BLR', CHENNAI: 'MAA', KOLKATA: 'CCU', HYDERABAD: 'HYD', KOCHI: 'COK',
+  PUNE: 'PNQ', LUCKNOW: 'LKO', VARANASI: 'VNS', DEHRADUN: 'DED', 'PORT BLAIR': 'IXZ', BAGDOGRA: 'IXB', GUWAHATI: 'GAU',
+  INDORE: 'IDR', BHOPAL: 'BHO', PATNA: 'PAT', THIRUVANANTHAPURAM: 'TRV', JAMNAGAR: 'JGA', DUBAI: 'DXB', JODHPUR: 'JDH',
+};
+
+/** "Mr.KausharGajiya" -> { name: "KAUSHAR GAJIYA", gender: "M" } */
+function indigoName(raw) {
+  const m = /^(Mr|Mrs|Ms|Miss|Mstr|Master|Dr)\.?\s*(.*)$/i.exec(raw.trim()) || [null, '', raw.trim()];
+  const title = m[1].toLowerCase();
+  const name = m[2].replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim().toUpperCase();
+  const gender = /^(mrs|ms|miss)$/.test(title) ? 'F' : title ? 'M' : '';
+  return { name, gender };
+}
+
+/** Parse an IndiGo "Your IndiGo Itinerary - XXXXXX" mail (plain text). One ticket per flight segment. */
+export function parseIndigo(text) {
+  const t = String(text || '');
+  const pnr = (/PNR\/Booking Ref\.?:\s*([A-Z0-9]{5,8})/i.exec(t) || [])[1];
+  if (!pnr || !/IndiGo/i.test(t)) return [];
+  const phone = ((/Home Phone\s*:\s*(\d+)/i.exec(t) || [])[1] || '').slice(-10);
+  const codes = [];
+  const cm = /Travel and Baggage Information[\s\S]*?\n\s*([A-Z]{3})\s+([A-Z]{3})\s/g;
+  let c;
+  while ((c = cm.exec(t))) codes.push([c[1], c[2]]);
+  // each passenger block: "IndiGo Passenger - i/ n" ... name ... segment rows
+  const blocks = t.split(/IndiGo Passenger\s*-\s*\d+\s*\/\s*\d+/i).slice(1);
+  const segs = new Map();
+  // tabs or spaces (a copied mail can lose its tabs)
+  const segRe = /(\d{2}) (\w{3}) (\d{2})[ \t]+([^\n]+?)[ \t]+(\d{2}:\d{2})[ \t]+(6E[ \t]*\d+)[ \t]*\n?[ \t]*\(\s*([^)]*?)\s*\)[ \t]+(\d{2}:\d{2})[ \t]+([^\n]+?)[ \t]+(\d{2}:\d{2})/g;
+  for (const b of blocks) {
+    const nm = /\n\s*((?:Mr|Mrs|Ms|Miss|Mstr|Master|Dr)\.[^\t\n]+?)[ \t]*(?:\n|$)/i.exec(b);
+    if (!nm) continue;
+    const who = indigoName(nm[1]);
+    let s;
+    segRe.lastIndex = 0;
+    while ((s = segRe.exec(b))) {
+      const date = `20${s[3]}-${MON[s[2].toUpperCase()] || '01'}-${s[1]}`;
+      const flight = s[6].replace(/\s+/g, ' ');
+      const key = `${date} ${flight}`;
+      if (!segs.has(key)) {
+        const cityOf = (x) => x.replace(/\s*\(.*\)\s*/, '').trim();
+        const fromName = cityOf(s[4]);
+        const toName = cityOf(s[9]);
+        const i = segs.size;
+        const code = (n, k) => (codes[i] && codes[i][k]) || AIRPORTS[n.toUpperCase()] || n.slice(0, 3).toUpperCase();
+        let arrDate = date;
+        if (s[10] < s[5]) arrDate = new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
+        segs.set(key, {
+          kind: 'flight', pnr, phone, trainNo: flight, trainName: 'IndiGo', cls: 'Economy',
+          from: { code: code(fromName, 0), name: station(fromName).name || code(fromName, 0) }, to: { code: code(toName, 1), name: station(toName).name || code(toName, 1) },
+          journeyDate: date, dep: `${date} ${s[5]}`, arr: `${arrDate} ${s[10]}`, pax: [],
+        });
+      }
+      const seg = segs.get(key);
+      if (!seg.pax.some((p) => p.name === who.name)) {
+        seg.pax.push({ n: seg.pax.length + 1, name: who.name, age: 0, gender: who.gender, status: 'Web check-in', coach: '', seat: '' });
+      }
+    }
+  }
+  const out = [...segs.values()];
+  // more than one flight on one PNR: keep each card apart
+  if (out.length > 1) out.forEach((x, i) => { x.docKey = `${pnr}-${i + 1}`; });
+  return out;
 }
 
 // ---------------- name matching ----------------
@@ -264,7 +340,7 @@ export function matchTicket(ticket, bookings, known = new Map()) {
     for (const b of cands) {
       const bs = nameScore(p.name, b.customerName);
       // CRM fills unknown ages with 30 (male) / 28 (female): then the age tells us nothing
-      const ageUnknown = b.members.every((m) => [28, 30].includes(Number(m.age)));
+      const ageUnknown = ticket.kind === 'flight' || b.members.every((m) => [28, 30].includes(Number(m.age)));
       b.members.forEach((mem, idx) => {
         const ns = nameScore(p.name, mem.name);
         const age = Number(mem.age);
@@ -299,6 +375,12 @@ export function matchTicket(ticket, bookings, known = new Map()) {
   for (const i of open()) {
     const id = known.get(paxKey(per[i].p.name, per[i].p.age));
     if (id && byId.has(id) && seats(id) > 0) place(i, id, 'known', 1);
+  }
+
+  // 0b. flights carry the customer's own phone (trains carry the office's): that booking takes them
+  if (ticket.kind === 'flight' && ticket.phone) {
+    const hit = cands.filter((b) => phone10(b.customerPhone) === ticket.phone);
+    if (hit.length === 1) for (const i of open()) if (seats(hit[0].id) > 0) place(i, hit[0].id, 'phone', 1);
   }
 
   // 1. member name + age
@@ -391,12 +473,12 @@ export function matchTicket(ticket, bookings, known = new Map()) {
   return { matched: [...groups.values()], review };
 }
 
-const phone10 = (p) => String(p || '').replace(/[^0-9]/g, '').slice(-10);
+function phone10(p) { return String(p || '').replace(/[^0-9]/g, '').slice(-10); }
 
 /** Common ticket fields stored on every appTickets doc made from one IRCTC ticket. */
 export function ticketFields(ticket, source) {
   return {
-    type: 'train',
+    type: ticket.kind === 'flight' ? 'flight' : 'train',
     auto: true,
     source,
     pnr: ticket.pnr,
@@ -427,7 +509,7 @@ export function ticketDocs(ticket, result, source) {
   const docs = {};
   for (const g of result.matched) {
     const b = g.booking;
-    docs[`irctc-${ticket.pnr}-${b.id}`] = {
+    docs[`${ticket.kind === 'flight' ? 'flight' : 'irctc'}-${ticket.docKey || ticket.pnr}-${b.id}`] = {
       ...base,
       status: 'ok',
       phone: phone10(b.customerPhone),
@@ -439,7 +521,7 @@ export function ticketDocs(ticket, result, source) {
     };
   }
   if (result.review.length) {
-    docs[`irctc-${ticket.pnr}-review`] = {
+    docs[`${ticket.kind === 'flight' ? 'flight' : 'irctc'}-${ticket.docKey || ticket.pnr}-review`] = {
       ...base,
       status: 'review',
       phone: '',

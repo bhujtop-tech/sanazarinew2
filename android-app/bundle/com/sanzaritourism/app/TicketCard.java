@@ -53,6 +53,21 @@ public class TicketCard {
 
     static boolean confirmed(String[] p) { return "CNF".equals(p[3]) && p[4].length() > 0; }
 
+    static boolean flight(Fire.Ticket tk) { return "flight".equals(tk.type); }
+
+    /** "26 yrs · Male"; flights have no age on the IndiGo mail, so just "Male". */
+    static String meta(String[] p) {
+        String g = "M".equals(p[2]) ? "Male" : "F".equals(p[2]) ? "Female" : "";
+        boolean age = p[1].length() > 0 && !"0".equals(p[1]);
+        return (age ? p[1] + " yrs" : "") + (age && g.length() > 0 ? " · " : "") + g;
+    }
+
+    static View plane(Context a, int color, float size) {
+        TextView t = U.text(a, "\u2708", size, color, U.BOLD);
+        t.setIncludeFontPadding(false);
+        return t;
+    }
+
     static String title(String s) {
         StringBuilder b = new StringBuilder();
         for (String w : s.toLowerCase().split(" ")) {
@@ -74,8 +89,9 @@ public class TicketCard {
         h.setGravity(Gravity.CENTER_VERTICAL);
         h.setBackgroundColor(GREEN);
         h.setPadding(dp(a, 14), dp(a, 10), dp(a, 12), dp(a, 10));
-        h.addView(U.icon(a, R.drawable.ic_train, Color.WHITE, 18));
-        TextView tn = U.text(a, tk.trainNo + "  " + title(tk.trainName), 14, Color.WHITE, U.BOLD);
+        final boolean fl = flight(tk);
+        h.addView(fl ? plane(a, Color.WHITE, 16) : U.icon(a, R.drawable.ic_train, Color.WHITE, 18));
+        TextView tn = U.text(a, tk.trainNo + "  " + (fl ? tk.trainName : title(tk.trainName)), 14, Color.WHITE, U.BOLD);
         tn.setPadding(dp(a, 8), 0, dp(a, 8), 0);
         tn.setSingleLine(true);
         h.addView(tn, new LinearLayout.LayoutParams(0, -2, 1));
@@ -92,7 +108,7 @@ public class TicketCard {
         r.addView(stationCol(a, tk.fromCode, tk.fromName, when(tk.dep), Gravity.START), new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout mid = U.col(a);
         mid.setGravity(Gravity.CENTER_HORIZONTAL);
-        mid.addView(U.icon(a, R.drawable.ic_train, SAFFRON, 20));
+        mid.addView(fl ? plane(a, SAFFRON, 18) : U.icon(a, R.drawable.ic_train, SAFFRON, 20));
         mid.addView(new Dash(a, SAFFRON), new LinearLayout.LayoutParams(dp(a, 64), dp(a, 6)));
         r.addView(mid);
         r.addView(stationCol(a, tk.toCode, tk.toName, when(tk.arr), Gravity.END), new LinearLayout.LayoutParams(0, -2, 1));
@@ -110,22 +126,26 @@ public class TicketCard {
             TextView n = U.text(a, title(p[0]), 15, U.INK, U.BOLD);
             n.setSingleLine(true);
             nm.addView(n);
-            String g = "M".equals(p[2]) ? "Male" : "F".equals(p[2]) ? "Female" : "";
-            nm.addView(U.small(a, p[1] + " yrs" + (g.length() > 0 ? " · " + g : "")));
+            nm.addView(U.small(a, meta(p)));
             pr.addView(nm, new LinearLayout.LayoutParams(0, -2, 1));
-            boolean ok = confirmed(p);
+            boolean ok = fl || confirmed(p);
             LinearLayout seat = U.col(a);
             seat.setGravity(Gravity.CENTER_HORIZONTAL);
             seat.setBackground(U.round(ok ? SAFFRON_LIGHT : 0xFFF3F4F6, dp(a, 12)));
             seat.setPadding(dp(a, 12), dp(a, 5), dp(a, 12), dp(a, 5));
-            seat.addView(U.text(a, ok ? L.t("Coach · Seat") : L.t("Status"), 9.5f, ok ? 0xFF9A4A06 : U.MUTED, U.MEDIUM));
-            seat.addView(U.text(a, seatText(p), 17, ok ? SAFFRON : U.MUTED, U.BOLD));
+            seat.addView(U.text(a, fl ? L.t("Seat") : ok ? L.t("Coach · Seat") : L.t("Status"), 9.5f, ok ? 0xFF9A4A06 : U.MUTED, U.MEDIUM));
+            String sv = fl ? (p[5].length() > 0 ? p[5] : L.t("Web check-in")) : seatText(p);
+            seat.addView(U.text(a, sv, fl && p[5].length() == 0 ? 14 : 17, ok ? SAFFRON : U.MUTED, U.BOLD));
             pr.addView(seat);
             c.addView(pr);
         }
         boolean waiting = false;
-        for (String[] p : tk.pax) if (!confirmed(p)) waiting = true;
-        if (waiting) {
+        for (String[] p : tk.pax) if (!fl && !confirmed(p)) waiting = true;
+        if (fl) {
+            TextView w = U.small(a, L.t("Seat web check-in pe milegi. Flight se 2 ghante pehle airport pahunchein."));
+            w.setPadding(dp(a, 16), dp(a, 2), dp(a, 16), dp(a, 4));
+            c.addView(w);
+        } else if (waiting) {
             TextView w = U.small(a, L.t("Seat chart banne ke baad confirm hogi. Office aapko bata dega."));
             w.setPadding(dp(a, 16), dp(a, 2), dp(a, 16), dp(a, 4));
             c.addView(w);
@@ -207,6 +227,7 @@ public class TicketCard {
         }
         if (pick == null) pick = last;
         if (pick == null) return "";
+        if (flight(pick)) return "\u2708 " + pick.trainNo;
         java.util.LinkedHashMap<String, StringBuilder> by = new java.util.LinkedHashMap<String, StringBuilder>();
         int waiting = 0;
         for (String[] p : pick.pax) {
@@ -386,7 +407,7 @@ public class TicketCard {
             fill.setColor(0xFFF8FAF9);
             c.drawRoundRect(new RectF(24, y, W - 24, y + 40), 10, 10, fill);
             c.drawText(title(p[0]), 36, y + 18, name);
-            c.drawText(p[1] + " yrs" + ("M".equals(p[2]) ? " · Male" : "F".equals(p[2]) ? " · Female" : ""), 36, y + 32, meta);
+            c.drawText(meta(p), 36, y + 32, meta);
             fill.setColor(ok ? SAFFRON : 0xFFE5E7EB);
             RectF pill = new RectF(W - 140, y + 7, W - 32, y + 33);
             c.drawRoundRect(pill, 9, 9, fill);

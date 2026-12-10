@@ -26,7 +26,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseAny, matchTicket, ticketDocs, paxKey } from '../../src/lib/irctc/tickets.mjs';
+import { parseAll, matchTicket, ticketDocs, paxKey } from '../../src/lib/irctc/tickets.mjs';
 import { cleanup } from './cleanup.mjs';
 
 const SITE = 'https://firestore.googleapis.com/v1/projects/studio-8549149181-bd755/databases/(default)/documents/';
@@ -122,6 +122,26 @@ async function storeBranded(pdf, pnr) {
   }
 }
 
+/** Make the Sanzari branded flight ticket for one customer doc (only that booking's passengers). */
+async function storeFlight(ticket, doc, key) {
+  try {
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'szfl-'));
+    const json = path.join(work, 'ticket.json');
+    const out = path.join(work, `Sanzari_Flight_${ticket.pnr}.pdf`);
+    fs.writeFileSync(json, JSON.stringify({ ...ticket, pax: doc.passengers }));
+    execFileSync('python3', ['-I', path.join(HERE, 'branded', 'flight_ticket.py'), json, out, path.join(HERE, 'branded', 'logo.png')], { stdio: 'pipe' });
+    const b64 = fs.readFileSync(out).toString('base64');
+    const n = Math.ceil(b64.length / CHUNK);
+    for (let i = 0; i < n; i++) {
+      await putDoc(`appTicketFiles/${key}-${i}`, { pnr: ticket.pnr, i, n, name: path.basename(out), data: b64.slice(i * CHUNK, (i + 1) * CHUNK), at: new Date().toISOString() });
+    }
+    return n;
+  } catch (e) {
+    console.error('flight PDF failed:', e.message);
+    return 0;
+  }
+}
+
 /** All appTickets docs (for "this person already sits on that booking" across tickets). */
 async function allTickets() {
   const out = [];
@@ -176,11 +196,11 @@ async function main() {
       const head = /^MESSAGE-ID:\s*(\S+)\s*\n/i.exec(text);
       if (head) { msgId = head[1]; text = text.slice(head[0].length); }
     }
-    const ticket = parseAny(text);
-    if (!ticket || !ticket.pax.length) { summary.push(`${f}: not an IRCTC ticket, skipped`); continue; }
-    const importId = (msgId || `${pdf ? 'pdf' : 'pnr'}-${ticket.pnr}`).replace(/[^A-Za-z0-9_-]/g, '');
-    if (!force && !dry && (await getDoc(`ticketImports/${importId}`))) { summary.push(`PNR ${ticket.pnr}: already imported, skipped`); continue; }
-    items.push({ f, msgId, pdf, ticket, importId });
+    const tickets = parseAll(text).filter((t) => t.pax.length);
+    if (!tickets.length) { summary.push(`${f}: not an IRCTC / IndiGo ticket, skipped`); continue; }
+    const importId = (msgId || `${pdf ? 'pdf' : 'pnr'}-${tickets[0].pnr}`).replace(/[^A-Za-z0-9_-]/g, '');
+    if (!force && !dry && (await getDoc(`ticketImports/${importId}`))) { summary.push(`PNR ${tickets[0].pnr}: already imported, skipped`); continue; }
+    for (const ticket of tickets) items.push({ f, msgId, pdf, ticket, importId });
   }
 
   // pass 1: match everything so one booking's tickets teach each other (onward -> return -> last leg)
@@ -202,9 +222,16 @@ async function main() {
       const parts = dry ? 0 : await storeBranded(pdf, ticket.pnr);
       for (const d of Object.values(docs)) if (parts) { d.pdfFile = ticket.pnr; d.pdfParts = parts; }
       lines.push(`  branded PDF: ${parts ? parts + ' part(s) saved' : dry ? 'skipped (dry run)' : 'FAILED'}`);
+    } else if (ticket.kind === 'flight') {
+      for (const [id, d] of Object.entries(docs)) {
+        const key = id.replace(/^flight-/, 'F-');
+        const parts = dry ? 0 : await storeFlight(ticket, d, key);
+        if (parts) { d.pdfFile = key; d.pdfParts = parts; }
+        lines.push(`  ${id} flight PDF: ${parts ? parts + ' part(s) saved' : dry ? 'skipped (dry run)' : 'FAILED'}`);
+      }
     }
     // an older "Check karo" entry for this PNR that is now fully matched: mark it resolved (never deleted)
-    const reviewId = `irctc-${ticket.pnr}-review`;
+    const reviewId = `${ticket.kind === 'flight' ? 'flight' : 'irctc'}-${ticket.docKey || ticket.pnr}-review`;
     const oldReview = existingById.get(reviewId);
     if (!docs[reviewId] && oldReview && oldReview.status === 'review') {
       if (!dry) await putDoc(`appTickets/${reviewId}`, { status: 'resolved', passengers: [], updatedAt: new Date().toISOString() });
