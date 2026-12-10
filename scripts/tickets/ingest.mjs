@@ -200,7 +200,12 @@ async function main() {
     if (!tickets.length) { summary.push(`${f}: not an IRCTC / IndiGo ticket, skipped`); continue; }
     const importId = (msgId || `${pdf ? 'pdf' : 'pnr'}-${tickets[0].pnr}`).replace(/[^A-Za-z0-9_-]/g, '');
     if (!force && !dry && (await getDoc(`ticketImports/${importId}`))) { summary.push(`PNR ${tickets[0].pnr}: already imported, skipped`); continue; }
-    for (const ticket of tickets) items.push({ f, msgId, pdf, ticket, importId });
+    // IndiGo: the mail's own HTML (saved next to the .txt) becomes the pages behind the branded flight ticket
+    const htmlFile = /\.txt$/i.test(f) ? f.replace(/\.txt$/i, '.html') : '';
+    for (const ticket of tickets) {
+      if (ticket.kind === 'flight' && htmlFile && fs.existsSync(htmlFile)) ticket.origHtml = path.resolve(htmlFile);
+      items.push({ f, msgId, pdf, ticket, importId });
+    }
   }
 
   // pass 1: match everything so one booking's tickets teach each other (onward -> return -> last leg)

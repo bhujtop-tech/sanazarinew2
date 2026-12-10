@@ -2,7 +2,8 @@
 """Sanzari branded flight e-ticket (one A4 page), same look as the approved train boarding pass.
 Usage: python3 -I flight_ticket.py <ticket.json> <out.pdf> <logo.png> [helpline]
 ticket.json: {pnr, trainNo (flight no), trainName (airline), cls, from:{code,name}, to:{code,name}, dep, arr,
-              pax:[{name, gender}]}   (dep/arr = "YYYY-MM-DD HH:MM")"""
+              pax:[{name, gender}], origHtml?: path of the IndiGo mail HTML (added as the pages after)}
+(dep/arr = "YYYY-MM-DD HH:MM")"""
 import json, os, sys, glob, shutil, subprocess, html, datetime, re, tempfile
 import qrcode, qrcode.image.svg
 
@@ -89,4 +90,54 @@ doc = f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></h
 work = tempfile.mkdtemp(prefix='szfl-')
 h = os.path.join(work, 'f.html'); open(h, 'w').write(doc)
 subprocess.run([CHROME, '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer', f'--print-to-pdf={OUT}', f'file://{h}'], check=True, capture_output=True)
+
+def original(src, dst):
+    """The IndiGo booking mail itself (cleaned: no ads, no broken images), like the IRCTC pages behind a train ticket."""
+    from bs4 import BeautifulSoup
+    s = BeautifulSoup(open(src, encoding='utf-8', errors='ignore').read(), 'html.parser')
+    for t in s.find_all(['img', 'script', 'style', 'link', 'meta']):
+        if t.name == 'style': continue
+        t.decompose()
+    def drop(marker, keep):
+        best = None
+        for t in s.find_all(['table', 'div', 'td']):
+            tx = t.get_text(' ', strip=True)
+            if marker in tx and not any(k in tx for k in keep):
+                if best is None or len(tx) > len(best.get_text(' ', strip=True)):
+                    best = t
+        if best: best.decompose()
+    drop('Flyer exclusive rates', ['PNR', 'Travel and Baggage', 'Refer Section'])
+    drop('Update Contact details', ['PNR', 'Travel and Baggage', 'Personal contact'])
+    for a in s.find_all('a'):
+        if a.get_text(strip=True) in ('Check-in now', 'Flight Status', 'Book Now', 'View all'): a.decompose()
+    drop('Copyright', ['PNR', 'Travel and Baggage', 'Terms'])
+    for t in s.find_all(True):
+        for k in ('height', 'min-height'):
+            if t.has_attr(k): del t[k]
+        st = t.get('style', '')
+        if st:
+            st = re.sub(r'(min-)?height\s*:[^;]+;?', '', st, flags=re.I)
+            st = re.sub(r'page-break-[a-z]+\s*:[^;]+;?', '', st, flags=re.I)
+            t['style'] = st
+    for td in s.find_all(['td', 'a']):
+        if not td.get_text(strip=True) and not td.find(['table']) and 'background' in (td.get('style', '') + str(td.get('bgcolor', ''))): td.decompose()
+    head = s.new_tag('style')
+    head.string = '*{page-break-before:auto!important;page-break-after:auto!important;break-before:auto!important;break-after:auto!important} body{margin:0} @page{size:A4;margin:10mm}'
+    (s.head or s).insert(0, head)
+    open(dst, 'w').write(str(s))
+
+
+ORIG = K.get('origHtml') or ''
+if ORIG and os.path.exists(ORIG):
+    try:
+        from pypdf import PdfReader, PdfWriter
+        ch = os.path.join(work, 'o.html'); op = os.path.join(work, 'o.pdf')
+        original(ORIG, ch)
+        subprocess.run([CHROME, '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer', f'--print-to-pdf={op}', f'file://{ch}'], check=True, capture_output=True)
+        w = PdfWriter()
+        for f in (OUT, op):
+            for pg in PdfReader(f).pages: w.add_page(pg)
+        with open(OUT, 'wb') as fh: w.write(fh)
+    except Exception as e:
+        print('original mail page skipped:', e, file=sys.stderr)
 print(OUT)
