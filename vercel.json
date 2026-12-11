@@ -9,6 +9,46 @@
       "source": "/shop/",
       "destination": "/app/shop/",
       "permanent": true
+    },
+    {
+      "source": "/mytrip",
+      "destination": "/MyTrip/",
+      "permanent": false
+    },
+    {
+      "source": "/mytrip/",
+      "destination": "/MyTrip/",
+      "permanent": false
+    },
+    {
+      "source": "/Mytrip",
+      "destination": "/MyTrip/",
+      "permanent": false
+    },
+    {
+      "source": "/Mytrip/",
+      "destination": "/MyTrip/",
+      "permanent": false
+    },
+    {
+      "source": "/my-trip",
+      "destination": "/MyTrip/",
+      "permanent": false
+    },
+    {
+      "source": "/my-trip/",
+      "destination": "/MyTrip/",
+      "permanent": false
+    },
+    {
+      "source": "/MYTRIP",
+      "destination": "/MyTrip/",
+      "permanent": false
+    },
+    {
+      "source": "/MYTRIP/",
+      "destination": "/MyTrip/",
+      "permanent": false
     }
   ]
 }
