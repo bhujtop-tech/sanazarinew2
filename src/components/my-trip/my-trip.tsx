@@ -7,6 +7,7 @@ import {
   BedDouble, Bus, Car, Check, Download, Loader2, MessageCircle, Moon, Phone, Search, ShieldCheck,
   Ticket as TicketIcon, TrainFront, Utensils, Briefcase, Plane,
 } from 'lucide-react';
+import { I18nProvider, LangToggle, useI18n } from './i18n';
 import {
   HOTELS, PACKING, PHONE_OFFICE, PHONE_RIZWAN, TIMELINE, WA_OFFICE, WA_RIZWAN,
   addDays, confirmed, directPdf, findTickets, findTrip, parseIso, paxMeta, phone10, pretty, seatSummary,
@@ -82,6 +83,7 @@ export default function MyTrip() {
   }
 
   return (
+    <I18nProvider>
     <div style={{ background: BG, color: INK, fontFamily: 'Manrope, "Hind Vadodara", system-ui, sans-serif' }} className="min-h-screen">
       <div className="mx-auto max-w-[480px] min-h-screen pb-10" style={{ background: BG }}>
         {!ready ? null : trip ? (
@@ -91,6 +93,7 @@ export default function MyTrip() {
         )}
       </div>
     </div>
+    </I18nProvider>
   );
 }
 
@@ -104,8 +107,9 @@ function TopBar({ dark }: { dark?: boolean }) {
         <img src="/images/sanzari-logo.png" alt="Sanzari Tourism" className="h-6 w-auto" />
       </a>
       <div className="flex-1" />
+      <LangToggle />
       <a href={`tel:${PHONE_OFFICE}`} aria-label="Call office"
-        className="grid h-9 w-9 place-items-center rounded-full shadow-sm"
+        className="ml-1.5 grid h-9 w-9 place-items-center rounded-full shadow-sm"
         style={{ background: dark ? '#fff' : GREEN, color: dark ? GREEN : '#fff' }}>
         <Phone size={17} />
       </a>
@@ -116,6 +120,8 @@ function TopBar({ dark }: { dark?: boolean }) {
 // ---------------- find by mobile number ----------------
 
 function Setup({ onFound }: { onFound: (t: Trip) => void }) {
+  const { t, f, lang } = useI18n();
+  const tr = t;
   const [phone, setPhone] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState('');
@@ -129,16 +135,16 @@ function Setup({ onFound }: { onFound: (t: Trip) => void }) {
   async function find(e: React.FormEvent) {
     e.preventDefault();
     const p = phone10(phone);
-    if (p.length !== 10) { setMsg('10 digit ka number daalo'); return; }
+    if (p.length !== 10) { setMsg(t('10 digit ka number daalo')); return; }
     (document.activeElement as HTMLElement | null)?.blur();
     setBusy(true); setMsg('');
     try {
-      const t = await findTrip(p);
-      if (t && /^\d{4}-\d{2}-\d{2}/.test(t.tourDate || '')) {
-        onFound({ ...t, tourDate: t.tourDate.slice(0, 10), name: (t.name || '').trim() || 'Guest', phone: p });
-      } else setMsg('Ye number list me nahi mila. Booking wala number daalo ya WhatsApp karo.');
+      const found = await findTrip(p);
+      if (found && /^\d{4}-\d{2}-\d{2}/.test(found.tourDate || '')) {
+        onFound({ ...found, tourDate: found.tourDate.slice(0, 10), name: (found.name || '').trim() || 'Guest', phone: p });
+      } else setMsg(t('Ye number list me nahi mila. Booking wala number daalo ya WhatsApp karo.'));
     } catch {
-      setMsg('Internet check karke dobara try karo.');
+      setMsg(t('Internet check karke dobara try karo.'));
     }
     setBusy(false);
   }
@@ -151,18 +157,18 @@ function Setup({ onFound }: { onFound: (t: Trip) => void }) {
         <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,.05), rgba(6,70,43,.75))' }} />
         <div className="relative"><TopBar /></div>
         <div className="absolute bottom-[70px] left-5 right-5 text-white">
-          <div className="text-[11px] font-bold tracking-[.14em]" style={{ color: '#FFC98F' }}>KASHMIR GROUP TOUR</div>
-          <h1 className="mt-1 text-[28px] font-bold leading-tight">My Trip</h1>
+          <div className="text-[11px] font-bold tracking-[.14em]" style={{ color: '#FFC98F' }}>{t('KASHMIR GROUP TOUR')}</div>
+          <h1 className="mt-1 text-[28px] font-bold leading-tight">{t('My Trip')}</h1>
         </div>
       </div>
 
       <form onSubmit={find} className="relative mx-4 -mt-14 rounded-3xl p-5 text-white shadow-xl"
         style={{ background: `linear-gradient(135deg, ${GREEN}, ${GREEN_DARK})` }}>
-        <div className="text-lg font-bold">Mobile number se trip dhoondo</div>
-        <p className="mt-1 text-[13px] opacity-85">Booking wala number daalo. Aapka group, date aur ticket apne aap aa jayenge.</p>
+        <div className="text-lg font-bold">{t('Mobile number se trip dhoondo')}</div>
+        <p className="mt-1 text-[13px] opacity-85">{t('Booking wala number daalo. Aapka group, date aur ticket apne aap aa jayenge.')}</p>
         <input
           value={phone} onChange={e => setPhone(e.target.value)} inputMode="numeric" autoComplete="tel"
-          placeholder="Mobile number" aria-label="Mobile number"
+          placeholder={t('Mobile number')} aria-label={t('Mobile number')}
           className="mt-4 w-full rounded-2xl bg-white px-4 py-3.5 text-[17px] font-semibold tracking-wide outline-none placeholder:font-normal placeholder:text-gray-400"
           style={{ color: INK }}
         />
@@ -170,29 +176,29 @@ function Setup({ onFound }: { onFound: (t: Trip) => void }) {
           className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-bold text-white shadow-md active:scale-[.99] disabled:opacity-80"
           style={{ background: SAFFRON }}>
           {busy ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
-          {busy ? 'Dhoondh rahe hain…' : 'Trip dhoondo'}
+          {busy ? t('Dhoondh rahe hain…') : t('Trip dhoondo')}
         </button>
         {msg && <p className="mt-3 text-[13px] font-medium" style={{ color: '#FFD9A8' }}>{msg}</p>}
       </form>
 
       <div className="mx-4 mt-4 grid grid-cols-3 gap-2 text-center">
-        {[[<TicketIcon key="a" size={18} />, 'Train ticket PDF'], [<BedDouble key="b" size={18} />, 'Hotels'], [<Briefcase key="c" size={18} />, 'Packing list']].map(([ic, t], i) => (
+        {[[<TicketIcon key="a" size={18} />, 'Train ticket PDF'], [<BedDouble key="b" size={18} />, 'Hotels'], [<Briefcase key="c" size={18} />, 'Packing list']].map(([ic, lbl], i) => (
           <div key={i} className="rounded-2xl bg-white px-2 py-3 text-[12px] font-semibold" style={{ color: INK }}>
             <div className="mx-auto mb-1.5 grid h-8 w-8 place-items-center rounded-lg" style={{ background: i === 1 ? '#FFF4E8' : '#E8F3EC', color: i === 1 ? SAFFRON : GREEN }}>{ic}</div>
-            {t}
+            {t(lbl as string)}
           </div>
         ))}
       </div>
 
       <div className="mx-4 mt-4 rounded-3xl p-5" style={{ background: '#E7F4EC' }}>
-        <div className="text-[15px] font-bold" style={{ color: GREEN }}>Booking abhi nahi ki?</div>
-        <p className="mt-1 text-[14px]" style={{ color: '#374151' }}>WhatsApp pe date aur kitne log hain bata do, hum seat confirm karenge.</p>
+        <div className="text-[15px] font-bold" style={{ color: GREEN }}>{t('Booking abhi nahi ki?')}</div>
+        <p className="mt-1 text-[14px]" style={{ color: '#374151' }}>{t('WhatsApp pe date aur kitne log hain bata do, hum seat confirm karenge.')}</p>
         <a href={wa(WA_OFFICE, 'Hi Sanzari Tourism, mane Kashmir Group Tour ma seat book karvi che.')} target="_blank" rel="noopener"
           className="mt-3 flex items-center justify-center gap-2 rounded-2xl py-3 text-[15px] font-bold text-white" style={{ background: '#25D366' }}>
-          <MessageCircle size={18} /> WhatsApp pe book karo
+          <MessageCircle size={18} /> {t('WhatsApp pe book karo')}
         </a>
       </div>
-      <p className="mt-6 text-center text-[12px]" style={{ color: MUTED }}>Android pe ye sab Sanzari Tourism app me bhi milta hai.</p>
+      <p className="mt-6 text-center text-[12px]" style={{ color: MUTED }}>{t('Android pe ye sab Sanzari Tourism app me bhi milta hai.')}</p>
     </div>
   );
 }
@@ -228,6 +234,8 @@ function useNow(ms = 1000) {
 }
 
 function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]; onSignOut: () => void }) {
+  const { t, f, lang } = useI18n();
+  const tr = t;
   const now = useNow();
   const start = parseIso(trip.tourDate);
   const days = TIMELINE.length;
@@ -237,8 +245,8 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
   const done = now >= endMs;
   const today = onTrip ? Math.floor((now - start.getTime()) / 86400000) : -1;
   const pl = (trip.plan || '').toLowerCase();
-  const cls = pl.includes('3a') ? '3AC' : pl.includes('sleep') ? 'Sleeper' : '—';
-  const seat = seatSummary(tickets) || trip.seat || 'Coming soon';
+  const cls = pl.includes('3a') ? '3AC' : pl.includes('sleep') ? t('Sleeper') : '—';
+  const seat = seatSummary(tickets) || trip.seat || t('Coming soon');
   const booking = trip.crmBooking || '';
   const ticketsRef = React.useRef<HTMLDivElement>(null);
   const packRef = React.useRef<HTMLDivElement>(null);
@@ -249,7 +257,7 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
     String(Math.floor((s % 3600) / 60)).padStart(2, '0'), String(s % 60).padStart(2, '0')];
 
   const cells: [string, string][] = [
-    ['PAX', trip.people ? `${trip.people} people` : '—'], ['DURATION', `${days} days`], ['RETURN', pretty(end)],
+    ['PAX', trip.people ? f('%s people', trip.people) : '—'], ['DURATION', f('%d days', days)], ['RETURN', pretty(end)],
     ['CLASS', cls], ['COACH · SEAT', seat], ['BOOKING', booking || '—'],
   ];
 
@@ -266,16 +274,16 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
       {/* boarding pass */}
       <div className="relative mx-3.5 -mt-[92px] overflow-hidden rounded-[22px] bg-white shadow-[0_10px_30px_rgba(0,0,0,.14)]">
         <div className="flex items-center px-4 py-2.5" style={{ background: GREEN }}>
-          <span className="flex-1 text-[10.5px] font-bold tracking-[.14em] text-white">BOARDING PASS</span>
-          <span className="text-[10.5px] font-bold tracking-[.1em]" style={{ color: '#FFC98F' }}>KASHMIR GROUP TOUR {start.getFullYear()}</span>
+          <span className="flex-1 text-[10.5px] font-bold tracking-[.14em] text-white">{t('BOARDING PASS')}</span>
+          <span className="text-[10.5px] font-bold tracking-[.1em]" style={{ color: '#FFC98F' }}>{t('KASHMIR GROUP TOUR')} {start.getFullYear()}</span>
         </div>
         <div className="px-4 pb-2.5 pt-3.5">
-          <Label>PASSENGER</Label>
+          <Label>{t('PASSENGER')}</Label>
           <div className="line-clamp-2 text-[26px] font-extrabold uppercase leading-tight" style={{ color: INK }}>{trip.name}</div>
           <div className="mt-2.5 flex items-center">
             <div>
               <div className="font-mono text-[30px] font-bold leading-none" style={{ color: GREEN }}>BHJ</div>
-              <div className="mt-1 text-[11px] font-medium" style={{ color: MUTED }}>Bhuj · {pretty(start)}</div>
+              <div className="mt-1 text-[11px] font-medium" style={{ color: MUTED }}>{t('Bhuj')} · {pretty(start)}</div>
             </div>
             <div className="mx-2.5 flex flex-1 items-center">
               <Dashed className="flex-1" />
@@ -284,13 +292,13 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
             </div>
             <div className="text-right">
               <div className="font-mono text-[30px] font-bold leading-none" style={{ color: GREEN }}>SXR</div>
-              <div className="mt-1 text-[11px] font-medium" style={{ color: MUTED }}>Srinagar · Kashmir</div>
+              <div className="mt-1 text-[11px] font-medium" style={{ color: MUTED }}>{t('Srinagar')} · {t('Kashmir')}</div>
             </div>
           </div>
           <div className="mt-1 grid grid-cols-3 gap-x-1.5">
             {cells.map(([k, v]) => (
               <div key={k} className="mt-2.5 min-w-0">
-                <Label>{k}</Label>
+                <Label>{t(k)}</Label>
                 <div className={`mt-0.5 whitespace-pre-line font-bold leading-tight ${k === 'COACH · SEAT' && v.length > 12 ? 'text-[12px]' : 'text-[14px] truncate'}`} style={{ color: INK }}>{v}</div>
               </div>
             ))}
@@ -306,20 +314,20 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
           <div className="min-w-0 flex-1">
             {!onTrip && !done ? (
               <>
-                <Label>DEPARTS IN</Label>
+                <Label>{t('DEPARTS IN')}</Label>
                 <div className="mt-1.5 flex gap-1.5">
                   {cd.map((v, i) => (
                     <div key={i} className="w-[46px] rounded-[10px] py-1 text-center" style={{ background: '#FFF4E8' }}>
                       <div className="font-mono text-[17px] font-bold" style={{ color: '#B85A06' }}>{v}</div>
-                      <div className="text-[9.5px] font-bold" style={{ color: '#9A4A04' }}>{['days', 'hrs', 'min', 'sec'][i]}</div>
+                      <div className="text-[9.5px] font-bold" style={{ color: '#9A4A04' }}>{t(['days', 'hrs', 'min', 'sec'][i])}</div>
                     </div>
                   ))}
                 </div>
               </>
             ) : (
               <>
-                <Label>{done ? 'TRIP COMPLETE' : 'ON TRIP'}</Label>
-                <div className="my-1 text-[18px] font-bold" style={{ color: SAFFRON }}>{done ? 'Welcome home' : `Day ${today + 1} of ${days}`}</div>
+                <Label>{t(done ? 'TRIP COMPLETE' : 'ON TRIP')}</Label>
+                <div className="my-1 text-[18px] font-bold" style={{ color: SAFFRON }}>{done ? t('Welcome home') : f('Day %d of %d', today + 1, days)}</div>
                 <div className="flex w-[200px] gap-[3px]">
                   {Array.from({ length: days }, (_, i) => (
                     <span key={i} className="h-1.5 flex-1 rounded" style={{ background: done || i < today ? GREEN : i === today ? SAFFRON : '#E5E7EB' }} />
@@ -338,16 +346,16 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
           ['Ticket', <TicketIcon key="t" size={15} />, () => ticketsRef.current?.scrollIntoView({ behavior: 'smooth' }), false],
           ['Packing', <Briefcase key="p" size={15} />, () => packRef.current?.scrollIntoView({ behavior: 'smooth' }), true],
           ['Rizwan', <Phone key="r" size={15} />, () => { window.location.href = `tel:${PHONE_RIZWAN}`; }, false],
-        ] as [string, React.ReactNode, () => void, boolean][]).map(([t, ic, fn, orange]) => (
-          <button key={t} onClick={fn} className="flex items-center gap-2 rounded-[14px] bg-white px-2 py-2.5 text-[12.5px] font-bold active:bg-gray-50" style={{ color: INK }}>
+        ] as [string, React.ReactNode, () => void, boolean][]).map(([lbl, ic, fn, orange]) => (
+          <button key={lbl} onClick={fn} className="flex items-center gap-2 rounded-[14px] bg-white px-2 py-2.5 text-[12.5px] font-bold active:bg-gray-50" style={{ color: INK }}>
             <span className="grid h-[26px] w-[26px] place-items-center rounded-lg" style={{ background: orange ? '#FFF4E8' : '#E8F3EC', color: orange ? SAFFRON : GREEN }}>{ic}</span>
-            {t}
+            {tr(lbl)}
           </button>
         ))}
       </div>
 
       {/* hotels */}
-      <MiniHead title="Your hotels" right="5 nights · 2 star" />
+      <MiniHead title={t('Your hotels')} right={t('5 nights · 2 star')} />
       <div className="mx-3.5 rounded-2xl bg-white px-2.5 pt-1">
         {HOTELS.map(h => {
           const hin = addDays(start, h.inDay), hout = addDays(start, h.inDay + h.nights);
@@ -357,8 +365,8 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
             <div key={h.city} className="flex items-center border-b py-[7px]" style={{ borderColor: '#F0F1EC' }}>
               <Photo src={h.photo} className="h-9 w-9 rounded-[10px]" icon={<BedDouble size={16} />} />
               <div className="min-w-0 flex-1 pl-2.5">
-                <div className="text-[13.5px] font-bold">{h.city}</div>
-                <div className="text-[10.5px] font-medium" style={{ color: MUTED }}><span style={{ color: SAFFRON }}>★★ </span>Hotel · Deluxe 4-bed</div>
+                <div className="text-[13.5px] font-bold">{t(h.city)}</div>
+                <div className="text-[10.5px] font-medium" style={{ color: MUTED }}><span style={{ color: SAFFRON }}>★★ </span>{t('Hotel · Deluxe 4-bed')}</div>
               </div>
               <div className="min-w-[78px] text-right">
                 <span className="rounded-md px-[7px] py-[2px] text-[10.5px] font-bold text-white" style={{ background: GREEN }}>{h.nights}N</span>
@@ -368,13 +376,13 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
           );
         })}
         <div className="flex items-center gap-1 py-2.5 text-[10.5px] font-bold" style={{ color: '#075A2D' }}>
-          <Utensils size={12} color={GREEN} /> <span className="flex-1">Breakfast + dinner daily</span>
-          <Car size={12} color={GREEN} /> <span>Private car · 6 days</span>
+          <Utensils size={12} color={GREEN} /> <span className="flex-1">{t('Breakfast + dinner daily')}</span>
+          <Car size={12} color={GREEN} /> <span>{t('Private car · 6 days')}</span>
         </div>
       </div>
 
       {/* day by day */}
-      <MiniHead title="Day by day" right={`${days} days · 15 places`} />
+      <MiniHead title={t('Day by day')} right={f('%d days · 15 places', days)} />
       <div className="relative px-3.5">
         <div className="absolute bottom-[30px] left-[27px] top-[14px] w-[2px]" style={{ background: '#E2E4DE' }} />
         {TIMELINE.map((d, i) => {
@@ -382,7 +390,7 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
           const first = today < 0 && !done && i === 0;
           const past = done || (today >= 0 && i < today);
           const date = addDays(start, i);
-          const tag = isToday ? 'TODAY' : first ? 'DAY 1 · START' : today >= 0 && i === today + 1 ? 'TOMORROW' : '';
+          const tag = t(isToday ? 'TODAY' : first ? 'DAY 1 · START' : today >= 0 && i === today + 1 ? 'TOMORROW' : '');
           const ModeIcon = d.mode === 'car' ? Car : d.mode === 'bus' ? Bus : TrainFront;
           return (
             <div key={i} className="relative flex pb-2">
@@ -397,24 +405,24 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
                   <div className="min-w-0 flex-1 pl-2.5">
                     <div className="flex items-center gap-1.5 text-[10.5px]">
                       {tag ? <span className="rounded-md px-1.5 py-[1px] font-bold tracking-wide" style={{ background: '#FDEBD8', color: '#9A4A04', fontSize: 9.5 }}>{tag}</span>
-                        : <span className="font-bold" style={{ color: INK }}>Day {i + 1}</span>}
-                      <span className="font-medium" style={{ color: MUTED }}>{date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')}</span>
+                        : <span className="font-bold" style={{ color: INK }}>{f('Day %d', i + 1)}</span>}
+                      <span className="font-medium" style={{ color: MUTED }}>{date.toLocaleDateString(lang === 1 ? 'gu-IN' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')}</span>
                     </div>
-                    <div className="mt-[1px] text-[14.5px] font-bold">{d.title}</div>
+                    <div className="mt-[1px] text-[14.5px] font-bold">{t(d.title)}</div>
                     <div className="mt-1 flex flex-wrap gap-1">
-                      {d.places.map(p => <span key={p} className="rounded-md px-1.5 py-[2px] text-[10.5px] font-medium" style={{ background: '#F3F4F1', color: '#374151' }}>{p}</span>)}
+                      {d.places.map(p => <span key={p} className="rounded-md px-1.5 py-[2px] text-[10.5px] font-medium" style={{ background: '#F3F4F1', color: '#374151' }}>{t(p)}</span>)}
                     </div>
                   </div>
                 </div>
                 <Dashed className="mt-[7px] opacity-50" />
                 <div className="flex items-center gap-1 pt-1.5 text-[10.5px] font-bold" style={{ color: MUTED }}>
-                  <ModeIcon size={12} /> <span className="mr-2.5">{d.mode === 'car' ? 'Private car' : d.mode === 'bus' ? 'Bus' : 'Train'}</span>
-                  <Moon size={12} /> <span className="mr-2.5">{d.night}</span>
-                  {d.meals && <><Utensils size={12} /> <span>B + D</span></>}
+                  <ModeIcon size={12} /> <span className="mr-2.5">{t(d.mode === 'car' ? 'Private car' : d.mode === 'bus' ? 'Bus' : 'Train')}</span>
+                  <Moon size={12} /> <span className="mr-2.5">{t(d.night === 'Home' ? 'Home (night)' : d.night)}</span>
+                  {d.meals && <><Utensils size={12} /> <span>{t('B + D')}</span></>}
                 </div>
                 {first && (
                   <div className="mt-[7px] rounded-[10px] px-2 py-1.5 text-[11px] font-medium" style={{ background: '#FFF4E8', color: '#7A3C03' }}>
-                    Office will send the reporting time on WhatsApp. Train ticket appears here
+                    {t('Office will send the reporting time on WhatsApp. Train ticket appears here')}
                   </div>
                 )}
               </div>
@@ -423,17 +431,17 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
         })}
       </div>
       <div className="mx-3.5 mt-1.5 rounded-2xl bg-white px-3 py-2.5 text-[12px] font-medium" style={{ color: '#4B5563' }}>
-        Not included: Shikara, gondola, horse ride, union cab
+        {t('Not included:')} {t('Shikara, gondola, horse ride, union cab')}
       </div>
 
       {/* tickets */}
       <div ref={ticketsRef} className="scroll-mt-4">
-        <Section title="Tickets" sub="Ticket aate hi yahan PDF milegi, download kar lo" />
+        <Section title={t('Tickets')} sub={t('Ticket aate hi yahan PDF milegi, download kar lo')} />
         {tickets.length ? tickets.map((t, i) => t.auto ? <TicketCard key={i} t={t} /> : <TicketRow key={i} t={t} />) : (
           <div className="mx-4 flex items-center rounded-[18px] border bg-white px-3.5 py-3" style={{ borderColor: '#E5E7EB' }}>
-            <p className="flex-1 text-[13px]" style={{ color: MUTED }}>Ticket abhi upload nahi hui. Ticket bante hi yahan aa jayegi.</p>
+            <p className="flex-1 text-[13px]" style={{ color: MUTED }}>{t('Ticket abhi upload nahi hui. Ticket bante hi yahan aa jayegi.')}</p>
             <a className="px-3 py-1.5 text-[13.5px] font-bold" style={{ color: GREEN }} target="_blank" rel="noopener"
-              href={wa(WA_OFFICE, `Hi Sanzari Tourism, hu ${trip.name}. Mari Kashmir trip (${pretty(start)}) ni ticket moklo.`)}>Maango</a>
+              href={wa(WA_OFFICE, `Hi Sanzari Tourism, hu ${trip.name}. Mari Kashmir trip (${pretty(start)}) ni ticket moklo.`)}>{t('Maango')}</a>
           </div>
         )}
       </div>
@@ -442,7 +450,7 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
       <HelpCard />
 
       <button onClick={onSignOut} className="mx-auto mt-6 block py-2 text-[14px] font-medium" style={{ color: MUTED }}>
-        Doosra number daalo
+        {t('Doosra number daalo')}
       </button>
     </div>
   );
@@ -485,6 +493,7 @@ function saveBlob(blob: Blob, name: string) {
 }
 
 function TicketCard({ t }: { t: Ticket }) {
+  const { t: tr } = useI18n();
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState('');
   const fl = t.type === 'flight';
@@ -501,7 +510,7 @@ function TicketCard({ t }: { t: Ticket }) {
       if (!blob) blob = await (await import('./ticket-pdf')).drawTicket(t);
       saveBlob(blob, name);
     } catch {
-      setErr('PDF nahi ban payi. Office se ticket maango.');
+      setErr(tr('PDF nahi ban payi. Office se ticket maango.'));
     }
     setBusy(false);
   }
@@ -532,15 +541,15 @@ function TicketCard({ t }: { t: Ticket }) {
               <div className="text-[12.5px]" style={{ color: MUTED }}>{paxMeta(p)}</div>
             </div>
             <div className="rounded-xl px-3 py-[5px] text-center" style={{ background: ok ? '#FFF1E4' : '#F3F4F6' }}>
-              <div className="text-[9.5px] font-medium" style={{ color: ok ? '#9A4A06' : MUTED }}>{fl ? 'Seat' : ok ? 'Coach · Seat' : 'Status'}</div>
-              <div className="font-bold" style={{ color: ok ? SAFFRON : MUTED, fontSize: fl && !p.seat ? 14 : 17 }}>{fl ? p.seat || 'Web check-in' : seatText(p)}</div>
+              <div className="text-[9.5px] font-medium" style={{ color: ok ? '#9A4A06' : MUTED }}>{tr(fl ? 'Seat' : ok ? 'Coach · Seat' : 'Status')}</div>
+              <div className="font-bold" style={{ color: ok ? SAFFRON : MUTED, fontSize: fl && !p.seat ? 14 : 17 }}>{fl ? p.seat || tr('Web check-in') : seatText(p)}</div>
             </div>
           </div>
         );
       })}
       {(fl || waiting) && (
         <p className="px-4 pb-1 pt-0.5 text-[12.5px]" style={{ color: MUTED }}>
-          {fl ? 'Seat web check-in pe milegi. Flight se 2 ghante pehle airport pahunchein.' : 'Seat chart banne ke baad confirm hogi. Office aapko bata dega.'}
+          {tr(fl ? 'Seat web check-in pe milegi. Flight se 2 ghante pehle airport pahunchein.' : 'Seat chart banne ke baad confirm hogi. Office aapko bata dega.')}
         </p>
       )}
       <div className="mt-2 flex items-center px-4 py-2.5" style={{ background: '#E7F4EC' }}>
@@ -551,7 +560,7 @@ function TicketCard({ t }: { t: Ticket }) {
         <button onClick={download} disabled={busy}
           className="flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-[13px] font-bold text-white active:opacity-90 disabled:opacity-80" style={{ background: GREEN }}>
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
-          {busy ? 'Ban rahi hai…' : 'Download ticket (PDF)'}
+          {busy ? tr('Ban rahi hai…') : tr('Download ticket (PDF)')}
         </button>
       </div>
       {err && <p className="px-4 py-2 text-[12.5px] font-medium text-red-600">{err}</p>}
@@ -570,15 +579,16 @@ function Station({ code, name, time, right }: { code: string; name: string; time
 }
 
 function TicketRow({ t }: { t: Ticket }) {
+  const { t: tr } = useI18n();
   const fl = t.type === 'flight';
   return (
     <a href={directPdf(t.url)} target="_blank" rel="noopener" className="mx-4 mt-2.5 flex items-center rounded-[18px] bg-white p-3 shadow-sm">
       <span className="grid h-[46px] w-10 place-items-center rounded-[10px] text-[11px] font-bold text-white" style={{ background: '#DC2626' }}>PDF</span>
       <div className="min-w-0 flex-1 px-3">
-        <div className="line-clamp-2 text-[15px] font-bold">{t.title || (fl ? 'Flight ticket' : 'Train ticket')}</div>
+        <div className="line-clamp-2 text-[15px] font-bold">{t.title || tr(fl ? 'Flight ticket' : 'Train ticket')}</div>
         <div className="text-[12.5px]" style={{ color: MUTED }}>{fl ? '✈ ' : '🚆 '}{t.date ? pretty(parseIso(t.date)) : ''}</div>
       </div>
-      <span className="rounded-2xl px-3 py-2 text-[13px] font-bold" style={{ background: '#E7F4EC', color: GREEN }}>Download</span>
+      <span className="rounded-2xl px-3 py-2 text-[13px] font-bold" style={{ background: '#E7F4EC', color: GREEN }}>{tr('Download')}</span>
     </a>
   );
 }
@@ -586,6 +596,8 @@ function TicketRow({ t }: { t: Ticket }) {
 // ---------------- packing ----------------
 
 function Packing() {
+  const { t, f, lang } = useI18n();
+  const tr = t;
   const [on, setOn] = React.useState<Record<string, boolean>>({});
   React.useEffect(() => { setOn(readJson<Record<string, boolean>>('mytrip_packing') || {}); }, []);
   const count = PACKING.filter(([k]) => on[k]).length;
@@ -596,10 +608,10 @@ function Packing() {
   }
   return (
     <>
-      <Section title="Packing checklist" sub="Tick karte jao, yaad rahega" />
+      <Section title={t('Packing checklist')} sub={t('Tick karte jao, yaad rahega')} />
       <div className="mx-4 mt-2 rounded-[20px] bg-white p-2 shadow-sm">
         <div className="px-2 pb-1 pt-2 text-[13px] font-bold" style={{ color: GREEN }}>
-          {count === PACKING.length ? 'Sab pack ho gaya ✓' : `${count} / ${PACKING.length} pack ho gaya`}
+          {count === PACKING.length ? t('Sab pack ho gaya ✓') : f('%d / %d pack ho gaya', count, PACKING.length)}
         </div>
         <div className="mx-2 mb-2 h-1.5 overflow-hidden rounded" style={{ background: '#E7F4EC' }}>
           <div className="h-full rounded transition-all" style={{ width: `${(count / PACKING.length) * 100}%`, background: GREEN }} />
@@ -614,7 +626,7 @@ function Packing() {
                 <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full text-white"
                   style={on[k] ? { background: GREEN } : { background: '#fff', border: '2px solid #C9CDC6' }}>{on[k] && <Check size={14} />}</span>
               </div>
-              <div className="mt-2 text-[13px] font-medium leading-tight" style={{ color: INK }}>{label}</div>
+              <div className="mt-2 text-[13px] font-medium leading-tight" style={{ color: INK }}>{t(label)}</div>
             </button>
           ))}
         </div>
@@ -626,6 +638,8 @@ function Packing() {
 // ---------------- helpline ----------------
 
 function HelpCard() {
+  const { t, f, lang } = useI18n();
+  const tr = t;
   const tiles: [string, string, string, string, string, string][] = [
     ['Rizwan', 'Tour manager', '78746 35992', PHONE_RIZWAN, WA_RIZWAN, SAFFRON],
     ['Sanzari office', 'Bhuj · since 1990', '63551 35992', PHONE_OFFICE, WA_OFFICE, GREEN],
@@ -634,9 +648,9 @@ function HelpCard() {
     <div className="mx-4 mt-7 rounded-3xl p-4 pt-[18px] text-white shadow-md" style={{ background: 'linear-gradient(135deg, #0B7A3E, #024A35)' }}>
       <div className="flex items-center">
         <div className="flex-1">
-          <div className="text-[11px] font-bold" style={{ color: '#FFC98F' }}>TRIP HELPLINE</div>
-          <div className="mt-1 text-[18px] font-bold">Koi bhi sawal? Hum saath hain</div>
-          <div className="mt-[3px] text-[12.5px] opacity-85">Call ya WhatsApp karo, turant jawab milega</div>
+          <div className="text-[11px] font-bold" style={{ color: '#FFC98F' }}>{t('TRIP HELPLINE')}</div>
+          <div className="mt-1 text-[18px] font-bold">{t('Koi bhi sawal? Hum saath hain')}</div>
+          <div className="mt-[3px] text-[12.5px] opacity-85">{t('Call ya WhatsApp karo, turant jawab milega')}</div>
         </div>
         <span className="grid h-12 w-12 place-items-center rounded-full" style={{ background: 'rgba(255,255,255,.15)' }}><ShieldCheck size={24} /></span>
       </div>
@@ -644,18 +658,18 @@ function HelpCard() {
         {tiles.map(([n, role, disp, tel, w, accent]) => (
           <div key={n} className="rounded-[18px] bg-white p-3" style={{ color: INK }}>
             <span className="grid h-10 w-10 place-items-center rounded-full text-[17px] font-bold text-white" style={{ background: accent }}>{n[0]}</span>
-            <div className="mt-2.5 truncate text-[14.5px] font-bold">{n}</div>
-            <div className="text-[11.5px]" style={{ color: MUTED }}>{role}</div>
+            <div className="mt-2.5 truncate text-[14.5px] font-bold">{t(n)}</div>
+            <div className="text-[11.5px]" style={{ color: MUTED }}>{t(role)}</div>
             <div className="mt-1.5 text-[12.5px] font-bold" style={{ color: accent }}>{disp}</div>
             <div className="mt-2.5 flex gap-1.5">
-              <a href={`tel:${tel}`} className="flex h-9 flex-1 items-center justify-center gap-1 rounded-full text-[12.5px] font-bold" style={{ background: '#E7F4EC', color: GREEN }}><Phone size={13} />Call</a>
-              <a href={wa(w, 'Hi Sanzari Tourism, ')} target="_blank" rel="noopener" className="flex h-9 flex-1 items-center justify-center gap-1 rounded-full text-[12.5px] font-bold text-white" style={{ background: '#25D366' }}><MessageCircle size={13} />Chat</a>
+              <a href={`tel:${tel}`} className="flex h-9 flex-1 items-center justify-center gap-1 rounded-full text-[12.5px] font-bold" style={{ background: '#E7F4EC', color: GREEN }}><Phone size={13} />{t('Call')}</a>
+              <a href={wa(w, 'Hi Sanzari Tourism, ')} target="_blank" rel="noopener" className="flex h-9 flex-1 items-center justify-center gap-1 rounded-full text-[12.5px] font-bold text-white" style={{ background: '#25D366' }}><MessageCircle size={13} />{t('Chat')}</a>
             </div>
           </div>
         ))}
       </div>
       <div className="mt-3 rounded-xl px-2.5 py-2 text-center text-[11.5px] font-medium" style={{ background: 'rgba(255,255,255,.12)' }}>
-        Trip ke dauran emergency me pehle Rizwan ko call karo
+        {t('Trip ke dauran emergency me pehle Rizwan ko call karo')}
       </div>
     </div>
   );
