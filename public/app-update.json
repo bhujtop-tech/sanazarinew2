@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "5.0",
+  "versionCode": 6,
+  "versionName": "6.0",
   "apkUrl": "/downloads/sanzari-tourism.apk",
   "force": false,
-  "notes": "One way cab: app me seat book karo, driver confirm kare, trip ke time gaadi live map pe. Live location ke liye ye update zaroori hai."
+  "notes": "My Trip notifications: tour countdown, ticket ready, office ke group updates (time change, hotel, weather) ab phone pe aayenge. Ek baar update karo."
 }
