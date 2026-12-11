@@ -599,7 +599,7 @@ public class MainScreen extends Screen {
         t.setPadding(dp(8), 0, 0, 0);
         c.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         c.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { closeDrawer(); startActivity(BookingScreen.CAB.equals(type) ? screenIntent(CabScreen.class) : screenIntent(BookingScreen.class).putExtra("type", type)); }
+            public void onClick(View v) { closeDrawer(); startActivity(Cab.ENABLED && BookingScreen.CAB.equals(type) ? screenIntent(CabScreen.class) : screenIntent(BookingScreen.class).putExtra("type", type)); }
         });
         return c;
     }
@@ -623,7 +623,7 @@ public class MainScreen extends Screen {
         t.setPadding(0, dp(7), 0, 0);
         c.addView(t);
         c.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { closeDrawer(); startActivity(BookingScreen.CAB.equals(type) ? screenIntent(CabScreen.class) : screenIntent(BookingScreen.class).putExtra("type", type)); }
+            public void onClick(View v) { closeDrawer(); startActivity(Cab.ENABLED && BookingScreen.CAB.equals(type) ? screenIntent(CabScreen.class) : screenIntent(BookingScreen.class).putExtra("type", type)); }
         });
         return c;
     }
