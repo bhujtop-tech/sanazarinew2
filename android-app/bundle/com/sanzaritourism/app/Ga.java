@@ -47,7 +47,7 @@ public final class Ga {
         if (app != null) return;
         app = c.getApplicationContext() != null ? c.getApplicationContext() : c;
         p = app.getSharedPreferences("sanzari_ga", Context.MODE_PRIVATE);
-        mid = p.getString("mid", "G-3G3GLE1EBR");
+        mid = p.getString("mid", "G-4S7HPSK26T");
         secret = p.getString("secret", "");
         HandlerThread t = new HandlerThread("ga");
         t.start();

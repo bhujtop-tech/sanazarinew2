@@ -45,7 +45,7 @@ To refresh the timings:
 
 ## App analytics (Google Analytics)
 
-`bundle/.../Ga.java` sends app usage to the website's GA4 property (`G-3G3GLE1EBR`) with the GA4 Measurement Protocol.
+`bundle/.../Ga.java` sends app usage to the website's GA4 property (`G-4S7HPSK26T`, set in public/app-analytics.json) with the GA4 Measurement Protocol.
 Measurement ID and API secret come from `public/app-analytics.json` (change them there, no app update needed;
 `"enabled": false` stops it). Until a secret is set, events wait on the phone (max 300) and are sent later.
 
