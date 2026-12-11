@@ -176,6 +176,31 @@ export async function findTickets(phone: string): Promise<Ticket[]> {
   return byTime(out);
 }
 
+export type TourUpdate = {
+  id: string; type: string; title: string; body: string; oldTime: string; newTime: string; place: string; pin: boolean; time: number;
+};
+
+/** The office's group updates for one departure date (Firestore tourUpdates, written from the app admin), newest first. */
+export async function findUpdates(groupDate: string): Promise<TourUpdate[]> {
+  const body = eq('tourUpdates', 'groupDate', groupDate);
+  const r = await fetch(`${SITE_DB}:runQuery?key=${SITE_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const res = await r.json();
+  const out: TourUpdate[] = [];
+  for (const x of res || []) {
+    if (!x.document) continue;
+    const f = plain(x.document.fields);
+    if (f.hidden) continue;
+    const name = String(x.document.name || '');
+    out.push({
+      id: name.slice(name.lastIndexOf('/') + 1), type: f.type || 'general', title: f.title || '', body: f.body || '',
+      oldTime: f.oldTime || '', newTime: f.newTime || '', place: f.place || '', pin: f.pin !== false,
+      time: Date.parse(f.createdAt || x.document.createTime || '') || 0,
+    });
+  }
+  return out.sort((a, b) => b.time - a.time);
+}
+
 /** The branded PDF (cover + original ticket) kept as base64 parts in appTicketFiles/<pdfFile>-<i>. */
 export async function ticketPdf(t: Ticket): Promise<Blob> {
   const parts: Uint8Array[] = [];

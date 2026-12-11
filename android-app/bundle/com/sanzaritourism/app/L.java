@@ -105,6 +105,51 @@ public final class L {
 
     static {
         LCab.load();
+        // ---------- My Trip notifications ----------
+        e("%s, your Kashmir trip on %s is saved", "%s, your Kashmir trip on %s is saved", "%s, તમારી %s ની કાશ્મીર ટ્રિપ સેવ થઈ ગઈ", "%s, aapki %s ki Kashmir trip save ho gayi");
+        e("All tour updates and tickets will come here.", "All tour updates and tickets will come here.", "ટૂરના બધા અપડેટ અને ટિકિટ અહીં આવશે.", "Tour ke saare updates aur tickets yahan aayenge.");
+        e("Kashmir in 15 days, %s!", "Kashmir in 15 days, %s!", "%s, 15 દિવસમાં કાશ્મીર!", "%s, 15 din me Kashmir!");
+        e("Start your packing checklist in My Trip.", "Start your packing checklist in My Trip.", "મારી ટ્રિપમાં પેકિંગ ચેકલિસ્ટ શરૂ કરો.", "My Trip me packing checklist shuru karo.");
+        e("1 week to go, %s!", "1 week to go, %s!", "%s, હવે ફક્ત 1 અઠવાડિયું!", "%s, bas 1 hafta baaki!");
+        e("Warm clothes, ID card and medicines ready?", "Warm clothes, ID card and medicines ready?", "ગરમ કપડાં, ID કાર્ડ અને દવા તૈયાર?", "Garam kapde, ID card aur dawai ready?");
+        e("Kashmir is cold right now", "Kashmir is cold right now", "કાશ્મીરમાં અત્યારે ઠંડી છે", "Kashmir me abhi thand hai");
+        e("Pack thermals, gloves, cap and grip shoes.", "Pack thermals, gloves, cap and grip shoes.", "થર્મલ, હાથમોજાં, ટોપી અને ગ્રિપ શૂઝ રાખજો.", "Thermal, gloves, topi aur grip shoes rakhna.");
+        e("Your tour starts in 2 days, %s!", "Your tour starts in 2 days, %s!", "%s, તમારી ટૂર 2 દિવસમાં શરૂ!", "%s, aapka tour 2 din me shuru!");
+        e("Kashmir Group Tour · %s", "Kashmir Group Tour · %s", "કાશ્મીર ગ્રુપ ટૂર · %s", "Kashmir Group Tour · %s");
+        e("Tomorrow is the day, %s!", "Tomorrow is the day, %s!", "%s, કાલે નીકળવાનું છે!", "%s, kal nikalna hai!");
+        e("Download your tickets so they open without internet.", "Download your tickets so they open without internet.", "ટિકિટ ડાઉનલોડ કરી લો, જેથી ઇન્ટરનેટ વગર પણ ખુલે.", "Tickets download kar lo, bina internet bhi khulenge.");
+        e("Your Kashmir tour starts today", "Your Kashmir tour starts today", "આજે તમારી કાશ્મીર ટૂર શરૂ", "Aaj aapka Kashmir tour shuru");
+        e("Trip Helpline: Rizwan. Have a great trip!", "Trip Helpline: Rizwan. Have a great trip!", "ટ્રિપ હેલ્પલાઇન: રિઝવાન. શુભ યાત્રા!", "Trip Helpline: Rizwan. Safar shubh ho!");
+        e("Day %d: %s today", "Day %d: %s today", "દિવસ %d: આજે %s", "Din %d: aaj %s");
+        e("Welcome home, %s!", "Welcome home, %s!", "%s, ઘરે સ્વાગત છે!", "%s, ghar me swagat hai!");
+        e("How was your trip? Tap to give us a Google review.", "How was your trip? Tap to give us a Google review.", "ટ્રિપ કેવી રહી? Google review આપવા ટેપ કરો.", "Trip kaisi rahi? Google review dene ke liye tap karo.");
+        e("Your flight ticket is ready", "Your flight ticket is ready", "તમારી ફ્લાઇટ ટિકિટ તૈયાર છે", "Aapka flight ticket ready hai");
+        e("Your return train ticket is ready", "Your return train ticket is ready", "તમારી રિટર્ન ટ્રેન ટિકિટ તૈયાર છે", "Aapka return train ticket ready hai");
+        e("Your train ticket %s is ready", "Your train ticket %s is ready", "તમારી ટ્રેન ટિકિટ (%s) તૈયાર છે", "Aapka train ticket (%s) ready hai");
+        e("to %s", "to %s", "%s સુધી", "%s tak");
+        e("from %s", "from %s", "%s થી", "%s se");
+        e("Tap to download.", "Tap to download.", "ડાઉનલોડ કરવા ટેપ કરો.", "Download ke liye tap karo.");
+        e("Your return train is tomorrow", "Your return train is tomorrow", "તમારી રિટર્ન ટ્રેન કાલે છે", "Aapki return train kal hai");
+        e("Your ticket PDF will be removed in 7 days", "Your ticket PDF will be removed in 7 days", "તમારી ટિકિટ PDF 7 દિવસમાં હટી જશે", "Aapki ticket PDF 7 din me hat jayegi");
+        e("Download it now if you want to keep it.", "Download it now if you want to keep it.", "રાખવી હોય તો હમણાં ડાઉનલોડ કરી લો.", "Rakhni hai to abhi download kar lo.");
+        e("Tour updates", "Tour updates", "ટૂર અપડેટ", "Tour updates");
+        e("Your trip, tickets and office updates", "Your trip, tickets and office updates", "તમારી ટ્રિપ, ટિકિટ અને ઓફિસના અપડેટ", "Aapki trip, tickets aur office ke updates");
+        e("Tour update", "Tour update", "ટૂર અપડેટ", "Tour update");
+        e("%d NEW", "%d NEW", "%d નવા", "%d NAYE");
+        e("See all", "See all", "બધા જુઓ", "Sab dekho");
+        e("Office updates, tickets and reminders for your tour will show here.", "Office updates, tickets and reminders for your tour will show here.", "ઓફિસના અપડેટ, ટિકિટ અને ટૂરના રિમાઇન્ડર અહીં દેખાશે.", "Office ke updates, tickets aur tour ke reminders yahan dikhenge.");
+        e("Update the app from Play Store to get these on your phone.", "Update the app from Play Store to get these on your phone.", "ફોન પર મેળવવા Play Store થી એપ અપડેટ કરો.", "Phone pe paane ke liye Play Store se app update karo.");
+        e("Update the app to get these as phone notifications.", "Update the app to get these as phone notifications.", "ફોન નોટિફિકેશન માટે એપ અપડેટ કરો.", "Phone notification ke liye app update karo.");
+        e("Notifications are off. Tap to turn on.", "Notifications are off. Tap to turn on.", "નોટિફિકેશન બંધ છે. ચાલુ કરવા ટેપ કરો.", "Notifications band hain. Chalu karne ke liye tap karo.");
+        e("Time change", "Time change", "સમય બદલાયો", "Time change");
+        e("Bus / Train", "Bus / Train", "બસ / ટ્રેન", "Bus / Train");
+        e("Weather", "Weather", "હવામાન", "Mausam");
+        e("Payment", "Payment", "પેમેન્ટ", "Payment");
+        e("Update", "Update", "અપડેટ", "Update");
+        e("Your group, tickets and reminders", "Your group, tickets and reminders", "તમારું ગ્રુપ, ટિકિટ અને રિમાઇન્ડર", "Aapka group, tickets aur reminders");
+        e("Coach", "Coach", "કોચ", "Coach");
+        e("Seat", "Seat", "સીટ", "Seat");
+        e("Hotel", "Hotel", "હોટેલ", "Hotel");
         // ---------- tabs, common ----------
         e("Home", "Home", "હોમ");
         e("Tours", "Tours", "ટૂર્સ");

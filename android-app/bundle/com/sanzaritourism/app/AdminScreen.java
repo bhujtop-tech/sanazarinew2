@@ -362,6 +362,14 @@ public class AdminScreen extends Screen {
                 body.addView(dash);
                 if (dashBookings != null) renderDash(dashIn); else loadDash(dashIn);
 
+                body.addView(U.section(AdminScreen.this, "Trip notifications", "Group ko update bhejo, auto notifications on/off"));
+                LinearLayout g0 = grid();
+                tile(g0, R.drawable.ic_send, "Group update bhejo", "Time change, hotel, weather: sirf us group ke customers ko", new View.OnClickListener() {
+                    public void onClick(View v) { go(groupUpdatePage(null)); } });
+                tile(g0, R.drawable.ic_calendar, "Auto notifications", "Countdown, tickets, roz ka plan on/off + bheje gaye updates", new View.OnClickListener() {
+                    public void onClick(View v) { go(notifyHome()); } });
+                body.addView(pad(g0));
+
                 body.addView(U.section(AdminScreen.this, "App badlo", "Customer app ke texts, photos aur lists"));
                 LinearLayout g1 = grid();
                 tile(g1, R.drawable.ic_home, "App content", "Banner, hero, dates, price, route, FAQ, trip plan, packing", new View.OnClickListener() {
@@ -392,6 +400,349 @@ public class AdminScreen extends Screen {
                 body.addView(ver);
             }
         };
+    }
+
+    // ---------------- trip notifications (group updates + automatic) ----------------
+
+    static final int SAFF = 0xFFEF7B10;
+    static final String[][] UPDATE_TYPES = {{"time", "🕒", "Time change"}, {"transport", "🚌", "Bus / Train"}, {"hotel", "🏨", "Hotel"},
+            {"weather", "❄️", "Weather"}, {"payment", "💳", "Payment"}, {"general", "📢", "General"}};
+    static final String[][] AUTO_TYPES = {
+            {"saved", "✅", "My Trip add hote hi", "\"Your Kashmir trip on 15 Dec is saved\""},
+            {"countdown", "📅", "Countdown: 15, 7, 3, 2, 1 din + aaj", "Packing, thand, \"starts in 2 days\", tour ke din subah"},
+            {"tickets", "🎫", "Ticket aate hi (jaana / return / flight)", "Coach + seat ke saath, download"},
+            {"dayplan", "🗺️", "Tour me har subah aaj ka plan", "Day 2 se Day 8, subah 8 baje ke baad"},
+            {"returnTrain", "🚆", "Return train 1 din pehle", "Coach aur seat ke saath"},
+            {"review", "⭐", "Ghar pahunch ke review", "Google review link (niche set karo)"},
+            {"pdfClean", "🗑️", "PDF delete se 7 din pehle", "3 mahine wala auto-clean"}};
+    /** appDevices per group date (phones whose My Trip is on that group). */
+    static java.util.Map<String, Integer> devCounts;
+
+    static java.util.Map<String, Integer> countDevices(List<JSONObject> devs) {
+        java.util.Map<String, Integer> m = new java.util.HashMap<String, Integer>();
+        for (JSONObject d : devs) {
+            String g = d.optString("groupDate");
+            if (g.length() < 10) continue;
+            g = g.substring(0, 10);
+            m.put(g, (m.containsKey(g) ? m.get(g) : 0) + 1);
+        }
+        return m;
+    }
+
+    int phones(String date) { return devCounts == null || !devCounts.containsKey(date) ? 0 : devCounts.get(date); }
+
+    TextView emojiBubble(String e, int bg) {
+        TextView t = U.text(this, e, 18, U.INK, U.REGULAR);
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(U.round(bg, dp(12)));
+        t.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
+        return t;
+    }
+
+    Runnable notifyHome() {
+        return new Runnable() {
+            public void run() {
+                title("Trip notifications");
+                final LinearLayout c = U.col(AdminScreen.this);
+                c.setPadding(dp(16), 0, dp(16), 0);
+                body.addView(c);
+                TextView send = U.button(AdminScreen.this, "Group update bhejo", SAFF, Color.WHITE, R.drawable.ic_send);
+                send.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(groupUpdatePage(null)); } });
+                c.addView(send, U.lpm(AdminScreen.this, -1, -2, 0, 4, 0, 0));
+                final LinearLayout stats = U.col(AdminScreen.this);
+                c.addView(stats, U.lpm(AdminScreen.this, -1, -2, 0, 12, 0, 0));
+
+                label(c, "AUTO NOTIFICATIONS (ON / OFF)");
+                final LinearLayout auto = card();
+                auto.setPadding(dp(12), dp(4), dp(12), dp(4));
+                c.addView(auto, U.lpm(AdminScreen.this, -1, -2, 0, 8, 0, 0));
+                final EditText review = input(null, "Google review link (https://g.page/r/...)", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+                c.addView(review, U.lpm(AdminScreen.this, -1, -2, 0, 10, 0, 0));
+                TextView saveR = smallButton("Review link save karo", U.GREEN);
+                c.addView(saveR, U.lpm(AdminScreen.this, -2, -2, 0, 8, 0, 0));
+                saveR.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        final String url = review.getText().toString().trim();
+                        bg(new Callable() { public void call() throws Exception { Fire.setFields("appConfig/notify", new JSONObject().put("reviewUrl", url)); } },
+                                new Done() { public void done(String err) { toast(err == null ? "Save ho gaya" : "Nahi hua: " + err); } });
+                    }
+                });
+
+                label(c, "BHEJE GAYE GROUP UPDATES");
+                final LinearLayout hist = U.col(AdminScreen.this);
+                c.addView(hist, U.lpm(AdminScreen.this, -1, -2, 0, 8, 0, 0));
+                c.addView(U.small(AdminScreen.this, "Group update sirf us group ke customers ko jaata hai jinke phone me My Trip us date pe hai. Firebase se kuch delete nahi hota: chhupao karne pe sirf customers ko dikhna band hota hai."),
+                        U.lpm(AdminScreen.this, -1, -2, 4, 12, 0, 0));
+                final TextView wait = U.small(AdminScreen.this, "Load ho raha hai…");
+                hist.addView(wait);
+
+                final JSONObject[] cfg = new JSONObject[1];
+                final List<JSONObject>[] got = new List[3];
+                bg(new Callable() {
+                    public void call() throws Exception {
+                        cfg[0] = Fire.getDoc("appConfig/notify");
+                        got[0] = Fire.listDocs("tourUpdates", "createdAt desc", 60);
+                        got[1] = Fire.listDocs("tourUpdateSeen", null, 5000);
+                        got[2] = Fire.listDocs("appDevices", null, 5000);
+                    }
+                }, new Done() {
+                    public void done(String err) {
+                        hist.removeView(wait);
+                        if (err != null) { hist.addView(U.small(AdminScreen.this, "Data nahi aaya (" + err + ")")); return; }
+                        devCounts = countDevices(got[2]);
+                        final JSONObject conf = cfg[0] == null ? new JSONObject() : cfg[0];
+                        review.setText(conf.optString("reviewUrl"));
+                        // switches
+                        for (int i = 0; i < AUTO_TYPES.length; i++) {
+                            final String[] a = AUTO_TYPES[i];
+                            LinearLayout r = U.row(AdminScreen.this);
+                            r.setGravity(Gravity.CENTER_VERTICAL);
+                            r.setPadding(0, dp(10), 0, dp(10));
+                            r.addView(emojiBubble(a[1], i % 2 == 0 ? 0xFFE7F4EC : 0xFFFFF4E8));
+                            LinearLayout tx = U.col(AdminScreen.this);
+                            tx.setPadding(dp(12), 0, dp(8), 0);
+                            tx.addView(U.text(AdminScreen.this, a[2], 14.5f, U.INK, U.BOLD));
+                            tx.addView(U.small(AdminScreen.this, a[3]));
+                            r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+                            final Switch sw = new Switch(AdminScreen.this);
+                            sw.setChecked(conf.optBoolean(a[0], !"pdfClean".equals(a[0])));
+                            sw.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+                                public void onCheckedChanged(android.widget.CompoundButton b, final boolean on) {
+                                    bg(new Callable() { public void call() throws Exception { Fire.setFields("appConfig/notify", new JSONObject().put(a[0], on)); } },
+                                            new Done() { public void done(String err) { toast(err == null ? (on ? "Chalu" : "Band") + ": " + a[2] : "Nahi hua: " + err); } });
+                                }
+                            });
+                            r.addView(sw);
+                            if (i > 0) auto.addView(U.divider(AdminScreen.this));
+                            auto.addView(r);
+                        }
+                        // stats
+                        java.util.Map<String, Integer> seen = new java.util.HashMap<String, Integer>();
+                        for (JSONObject s : got[1]) { String id = s.optString("updateId"); seen.put(id, (seen.containsKey(id) ? seen.get(id) : 0) + 1); }
+                        int week = 0, sentTo = 0, seenAll = 0;
+                        long weekAgo = System.currentTimeMillis() - 7L * 86400000L;
+                        for (JSONObject u : got[0]) {
+                            if (Notifier.millis(u.optString("createdAt")) > weekAgo) week++;
+                            sentTo += u.optInt("phones", 0);
+                            seenAll += seen.containsKey(u.optString("_id")) ? seen.get(u.optString("_id")) : 0;
+                        }
+                        pairRow(stats, stat(R.drawable.ic_people, TINTS[0], String.valueOf(got[2].size()), "Phones me My Trip"),
+                                stat(R.drawable.ic_send, TINTS[2], String.valueOf(week), "Is hafte bheje"));
+                        if (sentTo > 0) stats.addView(U.small(AdminScreen.this, "Group updates: " + Math.min(100, seenAll * 100 / sentTo) + "% customers ne app me dekha"),
+                                U.lpm(AdminScreen.this, -1, -2, 4, 0, 0, 0));
+                        // history
+                        if (got[0].isEmpty()) hist.addView(U.small(AdminScreen.this, "Abhi tak koi group update nahi bheja."));
+                        LinearLayout hc = card();
+                        hc.setPadding(dp(12), dp(4), dp(12), dp(4));
+                        int n = 0;
+                        for (final JSONObject u : got[0]) {
+                            LinearLayout r = U.row(AdminScreen.this);
+                            r.setGravity(Gravity.CENTER_VERTICAL);
+                            r.setPadding(0, dp(10), 0, dp(10));
+                            String em = "📢";
+                            for (String[] t : UPDATE_TYPES) if (t[0].equals(u.optString("type"))) em = t[1];
+                            r.addView(emojiBubble(em, u.optBoolean("hidden") ? 0xFFF1F5F9 : 0xFFFFF4E8));
+                            LinearLayout tx = U.col(AdminScreen.this);
+                            tx.setPadding(dp(12), 0, dp(8), 0);
+                            String t = u.optString("title") + (u.optString("newTime").length() > 0 ? " – " + u.optString("newTime") : "");
+                            tx.addView(U.text(AdminScreen.this, t, 14.5f, u.optBoolean("hidden") ? U.MUTED : U.INK, U.BOLD));
+                            int sc = seen.containsKey(u.optString("_id")) ? seen.get(u.optString("_id")) : 0;
+                            tx.addView(U.small(AdminScreen.this, shortDate(u.optString("groupDate")) + " group · " + u.optInt("phones", 0) + " phones · " + sc + " ne dekha"
+                                    + (u.optBoolean("hidden") ? " · chhupa hua" : u.optBoolean("pin") ? " · 📌 pin" : "")));
+                            r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+                            r.addView(U.text(AdminScreen.this, Plus.ago(Notifier.millis(u.optString("createdAt"))), 11, U.MUTED, U.MEDIUM));
+                            r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { updateActions(u); } });
+                            if (n++ > 0) hc.addView(U.divider(AdminScreen.this));
+                            hc.addView(r);
+                        }
+                        if (n > 0) hist.addView(hc);
+                    }
+                });
+            }
+        };
+    }
+
+    /** Pin / unpin or hide an update (never deleted). */
+    void updateActions(final JSONObject u) {
+        final boolean pin = u.optBoolean("pin"), hidden = u.optBoolean("hidden");
+        String[] items = {pin ? "Pin hatao (upar se hatao)" : "Upar pin karo", hidden ? "Customers ko phir dikhao" : "Customers se chhupao"};
+        new AlertDialog.Builder(getActivity()).setTitle(u.optString("title")).setItems(items, new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface d, final int w) {
+                bg(new Callable() {
+                    public void call() throws Exception {
+                        Fire.setFields("tourUpdates/" + u.optString("_id"), w == 0 ? new JSONObject().put("pin", !pin) : new JSONObject().put("hidden", !hidden));
+                    }
+                }, new Done() { public void done(String err) { toast(err == null ? "Ho gaya" : "Nahi hua: " + err); if (err == null) show(notifyHome()); } });
+            }
+        }).setNegativeButton("Band karo", null).show();
+    }
+
+    Runnable groupUpdatePage(final String preDate) {
+        return new Runnable() {
+            public void run() {
+                title("Group update bhejo");
+                if (dashBatches == null || devCounts == null) {
+                    final TextView w = U.small(AdminScreen.this, "Groups load ho rahe hain…");
+                    w.setPadding(dp(20), dp(10), 0, 0);
+                    body.addView(w);
+                    final List<JSONObject>[] got = new List[3];
+                    bg(new Callable() {
+                        public void call() throws Exception {
+                            if (dashBatches == null) { got[0] = Fire.crmDocs("tourBatches"); got[1] = Fire.crmDocs("tourBookings"); }
+                            got[2] = Fire.listDocs("appDevices", null, 5000);
+                        }
+                    }, new Done() {
+                        public void done(String err) {
+                            if (err != null) { w.setText("Data nahi aaya (" + err + "). Internet check karo."); return; }
+                            if (got[0] != null) { dashBatches = got[0]; dashBookings = got[1]; }
+                            devCounts = countDevices(got[2]);
+                            show(groupUpdatePage(preDate));
+                        }
+                    });
+                    return;
+                }
+                final String[] sel = {preDate, "time"};
+                LinearLayout c = U.col(AdminScreen.this);
+                body.addView(c);
+                TextView l1 = label(c, "1 · GROUP CHUNO");
+                l1.setPadding(dp(20), dp(6), 0, dp(6));
+                // groups: upcoming and the ones still on tour (left up to 10 days ago)
+                String from = MainScreen.isoOf(Data.addDays(new java.util.Date(), -10));
+                final List<Group> gs = new ArrayList<Group>();
+                for (Group g : groups(dashBatches, dashBookings)) if (g.date.compareTo(from) >= 0) gs.add(g);
+                if (sel[0] == null && !gs.isEmpty()) {
+                    sel[0] = gs.get(0).date;
+                    for (Group g : gs) if (g.date.compareTo(today()) >= 0) { sel[0] = g.date; break; }
+                }
+                HorizontalScrollView hs = new HorizontalScrollView(AdminScreen.this);
+                hs.setHorizontalScrollBarEnabled(false);
+                final LinearLayout strip = U.row(AdminScreen.this);
+                strip.setPadding(dp(16), 0, dp(6), dp(4));
+                hs.addView(strip);
+                c.addView(hs);
+                final TextView sendB = U.button(AdminScreen.this, "Send", SAFF, Color.WHITE, R.drawable.ic_send);
+                final Runnable[] paint = new Runnable[1];
+                paint[0] = new Runnable() {
+                    public void run() {
+                        strip.removeAllViews();
+                        for (final Group g : gs) {
+                            boolean on = g.date.equals(sel[0]);
+                            LinearLayout k = U.col(AdminScreen.this);
+                            k.setBackground(on ? U.round(MainScreen.BRAND_GREEN, dp(18)) : U.roundStroke(Color.WHITE, dp(18), dp(1.5f), U.LINE));
+                            k.setPadding(dp(14), dp(12), dp(14), dp(12));
+                            int fg = on ? Color.WHITE : U.INK;
+                            k.addView(U.text(AdminScreen.this, g.title.length() > 0 ? g.title : "Kashmir", 11.5f, on ? 0xCCFFFFFF : U.MUTED, U.MEDIUM));
+                            k.addView(U.text(AdminScreen.this, shortDate(g.date), 19, fg, U.BOLD));
+                            k.addView(U.text(AdminScreen.this, g.people + " yatri · " + g.bookings + " booking", 12, on ? 0xE6FFFFFF : U.MUTED, U.REGULAR));
+                            TextView ph = U.chip(AdminScreen.this, "📱 " + phones(g.date) + " ke app me", on ? 0x2EFFFFFF : 0xFFF4F3EF, fg);
+                            k.addView(ph, U.lpm(AdminScreen.this, -2, -2, 0, 6, 0, 0));
+                            k.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { sel[0] = g.date; paint[0].run(); } });
+                            strip.addView(k, U.lpm(AdminScreen.this, dp(150), -2, 0, 0, 10, 0));
+                        }
+                        sendB.setText(sel[0] == null ? "Pehle group chuno" : "Send to " + shortDate(sel[0]) + " group (" + phones(sel[0]) + " phones)");
+                    }
+                };
+                if (gs.isEmpty()) c.addView(U.small(AdminScreen.this, "CRM me koi aane wala group nahi mila."));
+
+                LinearLayout f = U.col(AdminScreen.this);
+                f.setPadding(dp(16), 0, dp(16), 0);
+                c.addView(f);
+                label(f, "2 · KIS BAARE ME");
+                final List<TextView> typeViews = new ArrayList<TextView>();
+                LinearLayout grid = U.col(AdminScreen.this);
+                LinearLayout rowT = null;
+                for (int i = 0; i < UPDATE_TYPES.length; i++) {
+                    final String[] t = UPDATE_TYPES[i];
+                    if (i % 3 == 0) { rowT = U.row(AdminScreen.this); grid.addView(rowT, U.lpm(AdminScreen.this, -1, -2, 0, 6, 0, 0)); }
+                    final TextView tv = U.text(AdminScreen.this, t[1] + "\n" + t[2], 12.5f, U.INK, U.BOLD);
+                    tv.setGravity(Gravity.CENTER);
+                    tv.setPadding(dp(4), dp(9), dp(4), dp(9));
+                    tv.setTag(t[0]);
+                    typeViews.add(tv);
+                    tv.setOnClickListener(new View.OnClickListener() {
+                        public void onClick(View v) {
+                            sel[1] = t[0];
+                            for (TextView x : typeViews) {
+                                boolean on = x.getTag().equals(sel[1]);
+                                x.setBackground(on ? U.roundStroke(0xFFFFF4E8, dp(14), dp(1.5f), SAFF) : U.roundStroke(Color.WHITE, dp(14), dp(1.5f), U.LINE));
+                                x.setTextColor(on ? 0xFFB45309 : U.INK);
+                            }
+                        }
+                    });
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+                    lp.setMargins(i % 3 == 0 ? 0 : dp(4), 0, i % 3 == 2 ? 0 : dp(4), 0);
+                    rowT.addView(tv, lp);
+                }
+                f.addView(grid);
+                typeViews.get(0).performClick();
+
+                label(f, "3 · MESSAGE");
+                final EditText title = input(f, "Title, jaise: Bus departure time changed", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                LinearLayout tr = U.row(AdminScreen.this);
+                final EditText oldT = input(null, "Purana time (optional)", InputType.TYPE_CLASS_TEXT);
+                final EditText newT = input(null, "Naya time (optional)", InputType.TYPE_CLASS_TEXT);
+                newT.setBackground(U.roundStroke(0xFFF9FAFB, dp(14), dp(1.5f), MainScreen.BRAND_GREEN));
+                LinearLayout.LayoutParams a = new LinearLayout.LayoutParams(0, -2, 1); a.setMargins(0, dp(6), dp(5), 0);
+                LinearLayout.LayoutParams b = new LinearLayout.LayoutParams(0, -2, 1); b.setMargins(dp(5), dp(6), 0, 0);
+                tr.addView(oldT, a);
+                tr.addView(newT, b);
+                f.addView(tr);
+                final EditText place = input(f, "Jagah (optional), jaise: Bhuj bus stand", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                final EditText detail = input(f, "Detail, jaise: Bus ab late niklegi. Please time pe pahunch jana.", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                detail.setMinLines(3);
+                detail.setGravity(Gravity.TOP);
+                final Switch push = switchRow(f, "Phone pe notification bhi bhejo", true);
+                final Switch pin = switchRow(f, "My Trip me upar pin karo", true);
+                f.addView(sendB, U.lpm(AdminScreen.this, -1, -2, 0, 16, 0, 0));
+                TextView note = U.small(AdminScreen.this, "Sirf is group ke jo customer My Trip me hai unko jayega. Baaki groups ko nahi. Jinke phone me naya app (v6) hai unko phone pe notification, baaki ko app kholne pe My Trip me dikhega.");
+                note.setGravity(Gravity.CENTER);
+                f.addView(note, U.lpm(AdminScreen.this, -1, -2, 8, 8, 8, 0));
+                paint[0].run();
+                sendB.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        hideKeyboard();
+                        if (sel[0] == null) { toast("Pehle group chuno"); return; }
+                        final String t = title.getText().toString().trim();
+                        if (t.length() == 0) { title.setError("Title likho"); return; }
+                        final String date = sel[0];
+                        new AlertDialog.Builder(getActivity()).setTitle("Bhej dein?")
+                                .setMessage(shortDate(date) + " group ke " + phones(date) + " phones ko:\n\n" + t)
+                                .setPositiveButton("Haan, bhejo", new DialogInterface.OnClickListener() {
+                                    public void onClick(DialogInterface d, int w) {
+                                        bg(new Callable() {
+                                            public void call() throws Exception {
+                                                Fire.addDoc("tourUpdates", new JSONObject().put("groupDate", date).put("type", sel[1]).put("title", t)
+                                                        .put("body", detail.getText().toString().trim()).put("oldTime", oldT.getText().toString().trim())
+                                                        .put("newTime", newT.getText().toString().trim()).put("place", place.getText().toString().trim())
+                                                        .put("push", push.isChecked()).put("pin", pin.isChecked()).put("hidden", false)
+                                                        .put("phones", phones(date)).put("by", "admin app"));
+                                            }
+                                        }, new Done() {
+                                            public void done(String err) {
+                                                if (err != null) { toast("Nahi gaya: " + err); return; }
+                                                toast("Bhej diya ✓");
+                                                onBackPressed();
+                                            }
+                                        });
+                                    }
+                                }).setNegativeButton("Ruko", null).show();
+                    }
+                });
+            }
+        };
+    }
+
+    Switch switchRow(LinearLayout parent, String text, boolean on) {
+        LinearLayout r = U.row(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setBackground(U.round(Color.WHITE, dp(14)));
+        r.setPadding(dp(14), dp(10), dp(10), dp(10));
+        r.addView(U.text(this, text, 14, U.INK, U.BOLD), new LinearLayout.LayoutParams(0, -2, 1));
+        Switch s = new Switch(this);
+        s.setChecked(on);
+        r.addView(s);
+        parent.addView(r, U.lpm(this, -1, -2, 0, 10, 0, 0));
+        return s;
     }
 
     View.OnClickListener openList(final Coll c) {
@@ -1077,6 +1428,9 @@ public class AdminScreen extends Screen {
                 }
                 hc.addView(nums);
                 c.addView(hc, U.lpm(AdminScreen.this, -1, -2, 0, 0, 0, 14));
+                TextView upd = U.button(AdminScreen.this, "Is group ko update bhejo", SAFF, Color.WHITE, R.drawable.ic_send);
+                upd.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(groupUpdatePage(g.date)); } });
+                c.addView(upd, U.lpm(AdminScreen.this, -1, -2, 0, 0, 0, 14));
                 for (final JSONObject b : g.list) c.addView(bookingRow(b));
                 c.addView(U.small(AdminScreen.this, "Ye data office CRM se hai. Badalna ho to CRM me badlo, yahan turant dikhega."), U.lpm(AdminScreen.this, -1, -2, 4, 10, 0, 0));
                 body.addView(c);

@@ -2823,6 +2823,12 @@ public class MainScreen extends Screen {
         }
         c.addView(quick, U.lpm(this, -1, -2, 14, 12, 14, 0));
 
+        // tour updates: the office's group updates + automatic reminders (Notifier)
+        c.addView(TripUpdates.section(this, new View.OnClickListener() {
+            public void onClick(View v) { startActivity(screenIntent(TourUpdatesScreen.class)); }
+        }), U.lpm(this, -1, -2, 14, 0, 14, 0));
+        Notifier.askPermission(getActivity());
+
         // hotels: compact list
         c.addView(miniHead("Your hotels", L.t("5 nights · 2 star")));
         LinearLayout hl = U.col(this);

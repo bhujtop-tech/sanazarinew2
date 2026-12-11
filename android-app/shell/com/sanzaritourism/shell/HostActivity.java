@@ -26,6 +26,7 @@ public class HostActivity extends Activity {
             start(state);
         }
         if (entry) Boot.checkBundle(this, null, null);
+        if (entry) NotifyJob.schedule(this);
         edgeToEdge();
         backCallback();
     }
