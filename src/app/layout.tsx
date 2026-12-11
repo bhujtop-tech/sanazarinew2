@@ -12,7 +12,9 @@ import { usePathname } from 'next/navigation';
 import { SiteContentProvider } from '@/lib/site-content';
 
 // Landing pages designed for light mode only.
-const LIGHT_ONLY = ['/kashmirgrouptour'];
+const LIGHT_ONLY = ['/kashmirgrouptour', '/MyTrip', '/MyTrip/'];
+// App-like pages that open straight away, without the 2 second preloader.
+const NO_PRELOADER = ['/MyTrip', '/MyTrip/'];
 
 // export const metadata: Metadata = {
 //   title: "Create Next App",
@@ -66,7 +68,7 @@ export default function RootLayout({
       </head>
       <body>
         <SoundProvider>
-          {loading && <Preloader />}
+          {loading && !NO_PRELOADER.includes(pathname) && <Preloader />}
           <ThemeProvider
             attribute="class"
             defaultTheme="light"
