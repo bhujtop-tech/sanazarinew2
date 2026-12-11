@@ -17,6 +17,7 @@ public class KashmirScreen extends DetailBase {
 
     @Override
     void build() {
+        Ga.screen(this, "Kashmir Group Tour");
         hero("asset:hero/kashmir-winter.jpg", "Kashmir Group Tour 2026", "Bhuj se Kashmir", "9 din · 15 jagah · Train, snow aur private car");
 
         body.addView(itineraryCard(this), U.lpm(this, -1, -2, 16, 16, 16, 0));

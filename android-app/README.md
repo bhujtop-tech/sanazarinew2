@@ -42,3 +42,17 @@ To refresh the timings:
 1. `node tools/bus/scrape.js tools/bus/pairs.json $BUS_WORK/pw/oprs.json DD-MM-YYYY` searches GSRTC's own online booking site (gsrtc.in) for each town pair (needs Playwright and access to gsrtc.in).
 2. Save the GSRTC timetable pages for Bhuj from gsrtc.shivrajsinh.in (`bhuj-st-bus-tracker`, `bhuj-mandvi-bus`, `bhuj-gandhidham-bus`, `ahmedabad-bhuj-bus`) into `$BUS_WORK`, as `merge.py` expects. Those pages also list local buses that cannot be booked online.
 3. `python3 tools/bus/merge.py ../public/bus/kutch.json`, then merge to main. Phones pick it up on the next open of the Bus screen, without an OTA.
+
+## App analytics (Google Analytics)
+
+`bundle/.../Ga.java` sends app usage to the website's GA4 property (`G-3G3GLE1EBR`) with the GA4 Measurement Protocol.
+Measurement ID and API secret come from `public/app-analytics.json` (change them there, no app update needed;
+`"enabled": false` stops it). Until a secret is set, events wait on the phone (max 300) and are sent later.
+
+- In GA, pick the app with **Hostname = app.sanzaritourism.com** (or event parameter `app_platform = android_app`).
+- Screens are `page_view` with page titles "App: Home", "App: My Trip", "App: Package: ...", "App: Cab search" etc.
+- Events: `app_open`, `app_first_launch`, `mytrip_search` (result found / not_found / error), `mytrip_found`, `mytrip_not_found`,
+  `ticket_download` (ticket_type, ticket_source auto/manual), `itinerary_download`, `generate_lead` + `enquiry_<type>` (booking forms),
+  `whatsapp_click` / `call_click` (screen_name, to office/other), `view_item` (package), `cab_search`, `cab_book_request`,
+  `cab_driver_register`, `cab_trip_post`, `bus_search`, `bus_detail_view`, `language_change`.
+- No names or phone numbers are sent.

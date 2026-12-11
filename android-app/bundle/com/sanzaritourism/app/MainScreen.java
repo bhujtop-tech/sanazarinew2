@@ -71,6 +71,8 @@ public class MainScreen extends Screen {
         getActivity().setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         prefs = getSharedPreferences("sanzari", MODE_PRIVATE);
         Live.applyCached(this);
+        Ga.bundle = bundleVersion();
+        Ga.event(this, "app_open", "has_trip", prefs.getString("trip_date", "").length() > 0 ? "yes" : "no");
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(U.BG));
 
         root = new FrameLayout(this);
@@ -140,6 +142,7 @@ public class MainScreen extends Screen {
         super.onResume();
         ui.removeCallbacks(tick);
         ui.post(tick);
+        if (current >= 0) Ga.screen(this, TAB_LABELS[current]);
         // back from the admin panel or the background: show admin edits and the Admin chip
         boolean admin = Live.prefs(this).getLong("admin_until", 0) > System.currentTimeMillis();
         if (admin != adminChip) { adminChip = admin; rebuildPages(); }
@@ -149,7 +152,7 @@ public class MainScreen extends Screen {
             Live.refresh(this, new Runnable() { public void run() { rebuildPages(); } });
         }
     }
-    @Override public void onPause() { super.onPause(); ui.removeCallbacks(tick); }
+    @Override public void onPause() { super.onPause(); ui.removeCallbacks(tick); Ga.flush(); }
 
     @Override
     public void onBackPressed() {
@@ -206,6 +209,7 @@ public class MainScreen extends Screen {
         }
         hideKeyboard();
         current = idx;
+        Ga.screen(this, TAB_LABELS[idx]);
         for (int i = 0; i < 4; i++) {
             boolean on = i == idx;
             LinearLayout t = tabViews[i];
@@ -437,6 +441,9 @@ public class MainScreen extends Screen {
     void setLanguage(int lang) {
         if (lang == L.lang) return;
         L.set(this, lang);
+        String code = lang == 1 ? "gu" : lang == 2 ? "hi" : "en";
+        Ga.event(this, "language_change", "language", code);
+        Ga.user(this, "app_language", code);
         for (int i = 0; i < tabViews.length; i++) {
             TextView l = (TextView) tabViews[i].getChildAt(1);
             String s = L.t(TAB_LABELS[i]);
@@ -1376,7 +1383,15 @@ public class MainScreen extends Screen {
                             public void run() {
                                 fbtn.setEnabled(true);
                                 fbtn.setText(L.t("Trip dhoondo"));
-                                if (r != null && applyTrip(r, ph)) { renderTrip(); return; }
+                                if (r != null && applyTrip(r, ph)) {
+                                    Ga.event(MainScreen.this, "mytrip_search", "result", "found");
+                                    Ga.event(MainScreen.this, "mytrip_found");
+                                    Ga.user(MainScreen.this, "has_trip", "yes");
+                                    renderTrip();
+                                    return;
+                                }
+                                Ga.event(MainScreen.this, "mytrip_search", "result", e ? "error" : "not_found");
+                                if (!e) Ga.event(MainScreen.this, "mytrip_not_found");
                                 fmsg.setVisibility(View.VISIBLE);
                                 fmsg.setText(L.t(e ? "Internet check karke dobara try karo." : "Ye number list me nahi mila. Neeche khud add karo ya WhatsApp karo."));
                             }
@@ -1825,6 +1840,7 @@ public class MainScreen extends Screen {
     void downloadPdf(Fire.Ticket tk) {
         String url = Fire.directPdf(tk.url);
         if (url.length() == 0) return;
+        Ga.event(this, "ticket_download", "ticket_type", tk.type, "ticket_source", "manual");
         try {
             android.app.DownloadManager dm = (android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE);
             android.app.DownloadManager.Request r = new android.app.DownloadManager.Request(android.net.Uri.parse(url));

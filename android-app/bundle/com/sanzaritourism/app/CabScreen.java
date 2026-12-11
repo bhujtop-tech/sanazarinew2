@@ -49,6 +49,8 @@ public class CabScreen extends CabUi {
         want = i.getIntExtra("seats", 1);
         full = i.getBooleanExtra("full", false);
         root();
+        Ga.screen(this, "Cab " + mode);
+        if ("results".equals(mode)) Ga.event(this, "cab_search", "route", from + " - " + to, "full_cab", full ? "yes" : "no");
         if ("results".equals(mode)) results();
         else if ("book".equals(mode)) book();
         else if ("status".equals(mode)) status();
@@ -687,6 +689,7 @@ public class CabScreen extends CabUi {
                     public void done(String err) {
                         if (err != null) { pay.setEnabled(true); pay.setAlpha(1f); status.setTextColor(RED); status.setText(err); return; }
                         d.dismiss();
+                        Ga.event(CabScreen.this, "cab_book_request", "route", trip.from + " - " + trip.to, "payment", cash ? "cash" : "online_test", "value", String.valueOf(amount()), "currency", "INR");
                         toast(cash ? "✓ Booking request bhej di" : "✓ Payment ho gaya (test). Request driver ko gayi.");
                         startActivity(screenIntent(CabScreen.class).putExtra("mode", "status").putExtra("booking", id[0]));
                         finish();
