@@ -253,6 +253,7 @@ public class TicketCard {
 
     /** The office's branded ticket (cover + original IRCTC pages) when it exists, else one drawn on the phone. */
     public static void pdf(final Context a, final Fire.Ticket tk) {
+        Ga.event(a, "ticket_download", "ticket_type", tk.type, "ticket_source", tk.auto ? "auto" : "manual");
         if (tk.pdfFile.length() == 0 || tk.pdfParts <= 0) { drawn(a, tk); return; }
         Toast.makeText(a, L.t("Ticket download ho rahi hai..."), Toast.LENGTH_SHORT).show();
         final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());

@@ -21,6 +21,8 @@ public class PackageScreen extends DetailBase {
             finish();
             return;
         }
+        Ga.screen(this, "Package: " + p.name, "item_name", p.name);
+        Ga.event(this, "view_item", "item_name", p.name);
         hero(p.image, p.offer, p.name, p.subtitle);
 
         // key facts

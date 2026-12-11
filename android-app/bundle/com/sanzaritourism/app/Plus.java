@@ -224,6 +224,7 @@ public final class Plus {
     // ---------------- downloads ----------------
 
     public static void download(Activity a, String url, String file, String title) {
+        Ga.event(a, url.equals(ITINERARY_PDF) ? "itinerary_download" : "file_download", "file_name", file);
         try {
             android.app.DownloadManager dm = (android.app.DownloadManager) a.getSystemService(Context.DOWNLOAD_SERVICE);
             android.app.DownloadManager.Request r = new android.app.DownloadManager.Request(android.net.Uri.parse(url));

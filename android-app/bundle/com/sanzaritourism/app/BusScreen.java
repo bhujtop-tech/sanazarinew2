@@ -44,6 +44,7 @@ public class BusScreen extends Screen {
 
     @Override
     public void onCreate(Bundle state) {
+        Ga.screen(this, "Kutch bus timetable");
         Fonts.init(this);
         getActivity().setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(U.BG));
@@ -212,6 +213,7 @@ public class BusScreen extends Screen {
 
     void changed() {
         slot = 0;
+        Ga.event(this, "bus_search", "route", from + " - " + to);
         Live.prefs(this).edit().putString("bus_from", from).putString("bus_to", to).apply();
         build();
     }
@@ -477,6 +479,7 @@ public class BusScreen extends Screen {
     // ---------------- dialogs ----------------
 
     public void showTrip(final Bus.Trip t) {
+        Ga.event(this, "bus_detail_view", "route", from + " - " + to);
         final Dialog d = new Dialog(getActivity());
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout c = U.col(this);

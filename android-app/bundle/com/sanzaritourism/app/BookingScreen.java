@@ -45,6 +45,7 @@ public class BookingScreen extends Screen {
     public void onCreate(Bundle state) {
         type = getIntent().getStringExtra("type");
         if (type == null) type = CUSTOM;
+        Ga.screen(this, "Booking form " + title(type), "form_type", type);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(U.BG));
         FrameLayout stack = new FrameLayout(this);
         stack.setBackgroundColor(U.BG);
@@ -346,6 +347,8 @@ public class BookingScreen extends Screen {
                 : HOTEL.equals(type) ? val("City or Location") : val("From") + " → " + val("To");
         final String tour = title(type) + (place.trim().length() > 1 ? " · " + place : "");
         final String pp = people, nt = notes.toString();
+        Ga.event(this, "generate_lead", "form_type", type, "lead_source", "app_form", "people", pp);
+        Ga.event(this, "enquiry_" + type.toLowerCase(Locale.ENGLISH).replaceAll("[^a-z0-9]+", "_"), "people", pp);
         new Thread(new Runnable() {
             public void run() { try { Fire.saveEnquiry(name, phone, "", tour, pp, nt); } catch (Throwable ignored) {} }
         }).start();

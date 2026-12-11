@@ -28,6 +28,8 @@ import java.util.TreeSet;
 public class Cab {
     /** Payment is a simulation (test mode) until the office says to go live. Admin content key "cabPaymentLive". */
     public static boolean PAY_LIVE = false;
+    /** One way cab (search/book/driver) is hidden for now: the Cab/Bus tile opens the old enquiry form. Set true to bring it back. */
+    public static boolean ENABLED = false;
 
     static final String[] CITIES = {"Bhuj", "Ahmedabad", "Rajkot", "Gandhidham", "Vadodara", "Surat", "Mundra", "Mandvi", "Anjar",
             "Bhachau", "Rapar", "Nakhatrana", "Jamnagar", "Morbi", "Palanpur", "Radhanpur", "Gandhinagar", "Mumbai"};

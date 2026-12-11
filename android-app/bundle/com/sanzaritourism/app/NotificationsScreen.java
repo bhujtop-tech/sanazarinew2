@@ -20,6 +20,7 @@ public class NotificationsScreen extends Screen {
 
     @Override
     public void onCreate(Bundle state) {
+        Ga.screen(this, "Notifications");
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(U.BG));
         LinearLayout root = U.col(this);
         root.setBackgroundColor(U.BG);
