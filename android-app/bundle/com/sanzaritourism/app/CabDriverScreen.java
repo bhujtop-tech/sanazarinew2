@@ -39,6 +39,7 @@ public class CabDriverScreen extends CabUi {
         mode = getIntent().getStringExtra("mode");
         if (mode == null) mode = "entry";
         root();
+        Ga.screen(this, "Cab driver " + mode);
         if ("register".equals(mode)) register(null);
         else if ("post".equals(mode)) post();
         else if ("trip".equals(mode)) trip();
@@ -162,6 +163,7 @@ public class CabDriverScreen extends CabUi {
                         save.setEnabled(true);
                         save.setAlpha(1f);
                         if (err != null) { toast(err); return; }
+                        Ga.event(CabDriverScreen.this, "cab_driver_register");
                         Cab.saveDriver(CabDriverScreen.this, p);
                         toast("✓ Details save ho gayi");
                         entry();
@@ -451,6 +453,7 @@ public class CabDriverScreen extends CabUi {
                         postBtn.setEnabled(true);
                         postBtn.setAlpha(1f);
                         if (err != null) { toast(err); return; }
+                        Ga.event(CabDriverScreen.this, "cab_trip_post");
                         toast("✓ Trip live ho gayi");
                         startActivity(go("trip").putExtra("trip", id[0]));
                         finish();

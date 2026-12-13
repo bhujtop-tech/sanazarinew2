@@ -17,6 +17,7 @@ public class ItineraryScreen extends Screen {
 
     @Override
     public void onCreate(Bundle state) {
+        Ga.screen(this, "Itinerary PDF");
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF1F2937));
         LinearLayout root = U.col(this);
         root.setBackgroundColor(0xFF1F2937);

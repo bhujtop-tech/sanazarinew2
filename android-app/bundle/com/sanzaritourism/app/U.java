@@ -261,6 +261,7 @@ public final class U {
     }
 
     public static void call(Context c, String phone) {
+        Ga.event(c, "call_click", "screen_name", Ga.lastScreen, "to", phone.replaceAll("[^0-9]", "").endsWith("6355135992") ? "office" : "other");
         try {
             c.startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone)));
         } catch (ActivityNotFoundException e) {
@@ -269,6 +270,7 @@ public final class U {
     }
 
     public static void whatsapp(Context c, String number, String message) {
+        Ga.event(c, "whatsapp_click", "screen_name", Ga.lastScreen, "to", number.equals(WA_OFFICE) ? "office" : "other");
         open(c, "https://wa.me/" + number + "?text=" + Uri.encode(message));
     }
 }
