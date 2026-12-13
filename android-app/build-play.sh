@@ -9,7 +9,8 @@ cd "$(dirname "$0")"
 BT=/usr/lib/android-sdk/build-tools/debian
 AJ=/usr/lib/android-sdk/platforms/android-23/android.jar
 TARGET=${TARGET_SDK:-36}
-VC=${VERSION_CODE:-101}
+MIN=${MIN_SDK:-24}   # Play automatic protection needs 24+
+VC=${VERSION_CODE:-102}
 VN=${VERSION_NAME:-5.1}
 O=build-play
 rm -rf $O && mkdir -p $O/res $O/gen $O/classes $O/dex $O/assets $O/root/busdata $O/aab/base/manifest $O/aab/base/dex $O/aab/base/root
@@ -23,7 +24,7 @@ grep -q ApkProvider $O/AndroidManifest.xml && { echo "provider still in manifest
 cp -r assets/. $O/assets/ && rm -rf $O/assets/bundle
 $BT/aapt2 compile --dir res -o $O/res/res.zip
 link() { # $1 = extra flags, $2 = output
-  $BT/aapt2 link $1 -I $AJ --manifest $O/AndroidManifest.xml --min-sdk-version 21 --target-sdk-version $TARGET \
+  $BT/aapt2 link $1 -I $AJ --manifest $O/AndroidManifest.xml --min-sdk-version $MIN --target-sdk-version $TARGET \
     --version-code $VC --version-name $VN --replace-version -A $O/assets --java $O/gen -o $2 $O/res/res.zip
 }
 link "--proto-format" $O/proto.apk
@@ -33,7 +34,7 @@ SRC=$(find shell -name '*.java' ! -name Boot.java ! -name Flavor.java ! -name Ap
 javac -nowarn -Xlint:none -source 8 -target 8 -bootclasspath $AJ -classpath $AJ -d $O/classes $SRC 2>&1 | grep -v "^warning\|^Note:" || true
 test -f $O/classes/com/sanzaritourism/app/MainScreen.class
 test ! -e $O/classes/com/sanzaritourism/shell/ApkProvider.class
-$BT/dx --dex --min-sdk-version=21 --output=$O/dex/classes.dex $O/classes
+$BT/dx --dex --min-sdk-version=$MIN --output=$O/dex/classes.dex $O/classes
 # java resources the screens read with getResourceAsStream
 cp ../public/bus/kutch.json $O/root/busdata/ && cp -r bundle-res/* $O/root/
 # --- App Bundle ---
@@ -46,7 +47,19 @@ cp $O/dex/classes.dex $O/aab/base/dex/
 cp -r $O/root/. $O/aab/base/root/
 # BundleConfig.pb = BundleConfig{bundletool{version:"1.17.2"}}, plus: keep assets/res uncompressed defaults
 python3 -c 'import sys; v=b"1.17.2"; inner=b"\x12"+bytes([len(v)])+v; sys.stdout.buffer.write(b"\x0a"+bytes([len(inner)])+inner)' > $O/aab/BundleConfig.pb
-(cd $O/aab && zip -q -r -X ../sanzari-tourism-unsigned.aab BundleConfig.pb base)
+# Pack like bundletool: files only (no directory entries), no unix attributes, BundleConfig.pb first.
+# Play rejects zip-made bundles with "invalid signature".
+python3 - "$O/aab" "$O/sanzari-tourism-unsigned.aab" <<'PY'
+import os, sys, zipfile
+src, out = sys.argv[1], sys.argv[2]
+files = sorted((os.path.relpath(os.path.join(r, f), src) for r, _, fs in os.walk(src) for f in fs),
+               key=lambda x: (x != "BundleConfig.pb", x))
+with zipfile.ZipFile(out, "w") as z:
+    for f in files:
+        zi = zipfile.ZipInfo(f, date_time=(2026, 1, 1, 0, 0, 0))
+        zi.compress_type, zi.create_system, zi.external_attr = zipfile.ZIP_DEFLATED, 0, 0
+        z.writestr(zi, open(os.path.join(src, f), "rb").read())
+PY
 cp $O/sanzari-tourism-unsigned.aab $O/sanzari-tourism.aab
 jarsigner -keystore ${KS:-../sanzari-release.jks} -storepass:env KS_PASS -keypass:env KS_PASS \
   -sigalg SHA256withRSA -digestalg SHA-256 $O/sanzari-tourism.aab sanzari >/dev/null
