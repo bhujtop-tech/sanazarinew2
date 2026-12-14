@@ -128,6 +128,8 @@ public final class L {
         e("Your train ticket %s is ready", "Your train ticket %s is ready", "તમારી ટ્રેન ટિકિટ (%s) તૈયાર છે", "Aapka train ticket (%s) ready hai");
         e("to %s", "to %s", "%s સુધી", "%s tak");
         e("from %s", "from %s", "%s થી", "%s se");
+        e("Seat confirmed!", "Seat confirmed!", "સીટ કન્ફર્મ થઈ ગઈ!", "Seat confirm ho gayi!");
+        e("Seat status changed", "Seat status changed", "સીટનું સ્ટેટસ બદલાયું", "Seat ka status badla");
         e("Tap to download.", "Tap to download.", "ડાઉનલોડ કરવા ટેપ કરો.", "Download ke liye tap karo.");
         e("Your return train is tomorrow", "Your return train is tomorrow", "તમારી રિટર્ન ટ્રેન કાલે છે", "Aapki return train kal hai");
         e("Your ticket PDF will be removed in 7 days", "Your ticket PDF will be removed in 7 days", "તમારી ટિકિટ PDF 7 દિવસમાં હટી જશે", "Aapki ticket PDF 7 din me hat jayegi");

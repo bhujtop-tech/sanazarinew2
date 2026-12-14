@@ -230,13 +230,31 @@ public final class Notifier {
 
         // 5. tickets
         List<Fire.Ticket> tickets = null;
-        if (phone.length() == 10 && (on(cfg, "tickets") || on(cfg, "returnTrain") || on(cfg, "pdfClean"))) {
+        if (phone.length() == 10 && (on(cfg, "tickets") || on(cfg, "returnTrain") || on(cfg, "pdfClean") || on(cfg, "seatStatus"))) {
             try {
                 String raw = Fire.ticketsRaw(phone);
                 tp.edit().putString("tickets_cache", raw).apply();
                 tickets = Fire.parseTickets(raw);
             } catch (Throwable e) {
                 tickets = Fire.parseTickets(tp.getString("tickets_cache", "[]"));
+            }
+        }
+        // 5a. RAC / waiting list status changed (PNR check 3x a day): only this phone's own ticket, any hour
+        if (tickets != null && on(cfg, "seatStatus")) {
+            for (Fire.Ticket t : tickets) {
+                String id = t.pnr.length() > 0 ? t.pnr : (t.title + t.date);
+                String sig = seatSig(t);
+                if (sig.length() == 0) continue;
+                String old = s.getString("seat-" + id, "");
+                s.edit().putString("seat-" + id, sig).apply();
+                if (old.length() == 0 || old.equals(sig)) continue;
+                String key = "st-" + id + "-" + Integer.toHexString(sig.hashCode());
+                if (done.contains(key)) continue;
+                Item i = seatChange(t, old);
+                if (i == null) continue;
+                i.key = key;
+                fresh.add(i);
+                show.add(i);
             }
         }
         if (tickets != null && !quiet) {
@@ -482,6 +500,53 @@ public final class Notifier {
     }
 
     // ---------------- text helpers ----------------
+
+    /** name|status|coach|seat for every passenger, to notice RAC / WL changes. */
+    static String seatSig(Fire.Ticket t) {
+        StringBuilder b = new StringBuilder();
+        for (String[] p : t.pax) {
+            if (p.length < 6) continue;
+            b.append(p[0]).append('|').append(p[3]).append('|').append(p[4]).append('|').append(p[5]).append(';');
+        }
+        return b.toString();
+    }
+
+    static boolean confirmed(String[] p) {
+        return p[3] != null && p[3].toUpperCase(Locale.US).startsWith("CNF") && p[4] != null && p[4].length() > 0;
+    }
+
+    static String seatOf(String[] p) {
+        if (confirmed(p)) return p[4] + (p[5] != null && p[5].length() > 0 ? " · " + p[5] : "");
+        return p[3] == null || p[3].length() == 0 ? "-" : p[3];
+    }
+
+    /** "Seat confirmed!" / "Seat status changed" with one line per passenger whose status moved. */
+    static Item seatChange(Fire.Ticket t, String oldSig) {
+        java.util.Map<String, String> before = new java.util.HashMap<String, String>();
+        for (String row : oldSig.split(";")) {
+            String[] f = row.split("\\|", -1);
+            if (f.length >= 4) before.put(f[0], f[1] + "|" + f[2] + "|" + f[3]);
+        }
+        StringBuilder lines = new StringBuilder();
+        boolean allConfirmed = true, any = false;
+        for (String[] p : t.pax) {
+            if (p.length < 6) continue;
+            if (!confirmed(p)) allConfirmed = false;
+            String was = before.get(p[0]);
+            String now = p[3] + "|" + p[4] + "|" + p[5];
+            if (was == null || was.equals(now)) continue;
+            String[] w = was.split("\\|", -1);
+            String[] wp = {p[0], "", "", w[0], w[1], w[2]};
+            if (lines.length() > 0) lines.append("\n");
+            lines.append(firstName(p[0])).append(": ").append(seatOf(wp)).append(" → ").append(seatOf(p));
+            any = true;
+        }
+        if (!any) return null;
+        String route = route(t);
+        Item i = auto("", "ticket", allConfirmed ? L.t("Seat confirmed!") : L.t("Seat status changed"),
+                lines + (route.length() > 0 ? "\n" + L.t("Train") + " " + route : ""));
+        return i;
+    }
 
     static String firstName(String n) {
         String f = n.trim().split("\\s+")[0];

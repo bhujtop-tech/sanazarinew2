@@ -362,11 +362,11 @@ public class AdminScreen extends Screen {
                 body.addView(dash);
                 if (dashBookings != null) renderDash(dashIn); else loadDash(dashIn);
 
-                body.addView(U.section(AdminScreen.this, "Trip notifications", "Group ko update bhejo, auto notifications on/off"));
+                body.addView(U.section(AdminScreen.this, "Trip notifications", "Send an update to one group, auto notifications on/off"));
                 LinearLayout g0 = grid();
-                tile(g0, R.drawable.ic_send, "Group update bhejo", "Time change, hotel, weather: sirf us group ke customers ko", new View.OnClickListener() {
+                tile(g0, R.drawable.ic_send, "Send group update", "Time change, hotel, weather: only that group's customers", new View.OnClickListener() {
                     public void onClick(View v) { go(groupUpdatePage(null)); } });
-                tile(g0, R.drawable.ic_calendar, "Auto notifications", "Countdown, tickets, roz ka plan on/off + bheje gaye updates", new View.OnClickListener() {
+                tile(g0, R.drawable.ic_calendar, "Auto notifications", "Countdown, tickets, daily plan on/off + sent updates", new View.OnClickListener() {
                     public void onClick(View v) { go(notifyHome()); } });
                 body.addView(pad(g0));
 
@@ -408,13 +408,14 @@ public class AdminScreen extends Screen {
     static final String[][] UPDATE_TYPES = {{"time", "🕒", "Time change"}, {"transport", "🚌", "Bus / Train"}, {"hotel", "🏨", "Hotel"},
             {"weather", "❄️", "Weather"}, {"payment", "💳", "Payment"}, {"general", "📢", "General"}};
     static final String[][] AUTO_TYPES = {
-            {"saved", "✅", "My Trip add hote hi", "\"Your Kashmir trip on 15 Dec is saved\""},
-            {"countdown", "📅", "Countdown: 15, 7, 3, 2, 1 din + aaj", "Packing, thand, \"starts in 2 days\", tour ke din subah"},
-            {"tickets", "🎫", "Ticket aate hi (jaana / return / flight)", "Coach + seat ke saath, download"},
-            {"dayplan", "🗺️", "Tour me har subah aaj ka plan", "Day 2 se Day 8, subah 8 baje ke baad"},
-            {"returnTrain", "🚆", "Return train 1 din pehle", "Coach aur seat ke saath"},
-            {"review", "⭐", "Ghar pahunch ke review", "Google review link (niche set karo)"},
-            {"pdfClean", "🗑️", "PDF delete se 7 din pehle", "3 mahine wala auto-clean"}};
+            {"saved", "✅", "When My Trip is added", "\"Your Kashmir trip on 15 Dec is saved\""},
+            {"countdown", "📅", "Countdown: 15, 7, 3, 2, 1 days + today", "Packing, cold weather, \"starts in 2 days\", tour day morning"},
+            {"tickets", "🎫", "Ticket ready (going / return / flight)", "With coach + seat and download"},
+            {"seatStatus", "🔁", "RAC / waiting seat changed", "Only to that ticket's number, e.g. RAC 17 → S4 · 41"},
+            {"dayplan", "🗺️", "Every tour morning: today's plan", "Day 2 to Day 8, after 8 AM"},
+            {"returnTrain", "🚆", "Return train, 1 day before", "With coach and seat"},
+            {"review", "⭐", "Welcome home + review", "Google review link (set it below)"},
+            {"pdfClean", "🗑️", "7 days before ticket PDF is removed", "The 3-month auto clean"}};
     /** appDevices per group date (phones whose My Trip is on that group). */
     static java.util.Map<String, Integer> devCounts;
 
@@ -446,7 +447,7 @@ public class AdminScreen extends Screen {
                 final LinearLayout c = U.col(AdminScreen.this);
                 c.setPadding(dp(16), 0, dp(16), 0);
                 body.addView(c);
-                TextView send = U.button(AdminScreen.this, "Group update bhejo", SAFF, Color.WHITE, R.drawable.ic_send);
+                TextView send = U.button(AdminScreen.this, "Send group update", SAFF, Color.WHITE, R.drawable.ic_send);
                 send.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(groupUpdatePage(null)); } });
                 c.addView(send, U.lpm(AdminScreen.this, -1, -2, 0, 4, 0, 0));
                 final LinearLayout stats = U.col(AdminScreen.this);
@@ -458,22 +459,22 @@ public class AdminScreen extends Screen {
                 c.addView(auto, U.lpm(AdminScreen.this, -1, -2, 0, 8, 0, 0));
                 final EditText review = input(null, "Google review link (https://g.page/r/...)", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
                 c.addView(review, U.lpm(AdminScreen.this, -1, -2, 0, 10, 0, 0));
-                TextView saveR = smallButton("Review link save karo", U.GREEN);
+                TextView saveR = smallButton("Save review link", U.GREEN);
                 c.addView(saveR, U.lpm(AdminScreen.this, -2, -2, 0, 8, 0, 0));
                 saveR.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         final String url = review.getText().toString().trim();
                         bg(new Callable() { public void call() throws Exception { Fire.setFields("appConfig/notify", new JSONObject().put("reviewUrl", url)); } },
-                                new Done() { public void done(String err) { toast(err == null ? "Save ho gaya" : "Nahi hua: " + err); } });
+                                new Done() { public void done(String err) { toast(err == null ? "Saved" : "Failed: " + err); } });
                     }
                 });
 
-                label(c, "BHEJE GAYE GROUP UPDATES");
+                label(c, "SENT GROUP UPDATES");
                 final LinearLayout hist = U.col(AdminScreen.this);
                 c.addView(hist, U.lpm(AdminScreen.this, -1, -2, 0, 8, 0, 0));
-                c.addView(U.small(AdminScreen.this, "Group update sirf us group ke customers ko jaata hai jinke phone me My Trip us date pe hai. Firebase se kuch delete nahi hota: chhupao karne pe sirf customers ko dikhna band hota hai."),
+                c.addView(U.small(AdminScreen.this, "A group update goes only to customers whose My Trip is on that date. Nothing is deleted from Firebase: Hide only stops customers seeing it."),
                         U.lpm(AdminScreen.this, -1, -2, 4, 12, 0, 0));
-                final TextView wait = U.small(AdminScreen.this, "Load ho raha hai…");
+                final TextView wait = U.small(AdminScreen.this, "Loading…");
                 hist.addView(wait);
 
                 final JSONObject[] cfg = new JSONObject[1];
@@ -488,7 +489,7 @@ public class AdminScreen extends Screen {
                 }, new Done() {
                     public void done(String err) {
                         hist.removeView(wait);
-                        if (err != null) { hist.addView(U.small(AdminScreen.this, "Data nahi aaya (" + err + ")")); return; }
+                        if (err != null) { hist.addView(U.small(AdminScreen.this, "Could not load (" + err + ")")); return; }
                         devCounts = countDevices(got[2]);
                         final JSONObject conf = cfg[0] == null ? new JSONObject() : cfg[0];
                         review.setText(conf.optString("reviewUrl"));
@@ -509,7 +510,7 @@ public class AdminScreen extends Screen {
                             sw.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
                                 public void onCheckedChanged(android.widget.CompoundButton b, final boolean on) {
                                     bg(new Callable() { public void call() throws Exception { Fire.setFields("appConfig/notify", new JSONObject().put(a[0], on)); } },
-                                            new Done() { public void done(String err) { toast(err == null ? (on ? "Chalu" : "Band") + ": " + a[2] : "Nahi hua: " + err); } });
+                                            new Done() { public void done(String err) { toast(err == null ? (on ? "On" : "Off") + ": " + a[2] : "Failed: " + err); } });
                                 }
                             });
                             r.addView(sw);
@@ -526,12 +527,12 @@ public class AdminScreen extends Screen {
                             sentTo += u.optInt("phones", 0);
                             seenAll += seen.containsKey(u.optString("_id")) ? seen.get(u.optString("_id")) : 0;
                         }
-                        pairRow(stats, stat(R.drawable.ic_people, TINTS[0], String.valueOf(got[2].size()), "Phones me My Trip"),
-                                stat(R.drawable.ic_send, TINTS[2], String.valueOf(week), "Is hafte bheje"));
-                        if (sentTo > 0) stats.addView(U.small(AdminScreen.this, "Group updates: " + Math.min(100, seenAll * 100 / sentTo) + "% customers ne app me dekha"),
+                        pairRow(stats, stat(R.drawable.ic_people, TINTS[0], String.valueOf(got[2].size()), "Phones with My Trip"),
+                                stat(R.drawable.ic_send, TINTS[2], String.valueOf(week), "Sent this week"));
+                        if (sentTo > 0) stats.addView(U.small(AdminScreen.this, "Group updates: " + Math.min(100, seenAll * 100 / sentTo) + "% of customers saw them in the app"),
                                 U.lpm(AdminScreen.this, -1, -2, 4, 0, 0, 0));
                         // history
-                        if (got[0].isEmpty()) hist.addView(U.small(AdminScreen.this, "Abhi tak koi group update nahi bheja."));
+                        if (got[0].isEmpty()) hist.addView(U.small(AdminScreen.this, "No group updates sent yet."));
                         LinearLayout hc = card();
                         hc.setPadding(dp(12), dp(4), dp(12), dp(4));
                         int n = 0;
@@ -547,8 +548,8 @@ public class AdminScreen extends Screen {
                             String t = u.optString("title") + (u.optString("newTime").length() > 0 ? " – " + u.optString("newTime") : "");
                             tx.addView(U.text(AdminScreen.this, t, 14.5f, u.optBoolean("hidden") ? U.MUTED : U.INK, U.BOLD));
                             int sc = seen.containsKey(u.optString("_id")) ? seen.get(u.optString("_id")) : 0;
-                            tx.addView(U.small(AdminScreen.this, shortDate(u.optString("groupDate")) + " group · " + u.optInt("phones", 0) + " phones · " + sc + " ne dekha"
-                                    + (u.optBoolean("hidden") ? " · chhupa hua" : u.optBoolean("pin") ? " · 📌 pin" : "")));
+                            tx.addView(U.small(AdminScreen.this, shortDate(u.optString("groupDate")) + " group · " + u.optInt("phones", 0) + " phones · " + sc + " seen"
+                                    + (u.optBoolean("hidden") ? " · hidden" : u.optBoolean("pin") ? " · 📌 pin" : "")));
                             r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
                             r.addView(U.text(AdminScreen.this, Plus.ago(Notifier.millis(u.optString("createdAt"))), 11, U.MUTED, U.MEDIUM));
                             r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { updateActions(u); } });
@@ -565,24 +566,24 @@ public class AdminScreen extends Screen {
     /** Pin / unpin or hide an update (never deleted). */
     void updateActions(final JSONObject u) {
         final boolean pin = u.optBoolean("pin"), hidden = u.optBoolean("hidden");
-        String[] items = {pin ? "Pin hatao (upar se hatao)" : "Upar pin karo", hidden ? "Customers ko phir dikhao" : "Customers se chhupao"};
+        String[] items = {pin ? "Unpin" : "Pin to top", hidden ? "Show to customers again" : "Hide from customers"};
         new AlertDialog.Builder(getActivity()).setTitle(u.optString("title")).setItems(items, new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface d, final int w) {
                 bg(new Callable() {
                     public void call() throws Exception {
                         Fire.setFields("tourUpdates/" + u.optString("_id"), w == 0 ? new JSONObject().put("pin", !pin) : new JSONObject().put("hidden", !hidden));
                     }
-                }, new Done() { public void done(String err) { toast(err == null ? "Ho gaya" : "Nahi hua: " + err); if (err == null) show(notifyHome()); } });
+                }, new Done() { public void done(String err) { toast(err == null ? "Done" : "Failed: " + err); if (err == null) show(notifyHome()); } });
             }
-        }).setNegativeButton("Band karo", null).show();
+        }).setNegativeButton("Close", null).show();
     }
 
     Runnable groupUpdatePage(final String preDate) {
         return new Runnable() {
             public void run() {
-                title("Group update bhejo");
+                title("Send group update");
                 if (dashBatches == null || devCounts == null) {
-                    final TextView w = U.small(AdminScreen.this, "Groups load ho rahe hain…");
+                    final TextView w = U.small(AdminScreen.this, "Loading groups…");
                     w.setPadding(dp(20), dp(10), 0, 0);
                     body.addView(w);
                     final List<JSONObject>[] got = new List[3];
@@ -593,7 +594,7 @@ public class AdminScreen extends Screen {
                         }
                     }, new Done() {
                         public void done(String err) {
-                            if (err != null) { w.setText("Data nahi aaya (" + err + "). Internet check karo."); return; }
+                            if (err != null) { w.setText("Could not load (" + err + "). Check internet."); return; }
                             if (got[0] != null) { dashBatches = got[0]; dashBookings = got[1]; }
                             devCounts = countDevices(got[2]);
                             show(groupUpdatePage(preDate));
@@ -604,7 +605,7 @@ public class AdminScreen extends Screen {
                 final String[] sel = {preDate, "time"};
                 LinearLayout c = U.col(AdminScreen.this);
                 body.addView(c);
-                TextView l1 = label(c, "1 · GROUP CHUNO");
+                TextView l1 = label(c, "1 · PICK GROUP");
                 l1.setPadding(dp(20), dp(6), 0, dp(6));
                 // groups: upcoming and the ones still on tour (left up to 10 days ago)
                 String from = MainScreen.isoOf(Data.addDays(new java.util.Date(), -10));
@@ -633,21 +634,21 @@ public class AdminScreen extends Screen {
                             int fg = on ? Color.WHITE : U.INK;
                             k.addView(U.text(AdminScreen.this, g.title.length() > 0 ? g.title : "Kashmir", 11.5f, on ? 0xCCFFFFFF : U.MUTED, U.MEDIUM));
                             k.addView(U.text(AdminScreen.this, shortDate(g.date), 19, fg, U.BOLD));
-                            k.addView(U.text(AdminScreen.this, g.people + " yatri · " + g.bookings + " booking", 12, on ? 0xE6FFFFFF : U.MUTED, U.REGULAR));
-                            TextView ph = U.chip(AdminScreen.this, "📱 " + phones(g.date) + " ke app me", on ? 0x2EFFFFFF : 0xFFF4F3EF, fg);
+                            k.addView(U.text(AdminScreen.this, g.people + " travellers · " + g.bookings + " bookings", 12, on ? 0xE6FFFFFF : U.MUTED, U.REGULAR));
+                            TextView ph = U.chip(AdminScreen.this, "📱 " + phones(g.date) + " in app", on ? 0x2EFFFFFF : 0xFFF4F3EF, fg);
                             k.addView(ph, U.lpm(AdminScreen.this, -2, -2, 0, 6, 0, 0));
                             k.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { sel[0] = g.date; paint[0].run(); } });
                             strip.addView(k, U.lpm(AdminScreen.this, dp(150), -2, 0, 0, 10, 0));
                         }
-                        sendB.setText(sel[0] == null ? "Pehle group chuno" : "Send to " + shortDate(sel[0]) + " group (" + phones(sel[0]) + " phones)");
+                        sendB.setText(sel[0] == null ? "Pick a group first" : "Send to " + shortDate(sel[0]) + " group (" + phones(sel[0]) + " phones)");
                     }
                 };
-                if (gs.isEmpty()) c.addView(U.small(AdminScreen.this, "CRM me koi aane wala group nahi mila."));
+                if (gs.isEmpty()) c.addView(U.small(AdminScreen.this, "No upcoming group found in the CRM."));
 
                 LinearLayout f = U.col(AdminScreen.this);
                 f.setPadding(dp(16), 0, dp(16), 0);
                 c.addView(f);
-                label(f, "2 · KIS BAARE ME");
+                label(f, "2 · ABOUT");
                 final List<TextView> typeViews = new ArrayList<TextView>();
                 LinearLayout grid = U.col(AdminScreen.this);
                 LinearLayout rowT = null;
@@ -677,37 +678,37 @@ public class AdminScreen extends Screen {
                 typeViews.get(0).performClick();
 
                 label(f, "3 · MESSAGE");
-                final EditText title = input(f, "Title, jaise: Bus departure time changed", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                final EditText title = input(f, "Title, e.g. Bus departure time changed", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
                 LinearLayout tr = U.row(AdminScreen.this);
-                final EditText oldT = input(null, "Purana time (optional)", InputType.TYPE_CLASS_TEXT);
-                final EditText newT = input(null, "Naya time (optional)", InputType.TYPE_CLASS_TEXT);
+                final EditText oldT = input(null, "Old time (optional)", InputType.TYPE_CLASS_TEXT);
+                final EditText newT = input(null, "New time (optional)", InputType.TYPE_CLASS_TEXT);
                 newT.setBackground(U.roundStroke(0xFFF9FAFB, dp(14), dp(1.5f), MainScreen.BRAND_GREEN));
                 LinearLayout.LayoutParams a = new LinearLayout.LayoutParams(0, -2, 1); a.setMargins(0, dp(6), dp(5), 0);
                 LinearLayout.LayoutParams b = new LinearLayout.LayoutParams(0, -2, 1); b.setMargins(dp(5), dp(6), 0, 0);
                 tr.addView(oldT, a);
                 tr.addView(newT, b);
                 f.addView(tr);
-                final EditText place = input(f, "Jagah (optional), jaise: Bhuj bus stand", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-                final EditText detail = input(f, "Detail, jaise: Bus ab late niklegi. Please time pe pahunch jana.", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                final EditText place = input(f, "Place (optional), e.g. Bhuj bus stand", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                final EditText detail = input(f, "Details, e.g. The bus will leave later. Please be on time.", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
                 detail.setMinLines(3);
                 detail.setGravity(Gravity.TOP);
-                final Switch push = switchRow(f, "Phone pe notification bhi bhejo", true);
-                final Switch pin = switchRow(f, "My Trip me upar pin karo", true);
+                final Switch push = switchRow(f, "Also send a phone notification", true);
+                final Switch pin = switchRow(f, "Pin to top of My Trip", true);
                 f.addView(sendB, U.lpm(AdminScreen.this, -1, -2, 0, 16, 0, 0));
-                TextView note = U.small(AdminScreen.this, "Sirf is group ke jo customer My Trip me hai unko jayega. Baaki groups ko nahi. Jinke phone me naya app (v6) hai unko phone pe notification, baaki ko app kholne pe My Trip me dikhega.");
+                TextView note = U.small(AdminScreen.this, "Goes only to this group's customers who use My Trip, not to other groups. Phones with the new app (v6) get a notification; others see it in My Trip when they open the app.");
                 note.setGravity(Gravity.CENTER);
                 f.addView(note, U.lpm(AdminScreen.this, -1, -2, 8, 8, 8, 0));
                 paint[0].run();
                 sendB.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         hideKeyboard();
-                        if (sel[0] == null) { toast("Pehle group chuno"); return; }
+                        if (sel[0] == null) { toast("Pick a group first"); return; }
                         final String t = title.getText().toString().trim();
-                        if (t.length() == 0) { title.setError("Title likho"); return; }
+                        if (t.length() == 0) { title.setError("Write a title"); return; }
                         final String date = sel[0];
-                        new AlertDialog.Builder(getActivity()).setTitle("Bhej dein?")
-                                .setMessage(shortDate(date) + " group ke " + phones(date) + " phones ko:\n\n" + t)
-                                .setPositiveButton("Haan, bhejo", new DialogInterface.OnClickListener() {
+                        new AlertDialog.Builder(getActivity()).setTitle("Send now?")
+                                .setMessage(shortDate(date) + " group, " + phones(date) + " phones:\n\n" + t)
+                                .setPositiveButton("Yes, send", new DialogInterface.OnClickListener() {
                                     public void onClick(DialogInterface d, int w) {
                                         bg(new Callable() {
                                             public void call() throws Exception {
@@ -719,13 +720,13 @@ public class AdminScreen extends Screen {
                                             }
                                         }, new Done() {
                                             public void done(String err) {
-                                                if (err != null) { toast("Nahi gaya: " + err); return; }
-                                                toast("Bhej diya ✓");
+                                                if (err != null) { toast("Not sent: " + err); return; }
+                                                toast("Sent ✓");
                                                 onBackPressed();
                                             }
                                         });
                                     }
-                                }).setNegativeButton("Ruko", null).show();
+                                }).setNegativeButton("Wait", null).show();
                     }
                 });
             }
@@ -1428,7 +1429,7 @@ public class AdminScreen extends Screen {
                 }
                 hc.addView(nums);
                 c.addView(hc, U.lpm(AdminScreen.this, -1, -2, 0, 0, 0, 14));
-                TextView upd = U.button(AdminScreen.this, "Is group ko update bhejo", SAFF, Color.WHITE, R.drawable.ic_send);
+                TextView upd = U.button(AdminScreen.this, "Send update to this group", SAFF, Color.WHITE, R.drawable.ic_send);
                 upd.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(groupUpdatePage(g.date)); } });
                 c.addView(upd, U.lpm(AdminScreen.this, -1, -2, 0, 0, 0, 14));
                 for (final JSONObject b : g.list) c.addView(bookingRow(b));
@@ -1594,7 +1595,7 @@ public class AdminScreen extends Screen {
                 final LinearLayout c = U.col(AdminScreen.this);
                 c.setPadding(dp(16), 0, dp(16), 0);
                 c.addView(U.small(AdminScreen.this, "sanzaritourism.com ke texts, price aur photos. Save karte hi website par turant badal jaata hai."));
-                final TextView status = U.text(AdminScreen.this, "Load ho raha hai…", 13, U.MUTED, U.MEDIUM);
+                final TextView status = U.text(AdminScreen.this, "Loading…", 13, U.MUTED, U.MEDIUM);
                 status.setPadding(0, dp(12), 0, 0);
                 c.addView(status);
                 body.addView(c);
@@ -1866,7 +1867,7 @@ public class AdminScreen extends Screen {
                 });
                 bar.addView(add, U.lpm(AdminScreen.this, -2, -2, 10, 0, 0, 0));
                 c.addView(bar);
-                final TextView status = U.small(AdminScreen.this, "Load ho raha hai…");
+                final TextView status = U.small(AdminScreen.this, "Loading…");
                 status.setPadding(dp(2), dp(10), 0, 0);
                 c.addView(status);
                 final LinearLayout list = U.col(AdminScreen.this);
