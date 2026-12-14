@@ -1,10 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { FileText, Loader2, Plane, Train, Trash2 } from 'lucide-react';
+import { Check, FileText, Loader2, Pencil, Plane, Train, Trash2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 export type Pax = { name: string; age: number; gender?: string; coach: string; seat: string; status: string };
 export type AdminTicket = {
@@ -31,6 +32,7 @@ export type AdminTicket = {
   pdfFile?: string;
   pdfParts?: number;
   pdfCleaned?: string;
+  pdfStale?: boolean;
   passengers?: Pax[];
 };
 
@@ -69,6 +71,57 @@ async function openPdf(t: AdminTicket) {
   }
 }
 
+/**
+ * RAC / waiting -> confirmed: the office fills the coach + berth after the chart. The app card changes at once;
+ * pdfStale makes the next ticket run (scripts/tickets/status.mjs) remake the branded PDF with the new seat.
+ */
+function SeatEdit({ t, i, onDone }: { t: AdminTicket; i: number; onDone: () => void }) {
+  const p = (t.passengers || [])[i];
+  const [status, setStatus] = React.useState(p.coach && p.seat ? p.status || 'CNF' : 'CNF');
+  const [coach, setCoach] = React.useState(p.coach || '');
+  const [seat, setSeat] = React.useState(p.seat || '');
+  const [busy, setBusy] = React.useState(false);
+  const confirmed = status === 'CNF';
+  const save = async () => {
+    if (confirmed && (!coach.trim() || !/^\d+$/.test(seat.trim()))) {
+      alert('Coach (jaise S4, B2) aur berth number bharo');
+      return;
+    }
+    setBusy(true);
+    try {
+      const passengers = (t.passengers || []).map((q, k) =>
+        k === i ? { ...q, status: status.trim().toUpperCase(), coach: coach.trim().toUpperCase(), seat: seat.trim() } : q,
+      );
+      await updateDoc(doc(db, 'appTickets', t.id), { passengers, pdfStale: true, statusUpdatedAt: serverTimestamp() });
+      onDone();
+    } catch (e) {
+      alert(`Save nahi hua: ${String(e)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-1.5 rounded-xl bg-muted/50 p-2">
+      <select className="h-8 rounded-md border bg-white px-2 text-xs" value={confirmed ? 'CNF' : 'other'} onChange={(e) => setStatus(e.target.value === 'CNF' ? 'CNF' : p.status || 'RAC')}>
+        <option value="CNF">Confirm</option>
+        <option value="other">RAC / WL</option>
+      </select>
+      {confirmed ? (
+        <>
+          <Input className="h-8 w-16 text-xs" placeholder="S4" value={coach} onChange={(e) => setCoach(e.target.value)} />
+          <Input className="h-8 w-16 text-xs" placeholder="41" inputMode="numeric" value={seat} onChange={(e) => setSeat(e.target.value)} />
+        </>
+      ) : (
+        <Input className="h-8 w-24 text-xs" placeholder="RAC 3 / WL 5" value={status} onChange={(e) => setStatus(e.target.value)} />
+      )}
+      <Button size="sm" className="h-8 text-white" style={{ background: GREEN }} disabled={busy} onClick={save}>
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+      </Button>
+      <button className="text-xs text-muted-foreground" onClick={onDone}>Cancel</button>
+    </div>
+  );
+}
+
 function Station({ code, name, w, right }: { code?: string; name?: string; w: { time: string; date: string }; right?: boolean }) {
   return (
     <div className={`min-w-0 flex-1 ${right ? 'text-right' : ''}`}>
@@ -83,6 +136,7 @@ function Station({ code, name, w, right }: { code?: string; name?: string; w: { 
 /** One ticket, same look as the customer's My Trip card in the app. */
 export function TicketCard({ t, onRemove }: { t: AdminTicket; onRemove?: (t: AdminTicket) => void }) {
   const [busy, setBusy] = React.useState(false);
+  const [editing, setEditing] = React.useState(-1);
   const pax = t.passengers || [];
   const hasPdf = !!t.pdfFile;
 
@@ -145,7 +199,8 @@ export function TicketCard({ t, onRemove }: { t: AdminTicket; onRemove?: (t: Adm
           {pax.map((p, i) => {
             const ok = (!!p.coach && !!p.seat) || t.type === 'flight';
             return (
-              <div key={`${p.name}-${i}`} className="flex items-center gap-2">
+              <div key={`${p.name}-${i}`}>
+              <div className="flex items-center gap-2">
                 <p className="min-w-0 flex-1 truncate text-sm">
                   {p.name} <span className="text-xs text-muted-foreground">{p.age ? p.age : ''}{p.gender ? ` ${p.gender[0]}` : ''}</span>
                 </p>
@@ -155,6 +210,13 @@ export function TicketCard({ t, onRemove }: { t: AdminTicket; onRemove?: (t: Adm
                 >
                   {t.type === 'flight' ? p.seat || 'Web check-in' : ok ? `${p.coach} · ${p.seat}` : p.status || 'WL'}
                 </span>
+                {t.type !== 'flight' && t.status !== 'review' && (
+                  <button title="Status / seat update" className="shrink-0 text-muted-foreground" onClick={() => setEditing(editing === i ? -1 : i)}>
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              {editing === i && <SeatEdit t={t} i={i} onDone={() => setEditing(-1)} />}
               </div>
             );
           })}
@@ -164,6 +226,7 @@ export function TicketCard({ t, onRemove }: { t: AdminTicket; onRemove?: (t: Adm
         <div className="flex items-center justify-between gap-2 border-t border-dashed pt-3">
           <p className="text-xs text-muted-foreground">
             PNR <span className="font-bold text-foreground">{t.pnr}</span>
+            {t.pdfStale && <span className="ml-1 text-[10px] text-amber-600">· nayi PDF agle run me (8:52)</span>}
           </p>
           {hasPdf ? (
             <Button
