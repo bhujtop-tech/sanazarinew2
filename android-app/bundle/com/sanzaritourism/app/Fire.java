@@ -142,6 +142,9 @@ public final class Fire {
         public List<String[]> pax = new ArrayList<String[]>();
         /** Branded PDF (cover + original IRCTC ticket) kept in Firestore appTicketFiles/<pdfFile>-<i>. */
         public int pdfParts;
+        /** Set by the PNR check (scripts/tickets/pnr.mjs): when a passenger's status last changed, and chart done. */
+        public String statusUpdatedAt = "";
+        public boolean chartPrepared;
     }
 
     /** Set by screenshot tests: returned instead of a network call. */
@@ -177,6 +180,7 @@ public final class Fire {
                 o.put("pdfFile", f.optString("pdfFile")).put("pdfParts", f.optInt("pdfParts"));
                 for (String k : new String[]{"pnr", "trainNo", "trainName", "cls", "fromName", "fromCode", "toName", "toCode", "dep", "arr"}) o.put(k, f.optString(k));
                 o.put("pax", f.optJSONArray("passengers") == null ? new JSONArray() : f.optJSONArray("passengers"));
+                o.put("statusUpdatedAt", f.optString("statusUpdatedAt")).put("chartPrepared", f.optBoolean("chartPrepared"));
             }
             out.put(o);
         }
@@ -335,6 +339,7 @@ public final class Fire {
                     t.pnr = o.optString("pnr"); t.trainNo = o.optString("trainNo"); t.trainName = o.optString("trainName");
                     t.cls = o.optString("cls"); t.fromName = o.optString("fromName"); t.fromCode = o.optString("fromCode");
                     t.toName = o.optString("toName"); t.toCode = o.optString("toCode"); t.dep = o.optString("dep"); t.arr = o.optString("arr");
+                    t.statusUpdatedAt = o.optString("statusUpdatedAt"); t.chartPrepared = o.optBoolean("chartPrepared");
                     JSONArray px = o.optJSONArray("pax");
                     if (px != null) for (int k = 0; k < px.length(); k++) {
                         JSONObject p = px.optJSONObject(k);

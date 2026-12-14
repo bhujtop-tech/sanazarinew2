@@ -38,11 +38,11 @@ export default function AppTicketsPage() {
     e.preventDefault();
     const phone = cleanPhone(form.phone);
     if (phone.length !== 10) {
-      toast({ title: 'Mobile number 10 digit ka hona chahiye', variant: 'destructive' });
+      toast({ title: 'Mobile number must be 10 digits', variant: 'destructive' });
       return;
     }
     if (!/^https?:\/\//.test(form.url.trim())) {
-      toast({ title: 'PDF ka link daalo (Google Drive share link chalega)', variant: 'destructive' });
+      toast({ title: 'Add the PDF link (a Google Drive share link works)', variant: 'destructive' });
       return;
     }
     setSaving(true);
@@ -56,17 +56,17 @@ export default function AppTicketsPage() {
         url: form.url.trim(),
         createdAt: serverTimestamp(),
       });
-      toast({ title: 'Ticket add ho gayi', description: 'Customer ke app me My Trip pe dikhegi.' });
+      toast({ title: 'Ticket added', description: 'The customer will see it in My Trip in the app.' });
       setForm({ ...form, title: '', url: '' });
     } catch (err) {
-      toast({ title: 'Save nahi hua', description: String(err), variant: 'destructive' });
+      toast({ title: 'Could not save', description: String(err), variant: 'destructive' });
     } finally {
       setSaving(false);
     }
   };
 
   const remove = async (t: Ticket) => {
-    if (!confirm(`${t.title || 'Ticket'} (${t.phone}) hatana hai?`)) return;
+    if (!confirm(`Remove ${t.title || 'ticket'} (${t.phone})?`)) return;
     await deleteDoc(doc(db, 'appTickets', t.id));
   };
 
@@ -80,7 +80,7 @@ export default function AppTicketsPage() {
       <div>
         <h1 className="text-2xl font-black">App Tickets</h1>
         <p className="text-sm text-muted-foreground">
-          IRCTC ticket Gmail se har ghante apne aap aati hai. Har passenger naam + age se CRM booking se match hota hai aur customer ko My Trip me apna coach aur seat dikhta hai.
+          Train and flight tickets come in from Gmail automatically twice a day. Each passenger is matched to a CRM booking by name + age, and the customer sees their own coach and seat in My Trip. RAC / waiting tickets are checked against live PNR status 3 times a day.
         </p>
       </div>
 
@@ -89,25 +89,25 @@ export default function AppTicketsPage() {
       <Card className="rounded-3xl">
         <CardHeader>
           <CardTitle className="text-lg">Purana tareeka: PDF link</CardTitle>
-          <CardDescription>PDF ko Google Drive pe daalo, &quot;Anyone with the link&quot; share karo, aur link yahan paste karo.</CardDescription>
+          <CardDescription>Put the PDF on Google Drive, share it as &quot;Anyone with the link&quot; and paste the link here.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={save} className="grid gap-3 md:grid-cols-2">
             <Input placeholder="Customer mobile number" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" />
-            <Input placeholder="Customer naam (optional)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Input placeholder="Customer name (optional)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             <Input type="date" value={form.travelDate} onChange={(e) => setForm({ ...form, travelDate: e.target.value })} />
-            <Input placeholder="Title (jaise: Bhuj → Jammu, Sleeper)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="md:col-span-2" />
+            <Input placeholder="Title (e.g. Bhuj → Jammu, Sleeper)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="md:col-span-2" />
             <Input placeholder="PDF link (Google Drive)" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} className="md:col-span-2" />
             <Button type="submit" disabled={saving} className="md:col-span-2">
-              {saving ? 'Save ho raha hai…' : 'Ticket add karo'}
+              {saving ? 'Saving…' : 'Add ticket'}
             </Button>
           </form>
         </CardContent>
       </Card>
 
       <div className="space-y-3">
-        <Input placeholder="Number, naam ya PNR se dhoondho" value={search} onChange={(e) => setSearch(e.target.value)} />
-        {shown.length === 0 && <p className="text-sm text-muted-foreground">Abhi koi ticket nahi.</p>}
+        <Input placeholder="Search by number, name or PNR" value={search} onChange={(e) => setSearch(e.target.value)} />
+        {shown.length === 0 && <p className="text-sm text-muted-foreground">No tickets yet.</p>}
         <TicketCards tickets={shown} onRemove={remove} />
       </div>
     </main>

@@ -104,7 +104,7 @@ export default function AutoTickets() {
   const runParse = async (raw: string) => {
     const ticket = parseAny(raw);
     if (!ticket || !ticket.pax.length) {
-      toast({ title: 'Ye IRCTC ticket nahi lag rahi', description: 'Gmail wali IRCTC mail ka text ya IRCTC ki PDF daalo.', variant: 'destructive' });
+      toast({ title: 'This does not look like an IRCTC ticket', description: 'Paste the IRCTC mail text from Gmail or upload the IRCTC PDF.', variant: 'destructive' });
       return;
     }
     const docs = ticketDocs(ticket, matchTicket(ticket, await crmList()), 'admin');
@@ -114,7 +114,7 @@ export default function AutoTickets() {
   const onFile = async (f?: File | null) => {
     if (!f) return;
     setBusy(true);
-    try { await runParse(await pdfText(f)); } catch (e) { toast({ title: 'PDF padh nahi paye', description: String(e), variant: 'destructive' }); }
+    try { await runParse(await pdfText(f)); } catch (e) { toast({ title: 'Could not read the PDF', description: String(e), variant: 'destructive' }); }
     finally { setBusy(false); }
   };
 
@@ -129,11 +129,11 @@ export default function AutoTickets() {
         await setDoc(ref, { ...d, updatedAt: new Date().toISOString(), ...(old.exists() ? {} : { createdAt: serverTimestamp() }) }, { merge: true });
       }
       await setDoc(doc(db, 'ticketImports', `pnr-${preview.ticket.pnr}`), { pnr: preview.ticket.pnr, source: 'admin', at: new Date().toISOString() }, { merge: true });
-      toast({ title: 'Ticket save ho gayi', description: 'Match hue customers ke app me My Trip pe dikhegi.' });
+      toast({ title: 'Ticket saved', description: 'Matched customers will see it in My Trip in the app.' });
       setPreview(null);
       setText('');
     } catch (e) {
-      toast({ title: 'Save nahi hua', description: String(e), variant: 'destructive' });
+      toast({ title: 'Could not save', description: String(e), variant: 'destructive' });
     } finally { setBusy(false); }
   };
 
@@ -164,9 +164,9 @@ export default function AutoTickets() {
         ...(old.exists() ? {} : { createdAt: serverTimestamp() }),
       }, { merge: true });
       await markDone(t, p);
-      toast({ title: `${p.name} → ${b.customerName}`, description: 'Customer ke app me seat dikhegi.' });
+      toast({ title: `${p.name} → ${b.customerName}`, description: 'The customer will see the seat in the app.' });
     } catch (e) {
-      toast({ title: 'Save nahi hua', description: String(e), variant: 'destructive' });
+      toast({ title: 'Could not save', description: String(e), variant: 'destructive' });
     } finally { setBusy(false); }
   };
 
@@ -193,11 +193,11 @@ export default function AutoTickets() {
       {/* ---------- needs a check ---------- */}
       <Card className="rounded-3xl border-amber-300">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg"><AlertTriangle className="h-5 w-5 text-amber-500" /> Check karo ({review.reduce((n, t) => n + t.passengers.length, 0)})</CardTitle>
-          <CardDescription>Ye passengers CRM me naam + age se pakka match nahi hue. Sahi booking chuno, tab hi customer ko seat dikhegi.</CardDescription>
+          <CardTitle className="flex items-center gap-2 text-lg"><AlertTriangle className="h-5 w-5 text-amber-500" /> Needs check ({review.reduce((n, t) => n + t.passengers.length, 0)})</CardTitle>
+          <CardDescription>These passengers did not match a CRM booking by name + age for sure. Pick the right booking so the customer sees the seat.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {review.length === 0 && <p className="text-sm text-muted-foreground">Sab ticket match ho gayi, kuch check nahi karna.</p>}
+          {review.length === 0 && <p className="text-sm text-muted-foreground">All tickets matched. Nothing to check.</p>}
           {review.map((t) => (
             <div key={t.id} className="rounded-2xl border p-3">
               <p className="flex items-center gap-2 text-sm font-bold"><Train className="h-4 w-4" /> {t.trainNo} · {t.fromCode} → {t.toCode} · {t.travelDate} · PNR {t.pnr}</p>
@@ -219,13 +219,13 @@ export default function AutoTickets() {
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <select className="h-9 min-w-0 flex-1 rounded-md border bg-white px-2 text-sm" value={pick[key] || ''} onChange={(e) => setPick({ ...pick, [key]: e.target.value })}>
-                          <option value="">Dusri booking chuno…</option>
+                          <option value="">Pick another booking…</option>
                           {searchBookings(t).map((b) => (
                             <option key={b.id} value={b.id}>{b.customerName} · {b.tourDate} · {(b.members || []).map((m) => `${m.name} ${m.age}`).join(', ')}</option>
                           ))}
                         </select>
                         <Button size="sm" disabled={busy || !pick[key]} onClick={() => confirm(t, p, pick[key])}>Confirm</Button>
-                        <Button size="sm" variant="ghost" disabled={busy} onClick={() => markDone(t, p)} title="Hamara customer nahi / baad me"><X className="mr-1 h-4 w-4" /> Skip</Button>
+                        <Button size="sm" variant="ghost" disabled={busy} onClick={() => markDone(t, p)} title="Not our customer / later"><X className="mr-1 h-4 w-4" /> Skip</Button>
                       </div>
                     </div>
                   );
@@ -240,12 +240,12 @@ export default function AutoTickets() {
       <Card className="rounded-3xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg"><FileUp className="h-5 w-5" /> Ticket upload</CardTitle>
-          <CardDescription>Gmail se ticket apne aap aati hai. Koi reh jaye to IRCTC ki PDF yahan daalo, ya IRCTC mail ka text paste karo. Naam + age se customer khud match hoga.</CardDescription>
+          <CardDescription>Tickets come in from Gmail automatically. If one is missed, upload the IRCTC PDF here or paste the IRCTC mail text. Customers are matched by name + age.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <Input type="file" accept="application/pdf" disabled={busy} onChange={(e) => onFile(e.target.files?.[0])} />
-          <Textarea rows={4} placeholder="Ya IRCTC 'Booking Confirmation' mail ka pura text yahan paste karo" value={text} onChange={(e) => setText(e.target.value)} />
-          <Button disabled={busy || !text.trim()} onClick={() => runParse(text)}>Check karo</Button>
+          <Textarea rows={4} placeholder="Or paste the full text of the IRCTC 'Booking Confirmation' mail here" value={text} onChange={(e) => setText(e.target.value)} />
+          <Button disabled={busy || !text.trim()} onClick={() => runParse(text)}>Check</Button>
           {preview && (
             <div className="space-y-2 rounded-2xl border p-3">
               <p className="text-sm font-bold">PNR {preview.ticket.pnr} · {preview.ticket.trainNo} · {preview.ticket.journeyDate} · {preview.ticket.from.code} → {preview.ticket.to.code}</p>
@@ -257,7 +257,7 @@ export default function AutoTickets() {
                   {d.passengers.map((p: Pax) => <p key={p.name}>{p.name}, {p.age} · {paxLine(p)}{p.member ? ` · CRM: ${p.member}` : ''}</p>)}
                 </div>
               ))}
-              <Button disabled={busy} onClick={savePreview}>Save karo</Button>
+              <Button disabled={busy} onClick={savePreview}>Save</Button>
             </div>
           )}
         </CardContent>
