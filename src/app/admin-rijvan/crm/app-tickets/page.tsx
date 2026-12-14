@@ -71,7 +71,7 @@ export default function AppTicketsPage() {
   };
 
   const s = cleanPhone(search) || search.toLowerCase();
-  const shown = tickets.filter((t) => t.status !== 'review').filter((t) => !search || t.phone.includes(s) || (t.name || '').toLowerCase().includes(s) || (t.pnr || '').includes(search.trim()));
+  const shown = tickets.filter((t) => !['review', 'resolved', 'moved'].includes(t.status || '')).filter((t) => !search || t.phone.includes(s) || (t.name || '').toLowerCase().includes(s) || (t.pnr || '').includes(search.trim()));
 
   return (
     <div className="flex flex-col min-h-screen bg-muted/20 pb-20 lg:pb-10">

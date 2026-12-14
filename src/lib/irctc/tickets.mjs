@@ -289,6 +289,13 @@ export function nameScore(ticketName, crmName) {
 const DAY = 86400000;
 const days = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
 
+/** True for a train that goes TO Jammu / Katra / Udhampur (the first leg of a Kashmir tour). */
+export function onwardLeg(ticket) {
+  if (ticket.kind === 'flight') return false;
+  const to = ticket.to || {};
+  return /^(JAT|SVDK|UHP)$/i.test(to.code || '') || /jammu|katra|udhampur/i.test(to.name || '');
+}
+
 /** Bookings whose tour can include a train on this date (onward or return leg). */
 export function candidateBookings(ticket, bookings) {
   return bookings.filter((b) => {
@@ -296,6 +303,8 @@ export function candidateBookings(ticket, bookings) {
     if (/cancel/i.test(String(b.bookingStatus || ''))) return false;
     if (!b.tourDate || !ticket.journeyDate) return false;
     const d = days(ticket.journeyDate, b.tourDate);
+    // the onward train to Jammu leaves around the tour start; only return legs come a week later
+    if (onwardLeg(ticket)) return d >= -2 && d <= 3;
     return d >= -2 && d <= 12;
   });
 }
@@ -357,14 +366,18 @@ export function matchTicket(ticket, bookings, known = new Map()) {
   const usedMember = new Set(); // bookingId#memberIndex
   const placed = new Map(); // pax index -> { bookingId, member, score, how }
   const seats = (id) => (byId.get(id)?.members.length || 0) - [...placed.values()].filter((v) => v.bookingId === id).length;
-  const freeMember = (id, gender) => {
+  const freeMember = (id, gender, name) => {
     const b = byId.get(id);
     const free = b.members.map((m, i) => ({ m, i })).filter(({ i }) => !usedMember.has(id + '#' + i));
-    return free.find(({ m }) => gender && String(m.gender || '')[0]?.toUpperCase() === gender[0]?.toUpperCase()) || free[0];
+    const same = free.filter(({ m }) => gender && String(m.gender || '')[0]?.toUpperCase() === gender[0]?.toUpperCase());
+    const pool = same.length ? same : free;
+    // take the free member whose name is closest, so a guessed pax never takes the row of someone named on this ticket
+    if (name) pool.sort((x, y) => nameScore(name, y.m.name) - nameScore(name, x.m.name));
+    return pool[0];
   };
   const place = (i, id, how, score, memberIndex) => {
     let mi = memberIndex;
-    if (mi === undefined || usedMember.has(id + '#' + mi)) mi = freeMember(id, per[i].p.gender)?.i;
+    if (mi === undefined || usedMember.has(id + '#' + mi)) mi = freeMember(id, per[i].p.gender, per[i].p.name)?.i;
     if (mi !== undefined) usedMember.add(id + '#' + mi);
     const mem = mi !== undefined ? byId.get(id).members[mi] : {};
     placed.set(i, { bookingId: id, member: mem, score, how });
