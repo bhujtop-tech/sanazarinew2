@@ -67,7 +67,7 @@ async function openPdf(t: AdminTicket) {
     else window.open(url, '_blank');
   } catch (e) {
     win?.close();
-    alert(`PDF nahi khuli: ${String(e)}`);
+    alert(`Could not open the PDF: ${String(e)}`);
   }
 }
 
@@ -84,7 +84,7 @@ function SeatEdit({ t, i, onDone }: { t: AdminTicket; i: number; onDone: () => v
   const confirmed = status === 'CNF';
   const save = async () => {
     if (confirmed && (!coach.trim() || !/^\d+$/.test(seat.trim()))) {
-      alert('Coach (jaise S4, B2) aur berth number bharo');
+      alert('Enter the coach (e.g. S4, B2) and berth number');
       return;
     }
     setBusy(true);
@@ -95,7 +95,7 @@ function SeatEdit({ t, i, onDone }: { t: AdminTicket; i: number; onDone: () => v
       await updateDoc(doc(db, 'appTickets', t.id), { passengers, pdfStale: true, statusUpdatedAt: serverTimestamp() });
       onDone();
     } catch (e) {
-      alert(`Save nahi hua: ${String(e)}`);
+      alert(`Could not save: ${String(e)}`);
     } finally {
       setBusy(false);
     }
@@ -103,7 +103,7 @@ function SeatEdit({ t, i, onDone }: { t: AdminTicket; i: number; onDone: () => v
   return (
     <div className="mt-1 flex flex-wrap items-center gap-1.5 rounded-xl bg-muted/50 p-2">
       <select className="h-8 rounded-md border bg-white px-2 text-xs" value={confirmed ? 'CNF' : 'other'} onChange={(e) => setStatus(e.target.value === 'CNF' ? 'CNF' : p.status || 'RAC')}>
-        <option value="CNF">Confirm</option>
+        <option value="CNF">Confirmed</option>
         <option value="other">RAC / WL</option>
       </select>
       {confirmed ? (
@@ -155,12 +155,12 @@ export function TicketCard({ t, onRemove }: { t: AdminTicket; onRemove?: (t: Adm
             <p className="text-[11px] text-muted-foreground">Purana tareeka (PDF link)</p>
           </div>
           {t.url && (
-            <a href={t.url} target="_blank" rel="noreferrer" className="text-primary" title="PDF kholo">
+            <a href={t.url} target="_blank" rel="noreferrer" className="text-primary" title="Open PDF">
               <FileText className="h-5 w-5" />
             </a>
           )}
           {onRemove && (
-            <Button variant="ghost" size="icon" onClick={() => onRemove(t)} title="Hatao">
+            <Button variant="ghost" size="icon" onClick={() => onRemove(t)} title="Remove">
               <Trash2 className="h-5 w-5 text-destructive" />
             </Button>
           )}
@@ -220,13 +220,13 @@ export function TicketCard({ t, onRemove }: { t: AdminTicket; onRemove?: (t: Adm
               </div>
             );
           })}
-          {pax.length === 0 && <p className="text-xs text-muted-foreground">Passenger nahi mile</p>}
+          {pax.length === 0 && <p className="text-xs text-muted-foreground">No passengers found</p>}
         </div>
 
         <div className="flex items-center justify-between gap-2 border-t border-dashed pt-3">
           <p className="text-xs text-muted-foreground">
             PNR <span className="font-bold text-foreground">{t.pnr}</span>
-            {t.pdfStale && <span className="ml-1 text-[10px] text-amber-600">· nayi PDF agle run me (8:52)</span>}
+            {t.pdfStale && <span className="ml-1 text-[10px] text-amber-600">· new PDF in the next run</span>}
           </p>
           {hasPdf ? (
             <Button
@@ -241,13 +241,13 @@ export function TicketCard({ t, onRemove }: { t: AdminTicket; onRemove?: (t: Adm
               }}
             >
               {busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <FileText className="mr-1 h-4 w-4" />}
-              PDF dekho
+              View PDF
             </Button>
           ) : (
             t.pdfCleaned ? (
             <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-600">PDF 3 mahine baad hata di</span>
           ) : (
-            <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800">PDF abhi nahi aayi</span>
+            <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800">PDF not ready yet</span>
           )
           )}
         </div>

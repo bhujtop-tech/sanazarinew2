@@ -6,7 +6,7 @@
 // For every train ticket in appTickets that departs in the next 10 days and still has a passenger
 // without a confirmed seat, ask the live PNR status. When a passenger's status changes (WL -> RAC,
 // RAC -> CNF S4/41, ...) the passengers on the ticket are updated (app card changes at once) and
-// pdfStale is set, so refreshPdfs() remakes the Sanzari PDF with the new seats.
+// once the chart is prepared, pdfStale is set so refreshPdfs() remakes the Sanzari PDF with the final seats.
 //
 // A shared ticket is split over several bookings, so passengers are matched to the IRCTC passenger
 // number by name + age from the original IRCTC pages behind the stored PDF. The number is then kept
@@ -105,7 +105,11 @@ export async function checkPnrs({ dry = false, all = null } = {}) {
           pax.push(np);
         }
         const patch = { pnrCheckedAt: new Date().toISOString(), chartPrepared: !!live.chartPrepared };
-        if (changed) Object.assign(patch, { passengers: pax, pdfStale: true, statusUpdatedAt: new Date().toISOString() });
+        // the app card changes on every check; the PDF is remade only once, when the chart is out (final seats)
+        const seatChange = changed && pax.some((p, i) => p.status !== t.passengers[i].status || (p.coach || '') !== (t.passengers[i].coach || ''));
+        if (changed) Object.assign(patch, { passengers: pax });
+        if (seatChange) patch.statusUpdatedAt = new Date().toISOString();
+        if (live.chartPrepared && !t.chartPdf) Object.assign(patch, { pdfStale: true, chartPdf: true });
         if (!dry) await put(`appTickets/${t.id}`, patch);
       }
       if (!changedAny) lines.push(`PNR ${pnr}: no change (${live.passengerStatus.map((x) => String(x.currentStatus).replace(/\s+/g, ' ')).join(', ')})`);

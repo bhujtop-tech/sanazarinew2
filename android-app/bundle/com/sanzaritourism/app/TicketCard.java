@@ -44,6 +44,19 @@ public class TicketCard {
         return s.length() >= 16 ? d + " · " + s.substring(11, 16) : d;
     }
 
+    /** ISO time -> "14 Dec, 8:35 PM" (India time); "" if missing. */
+    static String updated(String iso) {
+        if (iso == null || iso.length() < 19) return "";
+        try {
+            java.text.SimpleDateFormat in = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US);
+            in.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            java.util.Date d = in.parse(iso.substring(0, 19));
+            java.text.SimpleDateFormat out = new java.text.SimpleDateFormat("d MMM, h:mm a", java.util.Locale.US);
+            out.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
+            return out.format(d);
+        } catch (Exception e) { return ""; }
+    }
+
     static String seatText(String[] p) {
         String st = p[3], coach = p[4], seat = p[5];
         if ("CNF".equals(st) && coach.length() > 0) return coach + " · " + seat;
@@ -146,9 +159,20 @@ public class TicketCard {
             w.setPadding(dp(a, 16), dp(a, 2), dp(a, 16), dp(a, 4));
             c.addView(w);
         } else if (waiting) {
-            TextView w = U.small(a, L.t("Seat chart banne ke baad confirm hogi. Office aapko bata dega."));
+            TextView w = U.small(a, L.t("Status roz apne aap check hota hai. Seat chart banne ke baad final hogi."));
             w.setPadding(dp(a, 16), dp(a, 2), dp(a, 16), dp(a, 4));
             c.addView(w);
+        }
+
+        // live PNR check (pnr.mjs): when the status last changed / chart is out
+        String upd = updated(tk.statusUpdatedAt);
+        if (!fl && (upd.length() > 0 || (tk.chartPrepared && !waiting))) {
+            TextView u = U.text(a, "", 12.5f, GREEN, U.BOLD);
+            u.setText(tk.chartPrepared && !waiting ? L.t("Chart ban gaya, seat final hai") + (upd.length() > 0 ? " · " + upd : "")
+                    : "● " + L.t("Status update hua") + " · " + upd);
+            u.setBackground(U.round(GREEN_LIGHT, dp(a, 10)));
+            u.setPadding(dp(a, 10), dp(a, 5), dp(a, 10), dp(a, 5));
+            c.addView(u, U.lpm(a, -2, -2, 16, 2, 16, 4));
         }
 
         // footer
