@@ -46,6 +46,10 @@ public class TrainScreen extends Screen {
     static final int ORANGE = 0xFFEF7B10, ORANGE_DARK = 0xFFD9650A, BLUE = 0xFF1D4ED8, BLUE_DARK = 0xFF1E3A8A;
     static final String PNR_API = "https://cttrainsapi.confirmtkt.com/api/v2/ctpro/mweb/";
     static final String LIVE_URL = "https://www.ixigo.com/trains/%s/running-status";
+    /** railradar.in free JSON (NTES live data). Fields: data.trainName, status, lastUpdatedAt, currentLocation, nextHalt, route[]. */
+    static final String RR_URL = "https://railradar.in/app/v1/trains/%s/live?haltsOnly=true";
+    String liveNo = null;
+    final Runnable refresh = new Runnable() { public void run() { if (liveNo != null && web == null && !isFinishing()) liveStatus(liveNo, false); } };
 
     String mode = WHERE;
     LinearLayout content, result;
@@ -85,7 +89,9 @@ public class TrainScreen extends Screen {
         super.onBackPressed();
     }
 
-    @Override public void onDestroy() { if (web != null) web.destroy(); }
+    @Override public void onDestroy() { ui.removeCallbacks(refresh); if (web != null) web.destroy(); }
+    @Override public void onPause() { ui.removeCallbacks(refresh); }
+    @Override public void onResume() { if (liveNo != null && web == null) { ui.removeCallbacks(refresh); ui.postDelayed(refresh, 1500); } }
 
     // ---------------- form ----------------
 
@@ -104,7 +110,7 @@ public class TrainScreen extends Screen {
         content.addView(result);
         TextView note = U.small(this, L.t(pnr()
                 ? "Status ConfirmTkt ki free service se aata hai. Final status IRCTC ka hi maana jayega."
-                : "Live status ixigo ki free service se aata hai. Kabhi kabhi 5-10 min purana ho sakta hai."));
+                : "Live status Indian Railways (NTES) ke free data se aata hai. Kabhi kabhi 5-10 min purana ho sakta hai."));
         note.setGravity(Gravity.CENTER);
         note.setPadding(dp(28), dp(14), dp(28), 0);
         content.addView(note);
@@ -239,7 +245,7 @@ public class TrainScreen extends Screen {
         hideKeyboard();
         remember(v);
         Ga.event(this, pnr() ? "pnr_check" : "train_live_status");
-        if (pnr()) checkPnr(v); else openLive(v);
+        if (pnr()) checkPnr(v); else liveStatus(v, true);
     }
 
     void message(String s, boolean warn) {
@@ -263,8 +269,216 @@ public class TrainScreen extends Screen {
 
     // ---------------- where is my train ----------------
 
+    /** Our own live status screen from railradar's free JSON; falls back to the ixigo page. Refreshes every minute. */
+    void liveStatus(final String no, boolean showLoading) {
+        ui.removeCallbacks(refresh);
+        liveNo = no;
+        if (showLoading) {
+            result.removeAllViews();
+            LinearLayout c = card();
+            c.setGravity(Gravity.CENTER);
+            c.addView(new ProgressBar(this));
+            TextView w = U.small(this, L.t("Train ki live jagah la rahe hain..."));
+            w.setPadding(0, dp(8), 0, 0);
+            c.addView(w);
+            result.addView(c);
+        }
+        new Thread(new Runnable() {
+            public void run() {
+                JSONObject d = null;
+                String err = null;
+                try { d = fetchLive(no); } catch (Exception e) { err = e.getMessage(); }
+                final JSONObject fd = d;
+                final String fe = err;
+                ui.post(new Runnable() {
+                    public void run() {
+                        if (isFinishing() || web != null || !no.equals(liveNo)) return;
+                        if (fd != null) showLive(no, fd); else showLiveError(no, fe);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    static JSONObject fetchLive(String no) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(String.format(RR_URL, no)).openConnection();
+        c.setConnectTimeout(12000);
+        c.setReadTimeout(20000);
+        c.setRequestProperty("Accept", "application/json");
+        c.setRequestProperty("User-Agent", "Mozilla/5.0");
+        int code = c.getResponseCode();
+        java.io.InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+        JSONObject r = new JSONObject(new String(Img.readAll(in), "UTF-8"));
+        if (!r.optBoolean("success")) {
+            JSONObject e = r.optJSONObject("error");
+            throw new Exception(e != null ? e.optString("message", "") : "");
+        }
+        JSONObject d = r.getJSONObject("data");
+        if (d.optJSONArray("route") == null || d.optJSONArray("route").length() == 0) throw new Exception("");
+        return d;
+    }
+
+    void showLiveError(final String no, String err) {
+        result.removeAllViews();
+        LinearLayout c = card();
+        String msg = err != null && err.toLowerCase().contains("not")
+                ? L.t("Is train ka live status abhi nahi mila. Number sahi hai na?")
+                : L.t("Abhi live status nahi mil paya. ixigo pe dekh lo.");
+        c.addView(U.body(this, msg));
+        TextView open = U.button(this, L.t("ixigo pe live dekho"), ORANGE, Color.WHITE, 0);
+        open.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openLive(no); } });
+        c.addView(open, U.lpm(this, -1, -2, 0, 12, 0, 0));
+        result.addView(c);
+    }
+
+    static String hhmm(String iso) {
+        if (iso == null || iso.length() < 16 || "null".equals(iso)) return "";
+        return iso.substring(11, 16);
+    }
+
+    static String lateText(int m) {
+        if (m <= 0) return L.t("Time pe");
+        return (m >= 60 ? (m / 60) + " " + L.t("ghanta") + " " + (m % 60) + " min" : m + " min") + " " + L.t("late");
+    }
+
+    void showLive(final String no, JSONObject d) {
+        result.removeAllViews();
+        JSONArray route = d.optJSONArray("route");
+        JSONObject where = d.optJSONObject("currentLocation");
+        JSONObject next = d.optJSONObject("nextHalt");
+        String whereCode = where == null ? "" : where.optString("stationCode", "");
+        String nextCode = next == null ? "" : next.optString("stationCode", "");
+
+        // index of the last station the train has reached
+        int cur = -1;
+        for (int i = 0; i < route.length(); i++) {
+            JSONObject s = route.optJSONObject(i);
+            if (s == null) continue;
+            String code = s.optString("stationCode", "");
+            if (whereCode.length() > 0 && code.equals(whereCode)) cur = i;
+            if (cur < 0 && nextCode.length() > 0 && code.equals(nextCode)) cur = i - 1;
+        }
+        if (cur < 0) {
+            for (int i = 0; i < route.length(); i++) {
+                JSONObject s = route.optJSONObject(i);
+                if (s != null && !"predicted".equals(s.optString("provenance")) && (hhmm(s.optString("actualDeparture", null)).length() > 0 || hhmm(s.optString("actualArrival", null)).length() > 0)) cur = i;
+            }
+        }
+        int delay = 0;
+        if (cur >= 0) {
+            JSONObject s = route.optJSONObject(cur);
+            delay = s.optInt("delayDeparture", s.optInt("delayArrival", 0));
+        }
+
+        // ---- top card: name, late, where now
+        LinearLayout top = card();
+        top.addView(U.text(this, no + "  " + titleCase(d.optString("trainName", "")), 18, U.INK, U.BOLD));
+        String status = d.optString("status", "").replace('-', ' ');
+        boolean notStarted = status.toLowerCase().contains("not") && status.toLowerCase().contains("start");
+        LinearLayout chips = U.row(this);
+        chips.setPadding(0, dp(8), 0, 0);
+        TextView late = U.chip(this, notStarted ? L.t("Abhi chali nahi") : lateText(delay),
+                delay > 0 && !notStarted ? 0xFFFFF1E3 : U.GREEN_LIGHT, delay > 0 && !notStarted ? ORANGE : U.GREEN);
+        late.setTypeface(U.BOLD);
+        chips.addView(late);
+        String upd = hhmm(d.optString("lastUpdatedAt", null));
+        if (upd.length() > 0) {
+            TextView u = U.small(this, "  " + L.t("Update") + " " + upd);
+            chips.addView(u);
+        }
+        top.addView(chips);
+        if (where != null && where.optString("stationName", "").length() > 0) {
+            String sp = where.optInt("speedKmh", 0) > 0 ? " · " + where.optInt("speedKmh") + " km/h" : "";
+            TextView w = U.text(this, "📍 " + L.t("Abhi yahan") + ": " + stn(where.optString("stationName")) + sp, 14.5f, U.INK, U.MEDIUM);
+            w.setPadding(0, dp(10), 0, 0);
+            top.addView(w);
+        }
+        if (next != null && next.optString("stationName", "").length() > 0) {
+            TextView n = U.body(this, "➜ " + L.t("Agla stop") + ": " + stn(next.optString("stationName")));
+            n.setPadding(0, dp(4), 0, 0);
+            top.addView(n);
+        }
+        result.addView(top);
+
+        // ---- timeline of halts
+        LinearLayout tl = card();
+        tl.setPadding(dp(14), dp(10), dp(14), dp(10));
+        for (int i = 0; i < route.length(); i++) {
+            JSONObject s = route.optJSONObject(i);
+            if (s == null) continue;
+            int state = i < cur ? 0 : i == cur ? 1 : 2; // 0 passed, 1 here, 2 ahead
+            tl.addView(stopRow(s, state, i == 0, i == route.length() - 1));
+        }
+        result.addView(tl);
+
+        TextView ref = U.text(this, "↻  " + L.t("Har 1 minute me apne aap update hota hai") + "\n* " + L.t("andaza time"), 12.5f, U.MUTED, U.REGULAR);
+        ref.setGravity(Gravity.CENTER);
+        ref.setPadding(0, dp(12), 0, 0);
+        result.addView(ref);
+        TextView ix = U.text(this, L.t("ixigo pe live dekho") + "  ›", 13.5f, ORANGE, U.BOLD);
+        ix.setGravity(Gravity.CENTER);
+        ix.setPadding(0, dp(10), 0, dp(4));
+        ix.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openLive(no); } });
+        result.addView(ix);
+
+        ui.removeCallbacks(refresh);
+        ui.postDelayed(refresh, 60000);
+    }
+
+    View stopRow(JSONObject s, int state, boolean first, boolean last) {
+        LinearLayout row = U.row(this);
+        // rail: line + dot
+        FrameLayout rail = new FrameLayout(this);
+        View line = new View(this);
+        line.setBackgroundColor(state == 0 ? U.GREEN : 0xFFE5E7EB);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(3), -1, Gravity.CENTER_HORIZONTAL);
+        lp.topMargin = first ? dp(18) : 0;
+        lp.bottomMargin = last ? dp(30) : 0;
+        rail.addView(line, lp);
+        View dot = new View(this);
+        int dc = state == 0 ? U.GREEN : state == 1 ? ORANGE : 0xFFD1D5DB;
+        dot.setBackground(state == 1 ? U.roundStroke(dc, dp(9), dp(4), 0xFFFFE4C7) : U.round(dc, dp(7)));
+        int ds = state == 1 ? 18 : 12;
+        FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(dp(ds), dp(ds), Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+        dlp.topMargin = dp(state == 1 ? 11 : 14);
+        rail.addView(dot, dlp);
+        row.addView(rail, new LinearLayout.LayoutParams(dp(22), -1));
+
+        LinearLayout mid = U.col(this);
+        mid.setPadding(dp(10), dp(9), dp(6), dp(9));
+        TextView name = U.text(this, stn(s.optString("stationName", s.optString("stationCode", ""))), 14.5f,
+                state == 2 ? 0xFF4B5563 : U.INK, state == 1 ? U.BOLD : U.MEDIUM);
+        mid.addView(name);
+        String pf = s.optString("platform", "");
+        String sub = s.optString("stationCode", "") + (pf.length() > 0 && !"null".equals(pf) ? " · PF " + pf : "");
+        mid.addView(U.small(this, sub));
+        row.addView(mid, new LinearLayout.LayoutParams(0, -2, 1));
+
+        // times: scheduled + actual/expected
+        LinearLayout tm = U.col(this);
+        tm.setGravity(Gravity.END);
+        tm.setPadding(0, dp(9), 0, dp(9));
+        String sch = hhmm(s.optString(last ? "scheduledArrival" : "scheduledDeparture", null));
+        if (sch.length() == 0) sch = hhmm(s.optString("scheduledArrival", null));
+        String act = hhmm(s.optString(last ? "actualArrival" : "actualDeparture", null));
+        if (act.length() == 0) act = hhmm(s.optString("actualArrival", null));
+        int dl = s.optInt(last ? "delayArrival" : "delayDeparture", s.optInt("delayArrival", 0));
+        boolean predicted = "predicted".equals(s.optString("provenance"));
+        TextView a = U.text(this, act.length() > 0 ? act + (predicted ? "*" : "") : sch, 14.5f,
+                dl > 0 ? 0xFFB45309 : state == 2 ? 0xFF4B5563 : U.GREEN, U.BOLD);
+        tm.addView(a);
+        if (act.length() > 0 && !act.equals(sch) && sch.length() > 0) {
+            TextView o = U.small(this, sch);
+            o.setPaintFlags(o.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+            tm.addView(o);
+        }
+        row.addView(tm);
+        return row;
+    }
+
     /** ixigo's free live running status page, inside the app under our own header. */
     void openLive(final String no) {
+        ui.removeCallbacks(refresh);
         final String url = String.format(LIVE_URL, no);
         LinearLayout page = U.col(this);
         page.setBackgroundColor(Color.WHITE);
@@ -476,6 +690,18 @@ public class TrainScreen extends Screen {
             if (w.length() == 0) continue;
             if (b.length() > 0) b.append(' ');
             b.append(w.length() <= 4 && !w.equals("exp") && !w.equals("mail") ? w.toUpperCase() : Character.toUpperCase(w.charAt(0)) + w.substring(1));
+        }
+        return b.toString();
+    }
+
+    /** "AHMEDABAD JN" -> "Ahmedabad JN". */
+    static String stn(String s) {
+        StringBuilder b = new StringBuilder();
+        for (String w : s.toLowerCase().split(" ")) {
+            if (w.length() == 0) continue;
+            if (b.length() > 0) b.append(' ');
+            if (w.equals("jn") || w.equals("bg") || w.equals("mg") || w.equals("rd")) b.append(w.toUpperCase());
+            else b.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
         }
         return b.toString();
     }
