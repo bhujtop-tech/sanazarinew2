@@ -160,7 +160,19 @@ public class TicketCard {
         pn.addView(U.text(a, "PNR", 10, U.MUTED, U.MEDIUM));
         pn.addView(U.text(a, tk.pnr, 15, U.INK, U.BOLD));
         f.addView(pn, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView dl = U.text(a, L.t("Download ticket (PDF)"), 13, Color.WHITE, U.BOLD);
+        if (waiting) {
+            // RAC / waiting list: open live PNR status in the browser (PNR is in the link and copied too)
+            TextView ck = U.text(a, L.t("Check PNR"), 13, SAFFRON, U.BOLD);
+            android.graphics.drawable.GradientDrawable ob = U.round(Color.WHITE, dp(a, 16));
+            ob.setStroke(dp(a, 1.5f), SAFFRON);
+            ck.setBackground(U.ripple(ob, 0x22EF7B10));
+            ck.setPadding(dp(a, 12), dp(a, 8), dp(a, 12), dp(a, 8));
+            ck.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { checkPnr(a, tk); }
+            });
+            f.addView(ck, U.lpm(a, -2, -2, 0, 0, 8, 0));
+        }
+        TextView dl = U.text(a, L.t(waiting ? "Download PDF" : "Download ticket (PDF)"), 13, Color.WHITE, U.BOLD);
         dl.setBackground(U.ripple(U.round(GREEN, dp(a, 16)), 0x33FFFFFF));
         dl.setPadding(dp(a, 14), dp(a, 9), dp(a, 14), dp(a, 9));
         dl.setOnClickListener(new View.OnClickListener() {
@@ -247,6 +259,24 @@ public class TicketCard {
             else out.append(pick.pax.get(0)[3]);
         }
         return out.toString();
+    }
+
+    static final String PNR_URL = "https://www.confirmtkt.com/pnr-status/";
+
+    static void checkPnr(Context a, Fire.Ticket tk) {
+        Ga.event(a, "ticket_check_pnr", "ticket_type", tk.type);
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("PNR", tk.pnr));
+            Toast.makeText(a, L.t("PNR copy ho gaya") + ": " + tk.pnr, Toast.LENGTH_SHORT).show();
+        } catch (Exception ignored) { }
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(PNR_URL + tk.pnr));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            a.startActivity(i);
+        } catch (Exception e) {
+            Toast.makeText(a, L.t("Browser nahi khul paya"), Toast.LENGTH_SHORT).show();
+        }
     }
 
     // ---------------- download ----------------

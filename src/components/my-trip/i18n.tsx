@@ -209,6 +209,16 @@ const M: Record<string, [string | null, string | null, string | null]> = {
   "ટિકિટ ડાઉનલોડ (PDF)",
   null
  ],
+ "Download PDF": [
+  "Download PDF",
+  "PDF ડાઉનલોડ",
+  null
+ ],
+ "Check PNR": [
+  "Check PNR",
+  "PNR ચેક કરો",
+  null
+ ],
  "Flight ticket": [
   "Flight ticket",
   "ફ્લાઇટ ટિકિટ",
