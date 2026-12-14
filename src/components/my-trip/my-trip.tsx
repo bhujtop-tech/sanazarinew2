@@ -498,6 +498,9 @@ function TicketCard({ t }: { t: Ticket }) {
   const [err, setErr] = React.useState('');
   const fl = t.type === 'flight';
   const waiting = !fl && t.pax.some(p => !confirmed(p));
+  const upd = t.statusUpdatedAt && !isNaN(Date.parse(t.statusUpdatedAt))
+    ? new Date(t.statusUpdatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })
+    : '';
 
   async function download() {
     setBusy(true); setErr('');
@@ -549,7 +552,12 @@ function TicketCard({ t }: { t: Ticket }) {
       })}
       {(fl || waiting) && (
         <p className="px-4 pb-1 pt-0.5 text-[12.5px]" style={{ color: MUTED }}>
-          {tr(fl ? 'Seat web check-in pe milegi. Flight se 2 ghante pehle airport pahunchein.' : 'Seat chart banne ke baad confirm hogi. Office aapko bata dega.')}
+          {tr(fl ? 'Seat web check-in pe milegi. Flight se 2 ghante pehle airport pahunchein.' : 'Status roz apne aap check hota hai. Seat chart banne ke baad final hogi.')}
+        </p>
+      )}
+      {!fl && (upd || (t.chartPrepared && !waiting)) && (
+        <p className="mx-4 mb-1 mt-0.5 inline-block rounded-[10px] px-2.5 py-1 text-[12.5px] font-bold" style={{ background: '#E7F4EC', color: GREEN }}>
+          {t.chartPrepared && !waiting ? tr('Chart ban gaya, seat final hai') + (upd ? ` · ${upd}` : '') : `● ${tr('Status update hua')} · ${upd}`}
         </p>
       )}
       <div className="mt-2 flex items-center px-4 py-2.5" style={{ background: '#E7F4EC' }}>
