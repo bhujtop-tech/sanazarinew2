@@ -378,7 +378,7 @@ public class MainScreen extends Screen {
         if (Data.BANNER_TEXT.length() > 0) c.addView(banner());
         c.addView(heroCard());
         c.addView(quickActions());
-        c.addView(busCard());
+        c.addView(travelTiles());
 
         // departures
         c.addView(U.section(this, "Agle group departures", "Bhuj se Kashmir. Date chuno aur WhatsApp pe seat book karo."));
@@ -663,6 +663,64 @@ public class MainScreen extends Screen {
         return c;
     }
 
+    /** Home row of 3 bright tiles: Kutch bus timetable, Where is my train, PNR check (design A, 2026-12-15). */
+    View travelTiles() {
+        LinearLayout row = U.row(this);
+        row.setPadding(dp(14), dp(18), dp(14), dp(2));
+        row.addView(travelTile("🚌", "Kutch Bus Timetable", "Har ST bus ka time", null, new int[]{0xFF047857, 0xFF065F46}, new Runnable() {
+            public void run() { startActivity(screenIntent(BusScreen.class)); }
+        }), tileW(0));
+        row.addView(travelTile("📍", "Where is my train", "Train kahan pahunchi", "LIVE", new int[]{0xFFF59E0B, 0xFFEF7B10}, new Runnable() {
+            public void run() { startActivity(screenIntent(TrainScreen.class).putExtra("mode", TrainScreen.WHERE)); }
+        }), tileW(10));
+        row.addView(travelTile("🎫", "PNR Check", "Seat confirm hui?", null, new int[]{0xFF1E3A8A, 0xFF1D4ED8}, new Runnable() {
+            public void run() { startActivity(screenIntent(TrainScreen.class).putExtra("mode", TrainScreen.PNR)); }
+        }), tileW(10));
+        return row;
+    }
+
+    LinearLayout.LayoutParams tileW(int leftDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
+        lp.leftMargin = dp(leftDp);
+        return lp;
+    }
+
+    View travelTile(String emoji, String title, String sub, String tag, int[] colors, final Runnable go) {
+        FrameLayout f = new FrameLayout(this);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, colors);
+        g.setCornerRadius(dp(20));
+        f.setBackground(U.ripple(g, 0x33FFFFFF));
+        f.setElevation(dp(3));
+        f.setMinimumHeight(dp(132));
+        LinearLayout c = U.col(this);
+        c.setPadding(dp(12), dp(13), dp(10), dp(13));
+        TextView e = U.text(this, emoji, 21, Color.WHITE, U.REGULAR);
+        e.setGravity(Gravity.CENTER);
+        e.setBackground(U.round(0x33FFFFFF, dp(14)));
+        c.addView(e, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        TextView t = U.text(this, L.t(title), 14.5f, Color.WHITE, U.BOLD);
+        t.setPadding(0, dp(11), 0, 0);
+        t.setLineSpacing(0, 1.05f);
+        c.addView(t);
+        TextView s = U.text(this, L.t(sub), 11.5f, 0xDDFFFFFF, U.REGULAR);
+        s.setPadding(0, dp(3), 0, 0);
+        c.addView(s);
+        f.addView(c, new FrameLayout.LayoutParams(-1, -2));
+        if (tag != null) {
+            TextView b = U.text(this, tag, 9.5f, 0xFFEF7B10, U.BOLD);
+            b.setLetterSpacing(0.06f);
+            b.setBackground(U.round(Color.WHITE, dp(10)));
+            b.setPadding(dp(7), dp(2), dp(7), dp(2));
+            FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
+            bp.topMargin = dp(9);
+            bp.rightMargin = dp(9);
+            f.addView(b, bp);
+        }
+        f.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go.run(); } });
+        return f;
+    }
+
     /** Entry to the Kutch ST bus timetable. */
     View busCard() {
         LinearLayout c = U.row(this);
@@ -847,6 +905,8 @@ public class MainScreen extends Screen {
         LinearLayout m2 = drawerCard();
         m2.addView(drawerItem(R.drawable.ic_star, null, "Kashmir Group Tour", 0, new Runnable() { public void run() { startActivity(screenIntent(KashmirScreen.class)); } }));
         m2.addView(drawerItem(R.drawable.ic_car, null, "Kutch bus timetable", 0, new Runnable() { public void run() { startActivity(screenIntent(BusScreen.class)); } }));
+        m2.addView(drawerItem(R.drawable.ic_train, null, "Where is my train", 0, new Runnable() { public void run() { startActivity(screenIntent(TrainScreen.class).putExtra("mode", TrainScreen.WHERE)); } }));
+        m2.addView(drawerItem(R.drawable.ic_train, null, "PNR Check", 0, new Runnable() { public void run() { startActivity(screenIntent(TrainScreen.class).putExtra("mode", TrainScreen.PNR)); } }));
         m2.addView(drawerItem(R.drawable.ic_send, null, "Enquiry", 0, new Runnable() { public void run() { show(3); } }));
         m2.addView(drawerItem(R.drawable.ic_check, null, "Update check karo", 0, new Runnable() { public void run() { checkUpdatesNow(); } }));
         p.addView(m2, U.lpm(this, -1, -2, 14, 0, 14, 0));
