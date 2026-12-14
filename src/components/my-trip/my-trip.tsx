@@ -4,7 +4,7 @@
 // Enter the booking mobile number -> boarding pass, hotels, day-by-day plan, tickets with PDF download, packing list.
 import * as React from 'react';
 import {
-  BedDouble, Bell, Bus, Car, Check, Clock, CloudSnow, CreditCard, Hotel, Megaphone, Download, Loader2, MessageCircle, Moon, Phone, Search, ShieldCheck,
+  BedDouble, Bus, Car, Check, Clock, CloudSnow, CreditCard, Hotel, Megaphone, Download, Loader2, MessageCircle, Moon, Phone, Search, ShieldCheck,
   Ticket as TicketIcon, TrainFront, Utensils, Briefcase, Plane,
 } from 'lucide-react';
 import { I18nProvider, LangToggle, useI18n } from './i18n';
@@ -501,57 +501,43 @@ function TourUpdates({ groupDate }: { groupDate: string }) {
   }, [groupDate]);
   if (!list || list.length === 0) return null;
   const pin = list.find(u => u.pin);
-  const rest = list.filter(u => u !== pin);
-  const shown = all ? rest : rest.slice(0, 3);
-  return (
-    <div>
-      <div className="flex items-end px-4 pb-2 pt-5">
-        <div className="flex flex-1 items-center gap-2 text-[17px] font-bold"><Bell size={17} style={{ color: SAFFRON }} />{t('Tour updates')}</div>
-        {rest.length > 3 && (
-          <button onClick={() => setAll(!all)} className="text-[13px] font-bold" style={{ color: GREEN }}>{all ? t('Kam dikhao') : t('See all') + ' ›'}</button>
-        )}
+  const top = pin || list[0];
+  const rest = list.filter(u => u !== top);
+  const short = (old: string, nw: string) => {
+    const o = old.trim(), n = nw.trim().toUpperCase();
+    for (const ap of [' AM', ' PM']) if (o.toUpperCase().endsWith(ap) && n.endsWith(ap)) return o.slice(0, -3);
+    return o;
+  };
+  const change = (u: TourUpdate, withPlace: boolean) => (
+    <>
+      {u.oldTime && <><span className="line-through" style={{ color: '#9CA3AF' }}>{withPlace ? u.oldTime : short(u.oldTime, u.newTime)}</span> → </>}
+      <span className="font-bold" style={{ color: GREEN }}>{u.newTime}</span>
+      {withPlace && u.place ? ' · ' + u.place : ''}
+    </>
+  );
+  const row = (u: TourUpdate, i: number) => (
+    <div key={u.id} className={`flex gap-3 px-3.5 py-3 ${i ? 'border-t' : ''}`} style={{ borderColor: '#F0EFEA', background: u === pin ? '#FFF6EC' : undefined }}>
+      <div className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-xl" style={u === pin ? { background: SAFFRON, color: '#fff' } : { background: '#FFF4E8', color: SAFFRON }}>{updateIcon(u.type)}</div>
+      <div className="min-w-0 flex-1">
+        <div className="text-[15px] font-bold">{u.title}</div>
+        {u.newTime && <p className="mt-0.5 text-[13.5px]" style={{ color: '#4B5563' }}>{change(u, true)}</p>}
+        {u.body && <p className="mt-0.5 whitespace-pre-line text-[13.5px]" style={{ color: '#4B5563' }}>{u.body}</p>}
+        <div className="mt-1 text-[11.5px] font-medium" style={{ color: '#9CA3AF' }}>{u === pin ? '📌 ' : ''}{t('Office')} · {agoText(u.time, f)}</div>
       </div>
-      {pin && (
-        <div className="mx-3.5 rounded-[18px] border-[1.5px] p-3.5" style={{ background: '#FFF8F0', borderColor: '#F6C08A' }}>
-          <div className="flex gap-3">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white" style={{ background: SAFFRON }}>{updateIcon(pin.type)}</div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center text-[10.5px] font-bold tracking-[.1em]" style={{ color: '#C2620A' }}>
-                <span className="flex-1">{(t(UPDATE_LABEL[pin.type] || 'Update') + ' · ' + t('Office')).toUpperCase()}</span>
-                <span className="text-[11px] font-medium tracking-normal" style={{ color: '#9CA3AF' }}>{agoText(pin.time, f)}</span>
-              </div>
-              <div className="mt-0.5 text-[15.5px] font-bold">{pin.title}</div>
-              {pin.body && <p className="mt-0.5 whitespace-pre-line text-[13.5px]" style={{ color: '#4B5563' }}>{pin.body}</p>}
-            </div>
-          </div>
-          {(pin.newTime || pin.place) && (
-            <div className="mt-3 flex items-center gap-2 rounded-xl bg-white px-3 py-2.5">
-              {pin.oldTime && <><span className="text-[13.5px] line-through" style={{ color: '#9CA3AF' }}>{pin.oldTime}</span><span className="font-bold" style={{ color: SAFFRON }}>→</span></>}
-              {pin.newTime && <span className="text-[18px] font-extrabold" style={{ color: GREEN }}>{pin.newTime}</span>}
-              <span className="flex-1" />
-              {pin.place && <span className="text-right text-[12.5px] font-bold" style={{ color: GREEN }}>{pin.place}</span>}
-            </div>
-          )}
+    </div>
+  );
+  return (
+    <div className="mx-3.5 mt-3">
+      <button onClick={() => setAll(!all)} className="flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-3 py-2.5 text-left" style={{ background: '#FFF6EC', borderColor: '#F6C08A' }}>
+        <div className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[11px]" style={{ background: '#FFF4E8', color: SAFFRON }}>{updateIcon(top.type)}</div>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[14.5px] font-bold">{top.newTime ? <>{t(UPDATE_LABEL[top.type] || 'Update')}: {change(top, false)}</> : top.title}</div>
+          <div className="truncate text-[12.5px]" style={{ color: '#6B7280' }}>{[t('Office'), top.place || top.body.replace(/\n/g, ' '), agoText(top.time, f)].filter(Boolean).join(' · ')}</div>
         </div>
-      )}
-      {shown.length > 0 && (
-        <div className={`mx-3.5 rounded-[18px] bg-white ${pin ? 'mt-3' : ''}`}>
-          {shown.map((u, i) => (
-            <div key={u.id} className={`flex gap-3 px-3.5 py-3 ${i ? 'border-t' : ''}`} style={{ borderColor: '#F0EFEA' }}>
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: '#FFF4E8', color: SAFFRON }}>{updateIcon(u.type)}</div>
-              <div className="min-w-0 flex-1">
-                <div className="text-[14.5px] font-bold">{u.title}</div>
-                {(u.newTime || u.body) && (
-                  <p className="mt-0.5 whitespace-pre-line text-[13px]" style={{ color: '#4B5563' }}>
-                    {u.newTime ? (u.oldTime ? u.oldTime + ' → ' : '') + u.newTime + (u.place ? ' · ' + u.place : '') + (u.body ? '\n' : '') : ''}{u.body}
-                  </p>
-                )}
-                <div className="mt-1 text-[11.5px] font-medium" style={{ color: '#9CA3AF' }}>{t('Office')} · {agoText(u.time, f)}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+        {rest.length > 0 && <span className="rounded-full px-2.5 py-0.5 text-[12px] font-bold text-white" style={{ background: SAFFRON }}>+{Math.min(rest.length, 9)}</span>}
+        <span className="text-[22px] font-bold leading-none" style={{ color: GREEN, transform: all ? 'rotate(90deg)' : undefined }}>›</span>
+      </button>
+      {all && <div className="mt-2 overflow-hidden rounded-[18px] bg-white">{list.map(row)}</div>}
     </div>
   );
 }

@@ -139,6 +139,9 @@ public final class L {
         e("Tour update", "Tour update", "ટૂર અપડેટ", "Tour update");
         e("%d NEW", "%d NEW", "%d નવા", "%d NAYE");
         e("See all", "See all", "બધા જુઓ", "Sab dekho");
+        e("Mark all read", "Mark all read", "બધું વાંચ્યું", "Sab padh liya");
+        e("All", "All", "બધા", "Sab");
+        e("Reminders", "Reminders", "રિમાઇન્ડર", "Reminders");
         e("Office updates, tickets and reminders for your tour will show here.", "Office updates, tickets and reminders for your tour will show here.", "ઓફિસના અપડેટ, ટિકિટ અને ટૂરના રિમાઇન્ડર અહીં દેખાશે.", "Office ke updates, tickets aur tour ke reminders yahan dikhenge.");
         e("Update the app from Play Store to get these on your phone.", "Update the app from Play Store to get these on your phone.", "ફોન પર મેળવવા Play Store થી એપ અપડેટ કરો.", "Phone pe paane ke liye Play Store se app update karo.");
         e("Update the app to get these as phone notifications.", "Update the app to get these as phone notifications.", "ફોન નોટિફિકેશન માટે એપ અપડેટ કરો.", "Phone notification ke liye app update karo.");
