@@ -214,6 +214,21 @@ const M: Record<string, [string | null, string | null, string | null]> = {
   "PDF ડાઉનલોડ",
   null
  ],
+ "Status update hua": [
+  "Status updated",
+  "સ્ટેટસ અપડેટ થયું",
+  null
+ ],
+ "Chart ban gaya, seat final hai": [
+  "Chart prepared, seat is final",
+  "ચાર્ટ બની ગયો, સીટ ફાઇનલ છે",
+  null
+ ],
+ "Status roz apne aap check hota hai. Seat chart banne ke baad final hogi.": [
+  "Status is checked automatically every day. The seat is final once the chart is prepared.",
+  "સ્ટેટસ રોજ આપમેળે ચેક થાય છે. ચાર્ટ બન્યા પછી સીટ ફાઇનલ થશે.",
+  null
+ ],
  "Check PNR": [
   "Check PNR",
   "PNR ચેક કરો",

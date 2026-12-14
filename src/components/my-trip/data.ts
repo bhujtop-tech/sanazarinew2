@@ -55,6 +55,8 @@ export type Ticket = {
   type: 'train' | 'flight'; title: string; date: string; url: string; auto: boolean;
   pdfFile: string; pdfParts: number; pnr: string; trainNo: string; trainName: string; cls: string;
   fromName: string; fromCode: string; toName: string; toCode: string; dep: string; arr: string; pax: Pax[];
+  /** Set by the PNR check (scripts/tickets/pnr.mjs). */
+  statusUpdatedAt: string; chartPrepared: boolean;
 };
 
 export const phone10 = (s: string) => {
@@ -166,6 +168,7 @@ export async function findTickets(phone: string): Promise<Ticket[]> {
       pnr: f.pnr || '', trainNo: f.trainNo || '', trainName: f.trainName || '', cls: f.cls || '',
       fromName: f.fromName || '', fromCode: f.fromCode || '', toName: f.toName || '', toCode: f.toCode || '',
       dep: f.dep || '', arr: f.arr || '',
+      statusUpdatedAt: String(f.statusUpdatedAt || ''), chartPrepared: !!f.chartPrepared,
       pax: auto ? (f.passengers || []).map((p: any) => ({
         name: String(p?.name ?? ''), age: String(p?.age ?? ''), gender: String(p?.gender ?? ''),
         status: String(p?.status ?? ''), coach: String(p?.coach ?? ''), seat: String(p?.seat ?? ''),
