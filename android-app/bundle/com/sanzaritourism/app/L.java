@@ -255,6 +255,9 @@ public final class L {
         e("Download PDF", "Download PDF", "PDF ડાઉનલોડ");
         e("Check PNR", "Check PNR", "PNR ચેક કરો");
         e("Update ho gaya", "Updated", "અપડેટ થઈ ગયું");
+        e("Status update hua", "Status updated", "સ્ટેટસ અપડેટ થયું");
+        e("Status roz apne aap check hota hai. Seat chart banne ke baad final hogi.", "Status is checked automatically every day. The seat is final once the chart is prepared.", "સ્ટેટસ રોજ આપમેળે ચેક થાય છે. ચાર્ટ બન્યા પછી સીટ ફાઇનલ થશે.");
+        e("Chart ban gaya, seat final hai", "Chart prepared, seat is final", "ચાર્ટ બની ગયો, સીટ ફાઇનલ છે");
         e("PNR copy ho gaya", "PNR copied", "PNR કોપી થઈ ગયો");
         e("Browser nahi khul paya", "Could not open the browser", "બ્રાઉઝર ખુલ્યું નહીં");
         e("Ticket Downloads me save ho gayi", "Ticket saved in Downloads", "ટિકિટ Downloads માં સેવ થઈ ગઈ");
