@@ -254,6 +254,7 @@ public final class L {
         e("Download ticket (PDF)", "Download ticket (PDF)", "ટિકિટ ડાઉનલોડ (PDF)");
         e("Download PDF", "Download PDF", "PDF ડાઉનલોડ");
         e("Check PNR", "Check PNR", "PNR ચેક કરો");
+        e("Update ho gaya", "Updated", "અપડેટ થઈ ગયું");
         e("PNR copy ho gaya", "PNR copied", "PNR કોપી થઈ ગયો");
         e("Browser nahi khul paya", "Could not open the browser", "બ્રાઉઝર ખુલ્યું નહીં");
         e("Ticket Downloads me save ho gayi", "Ticket saved in Downloads", "ટિકિટ Downloads માં સેવ થઈ ગઈ");
