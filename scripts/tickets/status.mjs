@@ -90,7 +90,7 @@ export async function refreshPdfs({ dry = false } = {}) {
       // page 1 is the old Sanzari cover; the rest are IRCTC's own pages
       execFileSync('python3', ['-I', '-c', 'import sys\nfrom pypdf import PdfReader, PdfWriter\nr = PdfReader(sys.argv[1]); w = PdfWriter()\nfor p in r.pages[1:]: w.add_page(p)\nw.write(sys.argv[2])', old, orig]);
       fs.writeFileSync(orig + '.status.json', JSON.stringify({ updated: day(), pax }));
-      execFileSync('python3', ['-I', path.join(HERE, 'branded', 'sanzari_ticket.py'), path.join(work, 'in'), path.join(work, 'out'), path.join(HERE, 'branded', 'logo.png')], { stdio: 'pipe' });
+      execFileSync('python3', ['-I', path.join(HERE, 'branded', 'sanzari_ticket.py'), path.join(work, 'in'), path.join(work, 'out'), path.join(HERE, 'branded', 'logo.png'), '+91 63551 35992'], { stdio: 'pipe' });
       const made = fs.readdirSync(path.join(work, 'out')).find((x) => x.startsWith('Sanzari_Ticket_'));
       if (!made) throw new Error('no PDF made');
       const nb = fs.readFileSync(path.join(work, 'out', made)).toString('base64');

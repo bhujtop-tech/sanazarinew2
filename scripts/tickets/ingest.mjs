@@ -109,7 +109,7 @@ async function storeBranded(pdf, pnr) {
     const work = fs.mkdtempSync(path.join(os.tmpdir(), 'sztk-'));
     fs.mkdirSync(path.join(work, 'in'));
     fs.copyFileSync(pdf, path.join(work, 'in', 'ticket.pdf'));
-    execFileSync('python3', ['-I', path.join(HERE, 'branded', 'sanzari_ticket.py'), path.join(work, 'in'), path.join(work, 'out'), path.join(HERE, 'branded', 'logo.png')], { stdio: 'pipe' });
+    execFileSync('python3', ['-I', path.join(HERE, 'branded', 'sanzari_ticket.py'), path.join(work, 'in'), path.join(work, 'out'), path.join(HERE, 'branded', 'logo.png'), '+91 63551 35992'], { stdio: 'pipe' });
     const made = fs.readdirSync(path.join(work, 'out')).find((n) => n.startsWith('Sanzari_Ticket_'));
     if (!made) return 0;
     const b64 = fs.readFileSync(path.join(work, 'out', made)).toString('base64');
@@ -131,7 +131,7 @@ async function storeFlight(ticket, doc, key) {
     const json = path.join(work, 'ticket.json');
     const out = path.join(work, `Sanzari_Flight_${ticket.pnr}.pdf`);
     fs.writeFileSync(json, JSON.stringify({ ...ticket, pax: doc.passengers }));
-    execFileSync('python3', ['-I', path.join(HERE, 'branded', 'flight_ticket.py'), json, out, path.join(HERE, 'branded', 'logo.png')], { stdio: 'pipe' });
+    execFileSync('python3', ['-I', path.join(HERE, 'branded', 'flight_ticket.py'), json, out, path.join(HERE, 'branded', 'logo.png'), '+91 63551 35992'], { stdio: 'pipe' });
     const b64 = fs.readFileSync(out).toString('base64');
     const n = Math.ceil(b64.length / CHUNK);
     for (let i = 0; i < n; i++) {
