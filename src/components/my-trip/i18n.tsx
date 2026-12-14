@@ -9,6 +9,71 @@ const NAMES = ['EN', 'ગુ', 'Hi'];
 
 /** source text -> [English, Gujarati, Hinglish]; null = same as the source text. */
 const M: Record<string, [string | null, string | null, string | null]> = {
+ "Tour updates": [
+  "Tour updates",
+  "ટૂર અપડેટ",
+  "Tour updates"
+ ],
+ "Time change": [
+  "Time change",
+  "સમય બદલાયો",
+  "Time change"
+ ],
+ "Bus / Train": [
+  "Bus / Train",
+  "બસ / ટ્રેન",
+  "Bus / Train"
+ ],
+ "Weather": [
+  "Weather",
+  "હવામાન",
+  "Mausam"
+ ],
+ "Payment": [
+  "Payment",
+  "પેમેન્ટ",
+  "Payment"
+ ],
+ "Update": [
+  "Update",
+  "અપડેટ",
+  "Update"
+ ],
+ "Office": [
+  "Office",
+  "ઓફિસ",
+  "Office"
+ ],
+ "See all": [
+  "See all",
+  "બધા જુઓ",
+  "Sab dekho"
+ ],
+ "Kam dikhao": [
+  "Show less",
+  "ઓછું બતાવો",
+  "Kam dikhao"
+ ],
+ "%d min ago": [
+  "%d min ago",
+  "%d મિનિટ પહેલા",
+  "%d min pehle"
+ ],
+ "%d hours ago": [
+  "%d hours ago",
+  "%d કલાક પહેલા",
+  "%d ghante pehle"
+ ],
+ "%d days ago": [
+  "%d days ago",
+  "%d દિવસ પહેલા",
+  "%d din pehle"
+ ],
+ "Hotel": [
+  "Hotel",
+  "હોટેલ",
+  "Hotel"
+ ],
  "%d / %d pack ho gaya": [
   "%d / %d packed",
   "%d / %d પેક થઈ ગયું",
@@ -212,6 +277,21 @@ const M: Record<string, [string | null, string | null, string | null]> = {
  "Download PDF": [
   "Download PDF",
   "PDF ડાઉનલોડ",
+  null
+ ],
+ "Status update hua": [
+  "Status updated",
+  "સ્ટેટસ અપડેટ થયું",
+  null
+ ],
+ "Chart ban gaya, seat final hai": [
+  "Chart prepared, seat is final",
+  "ચાર્ટ બની ગયો, સીટ ફાઇનલ છે",
+  null
+ ],
+ "Status roz apne aap check hota hai. Seat chart banne ke baad final hogi.": [
+  "Status is checked automatically every day. The seat is final once the chart is prepared.",
+  "સ્ટેટસ રોજ આપમેળે ચેક થાય છે. ચાર્ટ બન્યા પછી સીટ ફાઇનલ થશે.",
   null
  ],
  "Check PNR": [

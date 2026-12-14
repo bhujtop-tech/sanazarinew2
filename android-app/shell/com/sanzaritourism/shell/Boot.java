@@ -33,7 +33,7 @@ import dalvik.system.DexClassLoader;
  */
 public final class Boot {
     /** Raise only when the shell (manifest, resources, Screen API) changes. Bundles declare minShell. */
-    public static final int SHELL_VERSION = 1;
+    public static final int SHELL_VERSION = 2;
     static final String LATEST_URL = "https://sanzaritourism.com/app-bundle/latest.json";
     static final String PUBLIC_KEY = "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAxVk43/d3IQr9m0Y1yu0vRxB+9MpffpYFvG+/O8eF4/P+IhxCGH2ira0o1vrPWHI9o8PgyAby0omeTk0+9E24PBNJ3ITRw29gxfoCc5dcF3/APrG/i1H0KgeEuBvWvttnjbO6Rs3rsbcxKH3Alu5PynbEKGNf7OzjqyicqT8dp3lhYr5C98vfXL2P7l1KjQx6QwBbXGECceiSwqVf3aljQjQ8at2PH4Fw/Ym4Rw46Z58k7MaYpc8FwH+lPytJJUs+HUCOBMhCpmZKgllmG6w+2KcfMIodpVh6NSIQFZt/VkiP4Oi6S1wedHSxeTQbxOa7kgCTKv+kUxwv3VCUSHrE2fp1Z05gvUz6j8zXiyQmu1a07ebGRsa9NswbWoBZ6XU1t5LT0CeXZUHlQcfB36xd9TqFa/ioIWlSVSA7jbDo9+XhME51C/h6khqLGa6KliquARWckSVAPlXdWv4TbPCVd5wUPb0qv+3fPIQO/zMbp5u1pNwnYKVn8nKOZnZ+MNZHAgMBAAE=";
 
@@ -93,6 +93,39 @@ public final class Boot {
         opt.mkdirs();
         loader = new DexClassLoader(jar.getPath(), opt.getPath(), null, Boot.class.getClassLoader());
         return loader;
+    }
+
+    static ClassLoader quiet;
+
+    /**
+     * Class loader for background work (NotifyJob): uses the newest healthy bundle but never touches the
+     * crash counters, so a job run is not mistaken for a failed app start.
+     */
+    static synchronized ClassLoader quietLoader(Context c) throws Exception {
+        if (loader != null) return loader;
+        if (quiet != null) return quiet;
+        SharedPreferences p = prefs(c);
+        File dir = c.getDir("bundle", Context.MODE_PRIVATE);
+        int builtin = builtinVersion(c);
+        int current = p.getInt("current", 0);
+        File jar = null;
+        int v = builtin;
+        if (current > builtin && current != p.getInt("bad", 0) && !(p.getInt("trying", 0) == current && p.getInt("tries", 0) >= 1)) {
+            jar = new File(dir, "b" + current + ".jar");
+            if (!jar.exists()) jar = null; else v = current;
+        }
+        if (jar == null) {
+            int apkVersion = 0;
+            try { apkVersion = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode; } catch (Exception ignored) {}
+            jar = new File(dir, "builtin-" + apkVersion + "-" + builtin + ".jar");
+            if (!jar.exists()) copy(c.getAssets().open("bundle/bundle.jar"), jar);
+            v = builtin;
+        }
+        jar.setReadOnly();
+        File opt = new File(c.getCodeCacheDir(), "q" + v);
+        opt.mkdirs();
+        quiet = new DexClassLoader(jar.getPath(), opt.getPath(), null, Boot.class.getClassLoader());
+        return quiet;
     }
 
     static int builtinVersion(Context c) {

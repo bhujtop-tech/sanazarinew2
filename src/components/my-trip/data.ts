@@ -55,6 +55,8 @@ export type Ticket = {
   type: 'train' | 'flight'; title: string; date: string; url: string; auto: boolean;
   pdfFile: string; pdfParts: number; pnr: string; trainNo: string; trainName: string; cls: string;
   fromName: string; fromCode: string; toName: string; toCode: string; dep: string; arr: string; pax: Pax[];
+  /** Set by the PNR check (scripts/tickets/pnr.mjs). */
+  statusUpdatedAt: string; chartPrepared: boolean;
 };
 
 export const phone10 = (s: string) => {
@@ -166,6 +168,7 @@ export async function findTickets(phone: string): Promise<Ticket[]> {
       pnr: f.pnr || '', trainNo: f.trainNo || '', trainName: f.trainName || '', cls: f.cls || '',
       fromName: f.fromName || '', fromCode: f.fromCode || '', toName: f.toName || '', toCode: f.toCode || '',
       dep: f.dep || '', arr: f.arr || '',
+      statusUpdatedAt: String(f.statusUpdatedAt || ''), chartPrepared: !!f.chartPrepared,
       pax: auto ? (f.passengers || []).map((p: any) => ({
         name: String(p?.name ?? ''), age: String(p?.age ?? ''), gender: String(p?.gender ?? ''),
         status: String(p?.status ?? ''), coach: String(p?.coach ?? ''), seat: String(p?.seat ?? ''),
@@ -174,6 +177,31 @@ export async function findTickets(phone: string): Promise<Ticket[]> {
     if (t.url || (t.auto && t.pax.length)) out.push(t);
   }
   return byTime(out);
+}
+
+export type TourUpdate = {
+  id: string; type: string; title: string; body: string; oldTime: string; newTime: string; place: string; pin: boolean; time: number;
+};
+
+/** The office's group updates for one departure date (Firestore tourUpdates, written from the app admin), newest first. */
+export async function findUpdates(groupDate: string): Promise<TourUpdate[]> {
+  const body = eq('tourUpdates', 'groupDate', groupDate);
+  const r = await fetch(`${SITE_DB}:runQuery?key=${SITE_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const res = await r.json();
+  const out: TourUpdate[] = [];
+  for (const x of res || []) {
+    if (!x.document) continue;
+    const f = plain(x.document.fields);
+    if (f.hidden) continue;
+    const name = String(x.document.name || '');
+    out.push({
+      id: name.slice(name.lastIndexOf('/') + 1), type: f.type || 'general', title: f.title || '', body: f.body || '',
+      oldTime: f.oldTime || '', newTime: f.newTime || '', place: f.place || '', pin: f.pin !== false,
+      time: Date.parse(f.createdAt || x.document.createTime || '') || 0,
+    });
+  }
+  return out.sort((a, b) => b.time - a.time);
 }
 
 /** The branded PDF (cover + original ticket) kept as base64 parts in appTicketFiles/<pdfFile>-<i>. */
