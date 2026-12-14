@@ -35,6 +35,21 @@ def st(s):
     m = re.match(r'(.+?)\s*\((\w+)\)', s.strip()); name = m.group(1).title().replace(' Jn', ' Jn')
     if 'JODHPUR' in name.upper(): name = m.group(2)  # Sanzari rule: never show this city name
     return name, m.group(2)
+SB = ['SU', 'LB', 'MB', 'UB', 'LB', 'MB', 'UB', 'SL']  # seat % 8 -> berth (sleeper / 3AC / 3E coaches)
+def override(f, pax):
+    """Status after booking (RAC / waiting -> confirmed), from <ticket>.pdf.status.json:
+    {"updated": "14 Dec", "pax": [{name, age, status, coach, seat}]}. The IRCTC pages behind stay as booked."""
+    if not os.path.exists(f + '.status.json'): return ''
+    J = json.load(open(f + '.status.json'))
+    for p in pax:
+        q = next((q for q in J.get('pax', []) if q.get('name', '').strip().lower() == p['name'].lower() and int(q.get('age') or 0) in (p['age'], 0)), None)
+        if not q: continue
+        stt = str(q.get('status') or '').upper().strip(); c = str(q.get('coach') or '').upper().strip(); n = str(q.get('seat') or '').strip()
+        if c and n.isdigit():
+            p.update(coach=c, seat=int(n), st='CNF' if stt in ('', 'CNF') else stt, berth=SB[int(n) % 8] if c[:1] in ('S', 'B', 'M') else None)
+        elif stt and stt != p['st']:
+            p.update(st=stt)
+    return J.get('updated', '')
 def parse(f):
     t = subprocess.run(['pdftotext', '-layout', f, '-'], capture_output=True, text=True).stdout
     pnr = re.search(r'^\s*(\d{10})\s+\d{5}\s*/', t, re.M).group(1)
@@ -53,6 +68,7 @@ def parse(f):
             m2 = re.match(r'(RAC|RLWL|PQWL|WL|GNWL|RSWL)\s*/\s*(\d+)', cur)
             if m2: stt = f'{m2.group(1)} {m2.group(2)}'
         pax.append(dict(name=m.group(2).strip().title(), age=int(m.group(3)), g=m.group(4)[0], seat=seat, berth=berth, coach=coach, st=stt))
+    upd = override(f, pax)
     coach = next((p['coach'] for p in pax if p['coach']), None) or ('RAC' if any(p['st'].startswith('RAC') for p in pax) else 'WL')
     cls = tr.group(3); clsc = re.search(r'\((\w+)\)', cls).group(1); clsn = re.sub(r'\s*\(.*', '', cls).title().replace('Ac ', 'AC ')
     tn = tr.group(2).strip().split(); tname = f'{tn[0]} – {tn[1]} Express' if len(tn) >= 3 else tr.group(2).title()
@@ -60,7 +76,7 @@ def parse(f):
     D0 = datetime.datetime.strptime(dep.group(2) + ' ' + dep.group(1), '%d-%b-%Y %H:%M'); A0 = datetime.datetime.strptime(arr.group(2) + ' ' + arr.group(1), '%d-%b-%Y %H:%M')
     mins = int((A0 - D0).total_seconds() // 60)
     return dict(f=f, pnr=pnr, tno=tr.group(1), tname=tname, cls=clsn, clsc=clsc, coach=coach, fn=fn, fc=fc, tn=tnm, tc=tc, D0=D0, A0=A0,
-                dur=f'{mins // 60}h {mins % 60:02d}m', km=f'{km} km', pax=pax, ju=False)
+                dur=f'{mins // 60}h {mins % 60:02d}m', km=f'{km} km', pax=pax, ju=False, upd=upd)
 
 def coachmap(K, A):
     mine = {p['seat'] for p in K['pax'] if p['seat']}
@@ -89,7 +105,7 @@ def build(K):
     reach = (K['D0'] - datetime.timedelta(minutes=45)).strftime('%H:%M')
     QR = qr(f'PNR {K["pnr"]} | Train {K["tno"]} {K["fc"]}-{K["tc"]} | {day} {K["D0"]:%H:%M} | Coach {K["coach"]} | {n} Pax')
     mini = ''.join(f'''<div class="mp{" ns" if not p["seat"] else ""}"><div class="ml"><span class="eb">Passenger {i+1:02d}</span><b>{html.escape(p["name"])}</b><small>{p["age"]} yrs · {"Male" if p["g"]=="M" else "Female"}</small></div>
-<div class="mr"><span class="eb">{"Coach · Berth" if p["seat"] else "Berth"}</span><b>{(K["coach"] + " · " + str(p["seat"])) if p["seat"] else (p["st"] if p["st"] != "NOSEAT" else "No seat")}</b><small>{BERTH.get(p["berth"], "Child · with family" if p["st"] == "NOSEAT" else "Chart ke baad milega")}</small></div></div>''' for i, p in enumerate(P))
+<div class="mr"><span class="eb">{"Coach · Berth" if p["seat"] else "Berth"}</span><b>{(K["coach"] + " · " + str(p["seat"])) if p["seat"] else (p["st"] if p["st"] != "NOSEAT" else "No seat")}</b><small>{BERTH.get(p["berth"], "Child · with family" if p["st"] == "NOSEAT" else "Confirmed" if p["seat"] else "Chart ke baad milega")}</small></div></div>''' for i, p in enumerate(P))
     notes = [('clock', f'<b>{reach} tak</b> {K["fn"] + " station" if K["ju"] else "station"} pahunchein'), ('id', '<b>Original photo ID</b> saath rakhein')]
     if kids: notes.append(('kid', '<b>' + ', '.join(f'{html.escape(p["name"])} ({p["age"]})' for p in kids) + '</b>: berth nahi, family ke saath'))
     elif wait: notes.append(('kid', f'<b>{wait[0]["st"].split()[0]}</b> ticket hai, chart ke baad berth check karein'))
@@ -97,13 +113,13 @@ def build(K):
     notes.append(('pf', f'Boarding <b>{K["fn"]} ({K["fc"]})</b> se hai' if K['ju'] else 'Platform <b>NTES / display board</b> par'))
     nh = ''.join(f'<div class="nl"><i style="background:#EEF2F7;color:{NAVY}">{ic(k, 15)}</i><span>{t}</span></div>' for k, t in notes)
     prev = f'<div class="prev"><div class="pl">Original IRCTC E-Ticket <span>Page 2</span></div><img src="prev_{K["pnr"]}.png"></div>'
-    top = f'<div class="top"><img src="logo.png"><div class="tg"><div class="eb">Rail E-Ticket · Boarding Pass</div><b>Train {K["tno"]} · {day}</b></div></div>'
+    top = f'<div class="top"><img src="logo.png"><div class="tg"><div class="eb">{("Status updated · " + K["upd"]) if K.get("upd") else "Rail E-Ticket · Boarding Pass"}</div><b>Train {K["tno"]} · {day}</b></div></div>'
     body = top + f'''<div class="pass"><span class="n1"></span><span class="n2"></span><div class="mn"><div class="h"><span class="eb">Train {K["tno"]} · {K["tname"]}</span><span class="cl">{K["cls"]} · {K["clsc"]}</span></div>
 <div class="rt"><div class="s"><b>{K["fc"]}</b><span>{K["fn"]}</span></div><div class="m"><div class="loco">{LOCO}</div><div class="track"><i></i></div><small>{K["dur"]} · {K["km"]}</small></div><div class="s r"><b>{K["tc"]}</b><span>{K["tn"]}</span></div></div>
 <div class="tm"><div><span class="eb">Departure{'<span class="bdg">From ' + K["fc"] + '</span>' if K["ju"] else ''}</span><b>{K["D0"]:%H:%M}</b><span>{dd}</span></div><div><span class="eb">Arrival</span><b>{K["A0"]:%H:%M}</b><span>{ad}</span></div><div><span class="eb">Coach</span><b>{K["coach"]}</b><span>{K["cls"]}</span></div><div><span class="eb">Passengers</span><b>{n}</b><span>{sub}</span></div></div></div>
 <div class="stub"><span class="eb">PNR</span><div class="pn">{K["pnr"]}</div><div class="q">{QR}</div><div class="cb"><b>{K["coach"]}</b><span>Berths<br><strong>{rng}</strong></span></div></div></div>
 <div class="body"><div class="mps">{mini}</div>{coachmap(K, A)}<div class="row2"><div class="nb"><div class="eb" style="margin-bottom:4px">Yaad rakhein</div>{nh}</div>{prev}</div><div class="sp"></div></div>
-<div class="next"><div class="ni">{PAGEIC}</div><div class="tx"><b>Original IRCTC E-Ticket agle page par hai</b><span>Station par TT ko Page 2 wala ticket aur photo ID dikhayein.</span></div><div class="na">Page 2 <i>{DOWN}</i></div></div>
+<div class="next"><div class="ni">{PAGEIC}</div><div class="tx"><b>Original IRCTC E-Ticket agle page par hai</b><span>{"Usme booking ke time ka status hai; nayi seat upar wali hai. " if K.get("upd") else ""}Station par TT ko Page 2 wala ticket aur photo ID dikhayein.</span></div><div class="na">Page 2 <i>{DOWN}</i></div></div>
 <div class="track t"><i></i></div><div class="ft"><span>Sanzari Tourism · Since 1990 · Bhuj, Kutch · Helpline: {HELP}</span><span>Page 1</span></div>'''
     doc = BASE.replace('@@CSS@@', CSS).replace('@@BODY@@', body)
     doc = doc.replace('#059669', A).replace('#E7F6F0', T)

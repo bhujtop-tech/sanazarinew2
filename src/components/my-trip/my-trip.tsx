@@ -649,10 +649,18 @@ function TicketCard({ t }: { t: Ticket }) {
           <div className="text-[10px] font-medium" style={{ color: MUTED }}>PNR</div>
           <div className="text-[15px] font-bold">{t.pnr}</div>
         </div>
+        {waiting && (
+          <a href={`https://www.confirmtkt.com/pnr-status/${t.pnr}`} target="_blank" rel="noopener noreferrer"
+            onClick={() => { navigator.clipboard?.writeText(t.pnr).catch(() => {}); }}
+            className="mr-2 flex items-center rounded-2xl border-[1.5px] bg-white px-3 py-[7px] text-[13px] font-bold active:opacity-90"
+            style={{ borderColor: SAFFRON, color: SAFFRON }}>
+            {tr('Check PNR')}
+          </a>
+        )}
         <button onClick={download} disabled={busy}
           className="flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-[13px] font-bold text-white active:opacity-90 disabled:opacity-80" style={{ background: GREEN }}>
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
-          {busy ? tr('Ban rahi hai…') : tr('Download ticket (PDF)')}
+          {busy ? tr('Ban rahi hai…') : tr(waiting ? 'Download PDF' : 'Download ticket (PDF)')}
         </button>
       </div>
       {err && <p className="px-4 py-2 text-[12.5px] font-medium text-red-600">{err}</p>}

@@ -204,7 +204,8 @@ public class MainScreen extends Screen {
     void show(int idx) {
         if (idx == current) {
             View p = pages[idx];
-            if (p instanceof ScrollView) ((ScrollView) p).smoothScrollTo(0, 0);
+            ScrollView sv = PullRefresh.scrollOf(p);
+            if (sv != null) sv.smoothScrollTo(0, 0);
             return;
         }
         hideKeyboard();
@@ -229,6 +230,7 @@ public class MainScreen extends Screen {
             else if (idx == 1) p = buildTours();
             else if (idx == 2) p = buildTrip();
             else p = buildContact();
+            if (p instanceof ScrollView) p = new PullRefresh(this, (ScrollView) p, refresher(idx));
             pages[idx] = p;
             content.addView(p, new FrameLayout.LayoutParams(-1, -1));
         }
@@ -236,6 +238,39 @@ public class MainScreen extends Screen {
         p.setAlpha(0f);
         p.setTranslationY(dp(8));
         p.animate().alpha(1f).translationY(0).setDuration(200).start();
+    }
+
+    /** Pull down on a page: fetch fresh content (My Trip: trip record + tickets/PDF list too). */
+    PullRefresh.Listener refresher(final int idx) {
+        return new PullRefresh.Listener() {
+            public void onRefresh(final Runnable done) {
+                Ga.event(MainScreen.this, "pull_refresh", "tab", TAB_LABELS[idx]);
+                final String phone = prefs.getString("trip_phone", "");
+                new Thread(new Runnable() {
+                    public void run() {
+                        boolean ok = true;
+                        String trip = null, tickets = null;
+                        if (idx == 2 && Fire.phone10(phone).length() == 10) {
+                            try { trip = Fire.tripRaw(phone); } catch (Throwable t) { ok = false; }
+                            try { tickets = Fire.ticketsRaw(phone); } catch (Throwable t) { ok = false; }
+                        }
+                        final String tr = trip, tk = tickets;
+                        final boolean fine = ok;
+                        ui.post(new Runnable() {
+                            public void run() {
+                                if (tk != null) prefs.edit().putString("tickets_cache", tk).apply();
+                                if (tr != null) applyTrip(tr, Fire.phone10(phone));
+                                if (idx == 2 && tripRoot != null) renderTrip();
+                                Live.refresh(MainScreen.this, new Runnable() { public void run() { rebuildPages(); } });
+                                refreshBell();
+                                Toast.makeText(MainScreen.this, L.t(fine ? "Update ho gaya" : "Internet check karke dobara try karo."), Toast.LENGTH_SHORT).show();
+                                done.run();
+                            }
+                        });
+                    }
+                }).start();
+            }
+        };
     }
 
     void hideKeyboard() {

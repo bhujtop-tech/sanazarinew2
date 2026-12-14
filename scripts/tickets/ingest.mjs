@@ -28,6 +28,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseAll, matchTicket, ticketDocs, paxKey } from '../../src/lib/irctc/tickets.mjs';
 import { cleanup } from './cleanup.mjs';
+import { refreshPdfs } from './status.mjs';
+import { checkPnrs } from './pnr.mjs';
 
 const SITE = 'https://firestore.googleapis.com/v1/projects/studio-8549149181-bd755/databases/(default)/documents/';
 const SITE_KEY = 'AIzaSyAMRtmmNzSGLN3Hf7qFef4L1P8iDFOJEbo';
@@ -107,7 +109,7 @@ async function storeBranded(pdf, pnr) {
     const work = fs.mkdtempSync(path.join(os.tmpdir(), 'sztk-'));
     fs.mkdirSync(path.join(work, 'in'));
     fs.copyFileSync(pdf, path.join(work, 'in', 'ticket.pdf'));
-    execFileSync('python3', ['-I', path.join(HERE, 'branded', 'sanzari_ticket.py'), path.join(work, 'in'), path.join(work, 'out'), path.join(HERE, 'branded', 'logo.png')], { stdio: 'pipe' });
+    execFileSync('python3', ['-I', path.join(HERE, 'branded', 'sanzari_ticket.py'), path.join(work, 'in'), path.join(work, 'out'), path.join(HERE, 'branded', 'logo.png'), '+91 63551 35992'], { stdio: 'pipe' });
     const made = fs.readdirSync(path.join(work, 'out')).find((n) => n.startsWith('Sanzari_Ticket_'));
     if (!made) return 0;
     const b64 = fs.readFileSync(path.join(work, 'out', made)).toString('base64');
@@ -129,7 +131,7 @@ async function storeFlight(ticket, doc, key) {
     const json = path.join(work, 'ticket.json');
     const out = path.join(work, `Sanzari_Flight_${ticket.pnr}.pdf`);
     fs.writeFileSync(json, JSON.stringify({ ...ticket, pax: doc.passengers }));
-    execFileSync('python3', ['-I', path.join(HERE, 'branded', 'flight_ticket.py'), json, out, path.join(HERE, 'branded', 'logo.png')], { stdio: 'pipe' });
+    execFileSync('python3', ['-I', path.join(HERE, 'branded', 'flight_ticket.py'), json, out, path.join(HERE, 'branded', 'logo.png'), '+91 63551 35992'], { stdio: 'pipe' });
     const b64 = fs.readFileSync(out).toString('base64');
     const n = Math.ceil(b64.length / CHUNK);
     for (let i = 0; i < n; i++) {
@@ -275,6 +277,8 @@ async function main() {
   }
   console.log((dry ? '[DRY RUN, nothing saved]\n' : '') + summary.join('\n'));
   if (!dry) {
+    try { console.log((await checkPnrs()).join('\n')); } catch (e) { console.error('PNR check failed:', e.message); }
+    try { const l = await refreshPdfs(); if (l.length) console.log(l.join('\n')); } catch (e) { console.error('status PDF update failed:', e.message); }
     try { await cleanup(); } catch (e) { console.error('PDF cleanup failed:', e.message); }
   }
 }

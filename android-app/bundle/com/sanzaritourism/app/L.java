@@ -297,6 +297,11 @@ public final class L {
         e("Status", "Status", "સ્ટેટસ");
         e("Seat chart banne ke baad confirm hogi. Office aapko bata dega.", "Seat will be confirmed after the chart is prepared. The office will let you know.", "ચાર્ટ બન્યા પછી સીટ કન્ફર્મ થશે. ઓફિસ તમને જણાવશે.");
         e("Download ticket (PDF)", "Download ticket (PDF)", "ટિકિટ ડાઉનલોડ (PDF)");
+        e("Download PDF", "Download PDF", "PDF ડાઉનલોડ");
+        e("Check PNR", "Check PNR", "PNR ચેક કરો");
+        e("Update ho gaya", "Updated", "અપડેટ થઈ ગયું");
+        e("PNR copy ho gaya", "PNR copied", "PNR કોપી થઈ ગયો");
+        e("Browser nahi khul paya", "Could not open the browser", "બ્રાઉઝર ખુલ્યું નહીં");
         e("Ticket Downloads me save ho gayi", "Ticket saved in Downloads", "ટિકિટ Downloads માં સેવ થઈ ગઈ");
         e("PDF nahi ban payi. Office se ticket maango.", "Could not make the PDF. Ask the office for the ticket.", "PDF બની નહીં. ઓફિસ પાસેથી ટિકિટ માંગો.");
         e("Download shuru. Notification se khol sakte ho.", "Download started. Open it from the notification.", "ડાઉનલોડ શરૂ. નોટિફિકેશનમાંથી ખોલી શકો છો.");
