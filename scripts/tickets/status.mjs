@@ -37,9 +37,11 @@ function typed(x) {
   if (x === null || x === undefined) return { nullValue: null };
   if (typeof x === 'boolean') return { booleanValue: x };
   if (typeof x === 'number') return Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x };
+  if (Array.isArray(x)) return { arrayValue: { values: x.map(typed) } };
+  if (typeof x === 'object') return { mapValue: { fields: Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typed(v)])) } };
   return { stringValue: String(x) };
 }
-async function put(p, o) {
+export async function put(p, o) {
   const mask = Object.keys(o).map((k) => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&');
   const r = await fetch(`${SITE}${p}?key=${KEY}&${mask}`, {
     method: 'PATCH',
@@ -48,12 +50,12 @@ async function put(p, o) {
   });
   if (!r.ok) throw new Error(`write ${p}: HTTP ${r.status}`);
 }
-async function get(p) {
+export async function get(p) {
   const r = await fetch(`${SITE}${p}?key=${KEY}`);
   if (!r.ok) throw new Error(`read ${p}: HTTP ${r.status}`);
   return obj((await r.json()).fields);
 }
-async function tickets() {
+export async function tickets() {
   const out = [];
   let token = '';
   do {

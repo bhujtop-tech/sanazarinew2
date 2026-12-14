@@ -29,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { parseAll, matchTicket, ticketDocs, paxKey } from '../../src/lib/irctc/tickets.mjs';
 import { cleanup } from './cleanup.mjs';
 import { refreshPdfs } from './status.mjs';
+import { checkPnrs } from './pnr.mjs';
 
 const SITE = 'https://firestore.googleapis.com/v1/projects/studio-8549149181-bd755/databases/(default)/documents/';
 const SITE_KEY = 'AIzaSyAMRtmmNzSGLN3Hf7qFef4L1P8iDFOJEbo';
@@ -276,6 +277,7 @@ async function main() {
   }
   console.log((dry ? '[DRY RUN, nothing saved]\n' : '') + summary.join('\n'));
   if (!dry) {
+    try { console.log((await checkPnrs()).join('\n')); } catch (e) { console.error('PNR check failed:', e.message); }
     try { const l = await refreshPdfs(); if (l.length) console.log(l.join('\n')); } catch (e) { console.error('status PDF update failed:', e.message); }
     try { await cleanup(); } catch (e) { console.error('PDF cleanup failed:', e.message); }
   }
