@@ -24,6 +24,7 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -83,7 +84,7 @@ public class TrainScreen extends Screen {
             stopLoops();
             ui.removeCallbacks(refresh);
             livePage = null; liveScroll = null; liveNo = null; passedOpen = false; lastPct = 0f;
-            getWindow().setStatusBarColor(ORANGE_DARK);
+            getWindow().setStatusBarColor(pnr() ? BLUE_DARK : ORANGE_DARK);
             showForm();
             return;
         }
@@ -609,7 +610,7 @@ public class TrainScreen extends Screen {
         String rake = o.optString("coachPosition", "");
         if (rake.length() == 0 || "null".equals(rake)) for (int i = 0; i < n && rake.length() == 0; i++) rake = route.optJSONObject(i).optString("coachPosition", "");
         if (rake.length() > 0 && !"null".equals(rake)) {
-            View cc = coachCard(no, rake.split("-"));
+            View cc = coachCard(no, rake.split("-"), null);
             page.addView(cc);
             enter(cc, 1, first);
         }
@@ -722,9 +723,9 @@ public class TrainScreen extends Screen {
     }
 
     /** Coaches from the engine; the customer's own coach (from their ticket on this train) glows saffron. */
-    View coachCard(String no, String[] rake) {
-        String mine = "";
-        try {
+    View coachCard(String no, String[] rake, String forced) {
+        String mine = forced != null ? forced : "";
+        if (forced == null) try {
             for (Fire.Ticket t : Fire.parseTickets(prefs.getString("tickets_cache", "[]"))) {
                 if (!no.equals(t.trainNo.replaceAll("\\D", ""))) continue;
                 for (String[] p : t.pax) if (p.length > 4 && p[4] != null && p[4].length() > 0) { mine = p[4].trim().toUpperCase(); break; }
@@ -1008,69 +1009,232 @@ public class TrainScreen extends Screen {
         result.addView(c);
     }
 
+    /** 0 confirmed, 1 RAC, 2 waiting, 3 cancelled / other. */
+    static int kind(String st) {
+        if (st.startsWith("CNF")) return 0;
+        if (st.startsWith("RAC")) return 1;
+        if (st.startsWith("WL")) return 2;
+        return 3;
+    }
+
+    static final int AMBER = 0xFFB45309, AMBER_LIGHT = 0xFFFEF3C7, RED = 0xFFB91C1C, RED_LIGHT = 0xFFFEE2E2;
+    static int kindColor(int k) { return k == 0 ? G : k == 1 ? AMBER : k == 2 ? RED : 0xFF4B5563; }
+    static int kindLight(int k) { return k == 0 ? G_LIGHT : k == 1 ? AMBER_LIGHT : k == 2 ? RED_LIGHT : 0xFFF3F4F6; }
+
+    static String nn(JSONObject d, String k) {
+        String v = d.optString(k, "").trim();
+        return "null".equals(v) ? "" : v;
+    }
+
+    /** PNR result as its own page, same family as My Trip / live train: green head, boarding-pass card, one card per passenger. */
     void showPnr(final String pnr, JSONObject d) {
-        result.removeAllViews();
-        LinearLayout c = card();
-        // station codes only (the API also sends full names; codes keep it short)
-        String from = d.optString("from", ""), to = d.optString("to", "");
-        String route = (from.length() > 0 && to.length() > 0) ? from + "  →  " + to : d.optString("trainName", "");
-        c.addView(U.text(this, route, 18, U.INK, U.BOLD));
-        String train = d.optString("trainNo", "") + "  " + titleCase(d.optString("trainName", ""));
-        TextView tn = U.text(this, train.trim(), 13.5f, U.INK, U.MEDIUM);
-        tn.setPadding(0, dp(3), 0, 0);
-        c.addView(tn);
-        StringBuilder meta = new StringBuilder();
-        String doj = d.optString("doj", "");
-        if (doj.length() > 0) meta.append(niceDate(doj));
-        String dep = d.optString("departureTime", "");
-        if (dep.length() > 0 && !"null".equals(dep)) meta.append(" · ").append(dep);
-        String cls = d.optString("class", "");
-        if (cls.length() > 0 && !"null".equals(cls)) meta.append(" · ").append(cls);
-        String pf = d.optString("expectedPlatformNo", "");
-        if (pf.length() > 0 && !"null".equals(pf)) meta.append(" · PF ").append(pf);
-        TextView m = U.small(this, meta.toString());
-        m.setPadding(0, dp(3), 0, 0);
-        c.addView(m);
-        boolean chart = d.optBoolean("chartPrepared");
-        TextView ch = U.chip(this, L.t(chart ? "Chart ban gaya" : "Chart abhi nahi bana"),
-                chart ? U.GREEN_LIGHT : 0xFFFFF1E3, chart ? U.GREEN : ORANGE);
-        ch.setTypeface(U.BOLD);
-        LinearLayout.LayoutParams chp = new LinearLayout.LayoutParams(-2, -2);
-        chp.topMargin = dp(10);
-        chp.bottomMargin = dp(6);
-        c.addView(ch, chp);
-        if (d.optBoolean("trainCancelledFlag")) {
-            TextView x = U.text(this, L.t("Train cancel hai"), 14, 0xFFB91C1C, U.BOLD);
-            c.addView(x);
-        }
+        stopLoops();
+        LinearLayout page = U.col(this);
+        page.setPadding(0, 0, 0, dp(28));
 
         JSONArray ps = d.optJSONArray("passengerStatus");
-        final StringBuilder share = new StringBuilder("PNR " + pnr + "\n" + train.trim() + "\n" + route + " · " + meta + "\n");
-        for (int i = 0; ps != null && i < ps.length(); i++) {
+        int n = ps == null ? 0 : ps.length();
+        int[] kinds = new int[n];
+        String[] sts = new String[n];
+        int cnf = 0, worst = 0;
+        StringBuilder coaches = new StringBuilder();
+        for (int i = 0; i < n; i++) {
             JSONObject p = ps.optJSONObject(i);
-            if (p == null) continue;
-            c.addView(U.divider(this));
-            LinearLayout row = U.row(this);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(10), 0, dp(10));
-            row.addView(U.text(this, L.t("Passenger") + " " + p.optInt("number", i + 1), 14.5f, U.INK, U.REGULAR), new LinearLayout.LayoutParams(0, -2, 1));
-            String st = status(p);
-            boolean ok = st.startsWith("CNF");
-            boolean rac = st.startsWith("RAC");
-            TextView sv = U.text(this, st, 14.5f, ok ? U.GREEN : rac ? 0xFFB45309 : 0xFFB91C1C, U.BOLD);
-            row.addView(sv);
-            c.addView(row);
-            String bs = p.optString("bookingStatus", "");
-            if (bs.length() > 0 && !bs.equalsIgnoreCase(p.optString("currentStatus", ""))) {
-                TextView b = U.small(this, L.t("Booking ke time") + ": " + bs);
-                b.setPadding(0, 0, 0, dp(8));
-                c.addView(b);
-            }
-            share.append(L.t("Passenger")).append(" ").append(p.optInt("number", i + 1)).append(": ").append(st).append("\n");
+            sts[i] = p == null ? "-" : status(p);
+            kinds[i] = kind(sts[i]);
+            if (kinds[i] == 0) cnf++;
+            worst = Math.max(worst, kinds[i] == 3 ? 2 : kinds[i]);
+            String co = p == null ? "" : nn(p, "currentCoachId").toUpperCase();
+            if (kinds[i] == 0 && co.length() > 0 && coaches.length() == 0) coaches.append(co);
+        }
+        boolean cancelled = d.optBoolean("trainCancelledFlag");
+        if (cancelled) worst = 2;
+        boolean chart = d.optBoolean("chartPrepared");
+
+        // ---- head
+        LinearLayout head = U.col(this);
+        head.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF1E3A2F, 0xFF2D5A45}));
+        head.setPadding(dp(16), dp(14), dp(16), dp(86));
+        LinearLayout hr = U.row(this);
+        hr.setGravity(Gravity.CENTER_VERTICAL);
+        FrameLayout back = new FrameLayout(this);
+        back.setBackground(U.ripple(U.round(Color.WHITE, dp(20)), 0x22000000));
+        back.addView(U.icon(this, R.drawable.ic_back, U.INK, 20), new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
+        back.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { onBackPressed(); } });
+        hr.addView(back, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        TextView ttl = U.text(this, L.t("PNR Check"), 17, Color.WHITE, U.BOLD);
+        ttl.setPadding(dp(12), 0, 0, 0);
+        hr.addView(ttl, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView pc = U.text(this, "PNR " + pnr, 11, G, U.BOLD);
+        pc.setBackground(U.round(Color.WHITE, dp(14)));
+        pc.setPadding(dp(11), dp(6), dp(11), dp(6));
+        hr.addView(pc);
+        head.addView(hr);
+        page.addView(head);
+
+        // ---- boarding-pass card
+        LinearLayout pass = U.col(this);
+        pass.setBackground(U.round(Color.WHITE, dp(22)));
+        pass.setElevation(dp(4));
+        U.clip(pass, dp(22));
+        LinearLayout.LayoutParams plp = U.lpm(this, -1, -2, 14, 0, 14, 0);
+        plp.topMargin = -dp(72);
+        LinearLayout strip = U.row(this);
+        strip.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable sbg = new GradientDrawable();
+        sbg.setColor(kindColor(worst));
+        float sr = dp(18);
+        sbg.setCornerRadii(new float[]{sr, sr, sr, sr, 0, 0, 0, 0});
+        strip.setBackground(sbg);
+        strip.setPadding(dp(16), dp(9), dp(16), dp(9));
+        TextView s1 = U.text(this, L.t("PNR STATUS"), 11, Color.WHITE, U.BOLD);
+        s1.setLetterSpacing(0.08f);
+        strip.addView(s1, new LinearLayout.LayoutParams(0, -2, 1));
+        View cd = new View(this);
+        cd.setBackground(U.round(chart ? 0xFFBBF7D0 : 0xFFFDE68A, dp(4)));
+        strip.addView(cd, new LinearLayout.LayoutParams(dp(7), dp(7)));
+        if (!chart) loop(cd, "alpha", 1f, 0.25f).setDuration(800);
+        TextView s2 = U.text(this, "  " + L.t(chart ? "Chart ban gaya" : "Chart abhi nahi bana").toUpperCase(), 11, Color.WHITE, U.BOLD);
+        s2.setLetterSpacing(0.05f);
+        strip.addView(s2);
+        pass.addView(strip);
+
+        LinearLayout pb = U.col(this);
+        pb.setPadding(dp(18), dp(14), dp(18), dp(16));
+        pb.addView(lbl(L.t("Train")));
+        String tn = nn(d, "trainName");
+        final String train = (nn(d, "trainNo") + " · " + (tn.equals(tn.toUpperCase()) ? titleCase(tn) : tn)).trim();
+        TextView tname = U.text(this, train, 18, U.INK, U.BOLD);
+        tname.setPadding(0, dp(2), 0, 0);
+        pb.addView(tname);
+        if (cancelled) {
+            TextView x = U.text(this, "⚠  " + L.t("Train cancel hai"), 13.5f, RED, U.BOLD);
+            x.setBackground(U.round(RED_LIGHT, dp(10)));
+            x.setPadding(dp(10), dp(7), dp(10), dp(7));
+            pb.addView(x, U.lpm(this, -1, -2, 0, 10, 0, 0));
         }
 
-        TextView sh = U.outlineButton(this, L.t("WhatsApp pe share karo"), U.GREEN, 0);
-        sh.setOnClickListener(new View.OnClickListener() {
+        // codes, only station CODES (never full names)
+        final String from = nn(d, "boardingPoint").length() > 0 ? nn(d, "boardingPoint") : nn(d, "from");
+        final String to = nn(d, "reservationUpto").length() > 0 ? nn(d, "reservationUpto") : nn(d, "to");
+        LinearLayout codes = U.row(this);
+        codes.setGravity(Gravity.CENTER_VERTICAL);
+        codes.setPadding(0, dp(12), 0, 0);
+        LinearLayout lc = U.col(this);
+        lc.addView(U.text(this, from, 28, G, U.BOLD));
+        String sd = niceDate(nn(d, "sourceDoj").length() > 0 ? nn(d, "sourceDoj") : nn(d, "doj"));
+        String dt = nn(d, "departureTime");
+        lc.addView(U.small(this, sd + (dt.length() > 0 ? " · " + dt : "")));
+        codes.addView(lc);
+        LinearLayout mid = U.col(this);
+        mid.setGravity(Gravity.CENTER);
+        FrameLayout track = new FrameLayout(this);
+        track.addView(dashed(), new FrameLayout.LayoutParams(-1, dp(10), Gravity.CENTER_VERTICAL));
+        TextView tr = U.text(this, "🚆", 15, U.INK, U.REGULAR);
+        tr.setGravity(Gravity.CENTER);
+        track.addView(tr, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        mid.addView(track, new LinearLayout.LayoutParams(-1, dp(24)));
+        String dur = nn(d, "duration");
+        if (dur.length() > 0) {
+            TextView du = U.text(this, dur.replace(":", "h ") + "m", 10.5f, GREY, U.BOLD);
+            du.setGravity(Gravity.CENTER);
+            mid.addView(du);
+        }
+        codes.addView(mid, U.lpm(this, 0, -2, 10, 0, 10, 0));
+        ((LinearLayout.LayoutParams) mid.getLayoutParams()).weight = 1;
+        LinearLayout rc = U.col(this);
+        rc.setGravity(Gravity.END);
+        TextView tcode = U.text(this, to, 28, G, U.BOLD);
+        tcode.setGravity(Gravity.END);
+        rc.addView(tcode);
+        String ad = niceDate(nn(d, "destinationDoj")), at = nn(d, "arrivalTime");
+        TextView ar = U.small(this, ad + (at.length() > 0 ? " · " + at : ""));
+        ar.setGravity(Gravity.END);
+        rc.addView(ar);
+        codes.addView(rc);
+        pb.addView(codes);
+        // the train slowly rocks along the dashed line
+        loop(tr, "translationX", -dp(14), dp(14)).setDuration(2400);
+
+        // perforation
+        pb.addView(dashed(), U.lpm(this, -1, dp(10), 0, 14, 0, 10));
+
+        LinearLayout boxes = U.row(this);
+        pbox(boxes, nn(d, "class").length() > 0 ? nn(d, "class") : "-", L.t("Class"), 0);
+        pbox(boxes, nn(d, "quota").length() > 0 ? nn(d, "quota") : "-", L.t("Quota"), 8);
+        pbox(boxes, nn(d, "expectedPlatformNo").length() > 0 ? "PF " + nn(d, "expectedPlatformNo") : "-", L.t("platform"), 8);
+        pbox(boxes, String.valueOf(n), L.t("Yatri"), 8);
+        pb.addView(boxes);
+        pass.addView(pb);
+        page.addView(pass, plp);
+        enter(pass, 0, true);
+
+        // ---- summary: N of M confirmed + segmented bar that fills in
+        LinearLayout sum = U.col(this);
+        sum.setBackground(U.round(Color.WHITE, dp(18)));
+        sum.setElevation(dp(1));
+        sum.setPadding(dp(16), dp(14), dp(16), dp(16));
+        LinearLayout sr1 = U.row(this);
+        sr1.setGravity(Gravity.CENTER_VERTICAL);
+        TextView big = U.text(this, cnf + "/" + n, 26, kindColor(worst), U.BOLD);
+        sr1.addView(big);
+        LinearLayout stx = U.col(this);
+        stx.setPadding(dp(12), 0, 0, 0);
+        stx.addView(U.text(this, cnf == n ? L.t("Sab ki seat pakki") : cnf == 0 ? L.t("Abhi koi seat pakki nahi") : L.t("Seat pakki ho gayi"), 14.5f, U.INK, U.BOLD));
+        stx.addView(U.small(this, L.t(chart ? "Chart ban gaya, ab status final hai" : "Chart bante hi status final hoga")));
+        sr1.addView(stx, new LinearLayout.LayoutParams(0, -2, 1));
+        sum.addView(sr1);
+        LinearLayout seg = U.row(this);
+        for (int i = 0; i < n; i++) {
+            FrameLayout slot = new FrameLayout(this);
+            slot.setBackground(U.round(0xFFF1F5F2, dp(4)));
+            View fill = new View(this);
+            fill.setBackground(U.round(kindColor(kinds[i]), dp(4)));
+            fill.setPivotX(0);
+            fill.setScaleX(0f);
+            fill.animate().scaleX(1f).setStartDelay(250 + 120L * i).setDuration(450).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+            slot.addView(fill, new FrameLayout.LayoutParams(-1, -1));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(8), 1);
+            if (i > 0) lp.leftMargin = dp(5);
+            seg.addView(slot, lp);
+        }
+        sum.addView(seg, U.lpm(this, -1, -2, 0, 12, 0, 0));
+        page.addView(sum, U.lpm(this, -1, -2, 14, 12, 14, 0));
+        enter(sum, 1, true);
+
+        // ---- passengers
+        LinearLayout sh = U.row(this);
+        sh.setGravity(Gravity.CENTER_VERTICAL);
+        sh.setPadding(dp(18), dp(20), dp(18), dp(8));
+        sh.addView(U.text(this, L.t("Yatri"), 18, U.INK, U.BOLD), new LinearLayout.LayoutParams(0, -2, 1));
+        sh.addView(U.small(this, n + " " + L.t("log")));
+        page.addView(sh);
+
+        final StringBuilder share = new StringBuilder("PNR " + pnr + "\n" + train + "\n" + from + " → " + to + " · " + sd + (dt.length() > 0 ? " " + dt : "") + "\n");
+        for (int i = 0; i < n; i++) {
+            JSONObject p = ps.optJSONObject(i);
+            if (p == null) continue;
+            View r = paxCard(p, i, sts[i], kinds[i]);
+            page.addView(r, U.lpm(this, -1, -2, 14, 0, 14, 10));
+            enter(r, 2 + i, true);
+            share.append(L.t("Passenger")).append(" ").append(p.optInt("number", i + 1)).append(": ").append(sts[i]).append("\n");
+        }
+
+        // ---- coach position, with the confirmed coach highlighted
+        String rake = nn(d, "coachPosition");
+        if (rake.length() > 0) {
+            View cc = coachCard(nn(d, "trainNo"), rake.split("\\s+|-"), coaches.toString());
+            page.addView(cc, U.lpm(this, -1, -2, 14, 4, 14, 0));
+            enter(cc, 2 + n, true);
+        }
+
+        // ---- actions
+        LinearLayout act = U.row(this);
+        TextView wa = U.text(this, L.t("WhatsApp pe share karo"), 14, Color.WHITE, U.BOLD);
+        wa.setGravity(Gravity.CENTER);
+        wa.setBackground(U.ripple(U.round(G, dp(14)), 0x33FFFFFF));
+        wa.setPadding(dp(10), dp(14), dp(10), dp(14));
+        wa.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 try {
                     android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
@@ -1080,13 +1244,137 @@ public class TrainScreen extends Screen {
                 } catch (Exception ignored) { }
             }
         });
-        c.addView(sh, U.lpm(this, -1, -2, 0, 12, 0, 0));
-        TextView again = U.text(this, "↻  " + L.t("Dobara check karo"), 13.5f, U.GREEN, U.BOLD);
+        act.addView(wa, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView again = U.text(this, "↻", 20, G, U.BOLD);
         again.setGravity(Gravity.CENTER);
-        again.setPadding(0, dp(12), 0, 0);
-        again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { checkPnr(pnr); } });
-        c.addView(again);
-        result.addView(c);
+        again.setBackground(U.ripple(U.roundStroke(Color.WHITE, dp(14), dp(1.5f), 0xFFCFE3D6), 0x220B7A3E));
+        again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { again(pnr); } });
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(dp(54), -1);
+        alp.leftMargin = dp(10);
+        act.addView(again, alp);
+        page.addView(act, U.lpm(this, -1, -2, 14, 16, 14, 0));
+
+        java.text.SimpleDateFormat hm = new java.text.SimpleDateFormat("hh:mm a", java.util.Locale.US);
+        TextView foot = U.text(this, L.t("Abhi check kiya") + " · " + hm.format(new java.util.Date()) + "\n" + L.t("Status Indian Railways ke free data se aata hai."), 11.5f, GREY, U.REGULAR);
+        foot.setGravity(Gravity.CENTER);
+        foot.setPadding(dp(24), dp(16), dp(24), 0);
+        page.addView(foot);
+
+        liveScroll = new ScrollView(this);
+        liveScroll.setVerticalScrollBarEnabled(false);
+        liveScroll.setBackgroundColor(0xFFF3F4F1);
+        liveScroll.addView(page);
+        livePage = page;
+        setContentView(liveScroll);
+        getWindow().setStatusBarColor(0xFF1E3A2F);
+        for (android.animation.Animator a : loops) a.start();
+    }
+
+    /** Refresh from the result page: small spinner on top, then the page is drawn again. */
+    void again(final String pnr) {
+        Toast.makeText(this, L.t("PNR status la rahe hain..."), Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            public void run() {
+                JSONObject d = null;
+                try { d = fetchPnr(pnr); if (d.optJSONArray("passengerStatus") == null || d.optJSONArray("passengerStatus").length() == 0) d = null; } catch (Exception ignored) { }
+                final JSONObject fd = d;
+                ui.post(new Runnable() { public void run() {
+                    if (isFinishing() || livePage == null) return;
+                    if (fd != null) showPnr(pnr, fd);
+                    else Toast.makeText(TrainScreen.this, L.t("Abhi status nahi mil paya. Thodi der baad try karo ya ConfirmTkt pe dekho."), Toast.LENGTH_LONG).show();
+                } });
+            }
+        }).start();
+    }
+
+    void pbox(LinearLayout row, String big, String small, int left) {
+        LinearLayout b = U.col(this);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(U.round(0xFFF6F8F7, dp(12)));
+        b.setPadding(0, dp(9), 0, dp(9));
+        TextView v = U.text(this, big, 16, U.INK, U.BOLD);
+        v.setGravity(Gravity.CENTER);
+        b.addView(v);
+        TextView l = U.text(this, small, 10.5f, GREY, U.MEDIUM);
+        l.setGravity(Gravity.CENTER);
+        b.addView(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+        lp.leftMargin = dp(left);
+        row.addView(b, lp);
+    }
+
+    View paxCard(JSONObject p, int i, String st, int k) {
+        LinearLayout card = U.col(this);
+        card.setBackground(U.round(Color.WHITE, dp(18)));
+        card.setElevation(dp(1));
+        card.setPadding(dp(14), dp(14), dp(14), dp(14));
+        LinearLayout top = U.row(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView num = U.text(this, String.valueOf(p.optInt("number", i + 1)), 15, kindColor(k), U.BOLD);
+        num.setGravity(Gravity.CENTER);
+        num.setBackground(U.round(kindLight(k), dp(14)));
+        top.addView(num, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        LinearLayout mid = U.col(this);
+        mid.setPadding(dp(12), 0, dp(8), 0);
+        mid.addView(U.text(this, L.t("Passenger") + " " + p.optInt("number", i + 1), 15, U.INK, U.BOLD));
+        String bs = nn(p, "bookingStatus").replaceAll("\\s+", " ");
+        if (bs.length() > 0) mid.addView(U.small(this, L.t("Booking ke time") + ": " + bs));
+        top.addView(mid, new LinearLayout.LayoutParams(0, -2, 1));
+        String head = k == 0 ? "CNF" : st.split("·")[0].trim();
+        TextView pill = U.text(this, head, 13.5f, Color.WHITE, U.BOLD);
+        pill.setBackground(U.round(kindColor(k), dp(12)));
+        pill.setPadding(dp(12), dp(6), dp(12), dp(6));
+        top.addView(pill);
+        card.addView(top);
+
+        if (k == 0) {
+            String coach = nn(p, "currentCoachId").toUpperCase(), berth = nn(p, "currentBerthNo"), code = nn(p, "currentBerthCode");
+            if (coach.length() > 0 || (berth.length() > 0 && !"0".equals(berth))) {
+                LinearLayout seats = U.row(this);
+                seatBox(seats, coach.length() > 0 ? coach : "-", L.t("Coach"), 0);
+                seatBox(seats, berth.length() > 0 && !"0".equals(berth) ? berth : "-", L.t("Seat"), 8);
+                seatBox(seats, code.length() > 0 ? berthName(code) : "-", L.t("Berth"), 8);
+                card.addView(seats, U.lpm(this, -1, -2, 0, 12, 0, 0));
+            }
+        } else if (k == 1 || k == 2) {
+            String ch = nn(p, "confirmTktStatus");
+            String pct = nn(p, "predictionPercentage");
+            TextView note = U.text(this, (k == 1
+                    ? L.t("RAC me aadhi seat pakki hai. Chart bante waqt poori ho sakti hai.")
+                    : L.t("Waiting me hai. Chart tak confirm ho sakti hai."))
+                    + (ch.length() > 0 ? "\n" + L.t("Confirm hone ka chance") + ": " + (pct.length() > 0 ? pct + "%" : L.t(ch)) : ""), 12, k == 1 ? 0xFF92400E : 0xFF991B1B, U.REGULAR);
+            note.setBackground(U.round(kindLight(k), dp(10)));
+            note.setPadding(dp(10), dp(8), dp(10), dp(8));
+            card.addView(note, U.lpm(this, -1, -2, 0, 12, 0, 0));
+        }
+        return card;
+    }
+
+    void seatBox(LinearLayout row, String big, String small, int left) {
+        LinearLayout b = U.col(this);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(U.round(G_LIGHT, dp(12)));
+        b.setPadding(0, dp(8), 0, dp(8));
+        TextView v = U.text(this, big, 17, G, U.BOLD);
+        v.setGravity(Gravity.CENTER);
+        b.addView(v);
+        TextView l = U.text(this, small, 10.5f, G, U.MEDIUM);
+        l.setGravity(Gravity.CENTER);
+        b.addView(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+        lp.leftMargin = dp(left);
+        row.addView(b, lp);
+    }
+
+    static String berthName(String c) {
+        switch (c.toUpperCase()) {
+            case "LB": return "Lower";
+            case "MB": return "Middle";
+            case "UB": return "Upper";
+            case "SL": return "Side Lower";
+            case "SU": return "Side Upper";
+            default: return c;
+        }
     }
 
     /** "CNF · S4 / 33", "RAC 12", "WL 25", "CAN". */
