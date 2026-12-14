@@ -4,14 +4,14 @@
 // Enter the booking mobile number -> boarding pass, hotels, day-by-day plan, tickets with PDF download, packing list.
 import * as React from 'react';
 import {
-  BedDouble, Bus, Car, Check, Download, Loader2, MessageCircle, Moon, Phone, Search, ShieldCheck,
+  BedDouble, Bus, Car, Check, Clock, CloudSnow, CreditCard, Hotel, Megaphone, Download, Loader2, MessageCircle, Moon, Phone, Search, ShieldCheck,
   Ticket as TicketIcon, TrainFront, Utensils, Briefcase, Plane,
 } from 'lucide-react';
 import { I18nProvider, LangToggle, useI18n } from './i18n';
 import {
   HOTELS, PACKING, PHONE_OFFICE, PHONE_RIZWAN, TIMELINE, WA_OFFICE, WA_RIZWAN,
-  addDays, confirmed, directPdf, findTickets, findTrip, parseIso, paxMeta, phone10, pretty, seatSummary,
-  seatText, titleCase, when, type Ticket, type Trip,
+  addDays, confirmed, directPdf, findTickets, findTrip, findUpdates, parseIso, paxMeta, phone10, pretty, seatSummary,
+  seatText, titleCase, when, type Ticket, type TourUpdate, type Trip,
 } from './data';
 
 const GREEN = '#0B7A3E';
@@ -354,6 +354,9 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
         ))}
       </div>
 
+      {/* office updates for this group */}
+      <TourUpdates groupDate={trip.tourDate} />
+
       {/* hotels */}
       <MiniHead title={t('Your hotels')} right={t('5 nights · 2 star')} />
       <div className="mx-3.5 rounded-2xl bg-white px-2.5 pt-1">
@@ -462,6 +465,81 @@ function Photo({ src, className, icon }: { src: string; className: string; icon:
   if (bad) return <div className={`grid place-items-center ${className}`} style={{ background: '#E8F3EC', color: GREEN }}>{icon}</div>;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt="" loading="lazy" onError={() => setBad(true)} className={`object-cover ${className}`} style={{ background: '#E8F3EC' }} />;
+}
+
+const UPDATE_LABEL: Record<string, string> = {
+  time: 'Time change', transport: 'Bus / Train', hotel: 'Hotel', weather: 'Weather', payment: 'Payment', general: 'Update',
+};
+
+function updateIcon(type: string, size = 18) {
+  if (type === 'time') return <Clock size={size} />;
+  if (type === 'transport') return <Bus size={size} />;
+  if (type === 'hotel') return <Hotel size={size} />;
+  if (type === 'weather') return <CloudSnow size={size} />;
+  if (type === 'payment') return <CreditCard size={size} />;
+  return <Megaphone size={size} />;
+}
+
+function agoText(ms: number, f: (k: string, ...a: any[]) => string) {
+  const s = Math.max(0, (Date.now() - ms) / 1000);
+  if (s < 3600) return f('%d min ago', Math.max(1, Math.floor(s / 60)));
+  if (s < 86400) return f('%d hours ago', Math.floor(s / 3600));
+  return f('%d days ago', Math.floor(s / 86400));
+}
+
+/** Tour updates: the office's group messages (same as the app). Pinned one on top in orange. */
+function TourUpdates({ groupDate }: { groupDate: string }) {
+  const { t, f } = useI18n();
+  const [list, setList] = React.useState<TourUpdate[] | null>(null);
+  const [all, setAll] = React.useState(false);
+  React.useEffect(() => {
+    let live = true;
+    const load = () => findUpdates((groupDate || '').slice(0, 10)).then(l => { if (live) setList(l); }).catch(() => { if (live) setList(l => l || []); });
+    load();
+    const id = setInterval(load, 5 * 60 * 1000);
+    return () => { live = false; clearInterval(id); };
+  }, [groupDate]);
+  if (!list || list.length === 0) return null;
+  const pin = list.find(u => u.pin);
+  const top = pin || list[0];
+  const rest = list.filter(u => u !== top);
+  const short = (old: string, nw: string) => {
+    const o = old.trim(), n = nw.trim().toUpperCase();
+    for (const ap of [' AM', ' PM']) if (o.toUpperCase().endsWith(ap) && n.endsWith(ap)) return o.slice(0, -3);
+    return o;
+  };
+  const change = (u: TourUpdate, withPlace: boolean) => (
+    <>
+      {u.oldTime && <><span className="line-through" style={{ color: '#9CA3AF' }}>{withPlace ? u.oldTime : short(u.oldTime, u.newTime)}</span> → </>}
+      <span className="font-bold" style={{ color: GREEN }}>{u.newTime}</span>
+      {withPlace && u.place ? ' · ' + u.place : ''}
+    </>
+  );
+  const row = (u: TourUpdate, i: number) => (
+    <div key={u.id} className={`flex gap-3 px-3.5 py-3 ${i ? 'border-t' : ''}`} style={{ borderColor: '#F0EFEA', background: u === pin ? '#FFF6EC' : undefined }}>
+      <div className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-xl" style={u === pin ? { background: SAFFRON, color: '#fff' } : { background: '#FFF4E8', color: SAFFRON }}>{updateIcon(u.type)}</div>
+      <div className="min-w-0 flex-1">
+        <div className="text-[15px] font-bold">{u.title}</div>
+        {u.newTime && <p className="mt-0.5 text-[13.5px]" style={{ color: '#4B5563' }}>{change(u, true)}</p>}
+        {u.body && <p className="mt-0.5 whitespace-pre-line text-[13.5px]" style={{ color: '#4B5563' }}>{u.body}</p>}
+        <div className="mt-1 text-[11.5px] font-medium" style={{ color: '#9CA3AF' }}>{u === pin ? '📌 ' : ''}{t('Office')} · {agoText(u.time, f)}</div>
+      </div>
+    </div>
+  );
+  return (
+    <div className="mx-3.5 mt-3">
+      <button onClick={() => setAll(!all)} className="flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-3 py-2.5 text-left" style={{ background: '#FFF6EC', borderColor: '#F6C08A' }}>
+        <div className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[11px]" style={{ background: '#FFF4E8', color: SAFFRON }}>{updateIcon(top.type)}</div>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[14.5px] font-bold">{top.newTime ? <>{t(UPDATE_LABEL[top.type] || 'Update')}: {change(top, false)}</> : top.title}</div>
+          <div className="truncate text-[12.5px]" style={{ color: '#6B7280' }}>{[t('Office'), top.place || top.body.replace(/\n/g, ' '), agoText(top.time, f)].filter(Boolean).join(' · ')}</div>
+        </div>
+        {rest.length > 0 && <span className="rounded-full px-2.5 py-0.5 text-[12px] font-bold text-white" style={{ background: SAFFRON }}>+{Math.min(rest.length, 9)}</span>}
+        <span className="text-[22px] font-bold leading-none" style={{ color: GREEN, transform: all ? 'rotate(90deg)' : undefined }}>›</span>
+      </button>
+      {all && <div className="mt-2 overflow-hidden rounded-[18px] bg-white">{list.map(row)}</div>}
+    </div>
+  );
 }
 
 function MiniHead({ title, right }: { title: string; right: string }) {

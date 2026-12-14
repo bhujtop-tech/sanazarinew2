@@ -9,6 +9,71 @@ const NAMES = ['EN', 'ગુ', 'Hi'];
 
 /** source text -> [English, Gujarati, Hinglish]; null = same as the source text. */
 const M: Record<string, [string | null, string | null, string | null]> = {
+ "Tour updates": [
+  "Tour updates",
+  "ટૂર અપડેટ",
+  "Tour updates"
+ ],
+ "Time change": [
+  "Time change",
+  "સમય બદલાયો",
+  "Time change"
+ ],
+ "Bus / Train": [
+  "Bus / Train",
+  "બસ / ટ્રેન",
+  "Bus / Train"
+ ],
+ "Weather": [
+  "Weather",
+  "હવામાન",
+  "Mausam"
+ ],
+ "Payment": [
+  "Payment",
+  "પેમેન્ટ",
+  "Payment"
+ ],
+ "Update": [
+  "Update",
+  "અપડેટ",
+  "Update"
+ ],
+ "Office": [
+  "Office",
+  "ઓફિસ",
+  "Office"
+ ],
+ "See all": [
+  "See all",
+  "બધા જુઓ",
+  "Sab dekho"
+ ],
+ "Kam dikhao": [
+  "Show less",
+  "ઓછું બતાવો",
+  "Kam dikhao"
+ ],
+ "%d min ago": [
+  "%d min ago",
+  "%d મિનિટ પહેલા",
+  "%d min pehle"
+ ],
+ "%d hours ago": [
+  "%d hours ago",
+  "%d કલાક પહેલા",
+  "%d ghante pehle"
+ ],
+ "%d days ago": [
+  "%d days ago",
+  "%d દિવસ પહેલા",
+  "%d din pehle"
+ ],
+ "Hotel": [
+  "Hotel",
+  "હોટેલ",
+  "Hotel"
+ ],
  "%d / %d pack ho gaya": [
   "%d / %d packed",
   "%d / %d પેક થઈ ગયું",

@@ -10,11 +10,12 @@ import android.content.Intent;
  * (Texts, photos, prices and trips still come live from the website and Firestore.)
  */
 public final class Boot {
-    public static final int SHELL_VERSION = 1;
+    public static final int SHELL_VERSION = 2;
     static int activeVersion = 0;
     private Boot() {}
 
     static ClassLoader loader(Context c) { return Boot.class.getClassLoader(); }
+    static ClassLoader quietLoader(Context c) { return Boot.class.getClassLoader(); }
     static void healthy(Context c) {}
     static boolean fallBack(Context c) { return false; }
 
