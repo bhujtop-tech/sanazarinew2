@@ -24,6 +24,17 @@ export interface StatementRow {
   balance: number;
 }
 
+export interface StatementSection {
+  accountId: string;
+  ledger: string;
+  created: Date | null;
+  opening: number;
+  closing: number;
+  totalIn: number;
+  totalOut: number;
+  rows: StatementRow[];
+}
+
 export interface StatementData {
   opening: number;
   closing: number;
@@ -31,7 +42,8 @@ export interface StatementData {
   totalOut: number;
   onlineIn: number; onlineOut: number;
   cashIn: number; cashOut: number;
-  rows: StatementRow[];
+  rows: StatementRow[];          // all entries, by date
+  sections: StatementSection[];  // one per ledger, latest created ledger first
 }
 
 const txDate = (t: Transaction): Date | null =>
@@ -39,8 +51,6 @@ const txDate = (t: Transaction): Date | null =>
 
 export function buildStatement(accounts: PaymentAccount[], transactions: Transaction[], o: StatementOptions): StatementData {
   const ids = new Set(o.accountIds);
-  const names: Record<string, string> = {};
-  accounts.forEach(a => { names[a.id] = a.name; });
   const lookup: Record<string, Transaction> = {};
   transactions.forEach(t => { lookup[t.id] = t; });
 
@@ -51,37 +61,45 @@ export function buildStatement(accounts: PaymentAccount[], transactions: Transac
     .filter((x): x is { t: Transaction; d: Date } => !!x.d)
     .sort((a, b) => a.d.getTime() - b.d.getTime());
 
-  const signed = (t: Transaction) => (t.type === 'income' ? 1 : -1) * (t.amount || 0);
-  let opening = 0;
-  picked.forEach(({ t, d }) => { if (d < o.from) opening += signed(t); });
+  const s: StatementData = { opening: 0, closing: 0, totalIn: 0, totalOut: 0, onlineIn: 0, onlineOut: 0, cashIn: 0, cashOut: 0, rows: [], sections: [] };
 
-  let bal = opening;
-  const s: StatementData = { opening, closing: opening, totalIn: 0, totalOut: 0, onlineIn: 0, onlineOut: 0, cashIn: 0, cashOut: 0, rows: [] };
-  picked.forEach(({ t, d }) => {
-    if (d < o.from || d > o.to) return;
-    const amt = t.amount || 0;
-    const online = t.paymentMode === 'online';
-    const isIn = t.type === 'income';
-    bal += isIn ? amt : -amt;
-    if (isIn) { s.totalIn += amt; online ? (s.onlineIn += amt) : (s.cashIn += amt); }
-    else { s.totalOut += amt; online ? (s.onlineOut += amt) : (s.cashOut += amt); }
-    let desc = t.description || '';
-    if (!isIn && t.relatedTransactionId && lookup[t.relatedTransactionId]) {
-      const src = lookup[t.relatedTransactionId];
-      desc += `${desc ? ' | ' : ''}From: ${src.customerName || 'Initial Setup'} (${inr(src.amount)})`;
-    }
-    s.rows.push({
-      date: d,
-      ledger: names[t.accountId] || '-',
-      customer: t.customerName || 'Initial Setup',
-      description: desc,
-      mode: online ? 'Online' : 'Cash',
-      cashIn: isIn ? amt : 0,
-      cashOut: isIn ? 0 : amt,
-      balance: bal,
+  const ledgers = accounts
+    .filter(a => ids.has(a.id))
+    .sort((a, b) => (b.timestamp?.toMillis?.() || 0) - (a.timestamp?.toMillis?.() || 0));
+
+  ledgers.forEach(a => {
+    const sec: StatementSection = {
+      accountId: a.id, ledger: a.name, created: a.timestamp?.toDate?.() || null,
+      opening: 0, closing: 0, totalIn: 0, totalOut: 0, rows: [],
+    };
+    picked.forEach(({ t, d }) => {
+      if (t.accountId !== a.id) return;
+      const amt = t.amount || 0;
+      const isIn = t.type === 'income';
+      if (d < o.from) { sec.opening += isIn ? amt : -amt; return; }
+      if (d > o.to) return;
+      const online = t.paymentMode === 'online';
+      if (isIn) { sec.totalIn += amt; online ? (s.onlineIn += amt) : (s.cashIn += amt); }
+      else { sec.totalOut += amt; online ? (s.onlineOut += amt) : (s.cashOut += amt); }
+      let desc = t.description || '';
+      if (!isIn && t.relatedTransactionId && lookup[t.relatedTransactionId]) {
+        const src = lookup[t.relatedTransactionId];
+        desc += `${desc ? ' | ' : ''}From: ${src.customerName || 'Initial Setup'} (${inr(src.amount)})`;
+      }
+      sec.rows.push({
+        date: d, ledger: a.name, customer: t.customerName || 'Initial Setup', description: desc,
+        mode: online ? 'Online' : 'Cash', cashIn: isIn ? amt : 0, cashOut: isIn ? 0 : amt,
+        balance: 0,
+      });
     });
+    let bal = sec.opening;
+    sec.rows.forEach(r => { bal += r.cashIn - r.cashOut; r.balance = bal; });
+    sec.closing = bal;
+    s.opening += sec.opening; s.totalIn += sec.totalIn; s.totalOut += sec.totalOut; s.closing += sec.closing;
+    if (sec.rows.length || sec.opening) s.sections.push(sec);
+    s.rows.push(...sec.rows);
   });
-  s.closing = bal;
+  s.rows.sort((a, b) => a.date.getTime() - b.date.getTime());
   return s;
 }
 
@@ -152,48 +170,62 @@ export async function downloadStatementPdf(s: StatementData, o: StatementOptions
     if (sub) { doc.setFontSize(7.5); doc.setFont('helvetica', 'normal'); doc.setTextColor('#64748b'); doc.text(sub, x + 10, by + 46); }
   });
 
-  autoTable(doc, {
-    startY: by + bh + 14,
-    margin: { left: M, right: M, bottom: 36 },
-    head: [['#', 'Date & time', 'Ledger / Group', 'Customer', 'Description', 'Mode', 'Cash In', 'Cash Out', 'Balance']],
-    body: s.rows.map((r, i) => [
-      String(i + 1),
-      format(r.date, 'dd MMM yyyy, h:mm a'),
-      r.ledger,
-      r.customer,
-      r.description,
-      r.mode,
-      r.cashIn ? inr(r.cashIn) : '',
-      r.cashOut ? inr(r.cashOut) : '',
-      inr(r.balance),
-    ]),
-    foot: [['', '', '', '', 'Total', '', inr(s.totalIn), inr(s.totalOut), inr(s.closing)]],
-    showFoot: 'lastPage',
-    styles: { font: 'helvetica', fontSize: 8, cellPadding: 4, textColor: '#1e293b', lineColor: '#E2E8F0', lineWidth: 0.4, overflow: 'linebreak' },
-    headStyles: { fillColor: GREEN, textColor: '#ffffff', fontStyle: 'bold' },
-    footStyles: { fillColor: '#FFF4E8', textColor: '#0f172a', fontStyle: 'bold' },
-    alternateRowStyles: { fillColor: '#F8FAFC' },
-    columnStyles: {
-      0: { cellWidth: 22, halign: 'right' },
-      1: { cellWidth: 92 },
-      2: { cellWidth: 110 },
-      3: { cellWidth: 100 },
-      5: { cellWidth: 44 },
-      6: { cellWidth: 68, halign: 'right', textColor: GREEN },
-      7: { cellWidth: 68, halign: 'right', textColor: '#BE123C' },
-      8: { cellWidth: 74, halign: 'right', fontStyle: 'bold' },
-    },
-    didDrawPage: () => {
-      const H = doc.internal.pageSize.getHeight();
-      doc.setFontSize(7.5); doc.setTextColor('#94a3b8'); doc.setFont('helvetica', 'normal');
-      doc.text('Sanzari Tourism  |  Internal payments statement', M, H - 16);
-      doc.text(`Page ${doc.getNumberOfPages()}`, W - M, H - 16, { align: 'right' });
-    },
+  const footer = () => {
+    const H = doc.internal.pageSize.getHeight();
+    doc.setFontSize(7.5); doc.setTextColor('#94a3b8'); doc.setFont('helvetica', 'normal');
+    doc.text('Sanzari Tourism  |  Internal payments statement', M, H - 16);
+    doc.text(`Page ${doc.getNumberOfPages()}`, W - M, H - 16, { align: 'right' });
+  };
+
+  let y = by + bh + 18;
+  const H = doc.internal.pageSize.getHeight();
+  s.sections.forEach((sec, si) => {
+    if (y > H - 110) { footer(); doc.addPage(); y = 40; }
+    // Folder / group heading
+    doc.setFillColor('#FFF4E8'); doc.setDrawColor(SAFFRON); doc.setLineWidth(0.8);
+    doc.roundedRect(M, y, W - 2 * M, 30, 5, 5, 'FD');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor('#0f172a');
+    doc.text(`${si + 1}. ${sec.ledger}`.slice(0, 70), M + 10, y + 13);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor('#64748b');
+    doc.text(sec.created ? `Created ${format(sec.created, 'dd MMM yyyy')}  |  ${sec.rows.length} entries` : `${sec.rows.length} entries`, M + 10, y + 24);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor('#0f172a');
+    doc.text(`Opening ${inr(sec.opening)}   In ${inr(sec.totalIn)}   Out ${inr(sec.totalOut)}   Closing ${inr(sec.closing)}`, W - M - 10, y + 18, { align: 'right' });
+
+    autoTable(doc, {
+      startY: y + 34,
+      margin: { left: M, right: M, bottom: 36, top: 36 },
+      head: [['#', 'Date & time', 'Customer', 'Description', 'Mode', 'Cash In', 'Cash Out', 'Balance']],
+      body: sec.rows.length ? sec.rows.map((r, i) => [
+        String(i + 1),
+        format(r.date, 'dd MMM yyyy, h:mm a'),
+        r.customer,
+        r.description,
+        r.mode,
+        r.cashIn ? inr(r.cashIn) : '',
+        r.cashOut ? inr(r.cashOut) : '',
+        inr(r.balance),
+      ]) : [['', '', 'No entries in this period', '', '', '', '', inr(sec.closing)]],
+      styles: { font: 'helvetica', fontSize: 8, cellPadding: 4, textColor: '#1e293b', lineColor: '#E2E8F0', lineWidth: 0.4, overflow: 'linebreak' },
+      headStyles: { fillColor: GREEN, textColor: '#ffffff', fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: '#F8FAFC' },
+      columnStyles: {
+        0: { cellWidth: 22, halign: 'right' },
+        1: { cellWidth: 96 },
+        2: { cellWidth: 130 },
+        4: { cellWidth: 44 },
+        5: { cellWidth: 72, halign: 'right', textColor: GREEN },
+        6: { cellWidth: 72, halign: 'right', textColor: '#BE123C' },
+        7: { cellWidth: 78, halign: 'right', fontStyle: 'bold' },
+      },
+      didDrawPage: footer,
+    });
+    y = (doc as any).lastAutoTable.finalY + 18;
   });
 
-  if (!s.rows.length) {
+  if (!s.sections.length) {
     doc.setFontSize(10); doc.setTextColor('#64748b');
-    doc.text('No entries in this period.', M, (doc as any).lastAutoTable.finalY + 20);
+    doc.text('No entries in this period.', M, y + 10);
+    footer();
   }
 
   save(doc.output('blob'), `${fileBase(o)}.pdf`);
@@ -236,20 +268,25 @@ export async function downloadStatementExcel(s: StatementData, o: StatementOptio
     c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B7A3E' } };
   });
 
-  s.rows.forEach((r, i) => {
-    // Excel has no time zone: store the local (IST) clock time
-    const local = new Date(r.date.getTime() - r.date.getTimezoneOffset() * 60000);
-    const row = ws.addRow([i + 1, local, r.ledger, r.customer, r.description, r.mode, r.cashIn || null, r.cashOut || null, r.balance]);
-    row.getCell(2).numFmt = 'dd mmm yyyy, h:mm AM/PM';
-    [7, 8, 9].forEach(c => { row.getCell(c).numFmt = money; });
-    row.getCell(7).font = { color: { argb: 'FF0B7A3E' } };
-    row.getCell(8).font = { color: { argb: 'FFBE123C' } };
-    row.getCell(5).alignment = { wrapText: true, vertical: 'top' };
+  s.sections.forEach((sec, si) => {
+    const h = ws.addRow(['', `${si + 1}. ${sec.ledger}`, sec.created ? `Created ${format(sec.created, 'dd MMM yyyy')}` : '', 'Opening', sec.opening, '', sec.totalIn, sec.totalOut, sec.closing]);
+    h.eachCell(c => { c.font = { bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF4E8' } }; });
+    [5, 7, 8, 9].forEach(c => { h.getCell(c).numFmt = money; });
+    sec.rows.forEach((r, i) => {
+      // Excel has no time zone: store the local (IST) clock time
+      const local = new Date(r.date.getTime() - r.date.getTimezoneOffset() * 60000);
+      const row = ws.addRow([i + 1, local, r.ledger, r.customer, r.description, r.mode, r.cashIn || null, r.cashOut || null, r.balance]);
+      row.getCell(2).numFmt = 'dd mmm yyyy, h:mm AM/PM';
+      [7, 8, 9].forEach(c => { row.getCell(c).numFmt = money; });
+      row.getCell(7).font = { color: { argb: 'FF0B7A3E' } };
+      row.getCell(8).font = { color: { argb: 'FFBE123C' } };
+      row.getCell(5).alignment = { wrapText: true, vertical: 'top' };
+    });
+    ws.addRow([]);
   });
-  const total = ws.addRow(['', '', '', '', 'Total', '', s.totalIn, s.totalOut, s.closing]);
-  total.eachCell(c => { c.font = { bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF4E8' } }; });
+  const total = ws.addRow(['', '', '', '', 'Grand total', '', s.totalIn, s.totalOut, s.closing]);
+  total.eachCell(c => { c.font = { bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE7F4EC' } }; });
   [7, 8, 9].forEach(c => { total.getCell(c).numFmt = money; });
-  if (s.rows.length) ws.autoFilter = { from: 'A9', to: `I${9 + s.rows.length}` };
 
   const buf = await wb.xlsx.writeBuffer();
   save(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${fileBase(o)}.xlsx`);

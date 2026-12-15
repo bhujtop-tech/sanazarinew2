@@ -67,42 +67,68 @@ const DialogOverlay = React.forwardRef<
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
-// Keyboard fix: when the on-screen keyboard opens, the visible area (visualViewport) shrinks but
-// fixed dialogs stay sized to the full screen, so the bottom of a form hides behind the keyboard
-// and cannot be scrolled. We publish the visible height/centre as CSS vars, dialogs centre in the
-// visible area and scroll inside, and the focused field is scrolled into view.
-let vvInstalled = false;
-function installVisualViewportVars() {
-  if (vvInstalled || typeof window === "undefined" || !window.visualViewport) return;
-  vvInstalled = true;
-  const vv = window.visualViewport;
+// Keyboard fix: when the on-screen keyboard opens, fixed dialogs stay sized to the full screen,
+// so the bottom of a form hides behind the keyboard and cannot be scrolled. Some phones / web
+// views do not report the keyboard at all (the page keeps its full height), so we also switch on
+// "keyboard mode" whenever a text field inside a dialog is focused on a touch screen. In keyboard
+// mode the dialog sits in the visible area above the keyboard and scrolls inside, and the
+// focused field is scrolled into view.
+let kbInstalled = false;
+function installKeyboardFix() {
+  if (kbInstalled || typeof window === "undefined") return;
+  kbInstalled = true;
   const root = document.documentElement;
-  const update = () => {
-    const keyboardOpen = vv.height < window.innerHeight * 0.85;
-    if (keyboardOpen) {
-      root.style.setProperty("--vv-h", `${vv.height}px`);
-      root.style.setProperty("--vv-mid", `${vv.offsetTop + vv.height / 2}px`);
-      root.setAttribute("data-kb", "1");
-      const el = document.activeElement as HTMLElement | null;
-      if (el && el.closest('[role="dialog"],[role="alertdialog"]') && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) {
-        setTimeout(() => el.scrollIntoView({ block: "center", behavior: "smooth" }), 60);
-      }
-    } else {
+  const vv = window.visualViewport;
+  const touch = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+  let fullH = window.innerHeight;
+  let lastW = window.innerWidth;
+
+  const textField = (el: Element | null): el is HTMLElement => {
+    if (!el || !(el as HTMLElement).closest?.('[role="dialog"],[role="alertdialog"]')) return false;
+    if (el.tagName === "TEXTAREA") return true;
+    if (el.tagName !== "INPUT") return false;
+    const t = ((el as HTMLInputElement).type || "text").toLowerCase();
+    return !["checkbox", "radio", "button", "submit", "date", "datetime-local", "time", "month", "week", "file", "range", "color", "hidden"].includes(t);
+  };
+
+  const apply = () => {
+    if (window.innerWidth !== lastW) { lastW = window.innerWidth; fullH = window.innerHeight; }
+    fullH = Math.max(fullH, window.innerHeight);
+    const visible = vv ? vv.height : window.innerHeight;
+    const top = vv ? vv.offsetTop : 0;
+    const reported = visible < fullH * 0.85;               // browser told us about the keyboard
+    const focused = touch && textField(document.activeElement); // keyboard is (almost surely) open
+    if (!reported && !focused) {
       root.style.removeProperty("--vv-h");
       root.style.removeProperty("--vv-mid");
       root.removeAttribute("data-kb");
+      return;
     }
+    // If the keyboard was not reported, assume it covers ~45% of the screen.
+    const h = reported ? visible : Math.round(fullH * 0.55);
+    root.style.setProperty("--vv-h", `${h}px`);
+    root.style.setProperty("--vv-mid", `${top + h / 2}px`);
+    root.setAttribute("data-kb", "1");
   };
-  vv.addEventListener("resize", update);
-  vv.addEventListener("scroll", update);
-  update();
+
+  const reveal = () => {
+    const el = document.activeElement;
+    if (textField(el)) setTimeout(() => el.scrollIntoView({ block: "center", behavior: "smooth" }), 80);
+  };
+
+  vv?.addEventListener("resize", () => { apply(); reveal(); });
+  vv?.addEventListener("scroll", apply);
+  window.addEventListener("resize", () => { apply(); reveal(); });
+  document.addEventListener("focusin", () => { apply(); reveal(); setTimeout(() => { apply(); reveal(); }, 350); });
+  document.addEventListener("focusout", () => setTimeout(apply, 120));
+  apply();
 }
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, ...props }, ref) => {
-  React.useEffect(() => { installVisualViewportVars(); }, []);
+  React.useEffect(() => { installKeyboardFix(); }, []);
   return (
   <DialogPortal>
     <DialogOverlay />
