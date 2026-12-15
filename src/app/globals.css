@@ -332,3 +332,9 @@ html {
 .kgt-near .kgt-far-label {
   opacity: 1 !important;
 }
+
+/* Keyboard open (see components/ui/dialog.tsx): keep dialogs inside the visible area and scrollable */
+html[data-kb] [role="dialog"][data-state="open"] {
+  max-height: calc(var(--vv-h, 100dvh) - 1rem) !important;
+  overflow-y: auto !important;
+}

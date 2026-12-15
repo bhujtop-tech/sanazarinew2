@@ -111,6 +111,7 @@ const transactionFormSchema = z.object({
   paymentMode: z.enum(['online', 'offline']),
   description: z.string().min(1, { message: 'Description is required.' }),
   relatedTransactionId: z.string().optional(),
+  when: z.string().optional(),
 });
 
 type TransactionFormData = z.infer<typeof transactionFormSchema>;
@@ -177,6 +178,10 @@ export function TransactionForm({ accountId, type, onSave, initialData }: Transa
       description: initialData?.description || (type === 'income' ? 'Cash Inward' : 'Cash Outward'),
       amount: initialData?.amount || 0,
       relatedTransactionId: initialData?.relatedTransactionId || '',
+      when: format(
+        initialData?.timestamp && typeof initialData.timestamp.toDate === 'function' ? initialData.timestamp.toDate() : new Date(),
+        "yyyy-MM-dd'T'HH:mm"
+      ),
     },
   });
 
@@ -192,15 +197,23 @@ export function TransactionForm({ accountId, type, onSave, initialData }: Transa
 
   async function onSubmit(values: TransactionFormData) {
     setIsSubmitting(true);
+    // Date & time: only saved when the user changed it (new entries otherwise use server time)
+    const whenChanged = !!form.formState.dirtyFields.when && !!values.when;
+    const when = whenChanged ? new Date(values.when as string) : undefined;
+    if (when && isNaN(when.getTime())) {
+      toast({ title: 'Error', description: 'Date & time sahi nahi hai.', variant: 'destructive' });
+      setIsSubmitting(false);
+      return;
+    }
     try {
       if (initialData?.id) {
-        await updateTransaction(initialData.id, accountId, values);
+        await updateTransaction(initialData.id, accountId, { ...values, when });
         toast({
           title: 'Transaction Updated!',
           description: 'The transaction has been successfully updated.',
         });
       } else {
-        await addTransaction(accountId, values.description, values.amount, type, values.customerName, values.paymentMode, values.relatedTransactionId);
+        await addTransaction(accountId, values.description, values.amount, type, values.customerName, values.paymentMode, values.relatedTransactionId, when);
         toast({
           title: 'Transaction Added!',
           description: 'The new transaction has been recorded and the account balance updated.',
@@ -315,6 +328,20 @@ export function TransactionForm({ accountId, type, onSave, initialData }: Transa
               <FormLabel className="text-xs font-black text-slate-500 uppercase tracking-wider">Remarks / Description</FormLabel>
               <FormControl>
                 <Input placeholder={type === 'income' ? "e.g., Kashmir private pkg advance" : "e.g., Cab booking payment"} {...field} className="rounded-xl bg-slate-50 border-none font-semibold h-11" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+         <FormField
+          control={form.control}
+          name="when"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-xs font-black text-slate-500 uppercase tracking-wider">Date &amp; Time</FormLabel>
+              <FormControl>
+                <Input type="datetime-local" {...field} className="rounded-xl bg-slate-50 border-none font-semibold h-11" />
               </FormControl>
               <FormMessage />
             </FormItem>

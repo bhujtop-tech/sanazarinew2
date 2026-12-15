@@ -75,7 +75,8 @@ export async function addTransaction(
   type: 'income' | 'expense',
   customerName?: string,
   paymentMode?: 'online' | 'offline',
-  relatedTransactionId?: string
+  relatedTransactionId?: string,
+  when?: Date
 ): Promise<void> {
     const accountDocRef = doc(db, 'paymentAccounts', accountId);
 
@@ -100,7 +101,7 @@ export async function addTransaction(
                 customerName: customerName || '',
                 paymentMode: paymentMode || 'offline',
                 relatedTransactionId: relatedTransactionId || '',
-                timestamp: serverTimestamp(),
+                timestamp: when ? Timestamp.fromDate(when) : serverTimestamp(),
             });
         });
     } catch (e) {
@@ -113,7 +114,7 @@ export async function addTransaction(
 export async function updateTransaction(
   transactionId: string,
   accountId: string,
-  newData: { description: string; amount: number; customerName?: string; paymentMode?: 'online' | 'offline'; relatedTransactionId?: string }
+  newData: { description: string; amount: number; customerName?: string; paymentMode?: 'online' | 'offline'; relatedTransactionId?: string; when?: Date }
 ): Promise<void> {
   const accountDocRef = doc(db, 'paymentAccounts', accountId);
   const transactionDocRef = doc(db, 'transactions', transactionId);
@@ -149,6 +150,7 @@ export async function updateTransaction(
         customerName: newData.customerName || '',
         paymentMode: newData.paymentMode || 'offline',
         relatedTransactionId: newData.relatedTransactionId || '',
+        ...(newData.when ? { timestamp: Timestamp.fromDate(newData.when) } : {}),
       });
     });
   } catch (e) {
