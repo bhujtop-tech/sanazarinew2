@@ -147,6 +147,7 @@ public class MainScreen extends Screen {
         boolean admin = Live.prefs(this).getLong("admin_until", 0) > System.currentTimeMillis();
         if (admin != adminChip) { adminChip = admin; rebuildPages(); }
         refreshBell();
+        if (U.play()) Live.checkForUpdate(this, false); // Play build: keep reminding old versions to update (throttled inside)
         if (System.currentTimeMillis() - lastRefresh > 60000) {
             lastRefresh = System.currentTimeMillis();
             Live.refresh(this, new Runnable() { public void run() { rebuildPages(); } });

@@ -53,3 +53,4 @@ tmp/
 
 .vercel
 .env*.local
+android-app/play-libs/
