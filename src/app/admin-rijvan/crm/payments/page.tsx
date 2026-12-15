@@ -5,7 +5,7 @@ import AdminHeader from '@/components/admin/admin-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { PlusCircle, Loader2, IndianRupee, Trash2, ArrowUpCircle, ArrowDownCircle, Edit, Calendar, Info, ChevronDown, Check, MoreVertical, Archive, History, Eye, EyeOff } from 'lucide-react';
+import { PlusCircle, Loader2, IndianRupee, Trash2, ArrowUpCircle, ArrowDownCircle, Edit, Calendar, Info, ChevronDown, Check, MoreVertical, Archive, History, Eye, EyeOff, FileDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, onSnapshot, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -23,6 +23,7 @@ import CrmBottomNavigation from '@/components/admin/crm-bottom-navigation';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import PaymentsStatementDialog from '@/components/admin/payments-statement-dialog';
 
 const TransactionRow = ({ 
     tx, 
@@ -575,17 +576,27 @@ const AccountDetailsDialog = ({ account, children }: { account: PaymentAccount, 
         <Dialog>
             <DialogTrigger asChild>{children}</DialogTrigger>
             <DialogContent className="max-w-md w-[92%] h-[88vh] flex flex-col p-0 gap-0 rounded-[2.5rem] border-none overflow-hidden animate-in fade-in duration-200">
-                 <DialogHeader className="p-5 border-b border-slate-100 shrink-0 relative pr-24">
+                 <DialogHeader className="p-5 border-b border-slate-100 shrink-0 relative pr-36">
                     <DialogTitle className="truncate text-lg font-black text-slate-800 leading-snug">{account.name}</DialogTitle>
                     <DialogDescription className="truncate text-xs font-semibold text-slate-400 mt-1">{account.remarks || 'No remarks added'}</DialogDescription>
+                    <div className="absolute right-12 top-5 flex items-center gap-1.5">
+                    <PaymentsStatementDialog accounts={[account]} transactions={transactions} defaultAccountId={account.id}>
+                        <button
+                            className="flex items-center gap-1.5 bg-orange-50 hover:bg-orange-100 text-[#EF7B10] px-2.5 py-1.5 rounded-xl border border-orange-100/60 transition-all active:scale-95 cursor-pointer"
+                            title="Download statement (PDF / Excel)"
+                        >
+                            <FileDown className="w-3.5 h-3.5" />
+                        </button>
+                    </PaymentsStatementDialog>
                     <button
                         onClick={handleShareWhatsApp}
-                        className="absolute right-12 top-5 flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 hover:text-emerald-800 px-2.5 py-1.5 rounded-xl border border-emerald-100/50 transition-all active:scale-95 shadow-3xs cursor-pointer animate-in fade-in duration-300"
+                        className="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 hover:text-emerald-800 px-2.5 py-1.5 rounded-xl border border-emerald-100/50 transition-all active:scale-95 shadow-3xs cursor-pointer animate-in fade-in duration-300"
                         title="Share Ledger on WhatsApp"
                     >
                         <WhatsAppIcon className="w-3.5 h-3.5 fill-current text-emerald-600" />
                         <span className="text-[10px] font-black uppercase tracking-wider hidden sm:inline">Share</span>
                     </button>
+                    </div>
                  </DialogHeader>
                  
                 <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-slate-50/50">
@@ -1123,6 +1134,14 @@ export default function AdminPaymentsPage() {
                         <AccountForm onSave={() => setIsAddAccountOpen(false)} />
                     </DialogContent>
                 </Dialog>
+
+                {/* Bank-statement style export */}
+                <PaymentsStatementDialog accounts={accounts} transactions={transactions}>
+                    <Button className="w-full -mt-3 bg-white hover:bg-orange-50/60 border border-orange-200/80 text-slate-700 font-extrabold h-12 rounded-2xl shadow-xs flex items-center justify-center gap-1.5 transition-all text-xs">
+                        <FileDown className="w-4 h-4 text-[#EF7B10] stroke-[2.5px]" />
+                        Statement Download (PDF / Excel)
+                    </Button>
+                </PaymentsStatementDialog>
 
                 {/* Accounts list section */}
                 <div className="space-y-3">
