@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { endOfDay, format, startOfDay, startOfMonth, endOfMonth, subMonths, startOfYear } from 'date-fns';
-import { FileDown, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
+import { Check, FileDown, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -23,7 +23,14 @@ interface Props {
 export default function PaymentsStatementDialog({ accounts, transactions, defaultAccountId, children }: Props) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
-  const [ledger, setLedger] = React.useState<string>(defaultAccountId || (accounts.length === 1 ? accounts[0].id : 'active'));
+  // Only active (not archived) ledgers, latest created first
+  const ledgers = React.useMemo(() => {
+    const list = accounts.length === 1 ? accounts : accounts.filter(a => !a.archived);
+    return [...list].sort((a, b) => (b.timestamp?.toMillis?.() || 0) - (a.timestamp?.toMillis?.() || 0));
+  }, [accounts]);
+  const [picked, setPicked] = React.useState<Set<string> | null>(defaultAccountId ? new Set([defaultAccountId]) : null); // null = all
+  const selected = React.useMemo(() => picked ?? new Set(ledgers.map(a => a.id)), [picked, ledgers]);
+  const toggle = (id: string) => setPicked(() => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const [mode, setMode] = React.useState<'all' | 'online' | 'cash'>('all');
   const [from, setFrom] = React.useState(ymd(startOfMonth(new Date())));
   const [to, setTo] = React.useState(ymd(new Date()));
@@ -46,18 +53,19 @@ export default function PaymentsStatementDialog({ accounts, transactions, defaul
   const options: StatementOptions | null = React.useMemo(() => {
     if (!from || !to) return null;
     const f = startOfDay(parseYmd(from)), t = endOfDay(parseYmd(to));
-    let ids: string[], title: string;
-    if (ledger === 'active') { ids = accounts.filter(a => !a.archived).map(a => a.id); title = 'All active ledgers'; }
-    else if (ledger === 'all') { ids = accounts.map(a => a.id); title = 'All ledgers (incl. archived)'; }
-    else { ids = [ledger]; title = accounts.find(a => a.id === ledger)?.name || 'Ledger'; }
+    const ids = ledgers.filter(a => selected.has(a.id)).map(a => a.id);
+    const title = ids.length === ledgers.length && ledgers.length > 1
+      ? 'All active ledgers'
+      : ids.length === 1 ? (ledgers.find(a => a.id === ids[0])?.name || 'Ledger') : `${ids.length} ledgers`;
     return { from: f, to: t, accountIds: ids, mode, title };
-  }, [from, to, ledger, mode, accounts]);
+  }, [from, to, selected, mode, ledgers]);
 
   const preview = React.useMemo(() => (options ? buildStatement(accounts, transactions, options) : null), [options, accounts, transactions]);
   const badRange = !!options && options.from > options.to;
+  const noLedger = !!options && options.accountIds.length === 0;
 
   const run = async (kind: 'pdf' | 'xlsx') => {
-    if (!options || !preview || badRange) return;
+    if (!options || !preview || badRange || noLedger) return;
     setBusy(kind);
     try {
       if (kind === 'pdf') await downloadStatementPdf(preview, options);
@@ -88,14 +96,36 @@ export default function PaymentsStatementDialog({ accounts, transactions, defaul
         <div className="space-y-4 pt-2">
           <div className="space-y-1.5">
             <label className="text-xs font-black text-slate-500 uppercase tracking-wider">Ledger / Group</label>
-            {accounts.length === 1 ? (
-              <p className="w-full rounded-xl bg-slate-50 font-bold h-11 px-3 text-slate-700 text-sm flex items-center truncate">{accounts[0].name}</p>
+            {ledgers.length === 1 ? (
+              <p className="w-full rounded-xl bg-slate-50 font-bold h-11 px-3 text-slate-700 text-sm flex items-center truncate">{ledgers[0].name}</p>
             ) : (
-            <select value={ledger} onChange={e => setLedger(e.target.value)} className="w-full rounded-xl bg-slate-50 border-none font-semibold h-11 px-3 text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800/20">
-              <option value="active">All active ledgers</option>
-              <option value="all">All ledgers (incl. archived)</option>
-              {accounts.map(a => <option key={a.id} value={a.id}>{a.name}{a.archived ? ' (archived)' : ''}</option>)}
-            </select>
+              <div className="rounded-xl bg-slate-50 border border-slate-100">
+                <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
+                  <span className="text-[11px] font-bold text-slate-500">{selected.size} / {ledgers.length} selected</span>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => setPicked(null)} className="text-[10px] font-black uppercase text-emerald-800">All</button>
+                    <button type="button" onClick={() => setPicked(new Set())} className="text-[10px] font-black uppercase text-rose-600">Clear</button>
+                  </div>
+                </div>
+                <div className="max-h-48 overflow-y-auto p-1.5 space-y-0.5">
+                  {ledgers.map(a => {
+                    const on = selected.has(a.id);
+                    const created = a.timestamp?.toDate?.();
+                    return (
+                      <button key={a.id} type="button" onClick={() => toggle(a.id)}
+                        className={cn('w-full flex items-center gap-2.5 px-2 py-2 rounded-lg text-left transition-colors', on ? 'bg-emerald-50' : 'hover:bg-white')}>
+                        <span className={cn('w-4 h-4 rounded-[5px] border-2 flex items-center justify-center shrink-0', on ? 'bg-emerald-800 border-emerald-800' : 'border-slate-300 bg-white')}>
+                          {on && <Check className="w-3 h-3 text-white stroke-[3.5px]" />}
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-xs font-bold text-slate-700 truncate">{a.name}</span>
+                          {created && <span className="block text-[10px] font-semibold text-slate-400">Created {format(created, 'dd MMM yyyy')}</span>}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             )}
           </div>
 
@@ -145,13 +175,14 @@ export default function PaymentsStatementDialog({ accounts, transactions, defaul
               <div className="col-span-2 text-[10px] font-bold text-slate-400">{preview.rows.length} entries</div>
             </div>
           )}
+          {noLedger && <p className="text-xs font-bold text-rose-600">Kam se kam ek ledger chuno.</p>}
           {badRange && <p className="text-xs font-bold text-rose-600">From date, To date se pehle honi chahiye.</p>}
 
           <div className="grid grid-cols-2 gap-3 pt-1">
-            <Button type="button" disabled={!!busy || badRange} onClick={() => run('pdf')} className="bg-gradient-to-r from-emerald-800 to-emerald-950 text-white font-extrabold h-11 rounded-xl border-none gap-1.5 text-xs">
+            <Button type="button" disabled={!!busy || badRange || noLedger} onClick={() => run('pdf')} className="bg-gradient-to-r from-emerald-800 to-emerald-950 text-white font-extrabold h-11 rounded-xl border-none gap-1.5 text-xs">
               {busy === 'pdf' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />} PDF
             </Button>
-            <Button type="button" disabled={!!busy || badRange} onClick={() => run('xlsx')} className="bg-[#EF7B10] hover:bg-[#d96d0b] text-white font-extrabold h-11 rounded-xl border-none gap-1.5 text-xs">
+            <Button type="button" disabled={!!busy || badRange || noLedger} onClick={() => run('xlsx')} className="bg-[#EF7B10] hover:bg-[#d96d0b] text-white font-extrabold h-11 rounded-xl border-none gap-1.5 text-xs">
               {busy === 'xlsx' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />} Excel
             </Button>
           </div>
