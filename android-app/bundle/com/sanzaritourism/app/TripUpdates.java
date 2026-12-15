@@ -19,7 +19,7 @@ public final class TripUpdates {
 
     static int dp(Context c, float v) { return U.dp(c, v); }
 
-    /** Design A: one slim line under the quick buttons. Shows the most important update; tap opens the full list. */
+    /** Pinned (or latest) update shown in full on My Trip, so the customer reads it without opening anything. Tap opens the full list. */
     public static LinearLayout section(final Context c, final View.OnClickListener seeAll) {
         final LinearLayout box = U.col(c);
         fill(c, box, seeAll);
@@ -30,51 +30,83 @@ public final class TripUpdates {
     static void fill(final Context c, LinearLayout box, View.OnClickListener seeAll) {
         box.removeAllViews();
         List<Notifier.Item> feed = Notifier.feed(c);
-        // My Trip keeps only the slim line; the "turn on notifications" hint lives in the full list
         if (feed.isEmpty()) { box.setVisibility(View.GONE); return; }
         box.setVisibility(View.VISIBLE);
         long seen = Notifier.sp(c).getLong("feed_seen", 0);
         Notifier.Item pin = Notifier.pinned(c);
         Notifier.Item top = pin != null ? pin : feed.get(0);
-        boolean hot = top.time > seen || pin != null;
-        int unreadOther = 0;
-        for (Notifier.Item i : feed) if (i != top && !i.key.equals(top.key) && i.time > seen) unreadOther++;
-        int more = feed.size() - 1;
+        int unread = 0;
+        for (Notifier.Item i : feed) if (i.time > seen) unread++;
 
+        // header: Tour updates  [N NEW]            See all ›
+        LinearLayout h = U.row(c);
+        h.setGravity(Gravity.CENTER_VERTICAL);
+        h.setPadding(dp(c, 4), dp(c, 18), dp(c, 2), dp(c, 8));
+        h.addView(U.text(c, L.t("Tour updates"), 19, U.INK, U.BOLD));
+        if (unread > 0) {
+            TextView nw = U.text(c, unread + " " + L.t("NEW"), 11, Color.WHITE, U.BOLD);
+            nw.setBackground(U.round(SAFFRON, dp(c, 10)));
+            nw.setPadding(dp(c, 8), dp(c, 2), dp(c, 8), dp(c, 2));
+            h.addView(nw, U.lpm(c, -2, -2, 8, 0, 0, 0));
+        }
+        h.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1));
+        TextView all = U.text(c, L.t("See all") + " ›", 13.5f, GREEN, U.BOLD);
+        all.setPadding(dp(c, 8), dp(c, 4), dp(c, 2), dp(c, 4));
+        all.setOnClickListener(seeAll);
+        h.addView(all);
+        box.addView(h);
+
+        // the update itself, in full
+        LinearLayout card = U.col(c);
+        card.setBackground(U.ripple(U.roundStroke(0xFFFFF6EC, dp(c, 18), dp(c, 1.5f), 0xFFF6C08A), 0x22EF7B10));
+        card.setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 14));
         LinearLayout r = U.row(c);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setBackground(U.ripple(hot ? U.roundStroke(0xFFFFF6EC, dp(c, 16), dp(c, 1.5f), 0xFFF6C08A)
-                : U.roundStroke(Color.WHITE, dp(c, 16), dp(c, 1), 0xFFECECEC), 0x22EF7B10));
-        r.setPadding(dp(c, 12), dp(c, 10), dp(c, 10), dp(c, 10));
-        r.addView(bubble(c, top.type, false, 34), new LinearLayout.LayoutParams(dp(c, 34), dp(c, 34)));
-
+        r.addView(bubble(c, top.type, top.office, 40), new LinearLayout.LayoutParams(dp(c, 40), dp(c, 40)));
         LinearLayout tx = U.col(c);
-        tx.setPadding(dp(c, 11), 0, dp(c, 8), 0);
-        TextView l1 = U.text(c, "", 14.5f, U.INK, U.BOLD);
-        l1.setText(headline(top));
-        l1.setSingleLine(true);
-        l1.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        tx.addView(l1);
-        TextView l2 = U.text(c, "", 12.5f, 0xFF6B7280, U.REGULAR);
-        l2.setText(subline(top));
-        l2.setSingleLine(true);
-        l2.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        l2.setPadding(0, dp(c, 1), 0, 0);
-        tx.addView(l2);
-        r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
-
-        if (more > 0) {
-            TextView n = U.text(c, "+" + (more > 9 ? "9" : String.valueOf(more)), 12, unreadOther > 0 ? Color.WHITE : 0xFF4B5563, U.BOLD);
-            n.setGravity(Gravity.CENTER);
-            n.setBackground(U.round(unreadOther > 0 ? SAFFRON : 0xFFF1F1EF, dp(c, 12)));
-            n.setPadding(dp(c, 9), dp(c, 3), dp(c, 9), dp(c, 3));
-            r.addView(n, new LinearLayout.LayoutParams(-2, -2));
+        tx.setPadding(dp(c, 12), 0, 0, 0);
+        LinearLayout lr = U.row(c);
+        lr.setGravity(Gravity.CENTER_VERTICAL);
+        String lab = (top.office ? typeLabel(top.type) + " · " + L.t("Office") : typeLabel(top.type)).toUpperCase();
+        TextView lt = U.text(c, (pin != null ? "📌 " : "") + lab, 11, 0xFFB45309, U.BOLD);
+        lt.setLetterSpacing(0.06f);
+        lr.addView(lt, new LinearLayout.LayoutParams(0, -2, 1));
+        lr.addView(U.text(c, Plus.ago(top.time), 11.5f, 0xFF9CA3AF, U.MEDIUM));
+        tx.addView(lr);
+        TextView tt = U.text(c, top.title, 16, U.INK, U.BOLD);
+        tt.setPadding(0, dp(c, 3), 0, 0);
+        tx.addView(tt);
+        if (top.text.length() > 0) {
+            TextView body = U.text(c, top.text, 14, 0xFF4B5563, U.REGULAR);
+            body.setPadding(0, dp(c, 4), 0, 0);
+            body.setLineSpacing(dp(c, 2), 1f);
+            tx.addView(body);
         }
-        TextView go = U.text(c, "›", 22, GREEN, U.BOLD);
-        go.setPadding(dp(c, 8), 0, dp(c, 2), dp(c, 2));
-        r.addView(go);
-        r.setOnClickListener(seeAll);
-        box.addView(r, U.lpm(c, -1, -2, 0, 12, 0, 0));
+        r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+        card.addView(r);
+
+        if (top.office && (top.newTime.length() > 0 || top.place.length() > 0)) {
+            LinearLayout tb = U.row(c);
+            tb.setGravity(Gravity.CENTER_VERTICAL);
+            tb.setBackground(U.round(Color.WHITE, dp(c, 14)));
+            tb.setPadding(dp(c, 14), dp(c, 11), dp(c, 14), dp(c, 11));
+            if (top.newTime.length() > 0) {
+                TextView tm = U.text(c, "", 20, GREEN, U.BOLD);
+                tm.setText(timeChange(top, false));
+                tb.addView(tm);
+            }
+            if (top.place.length() > 0) {
+                TextView pl = U.text(c, top.place, 13, GREEN, U.BOLD);
+                pl.setGravity(Gravity.END);
+                LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(0, -2, 1);
+                pp.leftMargin = dp(c, 10);
+                tb.addView(pl, pp);
+                if (top.newTime.length() == 0) pl.setGravity(Gravity.START);
+            }
+            card.addView(tb, U.lpm(c, -1, -2, 0, 12, 0, 0));
+        }
+        card.setOnClickListener(seeAll);
+        box.addView(card);
     }
 
     /** "5:30 → 6:15 PM" with the old time struck out and the new one green; place after a dot. */
