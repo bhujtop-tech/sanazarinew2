@@ -315,4 +315,113 @@ public final class StaffWrite {
         commit(new JSONArray().put(update(PROJECT + "/missed_calls/" + docId, upd, null)));
         audit(user(staff), "UPDATE_MISSED_CALL_STATUS", "missed_calls", docId, new JSONObject().put("status", status));
     }
+
+    // ---------------- 4. new booking / new inquiry (create only) ----------------
+
+    static String newId() {
+        String a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        java.security.SecureRandom r = new java.security.SecureRandom();
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < 20; i++) b.append(a.charAt(r.nextInt(a.length())));
+        return b.toString();
+    }
+
+    /** A create write: fails if a document with this id is already there, so nothing is ever overwritten. */
+    static JSONObject create(String name, JSONObject plain) throws Exception {
+        JSONObject f = new JSONObject();
+        Iterator<String> it = plain.keys();
+        while (it.hasNext()) { String k = it.next(); f.put(k, Fire.enc(plain.get(k))); }
+        return new JSONObject().put("update", new JSONObject().put("name", name).put("fields", f))
+                .put("currentDocument", new JSONObject().put("exists", false));
+    }
+
+    /** Pricing settings of the Accounts app (settings/tourPricing), with its defaults. */
+    public static double[] pricing() {
+        double[] p = {13999, 15999, 3000, 50, 75};
+        try {
+            JSONObject f = raw("settings/tourPricing").getJSONObject("fields");
+            String[] k = {"sleeperPrice", "acTrainPrice", "coupleRoomSurcharge", "child5To7Percent", "child8To11Percent"};
+            for (int i = 0; i < k.length; i++) if (f.has(k[i])) p[i] = rawNum(f, k[i]);
+        } catch (Exception ignored) {}
+        return p;
+    }
+
+    /**
+     * Same as addTourBooking in the Accounts app: new tourBookings doc + batch bookedSeats + wallet balance
+     * (one commit, all or nothing) + confirmed_bookings sync + audit log. Returns the new booking id.
+     */
+    public static String addBooking(JSONObject d, String staff) throws Exception {
+        String id = newId();
+        String now = isoNow();
+        double total = d.optDouble("totalAmount", 0), adv = d.optDouble("advancePaid", 0);
+        if (total <= 0) throw new Exception("Total amount daalo");
+        double pending = Math.max(0, total - adv);
+        String number = "SZ-TOUR-" + (1000 + new java.util.Random().nextInt(9000));
+        String mode = d.optString("paymentMode", "Online");
+        String walletName = d.optString("walletName", "Rizwan (Tour)");
+        JSONObject b = new JSONObject(d.toString());
+        b.put("bookingNumber", number)
+                .put("monthKey", d.optString("tourDate", now).substring(0, 7))
+                .put("totalAmount", n(total)).put("advancePaid", n(adv))
+                .put("pendingAmount", n(pending)).put("balanceDue", n(pending))
+                .put("paymentStatus", pending == 0 ? "Paid" : adv > 0 ? "Partial" : "Due")
+                .put("paymentMethod", "Online".equals(mode) || "UPI".equals(mode) ? "UPI" : "Cash")
+                .put("bookingStatus", "Confirmed")
+                .put("createdAt", now).put("updatedAt", now);
+        if (!b.has("packageCategory")) b.put("packageCategory", "Deluxe");
+        JSONArray hist = new JSONArray();
+        if (adv > 0) {
+            hist.put(new JSONObject().put("id", "adv-" + System.currentTimeMillis()).put("amount", n(adv)).put("date", now)
+                    .put("walletName", walletName).put("paymentMode", mode)
+                    .put("paymentMethod", "Online".equals(mode) || "UPI".equals(mode) ? "UPI" : "Cash")
+                    .put("notes", "Initial Booking Advance").put("receivedBy", d.optString("bookedBy", staff)));
+            b.put("lastPaymentDate", now);
+        }
+        b.put("paymentHistory", hist);
+        for (int attempt = 0; ; attempt++) {
+            JSONArray writes = new JSONArray();
+            writes.put(create(PROJECT + "/tourBookings/" + id, b));
+            String batchId = d.optString("tourBatchId", "");
+            if (batchId.length() > 0) {
+                JSONObject bt = raw("tourBatches/" + batchId);
+                double booked = rawNum(bt.getJSONObject("fields"), "bookedSeats");
+                writes.put(update(bt.getString("name"), new JSONObject()
+                        .put("bookedSeats", Fire.enc(n(booked + d.optDouble("membersCount", 1))))
+                        .put("updatedAt", Fire.s(now)), bt.getString("updateTime")));
+            }
+            if (adv > 0) {
+                JSONObject w = findTourWallet(new JSONObject(Fire.get(DOCS + "wallets?pageSize=300&key=" + Fire.CRM_KEY)).optJSONArray("documents"), walletName);
+                if (w != null) {
+                    double bal = rawNum(w.getJSONObject("fields"), "currentBalance");
+                    writes.put(update(w.getString("name"), new JSONObject()
+                            .put("currentBalance", Fire.enc(n(bal + adv)))
+                            .put("updatedAt", Fire.s(now)), w.getString("updateTime")));
+                }
+            }
+            try { commit(writes); break; }
+            catch (Exception e) {
+                if (conflict(e) && attempt < 3) continue;
+                throw e;
+            }
+        }
+        syncConfirmed(id, b, null);
+        audit(user(staff), "CREATE_TOUR_BOOKING", "tourBookings", id, new JSONObject()
+                .put("bookingNumber", number).put("customerName", d.optString("customerName"))
+                .put("tourBatchTitle", d.optString("tourBatchTitle")).put("membersCount", d.optInt("membersCount", 1))
+                .put("totalAmount", n(total)).put("advancePaid", n(adv)).put("walletName", walletName)
+                .put("source", "Sanzari Staff app"));
+        return id;
+    }
+
+    /** Same as addTourInquiry: a new tourInquiries doc + audit log. */
+    public static String addInquiry(JSONObject d, String staff) throws Exception {
+        String id = newId();
+        String now = isoNow();
+        JSONObject q = new JSONObject(d.toString());
+        String ms = String.valueOf(System.currentTimeMillis());
+        q.put("inquiryNumber", "INQ-" + ms.substring(ms.length() - 4)).put("createdAt", now).put("updatedAt", now);
+        commit(new JSONArray().put(create(PROJECT + "/tourInquiries/" + id, q)));
+        audit(user(staff), "ADD_TOUR_INQUIRY", "tourInquiries", id, q);
+        return id;
+    }
 }

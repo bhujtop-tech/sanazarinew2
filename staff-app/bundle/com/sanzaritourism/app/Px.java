@@ -185,7 +185,30 @@ final class Px {
     }
 
     // ---------------- ring ----------------
-    static class Ring extends View {
+    /** Micro animations are off inside the screenshot tests. */
+    static final boolean ANIM = !"robolectric".equals(android.os.Build.FINGERPRINT);
+
+    /** 0 to 1 grow-in for charts and rings when they first appear. */
+    static abstract class Grow extends View {
+        float t = ANIM ? 0 : 1;
+        boolean done = !ANIM;
+        Grow(Context c) { super(c); }
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            if (done) return;
+            done = true;
+            android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0, 1);
+            a.setDuration(900);
+            a.setStartDelay(120);
+            a.setInterpolator(new android.view.animation.DecelerateInterpolator(2f));
+            a.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+                public void onAnimationUpdate(android.animation.ValueAnimator va) { t = (Float) va.getAnimatedValue(); invalidate(); }
+            });
+            a.start();
+        }
+    }
+
+    static class Ring extends Grow {
         float frac; int color, track; float strokeDp;
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         final RectF r = new RectF();
@@ -206,13 +229,13 @@ final class Px {
             c.drawArc(r, 0, 360, false, p);
             if (frac > 0.001f) {
                 p.setColor(color);
-                c.drawArc(r, -90, Math.max(2, 360 * frac), false, p);
+                c.drawArc(r, -90, Math.max(2, 360 * frac * t), false, p);
             }
         }
     }
 
     // ---------------- donut ----------------
-    static class Donut extends View {
+    static class Donut extends Grow {
         final double[] vals; final int[] cols;
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         final RectF r = new RectF();
@@ -232,7 +255,7 @@ final class Px {
             if (tot <= 0) { p.setColor(TRACK); c.drawArc(r, 0, 360, false, p); return; }
             float start = -90;
             for (int i = 0; i < vals.length; i++) {
-                float sw = (float) (360 * Math.max(0, vals[i]) / tot);
+                float sw = (float) (360 * Math.max(0, vals[i]) / tot) * t;
                 if (sw <= 0) continue;
                 p.setColor(cols[i]);
                 c.drawArc(r, start + 1.2f, Math.max(0.5f, sw - 2.4f), false, p);
@@ -242,7 +265,7 @@ final class Px {
     }
 
     // ---------------- area chart ----------------
-    static class Area extends View {
+    static class Area extends Grow {
         final double[] v; final int color;
         final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), fill = new Paint(Paint.ANTI_ALIAS_FLAG), dot = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -278,8 +301,12 @@ final class Px {
             f.close();
             fill.setShader(new LinearGradient(0, 0, 0, h, Color.argb(72, Color.red(color), Color.green(color), Color.blue(color)),
                     Color.argb(0, Color.red(color), Color.green(color), Color.blue(color)), Shader.TileMode.CLAMP));
+            c.save();
+            c.clipRect(0, 0, w * t + 1, h);
             c.drawPath(f, fill);
             c.drawPath(p, line);
+            c.restore();
+            if (t < 0.98f) return;
             dot.setStyle(Paint.Style.FILL);
             dot.setColor(Color.WHITE);
             c.drawCircle(lx, ly, U.dp(getContext(), 5), dot);
