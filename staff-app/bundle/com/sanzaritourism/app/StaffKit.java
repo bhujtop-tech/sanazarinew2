@@ -92,11 +92,19 @@ abstract class StaffKit extends Screen {
     boolean darkTop;
 
     void show(Runnable p) {
+        boolean changed = page != p;
         page = p;
         content.removeAllViews();
         hideKeyboard();
         darkTop = false;
         p.run();
+        if (Px.ANIM) pressable(content);
+        if (Px.ANIM && changed) {
+            content.setAlpha(0f);
+            content.setTranslationY(dp(14));
+            content.animate().alpha(1f).translationY(0).setDuration(240)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+        }
         int f = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
         if (!darkTop) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
         root.setSystemUiVisibility(f);
@@ -106,6 +114,30 @@ abstract class StaffKit extends Screen {
         tabBar.bringToFront();
         overlay.bringToFront();
     }
+
+    /** Every tappable card / button shrinks a little while pressed (micro animation). */
+    void pressable(View v) {
+        if (v instanceof android.widget.EditText || v instanceof ScrollView || v instanceof HorizontalScrollView) {
+            if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) pressable(((ViewGroup) v).getChildAt(i));
+            return;
+        }
+        if (v.isClickable() && v.getTag(0x7f0f0001) == null) {
+            v.setTag(0x7f0f0001, Boolean.TRUE);
+            v.setOnTouchListener(PRESS);
+        }
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) pressable(((ViewGroup) v).getChildAt(i));
+    }
+
+    static final View.OnTouchListener PRESS = new View.OnTouchListener() {
+        public boolean onTouch(View v, android.view.MotionEvent e) {
+            int a = e.getActionMasked();
+            float s = v.getWidth() > U.dp(v.getContext(), 200) ? 0.98f : 0.94f;
+            if (a == android.view.MotionEvent.ACTION_DOWN) v.animate().scaleX(s).scaleY(s).setDuration(90).start();
+            else if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL)
+                v.animate().scaleX(1f).scaleY(1f).setDuration(220).setInterpolator(new android.view.animation.OvershootInterpolator(2.5f)).start();
+            return false;
+        }
+    };
 
     void go(Runnable p) { if (page != null) stack.add(page); show(p); }
 
@@ -136,6 +168,11 @@ abstract class StaffKit extends Screen {
             ImageView ic = Px.icon(this, TAB_ICONS[i], on ? Px.OR_L : 0xFF8D8A83, 22);
             ((LinearLayout.LayoutParams) ic.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
             b.addView(ic);
+            if (on && Px.ANIM && shownTab != tab) {
+                ic.setScaleX(0.6f); ic.setScaleY(0.6f); ic.setTranslationY(dp(4));
+                ic.animate().scaleX(1f).scaleY(1f).translationY(0).setDuration(380)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start();
+            }
             TextView t = tx(TABS[i], 11, on ? Color.WHITE : 0xFF8D8A83, on ? Px.SEMI : Px.MED);
             t.setGravity(Gravity.CENTER);
             t.setPadding(0, dp(2), 0, 0);
@@ -146,7 +183,9 @@ abstract class StaffKit extends Screen {
             });
             tabBar.addView(b, new LinearLayout.LayoutParams(0, -1, 1));
         }
+        shownTab = tab;
     }
+    int shownTab = -1;
 
     void redraw() { if (page != null) show(page); }
 
@@ -301,7 +340,6 @@ abstract class StaffKit extends Screen {
     LinearLayout card() {
         LinearLayout l = U.col(this);
         l.setBackground(Px.stroke(Px.CARD, dp(20), dp(1), Px.LINE));
-        Px.lift(l, 1);
         l.setPadding(dp(16), dp(16), dp(16), dp(16));
         return l;
     }
@@ -501,7 +539,7 @@ abstract class StaffKit extends Screen {
     LinearLayout kpi(String icon, int fg, int bg, String value, String label, int valueColor, View.OnClickListener l) {
         LinearLayout k = U.col(this);
         k.setBackground(U.ripple(Px.stroke(Color.WHITE, dp(16), dp(1), Px.LINE), 0x14EF7B10));
-        Px.lift(k, 1);
+
         k.setPadding(dp(12), dp(12), dp(12), dp(12));
         if (icon != null) {
             LinearLayout top = U.row(this);
@@ -521,7 +559,7 @@ abstract class StaffKit extends Screen {
     LinearLayout stat(String label, String value, int color) {
         LinearLayout k = U.col(this);
         k.setBackground(Px.stroke(Color.WHITE, dp(16), dp(1), Px.LINE));
-        Px.lift(k, 1);
+
         k.setPadding(dp(12), dp(12), dp(12), dp(12));
         k.addView(one(s12(label)));
         k.addView(one(num(value, 17, color)), m(0, 4, 0, 0));

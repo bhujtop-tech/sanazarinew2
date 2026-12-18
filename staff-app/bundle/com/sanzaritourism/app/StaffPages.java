@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Editable;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
@@ -28,6 +29,9 @@ abstract class StaffPages extends StaffKit {
     boolean focusSearch;
 
     abstract Runnable leads();
+    abstract Runnable newBooking(JSONObject batch);
+    abstract Runnable newInquiry();
+    abstract Runnable payPick();
     abstract Runnable missedCalls();
     abstract Runnable money();
     abstract Runnable reports();
@@ -347,34 +351,50 @@ abstract class StaffPages extends StaffKit {
                         kpi("chat", Px.OR_TXT, Px.OR_SOFT, String.valueOf(late), "Follow-ups", Px.INK, new View.OnClickListener() { public void onClick(View v) { openTab(2); } }),
                         kpi("rupee", Px.GREEN, Px.GREEN_SOFT, lakh(dues), "Total baaki", Px.INK, new View.OnClickListener() { public void onClick(View v) { bookFilter = "Due"; searchQ = ""; go(bookings()); } })), m(0, 0, 0, 8));
 
-                // quick actions
-                LinearLayout qa = U.row(StaffPages.this);
-                qa.setPadding(0, dp(12), 0, dp(4));
-                String[][] acts = {{"book", "Bookings"}, {"clipboard", "Manifest"}, {"calc", "Calculator"}, {"sparkles", "Ask AI"}};
-                for (int i = 0; i < acts.length; i++) {
-                    final int idx = i;
-                    LinearLayout a = U.col(StaffPages.this);
-                    a.setGravity(Gravity.CENTER_HORIZONTAL);
-                    FrameLayout t = iconTile(acts[i][0], i == 3 ? Px.OR : Px.INK, i == 3 ? Px.OR_SOFT : Color.WHITE, 56, 18, 24);
-                    if (i != 3) t.setBackground(Px.stroke(Color.WHITE, dp(18), dp(1), Px.LINE));
-                    Px.lift(t, 1);
-                    a.addView(t);
-                    TextView l = tx(acts[i][1], 12, Px.INK, Px.MED);
-                    l.setPadding(0, dp(8), 0, 0);
-                    a.addView(l);
-                    a.setOnClickListener(new View.OnClickListener() {
-                        public void onClick(View v) {
-                            switch (idx) {
-                                case 0: searchQ = ""; bookFilter = "All"; go(bookings()); break;
-                                case 1: go(manifestAll()); break;
-                                case 2: go(calculator()); break;
-                                default: go(askAi());
+                // quick actions: 2 rows of 4, label centred under each icon
+                String[][] acts = {{"plus", "Nayi booking"}, {"rupee", "Payment lo"}, {"chat", "Nayi inquiry"}, {"book", "Bookings"},
+                        {"clipboard", "Manifest"}, {"calc", "Calculator"}, {"sparkles", "Ask AI"}, {"history", "Activity"}};
+                for (int row = 0; row < 2; row++) {
+                    LinearLayout qa = U.row(StaffPages.this);
+                    qa.setGravity(Gravity.TOP);
+                    qa.setPadding(0, dp(row == 0 ? 16 : 12), 0, 0);
+                    for (int i = row * 4; i < row * 4 + 4; i++) {
+                        final int idx = i;
+                        boolean hot = i < 2;
+                        LinearLayout a = U.col(StaffPages.this);
+                        a.setGravity(Gravity.CENTER_HORIZONTAL);
+                        FrameLayout t = iconTile(acts[i][0], i == 0 ? Color.WHITE : hot ? Px.OR_TXT : i == 6 ? Px.OR : Px.INK,
+                                i == 0 ? Px.OR : hot ? Px.OR_SOFT : i == 6 ? Px.OR_SOFT : Color.WHITE, 56, 18, 24);
+                        if (i == 0) t.setBackground(Px.orange(dp(18)));
+                        else if (!hot && i != 6) t.setBackground(Px.stroke(Color.WHITE, dp(18), dp(1), Px.LINE));
+                        LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(dp(56), dp(56));
+                        il.gravity = Gravity.CENTER_HORIZONTAL;
+                        a.addView(t, il);
+                        TextView l = tx(acts[i][1], 12, Px.INK, Px.MED);
+                        l.setGravity(Gravity.CENTER);
+                        l.setSingleLine(true);
+                        l.setEllipsize(TextUtils.TruncateAt.END);
+                        l.setPadding(0, dp(8), 0, 0);
+                        a.addView(l, new LinearLayout.LayoutParams(-1, -2));
+                        a.setClickable(true);
+                        a.setOnClickListener(new View.OnClickListener() {
+                            public void onClick(View v) {
+                                switch (idx) {
+                                    case 0: go(newBooking(null)); break;
+                                    case 1: go(payPick()); break;
+                                    case 2: go(newInquiry()); break;
+                                    case 3: searchQ = ""; bookFilter = "All"; go(bookings()); break;
+                                    case 4: go(manifestAll()); break;
+                                    case 5: go(calculator()); break;
+                                    case 6: go(askAi()); break;
+                                    default: go(activity());
+                                }
                             }
-                        }
-                    });
-                    qa.addView(a, w(1));
+                        });
+                        qa.addView(a, new LinearLayout.LayoutParams(0, -2, 1));
+                    }
+                    col.addView(qa);
                 }
-                col.addView(qa);
 
                 // recent payments
                 LinearLayout sh = U.row(StaffPages.this);
@@ -405,7 +425,7 @@ abstract class StaffPages extends StaffKit {
         long dl = daysTo(StaffData.str(b, "departureDate"));
         FrameLayout f = new FrameLayout(this);
         Px.clip(f, dp(24));
-        Px.lift(f, 10);
+        Px.lift(f, 3);
         f.addView(new Px.PhotoView(this, batchPhoto(b), 0), fill());
         LinearLayout c = U.col(this);
         c.setPadding(dp(16), dp(16), dp(16), dp(16));
@@ -515,6 +535,7 @@ abstract class StaffPages extends StaffKit {
                 {"home", "Dashboard", "", 0}, {"folder", "Tour Dates", String.valueOf(StaffData.get("tourBatches").size()), 1},
                 {"book", "Bookings", String.valueOf(StaffData.get("tourBookings").size()), 2}, {"chat", "Inquiries & Leads", String.valueOf(StaffData.get("tourInquiries").size()), 3},
                 {"missed", "Missed Calls", String.valueOf(missed), 4}});
+        drawerGroup(col, "Naya add karo", new Object[][]{{"plus", "Nayi booking", "", 15}, {"rupee", "Payment lo", "", 16}, {"chat", "Nayi inquiry", "", 17}});
         drawerGroup(col, "Money", new Object[][]{{"wallet", "Wallets & Khata", "", 5}, {"chart", "Reports & P&L", "", 6}, {"percent", "Mustak Commission", "", 7}});
         drawerGroup(col, "Tools", new Object[][]{{"clipboard", "Passengers Manifest", "", 8}, {"calc", "Tour Calculator", "", 9}, {"sparkles", "Ask AI", "", 10}, {"history", "Activity Logs", "", 11}});
         drawerGroup(col, "Admin", new Object[][]{{"smartphone", "Customer App", "", 12}, {"globe", "Website", "", 13}, {"settings", "Settings", "", 14}});
@@ -559,6 +580,9 @@ abstract class StaffPages extends StaffKit {
             case 10: go(askAi()); break;
             case 11: go(activity()); break;
             case 12: case 13: openAdmin(); break;
+            case 15: go(newBooking(null)); break;
+            case 16: go(payPick()); break;
+            case 17: go(newInquiry()); break;
             default: openTab(4);
         }
         if (page != null) redrawStatus();
@@ -580,6 +604,7 @@ abstract class StaffPages extends StaffKit {
             public void run() {
                 LinearLayout col = page(true);
                 LinearLayout tr = titleRow(col, "Tour Dates");
+                tr.addView(roundBtn("plus", true, new View.OnClickListener() { public void onClick(View v) { go(newBooking(null)); } }));
                 tr.addView(roundBtn("search", false, new View.OnClickListener() { public void onClick(View v) { searchQ = ""; focusSearch = true; bookFilter = "All"; go(bookings()); } }));
                 String today = StaffData.today();
                 List<JSONObject> on = onTourBatches(), up = upcomingBatches(), past = new ArrayList<JSONObject>();
@@ -704,6 +729,11 @@ abstract class StaffPages extends StaffKit {
                 else if ("Kharcha".equals(batchTab)) kharcha(body, id, s);
                 else if ("Rates".equals(batchTab)) rates(body, b);
                 else bookingsTab(body, bk);
+                if (b != null && "Bookings".equals(batchTab)) {
+                    TextView nb = button("Is date me booking add karo", "plus", 0);
+                    nb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(newBooking(b)); } });
+                    bottomButton(nb);
+                }
             }
         };
     }

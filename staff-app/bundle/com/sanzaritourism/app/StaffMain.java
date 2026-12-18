@@ -26,7 +26,7 @@ import java.util.Map;
  * This class: Leads, Missed calls, Money, Reports & P&L, Commission, Calculator, Ask AI, Activity,
  * Manifest, More/Admin. View + add/update only, nothing is ever deleted.
  */
-public class StaffMain extends StaffPages {
+public class StaffMain extends StaffForms {
 
     String leadsView = "Inquiries", leadsFilter = "Overdue", callFilter = "Pending", moneyScope = "tourism", plRange = "All", commPerson = "Mustak";
 
@@ -38,7 +38,7 @@ public class StaffMain extends StaffPages {
             public void run() {
                 if ("Missed calls".equals(leadsView)) { missedBody(true); return; }
                 LinearLayout col = page(true);
-                titleRow(col, "Leads");
+                titleRow(col, "Leads").addView(roundBtn("plus", true, new View.OnClickListener() { public void onClick(View v) { go(newInquiry()); } }));
                 col.addView(segment(new String[]{"Inquiries", "Missed calls"}, leadsView, new Pick() { public void pick(String v) { leadsView = v; redraw(); } }), m(0, 0, 0, 12));
                 String today = StaffData.today();
                 int od = 0, td = 0, nw = 0, bk = 0, lost = 0;
