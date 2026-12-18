@@ -1,0 +1,685 @@
+package com.sanzaritourism.app;
+
+import com.sanzaritourism.shell.Screen;
+
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Base of the Sanzari Office app: navigation (floating tab bar, back stack, drawer) and the premium
+ * building blocks (cards, chips, pills, rings, buttons). Screens live in StaffPages + StaffMain.
+ * Nothing in this app ever deletes data.
+ */
+abstract class StaffKit extends Screen {
+    static final String[] TABS = {"Home", "Tours", "Leads", "Money", "More"};
+    static final String[] TAB_ICONS = {"home", "folder", "users", "wallet", "grid"};
+
+    SharedPreferences prefs;
+    final Handler ui = new Handler(Looper.getMainLooper());
+    FrameLayout root, content, overlay;
+    LinearLayout tabBar;
+    int tab = 0;
+    final List<Runnable> stack = new ArrayList<Runnable>();
+    Runnable page;
+    boolean loading;
+    int statusH;
+
+    abstract Runnable tabPage(int i);
+    abstract Runnable login();
+
+    int dp(float v) { return U.dp(this, v); }
+
+    @Override
+    public void onCreate(Bundle state) {
+        getActivity().setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        Px.init(this);
+        prefs = getSharedPreferences("sanzari_staff", MODE_PRIVATE);
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Px.BG));
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Px.BG);
+        int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+        statusH = id > 0 ? getResources().getDimensionPixelSize(id) : dp(24);
+
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Px.BG);
+        root.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        content = new FrameLayout(this);
+        root.addView(content, new FrameLayout.LayoutParams(-1, -1));
+        tabBar = U.row(this);
+        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-1, dp(64), Gravity.BOTTOM);
+        tl.setMargins(dp(16), 0, dp(16), dp(20));
+        root.addView(tabBar, tl);
+        overlay = new FrameLayout(this);
+        overlay.setVisibility(View.GONE);
+        root.addView(overlay, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
+        start();
+    }
+
+    abstract void start();
+
+    boolean loggedIn() { return prefs.getString("name", "").length() > 0; }
+
+    String who() { return prefs.getString("name", ""); }
+
+    // ---------------- navigation ----------------
+
+    /** Dark (white icons) status bar for photo / dark pages. */
+    boolean darkTop;
+
+    void show(Runnable p) {
+        page = p;
+        content.removeAllViews();
+        hideKeyboard();
+        darkTop = false;
+        p.run();
+        int f = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+        if (!darkTop) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        root.setSystemUiVisibility(f);
+        boolean top = stack.isEmpty() && loggedIn();
+        tabBar.setVisibility(top ? View.VISIBLE : View.GONE);
+        if (top) buildTabs();
+        tabBar.bringToFront();
+        overlay.bringToFront();
+    }
+
+    void go(Runnable p) { if (page != null) stack.add(page); show(p); }
+
+    void openTab(int i) {
+        tab = i;
+        stack.clear();
+        show(tabPage(i));
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (overlay.getVisibility() == View.VISIBLE) { closeOverlay(); return; }
+        if (!stack.isEmpty()) { show(stack.remove(stack.size() - 1)); return; }
+        if (loggedIn() && tab != 0) { openTab(0); return; }
+        super.onBackPressed();
+    }
+
+    void buildTabs() {
+        tabBar.removeAllViews();
+        tabBar.setBackground(Px.round(0xEB16140F, dp(32)));
+        Px.lift(tabBar, 12);
+        tabBar.setPadding(dp(8), 0, dp(8), 0);
+        for (int i = 0; i < TABS.length; i++) {
+            final int idx = i;
+            boolean on = i == tab;
+            LinearLayout b = U.col(this);
+            b.setGravity(Gravity.CENTER);
+            ImageView ic = Px.icon(this, TAB_ICONS[i], on ? Px.OR_L : 0xFF8D8A83, 22);
+            ((LinearLayout.LayoutParams) ic.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
+            b.addView(ic);
+            TextView t = tx(TABS[i], 11, on ? Color.WHITE : 0xFF8D8A83, on ? Px.SEMI : Px.MED);
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(0, dp(2), 0, 0);
+            b.addView(t, new LinearLayout.LayoutParams(-1, -2));
+            b.setBackground(U.ripple(new GradientDrawable(), 0x22FFFFFF));
+            b.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { if (idx == tab && stack.isEmpty()) return; openTab(idx); }
+            });
+            tabBar.addView(b, new LinearLayout.LayoutParams(0, -1, 1));
+        }
+    }
+
+    void redraw() { if (page != null) show(page); }
+
+    void refresh(final boolean showToast) {
+        if (loading) return;
+        loading = true;
+        new Thread(new Runnable() {
+            public void run() {
+                String err = null;
+                try { StaffData.refresh(StaffKit.this); } catch (Throwable t) { err = String.valueOf(t.getMessage()); }
+                final String e = err;
+                ui.post(new Runnable() {
+                    public void run() {
+                        loading = false;
+                        if (isFinishing()) return;
+                        if (e != null) { if (showToast) toast("Network nahi mila. Purana data dikh raha hai."); }
+                        else if (showToast) toast("Updated");
+                        if (overlay.getVisibility() != View.VISIBLE) redraw();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    // ---------------- overlay (drawer, sheets) ----------------
+
+    void openOverlay(View v) {
+        overlay.removeAllViews();
+        overlay.addView(v, new FrameLayout.LayoutParams(-1, -1));
+        overlay.setVisibility(View.VISIBLE);
+        overlay.bringToFront();
+        tabBar.setVisibility(View.GONE);
+    }
+
+    void closeOverlay() {
+        overlay.removeAllViews();
+        overlay.setVisibility(View.GONE);
+        tabBar.setVisibility(stack.isEmpty() && loggedIn() ? View.VISIBLE : View.GONE);
+    }
+
+    // ---------------- text ----------------
+
+    TextView tx(String s, float sp, int color, Typeface tf) {
+        TextView v = new TextView(this);
+        v.setText(s);
+        v.setTextSize(sp);
+        v.setTextColor(color);
+        v.setTypeface(tf);
+        v.setIncludeFontPadding(true);
+        v.setLineSpacing(0, 1.08f);
+        if (sp >= 20) v.setLetterSpacing(-0.025f);
+        return v;
+    }
+
+    /** Big page title (Inter Display). */
+    TextView h28(String s) { TextView t = tx(s, 28, Px.INK, Px.DISPLAY); t.setLetterSpacing(-0.03f); return t; }
+    TextView h17(String s) { return tx(s, 17, Px.INK, Px.SEMI); }
+    TextView b15(String s) { return tx(s, 15, Px.INK, Px.MED); }
+    TextView s12(String s) { return tx(s, 12, Px.INK2, Px.REG); }
+    TextView num(String s, float sp, int color) { TextView t = tx(s, sp, color, Px.DISPLAY); t.setLetterSpacing(-0.02f); return t; }
+
+    TextView one(TextView t) { t.setSingleLine(true); t.setEllipsize(TextUtils.TruncateAt.END); return t; }
+
+    TextView sec(String s) {
+        TextView t = tx(s.toUpperCase(Locale.US), 12, Px.INK3, Px.SEMI);
+        t.setLetterSpacing(0.06f);
+        return t;
+    }
+
+    // ---------------- layout ----------------
+
+    LinearLayout.LayoutParams m(int l, int t, int r, int b) { return U.lpm(this, -1, -2, l, t, r, b); }
+    LinearLayout.LayoutParams w(float weight) { return new LinearLayout.LayoutParams(0, -2, weight); }
+
+    View gap(int dpW) { View v = new View(this); v.setLayoutParams(new LinearLayout.LayoutParams(dp(dpW), dp(dpW))); return v; }
+
+    /** Scroll page. pad = side padding; topInset adds the status bar height. Returns the column. */
+    LinearLayout page(boolean pull, boolean topInset, int pad) {
+        ScrollView sv = new ScrollView(this);
+        sv.setVerticalScrollBarEnabled(false);
+        sv.setClipToPadding(false);
+        sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        LinearLayout col = U.col(this);
+        col.setPadding(dp(pad), topInset ? statusH : 0, dp(pad), dp(stack.isEmpty() ? 120 : 112));
+        sv.addView(col);
+        if (pull) {
+            PullRefresh pr = new PullRefresh(this, sv, new PullRefresh.Listener() {
+                public void onRefresh(final Runnable done) {
+                    new Thread(new Runnable() {
+                        public void run() {
+                            try { StaffData.refresh(StaffKit.this); } catch (Throwable ignored) {}
+                            ui.post(new Runnable() { public void run() { done.run(); if (!isFinishing()) redraw(); } });
+                        }
+                    }).start();
+                }
+            });
+            content.addView(pr, new FrameLayout.LayoutParams(-1, -1));
+        } else {
+            content.addView(sv, new FrameLayout.LayoutParams(-1, -1));
+        }
+        return col;
+    }
+
+    LinearLayout page(boolean pull) { return page(pull, true, 16); }
+
+    /** Title row: big title + round buttons on the right. */
+    LinearLayout titleRow(LinearLayout col, String title) {
+        LinearLayout r = U.row(this);
+        r.setPadding(0, dp(8), 0, dp(8));
+        r.setMinimumHeight(dp(56));
+        r.addView(h28(title), w(1));
+        col.addView(r);
+        return r;
+    }
+
+    /** Back button row for detail pages (title in the middle). */
+    LinearLayout backRow(LinearLayout col, String center) {
+        LinearLayout r = U.row(this);
+        r.setPadding(0, dp(8), 0, dp(8));
+        r.addView(roundBtn("left", false, new View.OnClickListener() { public void onClick(View v) { onBackPressed(); } }));
+        TextView c = one(tx(center == null ? "" : center, 15, Px.INK2, Px.MED));
+        c.setGravity(Gravity.CENTER);
+        r.addView(c, w(1));
+        col.addView(r);
+        return r;
+    }
+
+    FrameLayout roundBtn(String icon, boolean dark, View.OnClickListener l) {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(U.ripple(dark ? Px.round(Px.DARK, dp(20)) : Px.stroke(Color.WHITE, dp(20), dp(1), Px.LINE), 0x22EF7B10));
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER);
+        f.addView(Px.icon(this, icon, dark ? Color.WHITE : Px.INK, 20), p);
+        if (l != null) f.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40), dp(40));
+        lp.leftMargin = dp(8);
+        f.setLayoutParams(lp);
+        return f;
+    }
+
+    /** Glass round button for photo headers. */
+    FrameLayout glassBtn(String icon, View.OnClickListener l) {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(U.ripple(Px.stroke(0x33FFFFFF, dp(20), dp(1), 0x44FFFFFF), 0x33FFFFFF));
+        f.addView(Px.icon(this, icon, Color.WHITE, 20), new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
+        if (l != null) f.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40), dp(40));
+        lp.leftMargin = dp(8);
+        f.setLayoutParams(lp);
+        return f;
+    }
+
+    LinearLayout card() {
+        LinearLayout l = U.col(this);
+        l.setBackground(Px.stroke(Px.CARD, dp(20), dp(1), Px.LINE));
+        Px.lift(l, 1);
+        l.setPadding(dp(16), dp(16), dp(16), dp(16));
+        return l;
+    }
+
+    LinearLayout listCard() { LinearLayout c = card(); c.setPadding(dp(16), dp(4), dp(16), dp(4)); return c; }
+
+    TextView pill(String s, int fg, int bg) {
+        TextView p = tx(s, 12, fg, Px.SEMI);
+        p.setBackground(Px.round(bg, dp(12)));
+        p.setPadding(dp(8), dp(3), dp(8), dp(3));
+        p.setGravity(Gravity.CENTER);
+        return p;
+    }
+
+    TextView glassPill(String s) {
+        TextView p = tx(s, 12, Color.WHITE, Px.SEMI);
+        p.setBackground(Px.stroke(0x2EFFFFFF, dp(12), dp(1), 0x3DFFFFFF));
+        p.setPadding(dp(10), dp(4), dp(10), dp(4));
+        return p;
+    }
+
+    interface Pick { void pick(String v); }
+
+    /** Horizontal chips ("key|Label"). */
+    View chips(String[] labels, String current, final Pick pick) {
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setClipToPadding(false);
+        LinearLayout r = U.row(this);
+        for (String l : labels) {
+            final String key = l.contains("|") ? l.substring(0, l.indexOf('|')) : l;
+            String shown = l.contains("|") ? l.substring(l.indexOf('|') + 1) : l;
+            boolean on = key.equals(current);
+            TextView c = tx(shown, 13, on ? Color.WHITE : Px.INK, Px.SEMI);
+            c.setGravity(Gravity.CENTER);
+            c.setPadding(dp(14), 0, dp(14), 0);
+            c.setBackground(U.ripple(on ? Px.round(Px.DARK, dp(18)) : Px.stroke(Color.WHITE, dp(18), dp(1), Px.LINE2), 0x22EF7B10));
+            c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { pick.pick(key); } });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(36));
+            lp.rightMargin = dp(8);
+            r.addView(c, lp);
+        }
+        hs.addView(r);
+        return hs;
+    }
+
+    /** Segmented control (iOS style) on a warm grey track. */
+    View segment(String[] labels, String current, final Pick pick) {
+        LinearLayout r = U.row(this);
+        r.setBackground(Px.round(Px.TRACK, dp(14)));
+        r.setPadding(dp(4), dp(4), dp(4), dp(4));
+        for (final String l : labels) {
+            boolean on = l.equals(current);
+            TextView c = tx(l, l.length() > 9 ? 12 : 13, on ? Px.INK : Px.INK2, Px.SEMI);
+            c.setGravity(Gravity.CENTER);
+            c.setSingleLine(true);
+            c.setPadding(dp(2), dp(8), dp(2), dp(8));
+            if (on) { c.setBackground(Px.round(Color.WHITE, dp(10))); Px.lift(c, 1); }
+            c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { pick.pick(l); } });
+            r.addView(c, w(1));
+        }
+        return r;
+    }
+
+    static final int[][] AV = {{0xFFFDE7D3, 0xFFB4560A}, {0xFFE3F1E7, 0xFF0B7A3E}, {0xFFE6EEFA, 0xFF2557A7},
+            {0xFFF3E8F8, 0xFF7A3E9D}, {0xFFFBE9E7, 0xFFB0341F}, {0xFFEEF0F2, 0xFF4A4F55}};
+
+    TextView avatar(String name, int sizeDp) {
+        String[] p = (name == null ? "" : name).trim().split("\\s+");
+        String in = "";
+        for (int i = 0; i < p.length && in.length() < 2; i++) if (p[i].length() > 0 && Character.isLetterOrDigit(p[i].charAt(0))) in += Character.toUpperCase(p[i].charAt(0));
+        if (in.length() == 0) in = "?";
+        int[] c = AV[Math.abs((name == null ? "" : name).length() * 7 + (in.length() > 0 ? in.charAt(0) : 0)) % AV.length];
+        TextView a = tx(in, sizeDp >= 40 ? 15 : 12, c[1], Px.SEMI);
+        a.setGravity(Gravity.CENTER);
+        a.setBackground(Px.round(c[0], dp(sizeDp / 2f)));
+        a.setLayoutParams(new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)));
+        return a;
+    }
+
+    /** Round icon tile. */
+    FrameLayout iconTile(String icon, int fg, int bg, int sizeDp, int radiusDp, int iconDp) {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(Px.round(bg, dp(radiusDp)));
+        f.addView(Px.icon(this, icon, fg, iconDp), new FrameLayout.LayoutParams(dp(iconDp), dp(iconDp), Gravity.CENTER));
+        f.setLayoutParams(new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)));
+        return f;
+    }
+
+    /** Ring with centred label. */
+    FrameLayout ring(double frac, int sizeDp, int color, int track, float strokeDp, String label, int labelColor, float labelSp) {
+        FrameLayout f = new FrameLayout(this);
+        f.addView(new Px.Ring(this, (float) frac, color, track, strokeDp), new FrameLayout.LayoutParams(-1, -1));
+        if (label != null) {
+            TextView t = tx(label, labelSp, labelColor, Px.SEMI);
+            t.setGravity(Gravity.CENTER);
+            f.addView(t, new FrameLayout.LayoutParams(-1, -1));
+        }
+        f.setLayoutParams(new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)));
+        return f;
+    }
+
+    View line() {
+        View v = new View(this);
+        v.setBackgroundColor(0xFFF2F0EC);
+        v.setLayoutParams(new LinearLayout.LayoutParams(-1, 1));
+        return v;
+    }
+
+    /** Big primary button. kind: 0 orange gradient, 1 dark, 2 outline. */
+    /** TextView whose compound icon + single-line text sit together in the centre. */
+    static class CenterText extends TextView {
+        int minPad;
+        CenterText(android.content.Context c, int minPad) { super(c); this.minPad = minPad; setSingleLine(true); setEllipsize(android.text.TextUtils.TruncateAt.END); }
+        @Override protected void onMeasure(int w, int h) {
+            setPadding(minPad, getPaddingTop(), minPad, getPaddingBottom());
+            super.onMeasure(w, h);
+            int mw = getMeasuredWidth();
+            android.graphics.drawable.Drawable d = getCompoundDrawables()[0];
+            float content = getPaint().measureText(getText().toString()) + (d != null ? d.getBounds().width() + getCompoundDrawablePadding() : 0);
+            int pad = (int) Math.max(minPad, (mw - content) / 2f - 1);
+            if (pad != minPad) { setPadding(pad, getPaddingTop(), pad, getPaddingBottom()); super.onMeasure(MeasureSpec.makeMeasureSpec(mw, MeasureSpec.EXACTLY), h); }
+        }
+    }
+
+    TextView ctx(String s, float sp, int color, Typeface tf, int minPad) {
+        CenterText v = new CenterText(this, minPad);
+        v.setText(s); v.setTextSize(sp); v.setTextColor(color); v.setTypeface(tf);
+        return v;
+    }
+
+    TextView button(String label, String icon, int kind) {
+        TextView b = ctx(label, 15, kind == 2 ? Px.INK : Color.WHITE, Px.SEMI, dp(16));
+        b.setGravity(Gravity.CENTER_VERTICAL);
+        b.setMinHeight(dp(52));
+        if (icon != null) {
+            Px.Ico d = new Px.Ico(icon, kind == 2 ? Px.INK : Color.WHITE, 2f);
+            d.setBounds(0, 0, dp(18), dp(18));
+            b.setCompoundDrawables(d, null, null, null);
+            b.setCompoundDrawablePadding(dp(8));
+        }
+        GradientDrawable bg = kind == 0 ? Px.orange(dp(16)) : kind == 1 ? Px.round(Px.DARK, dp(16)) : Px.stroke(Color.WHITE, dp(16), dp(1), Px.LINE2);
+        b.setBackground(U.ripple(bg, 0x33FFFFFF));
+        if (kind != 2) Px.lift(b, 6);
+        return b;
+    }
+
+    /** Wrap a button so the inner compound drawable sits next to the text (centred). */
+    View centered(TextView b) {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackground(b.getBackground());
+        f.setElevation(b.getElevation());
+        b.setBackground(null);
+        b.setElevation(0);
+        f.setClickable(false);
+        f.addView(b, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        f.setMinimumHeight(dp(52));
+        return f;
+    }
+
+    /** Button pinned to the bottom of the screen (detail pages). */
+    void bottomButton(View b) {
+        LinearLayout box = U.col(this);
+        box.setPadding(dp(16), dp(24), dp(16), dp(20));
+        GradientDrawable fade = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x00FAFAF8, 0xF2FAFAF8, Px.BG});
+        box.setBackground(fade);
+        box.addView(b, new LinearLayout.LayoutParams(-1, dp(52)));
+        content.addView(box, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+    }
+
+    /** Small action button (Call / WhatsApp) used inside cards. */
+    TextView mini(String label, String icon, int fg, int bg, boolean outline) {
+        TextView b = ctx(label, 13, fg, Px.SEMI, dp(8));
+        b.setGravity(Gravity.CENTER_VERTICAL);
+        b.setMinHeight(dp(40));
+        Px.Ico d = new Px.Ico(icon, fg, 2f);
+        d.setBounds(0, 0, dp(16), dp(16));
+        b.setCompoundDrawables(d, null, null, null);
+        b.setCompoundDrawablePadding(dp(6));
+        b.setBackground(U.ripple(outline ? Px.stroke(Color.WHITE, dp(12), dp(1), Px.LINE2) : Px.round(bg, dp(12)), 0x22EF7B10));
+        return b;
+    }
+
+    /** Equal-width row of views. */
+    LinearLayout evenRow(View... vs) {
+        LinearLayout r = U.row(this);
+        for (int i = 0; i < vs.length; i++) {
+            if (i > 0) r.addView(new View(this), new LinearLayout.LayoutParams(dp(8), 1));
+            FrameLayout f = new FrameLayout(this);
+            f.addView(vs[i], new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+            r.addView(f, w(1));
+        }
+        return r;
+    }
+
+    /** KPI tile: icon, value, label. */
+    LinearLayout kpi(String icon, int fg, int bg, String value, String label, int valueColor, View.OnClickListener l) {
+        LinearLayout k = U.col(this);
+        k.setBackground(U.ripple(Px.stroke(Color.WHITE, dp(16), dp(1), Px.LINE), 0x14EF7B10));
+        Px.lift(k, 1);
+        k.setPadding(dp(12), dp(12), dp(12), dp(12));
+        if (icon != null) {
+            LinearLayout top = U.row(this);
+            top.addView(iconTile(icon, fg, bg, 28, 9, 16));
+            top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+            if (l != null) top.addView(Px.icon(this, "right", Px.INK3, 16));
+            k.addView(top);
+        }
+        TextView v = one(num(value, 17, valueColor));
+        k.addView(v, m(0, icon != null ? 8 : 0, 0, 0));
+        k.addView(one(s12(label)));
+        if (l != null) k.setOnClickListener(l);
+        return k;
+    }
+
+    /** Simple label/value KPI (no icon). */
+    LinearLayout stat(String label, String value, int color) {
+        LinearLayout k = U.col(this);
+        k.setBackground(Px.stroke(Color.WHITE, dp(16), dp(1), Px.LINE));
+        Px.lift(k, 1);
+        k.setPadding(dp(12), dp(12), dp(12), dp(12));
+        k.addView(one(s12(label)));
+        k.addView(one(num(value, 17, color)), m(0, 4, 0, 0));
+        return k;
+    }
+
+    void empty(LinearLayout col, String s) {
+        TextView e = s12(s);
+        e.setGravity(Gravity.CENTER);
+        e.setPadding(dp(16), dp(32), dp(16), dp(32));
+        col.addView(e);
+    }
+
+    void hideKeyboard() {
+        View f = getCurrentFocus();
+        if (f != null) ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(f.getWindowToken(), 0);
+    }
+
+    void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
+
+    // ---------------- money + data helpers ----------------
+
+    boolean showMoney() { return prefs.getBoolean("show_money", false); }
+
+    void toggleMoney() { prefs.edit().putBoolean("show_money", !showMoney()).apply(); redraw(); }
+
+    String amt(double v) { return showMoney() ? StaffData.money(v) : "₹ ••••"; }
+
+    /** Short lakh format: ₹4.86L, ₹96,000. */
+    String lakh(double v) {
+        if (!showMoney()) return "₹ ••••";
+        double a = Math.abs(v);
+        String s;
+        if (a >= 1e7) s = trim(a / 1e7) + "Cr";
+        else if (a >= 1e5) s = trim(a / 1e5) + "L";
+        else return (v < 0 ? "−" : "") + StaffData.money(a);
+        return (v < 0 ? "−₹" : "₹") + s;
+    }
+
+    static String trim(double v) {
+        String s = String.format(Locale.US, "%.2f", v);
+        while (s.contains(".") && (s.endsWith("0") || s.endsWith("."))) s = s.substring(0, s.length() - 1);
+        return s;
+    }
+
+    static String cap(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder();
+        boolean up = true;
+        for (char c : s.toCharArray()) {
+            b.append(up ? Character.toUpperCase(c) : c);
+            up = c == ' ' || c == '-' || c == '(';
+        }
+        return b.toString();
+    }
+
+    static int pax(JSONObject b) {
+        int m = (int) Math.round(StaffData.num(b, "membersCount"));
+        if (m > 0) return m;
+        JSONArray a = b.optJSONArray("members");
+        if (a != null && a.length() > 0) return a.length();
+        return (int) Math.round(StaffData.num(b, "adultsCount") + StaffData.num(b, "kidsCount"));
+    }
+
+    static long daysTo(String ymd) {
+        try {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            long a = f.parse(StaffData.today()).getTime(), b = f.parse(ymd.substring(0, 10)).getTime();
+            return Math.round((b - a) / 86400000.0);
+        } catch (Throwable t) { return 0; }
+    }
+
+    static String plusDays(int n) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.add(java.util.Calendar.DAY_OF_MONTH, n);
+        return new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(c.getTime());
+    }
+
+    static JSONObject fresh(String coll, JSONObject old) {
+        String id = StaffData.str(old, "_id");
+        for (JSONObject o : StaffData.get(coll)) if (id.equals(StaffData.str(o, "_id"))) return o;
+        return old;
+    }
+
+    static String shortDest(String d) {
+        int i = d.indexOf('(');
+        return cap((i > 0 ? d.substring(0, i) : d).trim());
+    }
+
+    /** Batch photo, the same one for the same date every time. */
+    static String batchPhoto(JSONObject b) {
+        String id = b == null ? "" : StaffData.str(b, "_id");
+        return Px.PICS[Math.abs(id.hashCode()) % Px.PICS.length];
+    }
+
+    // ---------------- writes ----------------
+
+    interface Work { void run() throws Exception; }
+
+    void save(String busy, final Work w, final Runnable after) {
+        final android.app.ProgressDialog pd = android.app.ProgressDialog.show(getActivity(), null, busy, true, false);
+        new Thread(new Runnable() {
+            public void run() {
+                String err = null;
+                try { w.run(); } catch (Throwable t) { err = String.valueOf(t.getMessage()); }
+                if (err == null) { try { StaffData.refresh(StaffKit.this); } catch (Throwable ignored) {} }
+                final String e = err;
+                ui.post(new Runnable() {
+                    public void run() {
+                        try { pd.dismiss(); } catch (Throwable ignored) {}
+                        if (isFinishing()) return;
+                        if (e != null) { toast("Save nahi hua: " + e); return; }
+                        toast("Save ho gaya");
+                        if (after != null) after.run(); else redraw();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    void backFresh() { if (!stack.isEmpty()) show(stack.remove(stack.size() - 1)); else redraw(); }
+
+    String updatedText() {
+        if (loading) return "Updating...";
+        if (StaffData.loadedAt == 0) return "";
+        long min = (System.currentTimeMillis() - StaffData.loadedAt) / 60000;
+        return "Sanzari Accounts se · " + (min < 1 ? "abhi update hua" : min + " min pehle");
+    }
+
+    /** Simple text-input dialog. */
+    void ask(String title, String hint, String value, int type, final Pick done) {
+        final android.widget.EditText e = new android.widget.EditText(this);
+        e.setHint(hint);
+        e.setText(value);
+        e.setInputType(type);
+        e.setTypeface(Px.REG);
+        FrameLayout f = new FrameLayout(this);
+        f.setPadding(dp(20), dp(8), dp(20), 0);
+        f.addView(e);
+        new android.app.AlertDialog.Builder(getActivity()).setTitle(title).setView(f)
+                .setPositiveButton("OK", new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) { done.pick(e.getText().toString().trim()); }
+                }).setNegativeButton("Band karo", null).show();
+    }
+
+    void choose(String title, final String[] items, final Pick done) {
+        new android.app.AlertDialog.Builder(getActivity()).setTitle(title)
+                .setItems(items, new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int which) { done.pick(items[which]); }
+                }).setNegativeButton("Band karo", null).show();
+    }
+
+    void share(String text) {
+        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(android.content.Intent.EXTRA_TEXT, text);
+        try { startActivity(android.content.Intent.createChooser(i, "Share")); } catch (Throwable t) { toast("Share nahi hua"); }
+    }
+
+    ViewGroup.LayoutParams fill() { return new FrameLayout.LayoutParams(-1, -1); }
+}
