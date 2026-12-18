@@ -820,7 +820,7 @@ abstract class StaffPages extends StaffKit {
 
     /** Booking card: name, number, pax, total, received, baaki on the outside. Style from prefs (0 A, 1 B, 2 C, 3 D). */
     View bookingCard(final JSONObject b, boolean showTour) {
-        int style = prefs.getInt("cardStyle", 1);
+        int style = prefs.getInt("cardStyle", 0);
         final String name = cap(StaffData.str(b, "customerName"));
         final String phone = StaffData.str(b, "customerPhone");
         String p10 = StaffData.phone10(phone);
@@ -854,27 +854,40 @@ abstract class StaffPages extends StaffKit {
             c.addView(bot);
             Px.lift(c, 2);
         } else if (style == 0 || style == 3) {
-            c.setBackground(Px.stroke(Color.WHITE, dp(20), dp(1), Px.LINE));
-            c.setPadding(dp(style == 3 ? 18 : 14), dp(14), dp(14), dp(14));
+            c.setBackground(Px.stroke(Color.WHITE, dp(18), dp(1), Px.LINE));
+            c.setPadding(dp(style == 3 ? 18 : 12), dp(12), dp(12), dp(12));
             LinearLayout r = U.row(this);
-            if (style == 0) r.addView(avatar(name, 40));
+            if (style == 0) r.addView(avatar(name, 36));
             LinearLayout tt = U.col(this);
-            tt.setPadding(style == 0 ? dp(12) : 0, 0, dp(8), 0);
-            tt.addView(one(b15(name)));
-            tt.addView(one(s12(ph + (style == 3 ? " · " + pax(b) + " pax · " + where : ""))));
+            tt.setPadding(style == 0 ? dp(10) : 0, 0, dp(6), 0);
+            LinearLayout nr = U.row(this);
+            TextView nm = b15(name);
+            nm.setSingleLine(true);
+            nm.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            nr.addView(nm, new LinearLayout.LayoutParams(0, -2, 1));
+            tt.addView(nr);
+            String tr = Receipt.travel(b);
+            tt.addView(one(s12(ph + " · " + pax(b) + " pax" + (style == 3 ? " · " + where : ""))));
             r.addView(tt, w(1));
-            if (style == 0) r.addView(pill(pax(b) + " pax", Px.INK2, Px.GREY_SOFT));
-            else r.addView(miniIcon("phone", Px.GREEN, Px.GREEN_SOFT, new View.OnClickListener() { public void onClick(View v) { if (phone.length() > 0) U.call(StaffPages.this, phone); } }));
+            if (style == 0 && tr.length() > 0) {
+                TextView cl = pill(tr, tr.equals("AC") ? Px.BLUE : Px.INK2, tr.equals("AC") ? Px.BLUE_SOFT : Px.GREY_SOFT);
+                r.addView(cl);
+            }
+            r.addView(miniIcon("phone", Px.GREEN, Px.GREEN_SOFT, new View.OnClickListener() { public void onClick(View v) { if (phone.length() > 0) U.call(StaffPages.this, phone); } }));
+            if (style == 0) r.addView(miniIcon("chat", 0xFF1E9E55, 0xFFE6F6EC, new View.OnClickListener() { public void onClick(View v) { if (phone.length() > 0) U.whatsapp(StaffPages.this, "91" + StaffData.phone10(phone), ""); } }));
             c.addView(r);
             if (style == 0) {
                 LinearLayout m3 = U.row(this);
-                m3.setBackground(Px.round(Px.BG, dp(14)));
-                m3.setPadding(dp(12), dp(10), dp(12), dp(10));
+                m3.setBackground(Px.round(Px.BG, dp(12)));
+                m3.setPadding(dp(10), dp(6), dp(10), dp(6));
                 m3.addView(cell("Total", amt(total), Px.INK), w(1));
                 m3.addView(cell("Mila", amt(got), Px.GREEN), w(1));
                 m3.addView(cell("Baaki", cancel ? "Cancel" : due > 0 ? amt(due) : "Paid ✓", due > 0 && !cancel ? Px.RED : Px.GREEN), w(1));
-                c.addView(m3, m(0, 12, 0, 0));
-                c.addView(progress(f, Px.GREEN), m(0, 10, 0, 0));
+                c.addView(m3, m(0, 10, 0, 0));
+                View pg = progress(f, Px.GREEN);
+                pg.getLayoutParams().height = dp(4);
+                c.addView(pg, m(0, 8, 0, 0));
+                ((LinearLayout.LayoutParams) c.getChildAt(c.getChildCount() - 1).getLayoutParams()).height = dp(4);
             } else {
                 LinearLayout seg = U.row(this);
                 Px.clip(seg, dp(10));
@@ -932,10 +945,37 @@ abstract class StaffPages extends StaffKit {
         return c;
     }
 
+    /** Receipt image to the customer's WhatsApp (or any app). */
+    void shareReceipt(final JSONObject b) {
+        final String p10 = StaffData.phone10(StaffData.str(b, "customerPhone"));
+        String[] opts = p10.length() == 10 ? new String[]{"Customer ko WhatsApp", "Kahin aur share", "Sirf text bhejo"} : new String[]{"Kahin aur share", "Sirf text bhejo"};
+        choose("Receipt bhejo", opts, new Pick() {
+            public void pick(String v) {
+                if (v.startsWith("Sirf")) { share(summary(b)); return; }
+                try {
+                    android.net.Uri u = Receipt.save(StaffPages.this, Receipt.draw(b), "Sanzari-receipt-" + StaffData.str(b, "bookingNumber") + "-" + System.currentTimeMillis());
+                    android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                    i.setType("image/png");
+                    i.putExtra(android.content.Intent.EXTRA_STREAM, u);
+                    i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    if (v.startsWith("Customer")) {
+                        i.setPackage("com.whatsapp");
+                        i.putExtra("jid", "91" + p10 + "@s.whatsapp.net");
+                        try { startActivity(i); return; } catch (Throwable t) {
+                            i.setPackage("com.whatsapp.w4b");
+                            try { startActivity(i); return; } catch (Throwable t2) { i.setPackage(null); i.removeExtra("jid"); }
+                        }
+                    }
+                    startActivity(android.content.Intent.createChooser(i, "Receipt share"));
+                } catch (Throwable t) { toast("Receipt nahi bani: " + t.getMessage()); }
+            }
+        });
+    }
+
     View cell(String label, String value, int color) {
         LinearLayout c = U.col(this);
         c.addView(one(tx(label, 11, Px.INK3, Px.REG)));
-        TextView v = num(value, 15, color);
+        TextView v = num(value, 14, color);
         v.setSingleLine(true);
         c.addView(v);
         return c;
@@ -1310,7 +1350,7 @@ abstract class StaffPages extends StaffKit {
                         public void onClick(View v) {
                             if (idx == 0) { if (phone.length() > 0) U.call(StaffPages.this, phone); }
                             else if (idx == 1) { if (phone.length() > 0) U.whatsapp(StaffPages.this, "91" + StaffData.phone10(phone), due > 0 && !cancel ? reminder(b, due) : ""); }
-                            else if (idx == 2) share(summary(b));
+                            else if (idx == 2) shareReceipt(b);
                             else { String bid = StaffData.str(b, "tourBatchId"); batchTab = "Bookings"; batchFilter = "All"; go(batch(StaffData.batch(bid) == null ? "" : bid)); }
                         }
                     });

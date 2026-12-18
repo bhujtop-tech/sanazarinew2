@@ -1203,7 +1203,7 @@ public class StaffMain extends StaffForms {
                 c.addView(settingRow(showMoney() ? "eye" : "eyeoff", showMoney() ? "Amounts dikh rahe hain" : "Amounts chhupe hain", "Tap karke badlo", new View.OnClickListener() { public void onClick(View v) { toggleMoney(); } }));
                 c.addView(line());
                 final String[] st = {"A · Money strip", "B · Ring + baaki", "C · Mini boarding pass", "D · Status rang + bar"};
-                c.addView(settingRow("grid", "Booking card design", st[prefs.getInt("cardStyle", 1)], new View.OnClickListener() {
+                c.addView(settingRow("grid", "Booking card design", st[prefs.getInt("cardStyle", 0)], new View.OnClickListener() {
                     public void onClick(View v) { choose("Booking card design", st, new Pick() { public void pick(String v) { for (int i = 0; i < st.length; i++) if (st[i].equals(v)) prefs.edit().putInt("cardStyle", i).apply(); redraw(); } }); }
                 }));
                 c.addView(line());
