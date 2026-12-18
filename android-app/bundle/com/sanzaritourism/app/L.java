@@ -189,6 +189,14 @@ public final class L {
         e("Naya update aaya hai 🎉", "A new update is here 🎉", "નવું અપડેટ આવ્યું છે 🎉");
         e("Naye features aur sudhar.", "New features and fixes.", "નવા ફીચર્સ અને સુધારા.");
         e("Update karo", "Update", "અપડેટ કરો");
+        e("Naya version aa gaya hai", "A new version is out", "નવું વર્ઝન આવી ગયું છે");
+        e("Purane version me kuch cheezein sahi kaam nahi karengi. Abhi update karo, 1 minute lagega.", "Some things may not work in this old version. Update now, it takes a minute.", "જૂના વર્ઝનમાં અમુક વસ્તુઓ બરાબર નહીં ચાલે. હમણાં અપડેટ કરો, 1 મિનિટ લાગશે.");
+        e("Ye update zaroori hai. App chalane ke liye update karo.", "This update is required. Please update to keep using the app.", "આ અપડેટ જરૂરી છે. એપ વાપરવા માટે અપડેટ કરો.");
+        e("Abhi update karo", "Update now", "હમણાં અપડેટ કરો");
+        e("Aapka version", "Your version", "તમારું વર્ઝન");
+        e("Naya version", "New version", "નવું વર્ઝન");
+        e("Google Play se free update", "Free update from Google Play", "Google Play પરથી ફ્રી અપડેટ");
+        e("Kya naya hai", "What's new", "નવું શું છે");
         e("Update check nahi ho paya. Internet check karo.", "Couldn't check for updates. Check your internet.", "અપડેટ ચેક ન થયું. ઇન્ટરનેટ ચેક કરો.");
         e("Download nahi hua. Dobara try karo.", "Download failed. Please try again.", "ડાઉનલોડ ન થયું. ફરી પ્રયત્ન કરો.");
         e("Install nahi khula: ", "Couldn't open the installer: ", "ઇન્સ્ટોલ ન ખૂલ્યું: ");
