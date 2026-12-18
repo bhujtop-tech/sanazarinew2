@@ -98,7 +98,7 @@ final class Px {
     /** Photo, centre-cropped, rounded, with a dark gradient at the bottom so white text reads well. */
     static class PhotoView extends ImageView {
         final Paint shade = new Paint();
-        float top = 0.05f, mid = 0.18f, bottom = 0.84f, flat = 0f;
+        float top = 0.32f, mid = 0.38f, bottom = 0.9f, flat = 0f;
 
         PhotoView(Context c, String name, float radiusPx) {
             super(c);
