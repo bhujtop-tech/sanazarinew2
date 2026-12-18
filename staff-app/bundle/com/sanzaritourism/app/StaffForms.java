@@ -320,7 +320,7 @@ abstract class StaffForms extends StaffPages {
                     .put("paymentMode", nbMode).put("walletName", nbWallet)
                     .put("bookedBy", who()).put("specialNotes", nbNotes.trim());
         } catch (Exception e) { toast("Form me galti: " + e.getMessage()); return; }
-        save("Booking save ho rahi hai...", new Work() {
+        save("Booking save ho rahi hai...", new String[]{"tourBookings", "tourBatches", "wallets"}, new Work() {
             public void run() throws Exception { newId[0] = StaffWrite.addBooking(d, who()); }
         }, new Runnable() {
             public void run() {
@@ -384,7 +384,7 @@ abstract class StaffForms extends StaffPages {
                                     .put("preferredDate", "").put("budget", "").put("packageCategory", "Deluxe").put("notes", "")
                                     .put("status", "New").put("followUpDate", niFollow).put("assignedTo", who());
                         } catch (Exception ignored) {}
-                        save("Inquiry save ho rahi hai...", new Work() {
+                        save("Inquiry save ho rahi hai...", new String[]{"tourInquiries"}, new Work() {
                             public void run() throws Exception { StaffWrite.addInquiry(d, who()); }
                         }, new Runnable() { public void run() { backFresh(); } });
                     }

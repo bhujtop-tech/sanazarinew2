@@ -41,6 +41,7 @@ public final class StaffData {
     /** Load the phone copy (instant). Returns false if there is none yet. */
     public static synchronized boolean loadCache(Context c) {
         try {
+            loadState(c);
             File f = cacheFile(c);
             if (!f.exists()) return false;
             FileInputStream in = new FileInputStream(f);
@@ -59,19 +60,84 @@ public final class StaffData {
         return out;
     }
 
+    // ---------------- read budget ----------------
+    // The Accounts Firebase is on the free plan: a fixed number of document reads per day for the whole office
+    // (website, Accounts app and every staff phone together). Every refresh reads every document of every list,
+    // so the app refreshes only when needed and stops reading for the day when Firebase says the limit is used up
+    // (HTTP 429 "Quota exceeded"); before this, that showed up as "data load nahi ho raha".
+
+    /** Lists a save can change; after a save only these are read again. */
+    static final String[] WRITE_COLLS = {"tourBookings", "tourBatches", "wallets", "tourInquiries", "missed_calls"};
+    /** Automatic refresh (app start / back to app) only when the phone copy is older than this. */
+    static final long AUTO_EVERY = 30 * 60000L;
+    /** Pull-to-refresh / Refresh button: not again within this time. */
+    static final long MANUAL_GAP = 45000L;
+    /** While Firebase's daily limit is used up: manual retry at most this often. */
+    static final long QUOTA_RETRY = 10 * 60000L;
+
+    /** Until when the daily read limit is used up (0 = fine). Kept on the phone. */
+    public static long quotaUntil;
+    static long lastTry;
+
+    static android.content.SharedPreferences state(Context c) { return c.getSharedPreferences("staff_sync", Context.MODE_PRIVATE); }
+
+    static void loadState(Context c) {
+        try { quotaUntil = state(c).getLong("quotaUntil", 0); } catch (Throwable ignored) {}
+    }
+
+    public static boolean quotaBlocked() { return System.currentTimeMillis() < quotaUntil; }
+
+    /** Firebase's free daily limit resets at midnight US Pacific time (about 1:30 PM in India). */
+    static long nextReset() {
+        java.util.Calendar cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("America/Los_Angeles"));
+        cal.add(java.util.Calendar.DAY_OF_MONTH, 1);
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        cal.set(java.util.Calendar.MINUTE, 5);
+        cal.set(java.util.Calendar.SECOND, 0);
+        cal.set(java.util.Calendar.MILLISECOND, 0);
+        return cal.getTimeInMillis();
+    }
+
+    static boolean isQuota(Throwable t) {
+        String m = t == null ? null : t.getMessage();
+        return m != null && (m.contains("429") || m.contains("QUOTA"));
+    }
+
+    /** "1:35 PM" in the phone's time. */
+    public static String resetTime() {
+        return new SimpleDateFormat("h:mm a", Locale.US).format(new Date(quotaUntil > 0 ? quotaUntil : nextReset()));
+    }
+
+    public static String quotaText() {
+        return "Firebase ki aaj ki free read limit poori ho gayi. Purana data dikh raha hai. " + resetTime() + " ke baad naya data aayega.";
+    }
+
+    /** Should a refresh hit the network now? manual = pull / Refresh button. */
+    public static boolean shouldFetch(boolean manual) {
+        long now = System.currentTimeMillis();
+        if (quotaBlocked()) return manual && now - lastTry > QUOTA_RETRY;
+        if (loadedAt == 0) return true;
+        return manual ? now - loadedAt > MANUAL_GAP : now - loadedAt > AUTO_EVERY;
+    }
+
     /** Fetch everything from the Accounts Firebase (read only), all lists at the same time. */
-    public static void refresh(Context c) throws Exception {
+    public static void refresh(Context c) throws Exception { refresh(c, COLLS); }
+
+    /** Fetch only the given lists (read only); the others stay as they are on the phone. */
+    public static void refresh(Context c, String[] colls) throws Exception {
+        lastTry = System.currentTimeMillis();
         final Map<String, List<JSONObject>> got = new HashMap<String, List<JSONObject>>();
         final Exception[] err = new Exception[1];
+        final boolean[] quota = new boolean[1];
         List<Thread> threads = new ArrayList<Thread>();
-        for (final String k : COLLS) {
+        for (final String k : colls) {
             Thread t = new Thread(new Runnable() {
                 public void run() {
                     try {
                         List<JSONObject> l = Fire.crmDocs(k);
                         synchronized (got) { got.put(k, l); }
                     } catch (Exception e) {
-                        synchronized (got) { err[0] = e; }
+                        synchronized (got) { err[0] = e; if (isQuota(e)) quota[0] = true; }
                     }
                 }
             });
@@ -79,7 +145,14 @@ public final class StaffData {
             threads.add(t);
         }
         for (Thread t : threads) t.join();
-        if (err[0] != null && got.isEmpty()) throw err[0];
+        if (quota[0]) {
+            quotaUntil = nextReset();
+            try { state(c).edit().putLong("quotaUntil", quotaUntil).apply(); } catch (Throwable ignored) {}
+        } else if (got.size() == colls.length && quotaUntil != 0) {
+            quotaUntil = 0;
+            try { state(c).edit().remove("quotaUntil").apply(); } catch (Throwable ignored) {}
+        }
+        if (err[0] != null && got.isEmpty()) throw quota[0] ? new Exception("QUOTA") : err[0];
         JSONObject cache = new JSONObject();
         synchronized (StaffData.class) {
             for (String k : COLLS) {
@@ -88,7 +161,8 @@ public final class StaffData {
                 for (JSONObject o : get(k)) a.put(o);
                 cache.put(k, a);
             }
-            loadedAt = System.currentTimeMillis();
+            // a partial refresh after a save keeps the time of the last full one
+            if (colls.length == COLLS.length || loadedAt == 0) loadedAt = System.currentTimeMillis();
             cache.put("_at", loadedAt);
         }
         try {
