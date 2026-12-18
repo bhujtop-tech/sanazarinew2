@@ -257,7 +257,7 @@ public class StaffMain extends StaffForms {
                 go.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         final String n = note.getText().toString();
-                        save("Save ho raha hai...", new Work() {
+                        save("Save ho raha hai...", new String[]{"tourInquiries"}, new Work() {
                             public void run() throws Exception { StaffWrite.addFollowUp(StaffData.str(q, "_id"), n, dd[0], st[0], who()); }
                         }, new Runnable() { public void run() { backFresh(); } });
                     }
@@ -351,7 +351,7 @@ public class StaffMain extends StaffForms {
                 .setTitle("Status: " + StaffData.str(c, "phoneNumber"))
                 .setItems(new String[]{"Pending", "Called back", "Lead bana (converted)", "Not interested"}, new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, final int which) {
-                        save("Status save ho raha hai...", new Work() {
+                        save("Status save ho raha hai...", new String[]{"missed_calls"}, new Work() {
                             public void run() throws Exception { StaffWrite.missedCallStatus(StaffData.str(c, "_id"), opts[which], who()); }
                         }, null);
                     }
@@ -1039,7 +1039,7 @@ public class StaffMain extends StaffForms {
                 col.addView(h28("Activity"), m(0, 0, 0, 0));
                 col.addView(s12("Kisne kab kya badla · Sanzari Accounts log"), m(0, 0, 0, 12));
                 col.addView(chips(new String[]{"All", "PAY|Payments", "BOOK|Bookings", "INQ|Leads", "CALL|Calls"}, actFilter, new Pick() { public void pick(String v) { actFilter = v; redraw(); } }), m(0, 0, 0, 8));
-                if (StaffData.logsAt == 0 || System.currentTimeMillis() - StaffData.logsAt > 120000) {
+                if ((StaffData.logsAt == 0 || System.currentTimeMillis() - StaffData.logsAt > 10 * 60000L) && !StaffData.quotaBlocked()) {
                     skeleton(col, 1);
                     new Thread(new Runnable() {
                         public void run() {
@@ -1205,6 +1205,12 @@ public class StaffMain extends StaffForms {
                 final String[] st = {"A · Money strip", "B · Ring + baaki", "C · Mini boarding pass", "D · Status rang + bar"};
                 c.addView(settingRow("grid", "Booking card design", st[prefs.getInt("cardStyle", 0)], new View.OnClickListener() {
                     public void onClick(View v) { choose("Booking card design", st, new Pick() { public void pick(String v) { for (int i = 0; i < st.length; i++) if (st[i].equals(v)) prefs.edit().putInt("cardStyle", i).apply(); redraw(); } }); }
+                }));
+                c.addView(line());
+                final String[] rs = Receipt.STYLES;
+                int rsi = Math.max(0, Math.min(rs.length - 1, prefs.getInt("receiptStyle", 0)));
+                c.addView(settingRow("file", "Receipt design", rs[rsi], new View.OnClickListener() {
+                    public void onClick(View v) { choose("Receipt design (WhatsApp image)", rs, new Pick() { public void pick(String v) { for (int i = 0; i < rs.length; i++) if (rs[i].equals(v)) prefs.edit().putInt("receiptStyle", i).apply(); redraw(); toast("Agli receipt is design me banegi"); } }); }
                 }));
                 c.addView(line());
                 c.addView(settingRow("logout", "Logout (" + who() + ")", "Sirf is phone se. Server par sab safe.", new View.OnClickListener() {

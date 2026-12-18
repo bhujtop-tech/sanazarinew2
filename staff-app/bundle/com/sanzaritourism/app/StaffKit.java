@@ -189,8 +189,13 @@ abstract class StaffKit extends Screen {
 
     void redraw() { if (page != null) show(page); }
 
+    /** showToast = the user asked (Refresh button). Automatic calls only read when the phone copy is old. */
     void refresh(final boolean showToast) {
         if (loading) return;
+        if (!StaffData.shouldFetch(showToast)) {
+            if (showToast) toast(StaffData.quotaBlocked() ? StaffData.quotaText() : "Data abhi abhi update hua hai");
+            return;
+        }
         loading = true;
         new Thread(new Runnable() {
             public void run() {
@@ -201,7 +206,7 @@ abstract class StaffKit extends Screen {
                     public void run() {
                         loading = false;
                         if (isFinishing()) return;
-                        if (e != null) { if (showToast) toast("Network nahi mila. Purana data dikh raha hai."); }
+                        if (e != null) { if (showToast || StaffData.quotaBlocked()) toast(StaffData.quotaBlocked() ? StaffData.quotaText() : "Network nahi mila. Purana data dikh raha hai."); }
                         else if (showToast) toast("Updated");
                         if (overlay.getVisibility() != View.VISIBLE) redraw();
                     }
@@ -274,10 +279,22 @@ abstract class StaffKit extends Screen {
         if (pull) {
             PullRefresh pr = new PullRefresh(this, sv, new PullRefresh.Listener() {
                 public void onRefresh(final Runnable done) {
+                    if (!StaffData.shouldFetch(true)) {
+                        done.run();
+                        if (StaffData.quotaBlocked()) toast(StaffData.quotaText());
+                        return;
+                    }
                     new Thread(new Runnable() {
                         public void run() {
                             try { StaffData.refresh(StaffKit.this); } catch (Throwable ignored) {}
-                            ui.post(new Runnable() { public void run() { done.run(); if (!isFinishing()) redraw(); } });
+                            ui.post(new Runnable() {
+                                public void run() {
+                                    done.run();
+                                    if (isFinishing()) return;
+                                    if (StaffData.quotaBlocked()) toast(StaffData.quotaText());
+                                    redraw();
+                                }
+                            });
                         }
                     }).start();
                 }
@@ -566,6 +583,14 @@ abstract class StaffKit extends Screen {
         return k;
     }
 
+    /** Soft orange note box (for example: Firebase daily limit used up). */
+    View notice(String s) {
+        TextView t = tx(s, 13, Px.OR_TXT, Px.MED);
+        t.setPadding(dp(14), dp(12), dp(14), dp(12));
+        t.setBackground(Px.round(Px.OR_SOFT, dp(14)));
+        return t;
+    }
+
     void empty(LinearLayout col, String s) {
         TextView e = s12(s);
         e.setGravity(Gravity.CENTER);
@@ -659,13 +684,16 @@ abstract class StaffKit extends Screen {
 
     interface Work { void run() throws Exception; }
 
-    void save(String busy, final Work w, final Runnable after) {
+    void save(String busy, final Work w, final Runnable after) { save(busy, StaffData.WRITE_COLLS, w, after); }
+
+    /** colls = the lists this save changes; only those are read again afterwards (saves Firebase reads). */
+    void save(String busy, final String[] colls, final Work w, final Runnable after) {
         final android.app.ProgressDialog pd = android.app.ProgressDialog.show(getActivity(), null, busy, true, false);
         new Thread(new Runnable() {
             public void run() {
                 String err = null;
                 try { w.run(); } catch (Throwable t) { err = String.valueOf(t.getMessage()); }
-                if (err == null) { try { StaffData.refresh(StaffKit.this); } catch (Throwable ignored) {} }
+                if (err == null) { try { StaffData.refresh(StaffKit.this, colls); } catch (Throwable ignored) {} }
                 final String e = err;
                 ui.post(new Runnable() {
                     public void run() {
@@ -684,9 +712,10 @@ abstract class StaffKit extends Screen {
 
     String updatedText() {
         if (loading) return "Updating...";
+        if (StaffData.quotaBlocked()) return "Firebase limit poori · " + StaffData.resetTime() + " ke baad naya data";
         if (StaffData.loadedAt == 0) return "";
         long min = (System.currentTimeMillis() - StaffData.loadedAt) / 60000;
-        return "Sanzari Accounts se · " + (min < 1 ? "abhi update hua" : min + " min pehle");
+        return "Sanzari Accounts se · " + (min < 1 ? "abhi update hua" : min < 60 ? min + " min pehle" : (min / 60) + " ghante pehle");
     }
 
     /** Simple text-input dialog. */

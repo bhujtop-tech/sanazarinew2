@@ -53,7 +53,7 @@ abstract class StaffPages extends StaffKit {
 
     @Override
     public void onResume() {
-        if (loggedIn() && System.currentTimeMillis() - StaffData.loadedAt > 5 * 60000L) refresh(false);
+        if (loggedIn()) refresh(false); // reads only when the phone copy is older than 30 min
     }
 
     @Override
@@ -284,7 +284,8 @@ abstract class StaffPages extends StaffKit {
                 top.addView(roundBtn("menu", false, new View.OnClickListener() { public void onClick(View v) { openDrawer(); } }));
                 col.addView(top);
 
-                if (StaffData.loadedAt == 0) { if (loading) skeleton(col, 0); else empty(col, "Data nahi aaya. Neeche kheench ke refresh karo."); return; }
+                if (StaffData.quotaBlocked()) col.addView(notice(StaffData.quotaText()), m(0, 0, 0, 12));
+                if (StaffData.loadedAt == 0) { if (loading) skeleton(col, 0); else if (!StaffData.quotaBlocked()) empty(col, "Data nahi aaya. Neeche kheench ke refresh karo."); return; }
 
                 // hero: next departure on a photo
                 List<JSONObject> up = upcomingBatches();
@@ -953,7 +954,7 @@ abstract class StaffPages extends StaffKit {
             public void pick(String v) {
                 if (v.startsWith("Sirf")) { share(summary(b)); return; }
                 try {
-                    android.net.Uri u = Receipt.save(StaffPages.this, Receipt.draw(b), "Sanzari-receipt-" + StaffData.str(b, "bookingNumber") + "-" + System.currentTimeMillis());
+                    android.net.Uri u = Receipt.save(StaffPages.this, Receipt.draw(b, prefs.getInt("receiptStyle", 0)), "Sanzari-receipt-" + StaffData.str(b, "bookingNumber") + "-" + System.currentTimeMillis());
                     android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
                     i.setType("image/png");
                     i.putExtra(android.content.Intent.EXTRA_STREAM, u);
@@ -1592,7 +1593,7 @@ abstract class StaffPages extends StaffKit {
                                 .setPositiveButton("Haan, save karo", new android.content.DialogInterface.OnClickListener() {
                                     public void onClick(android.content.DialogInterface d, int w) {
                                         final String wal = payWallet, md = payMode, nt = payNote;
-                                        save("Payment save ho raha hai...", new Work() {
+                                        save("Payment save ho raha hai...", new String[]{"tourBookings", "wallets"}, new Work() {
                                             public void run() throws Exception { StaffWrite.receivePayment(StaffData.str(b, "_id"), amt, wal, md, nt, who()); }
                                         }, new Runnable() { public void run() { backFresh(); } });
                                     }
