@@ -720,4 +720,108 @@ abstract class StaffKit extends Screen {
     }
 
     ViewGroup.LayoutParams fill() { return new FrameLayout.LayoutParams(-1, -1); }
+
+    // ---------------- skeleton loading ----------------
+
+    View bone(int hDp, int rDp) {
+        View v = new View(this);
+        v.setBackground(Px.round(0xFFEDEAE4, dp(rDp)));
+        v.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(hDp)));
+        return v;
+    }
+
+    View boneRow() {
+        LinearLayout r = U.row(this);
+        r.setPadding(0, dp(12), 0, dp(12));
+        View a = new View(this);
+        a.setBackground(Px.round(0xFFEDEAE4, dp(20)));
+        r.addView(a, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(12), 0, dp(24), 0);
+        View l1 = new View(this); l1.setBackground(Px.round(0xFFEDEAE4, dp(6)));
+        View l2 = new View(this); l2.setBackground(Px.round(0xFFF2F0EC, dp(6)));
+        t.addView(l1, new LinearLayout.LayoutParams(-1, dp(14)));
+        LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(dp(140), dp(11));
+        p2.topMargin = dp(8);
+        t.addView(l2, p2);
+        r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        View v = new View(this); v.setBackground(Px.round(0xFFEDEAE4, dp(6)));
+        r.addView(v, new LinearLayout.LayoutParams(dp(56), dp(16)));
+        return r;
+    }
+
+    /** Grey placeholder blocks that gently pulse while data loads. kind 0 = home, 1 = list. */
+    void skeleton(LinearLayout col, int kind) {
+        LinearLayout sk = U.col(this);
+        if (kind == 0) {
+            sk.addView(bone(236, 24));
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, dp(150));
+            cl.topMargin = dp(12);
+            sk.addView(bone(150, 20), cl);
+            LinearLayout k = U.row(this);
+            for (int i = 0; i < 3; i++) {
+                if (i > 0) k.addView(new View(this), new LinearLayout.LayoutParams(dp(8), 1));
+                k.addView(bone(96, 16), new LinearLayout.LayoutParams(0, dp(96), 1));
+            }
+            sk.addView(k, m(0, 8, 0, 8));
+        } else {
+            LinearLayout ch = U.row(this);
+            for (int i = 0; i < 4; i++) {
+                View c = new View(this);
+                c.setBackground(Px.round(0xFFEDEAE4, dp(18)));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(i == 0 ? 96 : 76), dp(36));
+                lp.rightMargin = dp(8);
+                ch.addView(c, lp);
+            }
+            sk.addView(ch, m(0, 4, 0, 8));
+        }
+        for (int i = 0; i < 6; i++) sk.addView(boneRow());
+        col.addView(sk);
+        if (Px.ANIM) {
+            android.animation.ObjectAnimator a = android.animation.ObjectAnimator.ofFloat(sk, "alpha", 1f, 0.45f);
+            a.setDuration(750);
+            a.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            a.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            a.start();
+        }
+    }
+
+    // ---------------- version + update check ----------------
+
+    String appVersion() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Throwable t) { return "1"; }
+    }
+
+    View versionRow() {
+        LinearLayout r = U.col(this);
+        r.setGravity(Gravity.CENTER);
+        r.setPadding(0, dp(16), 0, dp(8));
+        TextView a = tx("Version " + appVersion() + " · Update " + bundleVersion(), 12, Px.INK3, Px.MED);
+        a.setGravity(Gravity.CENTER);
+        r.addView(a, new LinearLayout.LayoutParams(-1, -2));
+        TextView b = tx("Check for updates", 13, Px.OR_TXT, Px.SEMI);
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(dp(16), dp(10), dp(16), dp(10));
+        b.setBackground(U.ripple(Px.round(Px.OR_SOFT, dp(18)), 0x22EF7B10));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2);
+        bl.gravity = Gravity.CENTER_HORIZONTAL;
+        bl.topMargin = dp(8);
+        r.addView(b, bl);
+        b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { checkUpdates(true); } });
+        return r;
+    }
+
+    void checkUpdates(final boolean loud) {
+        if (loud) toast("Update check ho raha hai...");
+        checkBundle(new Runnable() {
+            public void run() {
+                if (isFinishing()) return;
+                new android.app.AlertDialog.Builder(getActivity()).setTitle("Naya update aa gaya")
+                        .setMessage("App ek second me naye version ke saath dobara khulega.")
+                        .setPositiveButton("Abhi kholo", new android.content.DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int w) { restartApp(); }
+                        }).setNegativeButton("Baad me", null).show();
+            }
+        }, loud ? new Runnable() { public void run() { toast("Aap latest version par ho (update " + bundleVersion() + ")"); } } : null);
+    }
 }

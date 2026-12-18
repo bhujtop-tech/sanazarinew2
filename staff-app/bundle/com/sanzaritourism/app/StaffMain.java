@@ -1040,7 +1040,7 @@ public class StaffMain extends StaffForms {
                 col.addView(s12("Kisne kab kya badla · Sanzari Accounts log"), m(0, 0, 0, 12));
                 col.addView(chips(new String[]{"All", "PAY|Payments", "BOOK|Bookings", "INQ|Leads", "CALL|Calls"}, actFilter, new Pick() { public void pick(String v) { actFilter = v; redraw(); } }), m(0, 0, 0, 8));
                 if (StaffData.logsAt == 0 || System.currentTimeMillis() - StaffData.logsAt > 120000) {
-                    empty(col, "Log aa raha hai...");
+                    skeleton(col, 1);
                     new Thread(new Runnable() {
                         public void run() {
                             try { StaffData.fetchLogs(120); } catch (Throwable t) { StaffData.logsAt = System.currentTimeMillis(); }
@@ -1202,6 +1202,11 @@ public class StaffMain extends StaffForms {
                 c.addView(line());
                 c.addView(settingRow(showMoney() ? "eye" : "eyeoff", showMoney() ? "Amounts dikh rahe hain" : "Amounts chhupe hain", "Tap karke badlo", new View.OnClickListener() { public void onClick(View v) { toggleMoney(); } }));
                 c.addView(line());
+                final String[] st = {"A · Money strip", "B · Ring + baaki", "C · Mini boarding pass", "D · Status rang + bar"};
+                c.addView(settingRow("grid", "Booking card design", st[prefs.getInt("cardStyle", 1)], new View.OnClickListener() {
+                    public void onClick(View v) { choose("Booking card design", st, new Pick() { public void pick(String v) { for (int i = 0; i < st.length; i++) if (st[i].equals(v)) prefs.edit().putInt("cardStyle", i).apply(); redraw(); } }); }
+                }));
+                c.addView(line());
                 c.addView(settingRow("logout", "Logout (" + who() + ")", "Sirf is phone se. Server par sab safe.", new View.OnClickListener() {
                     public void onClick(View v) {
                         prefs.edit().clear().apply();
@@ -1218,8 +1223,9 @@ public class StaffMain extends StaffForms {
                 lk.setGravity(Gravity.CENTER);
                 lk.setPadding(0, dp(16), 0, 0);
                 lk.addView(Px.icon(StaffMain.this, "lock", Px.INK3, 14));
-                lk.addView(s12("  Is app se kuch bhi delete nahi hota · update " + bundleVersion()));
+                lk.addView(s12("  Is app se kuch bhi delete nahi hota"));
                 col.addView(lk);
+                col.addView(versionRow());
             }
         };
     }
