@@ -30,6 +30,7 @@ javac -nowarn -Xlint:none -source 8 -target 8 -encoding UTF-8 -bootclasspath $AJ
 test -f build/bundle/com/sanzaritourism/app/StaffMain.class
 $BT/dx --dex --min-sdk-version=24 --output=build/ota/bundle-$BV.jar build/bundle
 mkdir -p build/bres/busdata && cp ../public/bus/kutch.json build/bres/busdata/ && cp -r $APP/bundle-res/* build/bres/
+cp -r bundle-res/* build/bres/
 (cd build/bres && zip -q -r ../ota/bundle-$BV.jar .)
 cp build/ota/bundle-$BV.jar assets/bundle/bundle.jar
 echo $BV > assets/bundle/version.txt

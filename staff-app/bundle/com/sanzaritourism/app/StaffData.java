@@ -277,4 +277,47 @@ public final class StaffData {
         String d = p == null ? "" : p.replaceAll("[^0-9]", "");
         return d.length() > 10 ? d.substring(d.length() - 10) : d;
     }
+
+    // ---------------- activity logs (read only) ----------------
+
+    public static List<JSONObject> LOGS = new ArrayList<JSONObject>();
+    public static long logsAt;
+    /** Test hook: set to a JSON array of plain log objects to skip the network. */
+    public static String testLogs;
+
+    /** Latest audit log entries from Sanzari Accounts (auditLogs, newest first). */
+    public static List<JSONObject> fetchLogs(int limit) throws Exception {
+        List<JSONObject> out = new ArrayList<JSONObject>();
+        if (testLogs != null) { out = list(new JSONArray(testLogs)); LOGS = out; logsAt = System.currentTimeMillis(); return out; }
+        String body = "{\"structuredQuery\":{\"from\":[{\"collectionId\":\"auditLogs\"}],\"orderBy\":[{\"field\":{\"fieldPath\":\"timestamp\"},\"direction\":\"DESCENDING\"}],\"limit\":" + limit + "}}";
+        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
+                "https://firestore.googleapis.com/v1/projects/gen-lang-client-0782309990/databases/(default)/documents:runQuery?key=" + Fire.CRM_KEY).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(20000);
+        c.setRequestMethod("POST");
+        c.setDoOutput(true);
+        c.setRequestProperty("Content-Type", "application/json");
+        java.io.OutputStream os = c.getOutputStream();
+        os.write(body.getBytes("UTF-8"));
+        os.close();
+        if (c.getResponseCode() / 100 != 2) throw new Exception("HTTP " + c.getResponseCode());
+        java.io.InputStream in = c.getInputStream();
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        int n;
+        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+        in.close();
+        JSONArray a = new JSONArray(bo.toString("UTF-8"));
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject d = a.getJSONObject(i).optJSONObject("document");
+            if (d == null) continue;
+            JSONObject f = Fire.plain(d.optJSONObject("fields"));
+            String name = d.optString("name");
+            f.put("_id", name.substring(name.lastIndexOf('/') + 1));
+            out.add(f);
+        }
+        LOGS = out;
+        logsAt = System.currentTimeMillis();
+        return out;
+    }
 }

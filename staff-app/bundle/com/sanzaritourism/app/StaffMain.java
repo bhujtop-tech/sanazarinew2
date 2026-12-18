@@ -1,1078 +1,389 @@
 package com.sanzaritourism.app;
 
-import com.sanzaritourism.shell.Screen;
-
-import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.text.Editable;
 import android.text.InputType;
-import android.text.TextUtils;
-import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
-import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * Sanzari Staff & Office app. Separate from the customer app; only for the team.
- * Tabs: Home, Tours, Money, Leads, Admin. Sanzari Accounts data is shown READ ONLY, nothing is ever
- * deleted. Admin opens the customer app + website admin (AdminScreen, which also never deletes).
- *
- * Design rules (mobile-app-ui-design skill): 8 point grid, neutral base + dark text + green/orange
- * accents, few font sizes, values bigger than labels, actions in the thumb zone.
+ * Sanzari Office app (staff only). Premium native screens over the Sanzari Accounts data.
+ * This class: Leads, Missed calls, Money, Reports & P&L, Commission, Calculator, Ask AI, Activity,
+ * Manifest, More/Admin. View + add/update only, nothing is ever deleted.
  */
-public class StaffMain extends Screen {
-    // colours: 60% neutral, 30% ink, 10% brand
-    static final int G = 0xFF0B7A3E, G_DARK = 0xFF085C2F, G_SOFT = 0x0F0B7A3E;
-    static final int O = 0xFFEF7B10, O_SOFT = 0x14EF7B10;
-    static final int RED = 0xFFC8372D, RED_SOFT = 0x14C8372D;
-    static final int INK = 0xFF14201A, INK2 = 0x9E14201A, INK3 = 0x6614201A, LINE = 0x1414201A;
-    static final int BG = 0xFFF4F6F4;
-    static final Typeface BOLD = Typeface.create("sans-serif", Typeface.BOLD);
-    static final Typeface MED = Typeface.create("sans-serif-medium", Typeface.NORMAL);
-    static final Typeface REG = Typeface.create("sans-serif", Typeface.NORMAL);
+public class StaffMain extends StaffPages {
 
-    static final String[] TABS = {"Home", "Tours", "Money", "Leads", "Admin"};
+    String leadsView = "Inquiries", leadsFilter = "Overdue", callFilter = "Pending", moneyScope = "tourism", plRange = "All", commPerson = "Mustak";
 
-    SharedPreferences prefs;
-    final Handler ui = new Handler(Looper.getMainLooper());
-    LinearLayout frame, nav;
-    FrameLayout content;
-    int tab = 0;
-    final List<Runnable> stack = new ArrayList<Runnable>();
-    Runnable page;
-    boolean loading;
-
-    // tab state
-    String toursFilter = "Upcoming", toursQuery = "", leadsFilter = "Inquiries", moneyScope = "tourism", batchFilter = "All";
-
-    int dp(float v) { return U.dp(this, v); }
+    // ---------------- leads ----------------
 
     @Override
-    public void onCreate(Bundle state) {
-        getActivity().setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(BG));
-        getWindow().setStatusBarColor(BG);
-        getWindow().setNavigationBarColor(Color.WHITE);
-        prefs = getSharedPreferences("sanzari_staff", MODE_PRIVATE);
-        try { Fonts.init(this); } catch (Throwable ignored) {}
-
-        frame = U.col(this);
-        frame.setBackgroundColor(BG);
-        content = new FrameLayout(this);
-        frame.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
-        nav = U.row(this);
-        nav.setBackgroundColor(Color.WHITE);
-        nav.setElevation(dp(8));
-        frame.addView(nav, new LinearLayout.LayoutParams(-1, dp(64)));
-        setContentView(frame);
-
-        if (!loggedIn()) { show(login()); return; }
-        StaffData.loadCache(this);
-        openTab(0);
-        refresh(false);
-        checkBundle(null, null);
-    }
-
-    boolean loggedIn() { return prefs.getString("name", "").length() > 0; }
-
-    String who() { return prefs.getString("name", ""); }
-
-    // ---------------- navigation ----------------
-
-    void show(Runnable p) {
-        page = p;
-        content.removeAllViews();
-        hideKeyboard();
-        p.run();
-        boolean top = stack.isEmpty() && loggedIn();
-        nav.setVisibility(top ? View.VISIBLE : View.GONE);
-        if (top) buildNav();
-    }
-
-    void go(Runnable p) { if (page != null) stack.add(page); show(p); }
-
-    void openTab(int i) {
-        tab = i;
-        stack.clear();
-        show(tabPage(i));
-    }
-
-    Runnable tabPage(int i) {
-        switch (i) {
-            case 1: return tours();
-            case 2: return money();
-            case 3: return leads();
-            case 4: return admin();
-            default: return home();
-        }
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (!stack.isEmpty()) { show(stack.remove(stack.size() - 1)); return; }
-        if (loggedIn() && tab != 0) { openTab(0); return; }
-        super.onBackPressed();
-    }
-
-    @Override
-    public void onResume() {
-        // coming back from the admin panel or after a while: freshen the data quietly
-        if (loggedIn() && System.currentTimeMillis() - StaffData.loadedAt > 5 * 60000L) refresh(false);
-    }
-
-    void buildNav() {
-        nav.removeAllViews();
-        int[] icons = {R.drawable.st_home, R.drawable.st_tours, R.drawable.st_wallet, R.drawable.st_leads, R.drawable.st_admin};
-        for (int i = 0; i < TABS.length; i++) {
-            final int idx = i;
-            LinearLayout b = U.col(this);
-            b.setGravity(Gravity.CENTER);
-            boolean on = i == tab;
-            int c = on ? G : INK3;
-            ImageView ic = U.icon(this, icons[i], c, 22);
-            b.addView(ic);
-            TextView t = t(TABS[i], 11, c, on ? BOLD : MED);
-            t.setPadding(0, dp(2), 0, 0);
-            t.setGravity(Gravity.CENTER);
-            b.addView(t, new LinearLayout.LayoutParams(-1, -2));
-            ((LinearLayout.LayoutParams) ic.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
-            b.setBackground(U.ripple(new GradientDrawable(), 0x140B7A3E));
-            b.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) { if (idx == tab && stack.isEmpty()) return; openTab(idx); }
-            });
-            nav.addView(b, new LinearLayout.LayoutParams(0, -1, 1));
-        }
-    }
-
-    /** Re-draw the current page (after new data arrives). */
-    void redraw() { if (page != null) show(page); }
-
-    void refresh(final boolean showToast) {
-        if (loading) return;
-        loading = true;
-        new Thread(new Runnable() {
-            public void run() {
-                String err = null;
-                try { StaffData.refresh(StaffMain.this); } catch (Throwable t) { err = String.valueOf(t.getMessage()); }
-                final String e = err;
-                ui.post(new Runnable() {
-                    public void run() {
-                        loading = false;
-                        if (isFinishing()) return;
-                        if (e != null) { if (showToast) toast("Network nahi mila. Purana data dikh raha hai."); }
-                        else if (showToast) toast("Updated");
-                        redraw();
-                    }
-                });
-            }
-        }).start();
-    }
-
-    // ---------------- small views ----------------
-
-    TextView t(String s, float sp, int color, Typeface tf) {
-        TextView v = new TextView(this);
-        v.setText(s);
-        v.setTextSize(sp);
-        v.setTextColor(color);
-        v.setTypeface(tf);
-        v.setLineSpacing(0, 1.1f);
-        return v;
-    }
-
-    TextView t1(String s) { return t(s, 14, INK, BOLD); }
-    TextView t2(String s) { return t(s, 12, INK2, REG); }
-
-    LinearLayout card() {
-        LinearLayout l = U.col(this);
-        l.setBackground(U.round(Color.WHITE, dp(20)));
-        l.setElevation(dp(1.5f));
-        l.setPadding(dp(16), dp(16), dp(16), dp(16));
-        return l;
-    }
-
-    LinearLayout.LayoutParams m(int l, int t, int r, int b) { return U.lpm(this, -1, -2, l, t, r, b); }
-
-    /** Scrollable page; returns the column to fill. Pull down to refresh on tab pages. */
-    LinearLayout scrollPage(boolean pull) {
-        ScrollView sv = new ScrollView(this);
-        sv.setVerticalScrollBarEnabled(false);
-        sv.setClipToPadding(false);
-        LinearLayout col = U.col(this);
-        col.setPadding(dp(16), 0, dp(16), dp(32));
-        sv.addView(col);
-        if (pull) {
-            PullRefresh pr = new PullRefresh(this, sv, new PullRefresh.Listener() {
-                public void onRefresh(final Runnable done) {
-                    new Thread(new Runnable() {
-                        public void run() {
-                            try { StaffData.refresh(StaffMain.this); } catch (Throwable ignored) {}
-                            ui.post(new Runnable() { public void run() { done.run(); if (!isFinishing()) redraw(); } });
-                        }
-                    }).start();
-                }
-            });
-            content.addView(pr, new FrameLayout.LayoutParams(-1, -1));
-        } else {
-            content.addView(sv, new FrameLayout.LayoutParams(-1, -1));
-        }
-        return col;
-    }
-
-    /** Page title row for tab pages. */
-    LinearLayout topBar(LinearLayout col, String kicker, String title) {
-        LinearLayout r = U.row(this);
-        r.setPadding(0, dp(16), 0, dp(16));
-        LinearLayout tx = U.col(this);
-        if (kicker != null) tx.addView(t2(kicker));
-        tx.addView(t(title, 20, INK, BOLD));
-        r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
-        col.addView(r);
-        return r;
-    }
-
-    /** Back + title for detail pages. */
-    void backBar(LinearLayout col, String title, String sub) {
-        LinearLayout r = U.row(this);
-        r.setPadding(0, dp(12), 0, dp(16));
-        View b = iconButton(R.drawable.ic_back, new View.OnClickListener() { public void onClick(View v) { onBackPressed(); } });
-        r.addView(b);
-        LinearLayout tx = U.col(this);
-        tx.setPadding(dp(12), 0, 0, 0);
-        TextView h = t(title, 18, INK, BOLD);
-        h.setSingleLine(true);
-        h.setEllipsize(TextUtils.TruncateAt.END);
-        tx.addView(h);
-        if (sub != null && sub.length() > 0) tx.addView(t2(sub));
-        r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
-        col.addView(r);
-    }
-
-    View iconButton(int icon, View.OnClickListener l) {
-        FrameLayout f = new FrameLayout(this);
-        f.setBackground(U.ripple(U.roundStroke(Color.WHITE, dp(12), dp(1), LINE), 0x140B7A3E));
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(20), dp(20));
-        p.gravity = Gravity.CENTER;
-        f.addView(U.icon(this, icon, INK, 20), p);
-        f.setOnClickListener(l);
-        f.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
-        return f;
-    }
-
-    TextView pill(String s, int fg, int bg) {
-        TextView p = t(s, 11, fg, BOLD);
-        p.setBackground(U.round(bg, dp(8)));
-        p.setPadding(dp(8), dp(4), dp(8), dp(4));
-        return p;
-    }
-
-    /** Horizontal choice chips. */
-    View chips(String[] labels, String current, final Pick pick) {
-        HorizontalScrollView hs = new HorizontalScrollView(this);
-        hs.setHorizontalScrollBarEnabled(false);
-        LinearLayout r = U.row(this);
-        for (final String l : labels) {
-            String name = l.contains("|") ? l.substring(0, l.indexOf('|')) : l;
-            String shown = l.contains("|") ? l.substring(l.indexOf('|') + 1) : l;
-            boolean on = name.equals(current);
-            TextView c = t(shown, 12, on ? Color.WHITE : INK, BOLD);
-            c.setPadding(dp(12), dp(8), dp(12), dp(8));
-            c.setBackground(U.ripple(on ? U.round(INK, dp(12)) : U.roundStroke(Color.WHITE, dp(12), dp(1), LINE), 0x220B7A3E));
-            final String nm = name;
-            c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { pick.pick(nm); } });
-            r.addView(c, U.lpm(this, -2, -2, 0, 0, 8, 0));
-        }
-        hs.addView(r);
-        hs.setLayoutParams(m(0, 0, 0, 12));
-        return hs;
-    }
-    interface Pick { void pick(String v); }
-
-    /** Two equal stat tiles. */
-    LinearLayout statRow(String v1, String l1, int c1, String v2, String l2, int c2) {
-        LinearLayout r = U.row(this);
-        r.addView(stat(v1, l1, c1), new LinearLayout.LayoutParams(0, -2, 1));
-        View gap = new View(this);
-        r.addView(gap, new LinearLayout.LayoutParams(dp(12), 1));
-        r.addView(stat(v2, l2, c2), new LinearLayout.LayoutParams(0, -2, 1));
-        r.setLayoutParams(m(0, 0, 0, 12));
-        r.setGravity(Gravity.TOP);
-        return r;
-    }
-
-    LinearLayout stat(String v, String l, int color) {
-        LinearLayout s = U.col(this);
-        s.setBackground(U.round(Color.WHITE, dp(16)));
-        s.setElevation(dp(1));
-        s.setPadding(dp(16), dp(12), dp(16), dp(12));
-        s.addView(t(v, 20, color, BOLD));
-        TextView lt = t2(l);
-        lt.setPadding(0, dp(2), 0, 0);
-        s.addView(lt);
-        return s;
-    }
-
-    View bar(double frac, int color) {
-        FrameLayout f = new FrameLayout(this);
-        f.setBackground(U.round(0xFFEEF1EF, dp(3)));
-        View in = new View(this);
-        in.setBackground(U.round(color, dp(3)));
-        f.addView(in, new FrameLayout.LayoutParams(-1, -1));
-        final double fr = Math.max(0, Math.min(1, frac));
-        in.setPivotX(0);
-        in.setScaleX((float) fr);
-        f.setLayoutParams(m(0, 8, 0, 0));
-        f.getLayoutParams().height = dp(6);
-        return f;
-    }
-
-    TextView avatar(String name, int fg, int bg) {
-        String[] p = name.trim().split("\\s+");
-        String in = "";
-        for (int i = 0; i < p.length && in.length() < 2; i++) if (p[i].length() > 0) in += Character.toUpperCase(p[i].charAt(0));
-        if (in.length() == 0) in = "?";
-        TextView a = t(in, 14, fg, BOLD);
-        a.setGravity(Gravity.CENTER);
-        a.setBackground(U.round(bg, dp(20)));
-        a.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
-        return a;
-    }
-
-    View sectionHead(LinearLayout col, String title, String link, View.OnClickListener l) {
-        LinearLayout r = U.row(this);
-        r.setPadding(0, dp(16), 0, dp(8));
-        r.addView(t(title, 16, INK, BOLD), new LinearLayout.LayoutParams(0, -2, 1));
-        if (link != null) {
-            TextView a = t(link, 12, G, BOLD);
-            a.setPadding(dp(8), dp(4), 0, dp(4));
-            a.setOnClickListener(l);
-            r.addView(a);
-        }
-        col.addView(r);
-        return r;
-    }
-
-    void empty(LinearLayout col, String s) {
-        TextView e = t2(s);
-        e.setGravity(Gravity.CENTER);
-        e.setPadding(dp(16), dp(32), dp(16), dp(32));
-        col.addView(e);
-    }
-
-    void hideKeyboard() {
-        View f = getCurrentFocus();
-        if (f != null) ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(f.getWindowToken(), 0);
-    }
-
-    void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
-
-    boolean showMoney() { return prefs.getBoolean("show_money", false); }
-
-    String amt(double v) { return showMoney() ? StaffData.money(v) : "₹ ••••"; }
-
-    EditText field(LinearLayout parent, String hint, int type) {
-        EditText e = new EditText(this);
-        e.setHint(hint);
-        e.setInputType(type);
-        e.setTypeface(REG);
-        e.setTextSize(14);
-        e.setTextColor(INK);
-        e.setHintTextColor(INK3);
-        e.setSingleLine(true);
-        e.setBackground(U.roundStroke(Color.WHITE, dp(14), dp(1), LINE));
-        e.setPadding(dp(16), dp(16), dp(16), dp(16));
-        parent.addView(e, m(0, 0, 0, 12));
-        return e;
-    }
-
-    TextView primary(String s) {
-        TextView b = t(s, 14, Color.WHITE, BOLD);
-        b.setGravity(Gravity.CENTER);
-        b.setBackground(U.ripple(U.round(G, dp(16)), 0x33FFFFFF));
-        b.setElevation(dp(4));
-        b.setPadding(dp(16), dp(16), dp(16), dp(16));
-        return b;
-    }
-
-    TextView soft(String s, int fg, int bg) {
-        TextView b = t(s, 13, fg, BOLD);
-        b.setGravity(Gravity.CENTER);
-        b.setBackground(U.ripple(U.round(bg, dp(14)), 0x22000000));
-        b.setPadding(dp(12), dp(12), dp(12), dp(12));
-        return b;
-    }
-
-    LinearLayout twoButtons(TextView a, TextView b) {
-        LinearLayout r = U.row(this);
-        r.addView(a, new LinearLayout.LayoutParams(0, -2, 1));
-        r.addView(new View(this), new LinearLayout.LayoutParams(dp(12), 1));
-        r.addView(b, new LinearLayout.LayoutParams(0, -2, 1));
-        r.setLayoutParams(m(0, 4, 0, 12));
-        return r;
-    }
-
-    // ---------------- 1. login ----------------
-
-    Runnable login() {
+    Runnable leads() {
         return new Runnable() {
             public void run() {
-                LinearLayout col = scrollPage(false);
-                col.setPadding(dp(24), 0, dp(24), dp(32));
-                col.setGravity(Gravity.CENTER_HORIZONTAL);
-                ImageView logo = new ImageView(StaffMain.this);
-                try { logo.setImageResource(R.drawable.splash_logo); } catch (Throwable ignored) {}
-                logo.setAdjustViewBounds(true);
-                col.addView(logo, U.lpm(StaffMain.this, dp(180), dp(80), 0, 72, 0, 16));
-                TextView h = t("Staff & Office", 24, INK, BOLD);
-                h.setGravity(Gravity.CENTER);
-                col.addView(h, m(0, 0, 0, 4));
-                TextView s = t2("Sanzari Tourism team app");
-                s.setGravity(Gravity.CENTER);
-                col.addView(s, m(0, 0, 0, 48));
-                final EditText name = field(col, "Aapka naam (jaise Rizwan)", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-                final EditText pass = field(col, "Office password", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-                TextView go = primary("Login");
-                col.addView(go, m(0, 8, 0, 24));
-                go.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        String n = name.getText().toString().trim();
-                        if (n.length() < 2) { name.setError("Naam likho"); return; }
-                        if (!AdminScreen.PASS_SHA256.equals(AdminScreen.sha256(pass.getText().toString()))) { pass.setError("Galat password"); return; }
-                        prefs.edit().putString("name", n).apply();
-                        // the customer app + website admin opens without asking again
-                        Live.prefs(StaffMain.this).edit().putLong("admin_until", System.currentTimeMillis() + 3650L * 86400000L).apply();
-                        hideKeyboard();
-                        StaffData.loadCache(StaffMain.this);
-                        openTab(0);
-                        refresh(false);
-                    }
-                });
-                LinearLayout note = U.row(StaffMain.this);
-                note.setGravity(Gravity.CENTER);
-                note.addView(U.icon(StaffMain.this, R.drawable.st_lock, INK2, 14));
-                TextView nt = t2("  Website admin wala hi password. Kuch bhi delete nahi hota.");
-                note.addView(nt);
-                col.addView(note);
-            }
-        };
-    }
-
-    // ---------------- 2. home ----------------
-
-    Runnable home() {
-        return new Runnable() {
-            public void run() {
-                LinearLayout col = scrollPage(true);
-                String today = StaffData.today(), mon = StaffData.month();
-                String kicker = new java.text.SimpleDateFormat("EEEE, d MMM", Locale.US).format(new java.util.Date());
-                LinearLayout top = topBar(col, kicker, who());
-                top.addView(iconButton(R.drawable.st_search, new View.OnClickListener() {
-                    public void onClick(View v) { tab = 1; stack.clear(); show(tours()); focusSearch = true; redraw(); }
-                }));
-                TextView av = avatar(who(), Color.WHITE, G);
-                ((LinearLayout.LayoutParams) av.getLayoutParams()).leftMargin = dp(8);
-                top.addView(av);
-
-                if (StaffData.loadedAt == 0) {
-                    empty(col, loading ? "Sanzari Accounts se data aa raha hai..." : "Data nahi aaya. Neeche kheench ke refresh karo.");
-                    return;
-                }
-
-                // month numbers
-                double collected = 0, dues = 0;
-                int bookings = 0, leadsNew = 0, follow = 0, missed = 0;
-                for (JSONObject b : StaffData.get("tourBookings")) {
-                    if (StaffData.day(StaffData.str(b, "createdAt")).startsWith(mon) && !StaffData.cancelled(b)) bookings++;
-                    if (StaffData.str(b, "tourDate").compareTo(today) >= 0 || StaffData.due(b) > 0) dues += StaffData.due(b);
-                    JSONArray h = b.optJSONArray("paymentHistory");
-                    for (int i = 0; h != null && i < h.length(); i++) {
-                        JSONObject p = h.optJSONObject(i);
-                        if (StaffData.day(StaffData.str(p, "date")).startsWith(mon)) collected += StaffData.num(p, "amount");
-                    }
-                }
+                if ("Missed calls".equals(leadsView)) { missedBody(true); return; }
+                LinearLayout col = page(true);
+                titleRow(col, "Leads");
+                col.addView(segment(new String[]{"Inquiries", "Missed calls"}, leadsView, new Pick() { public void pick(String v) { leadsView = v; redraw(); } }), m(0, 0, 0, 12));
+                String today = StaffData.today();
+                int od = 0, td = 0, nw = 0, bk = 0, lost = 0;
                 for (JSONObject q : StaffData.get("tourInquiries")) {
-                    if (StaffData.day(StaffData.str(q, "createdAt")).startsWith(mon)) leadsNew++;
-                    if (openLead(q) && StaffData.str(q, "followUpDate").length() >= 10 && StaffData.str(q, "followUpDate").compareTo(today) <= 0) follow++;
+                    String fu = StaffData.str(q, "followUpDate"), st = StaffData.str(q, "status").toLowerCase(Locale.US);
+                    if (openLead(q) && fu.length() >= 10 && fu.compareTo(today) < 0) od++;
+                    if (openLead(q) && fu.startsWith(today)) td++;
+                    if (st.equals("new")) nw++;
+                    if (st.contains("convert") || st.contains("book")) bk++;
+                    if (st.contains("lost")) lost++;
                 }
-                for (JSONObject c : StaffData.get("missed_calls")) if ("PENDING".equalsIgnoreCase(StaffData.str(c, "status"))) missed++;
-
-                // hero
-                LinearLayout hero = U.col(StaffMain.this);
-                GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{G, G_DARK});
-                g.setCornerRadius(dp(24));
-                hero.setBackground(g);
-                hero.setElevation(dp(6));
-                hero.setPadding(dp(20), dp(20), dp(20), dp(20));
-                LinearLayout hr = U.row(StaffMain.this);
-                hr.addView(t("Collected in " + StaffData.monthName(mon), 12, 0xCCFFFFFF, MED), new LinearLayout.LayoutParams(0, -2, 1));
-                ImageView eye = U.icon(StaffMain.this, showMoney() ? R.drawable.st_eye : R.drawable.st_eye_off, 0xCCFFFFFF, 20);
-                eye.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) { prefs.edit().putBoolean("show_money", !showMoney()).apply(); redraw(); }
-                });
-                hr.addView(eye);
-                hero.addView(hr);
-                hero.addView(t(amt(collected), 28, Color.WHITE, BOLD), m(0, 4, 0, 12));
-                LinearLayout hs = U.row(StaffMain.this);
-                hs.setGravity(Gravity.TOP);
-                hs.addView(heroStat(amt(dues), "Pending dues"), new LinearLayout.LayoutParams(0, -2, 1.3f));
-                hs.addView(heroStat(String.valueOf(bookings), "Bookings"), new LinearLayout.LayoutParams(0, -2, 1));
-                hs.addView(heroStat(String.valueOf(leadsNew), "New leads"), new LinearLayout.LayoutParams(0, -2, 1));
-                hero.addView(hs);
-                col.addView(hero, m(0, 0, 0, 12));
-
-                LinearLayout sr = statRow(String.valueOf(follow), "Follow-ups today", O, String.valueOf(missed), "Missed calls pending", RED);
-                col.addView(sr);
-                sr.getChildAt(0).setOnClickListener(new View.OnClickListener() { public void onClick(View v) { leadsFilter = "Follow-ups"; tab = 3; stack.clear(); show(leads()); } });
-                sr.getChildAt(2).setOnClickListener(new View.OnClickListener() { public void onClick(View v) { leadsFilter = "Missed calls"; tab = 3; stack.clear(); show(leads()); } });
-
-                sectionHead(col, "Next departures", "All tours", new View.OnClickListener() { public void onClick(View v) { openTab(1); } });
-                List<JSONObject> up = upcomingBatches();
-                if (up.isEmpty()) empty(col, "Koi upcoming group nahi");
-                for (int i = 0; i < up.size() && i < 4; i++) col.addView(batchCard(up.get(i)), m(0, 0, 0, 12));
-
-                // latest payments
-                List<StaffData.Entry> es = StaffData.entries();
-                sectionHead(col, "Latest payments", "Money", new View.OnClickListener() { public void onClick(View v) { openTab(2); } });
-                LinearLayout c = card();
-                c.setPadding(dp(16), dp(4), dp(16), dp(4));
-                int n = 0;
-                for (StaffData.Entry e : es) {
-                    if (e.amount <= 0) continue;
-                    if (n > 0) c.addView(line());
-                    c.addView(entryRow(e));
-                    if (++n >= 4) break;
+                col.addView(chips(new String[]{"Overdue|Late " + od, "Today|Aaj " + td, "New|New " + nw, "Open|Sab open", "Booked|Booked " + bk, "Lost|Lost " + lost}, leadsFilter, new Pick() {
+                    public void pick(String v) { leadsFilter = v; redraw(); }
+                }), m(0, 0, 0, 12));
+                List<JSONObject> qs = new ArrayList<JSONObject>();
+                for (JSONObject q : StaffData.get("tourInquiries")) {
+                    String fu = StaffData.str(q, "followUpDate"), st = StaffData.str(q, "status").toLowerCase(Locale.US);
+                    boolean ok;
+                    if ("Overdue".equals(leadsFilter)) ok = openLead(q) && fu.length() >= 10 && fu.compareTo(today) < 0;
+                    else if ("Today".equals(leadsFilter)) ok = openLead(q) && fu.startsWith(today);
+                    else if ("New".equals(leadsFilter)) ok = st.equals("new");
+                    else if ("Booked".equals(leadsFilter)) ok = st.contains("convert") || st.contains("book");
+                    else if ("Lost".equals(leadsFilter)) ok = st.contains("lost");
+                    else ok = openLead(q);
+                    if (ok) qs.add(q);
                 }
-                if (n == 0) empty(c, "Abhi koi payment nahi");
-                col.addView(c, m(0, 0, 0, 12));
-
-                TextView upd = t2(updatedText());
-                upd.setGravity(Gravity.CENTER);
-                col.addView(upd, m(0, 8, 0, 0));
+                boolean byFu = "Overdue".equals(leadsFilter) || "Today".equals(leadsFilter);
+                StaffData.sortBy(qs, byFu ? "followUpDate" : "createdAt", !byFu);
+                for (int i = 0; i < qs.size() && i < 120; i++) col.addView(leadCard(qs.get(i)), m(0, 0, 0, 8));
+                if (qs.isEmpty()) empty(col, "Overdue".equals(leadsFilter) ? "Koi late follow-up nahi. Shabash!" : "Kuch nahi");
             }
         };
     }
 
-    boolean focusSearch;
-
-    String updatedText() {
-        if (loading) return "Updating...";
-        if (StaffData.loadedAt == 0) return "";
-        long min = (System.currentTimeMillis() - StaffData.loadedAt) / 60000;
-        return "Sanzari Accounts se · " + (min < 1 ? "abhi update hua" : min + " min pehle") + " · neeche kheench ke refresh";
-    }
-
-    LinearLayout heroStat(String v, String l) {
-        LinearLayout s = U.col(this);
-        s.addView(t(v, 16, Color.WHITE, BOLD));
-        s.addView(t(l, 12, 0xCCFFFFFF, REG));
-        return s;
-    }
-
-    View line() {
-        View v = new View(this);
-        v.setBackgroundColor(LINE);
-        v.setLayoutParams(new LinearLayout.LayoutParams(-1, 1));
-        return v;
-    }
-
-    static boolean openLead(JSONObject q) {
-        String s = StaffData.str(q, "status").toLowerCase(Locale.US);
-        return !(s.contains("lost") || s.contains("convert") || s.contains("book") || s.contains("closed"));
-    }
-
-    List<JSONObject> upcomingBatches() {
-        List<JSONObject> out = new ArrayList<JSONObject>();
-        String today = StaffData.today();
-        for (JSONObject b : StaffData.get("tourBatches"))
-            if (StaffData.str(b, "returnDate").compareTo(today) >= 0 || StaffData.str(b, "departureDate").compareTo(today) >= 0) out.add(b);
-        StaffData.sortBy(out, "departureDate", false);
-        return out;
-    }
-
-    // ---------------- tours ----------------
-
-    View batchCard(final JSONObject b) {
+    View leadCard(final JSONObject q) {
         LinearLayout c = card();
+        c.setPadding(dp(12), dp(12), dp(12), dp(12));
         LinearLayout r = U.row(this);
-        String dep = StaffData.str(b, "departureDate");
-        String[] dm = StaffData.dayMonth(dep);
-        boolean past = StaffData.str(b, "returnDate").compareTo(StaffData.today()) < 0 && dep.compareTo(StaffData.today()) < 0;
-        LinearLayout date = U.col(this);
-        date.setGravity(Gravity.CENTER);
-        date.setBackground(U.round(past ? 0x0F14201A : O_SOFT, dp(12)));
-        date.addView(t(dm[0], 18, past ? INK2 : O, BOLD));
-        date.addView(t(dm[1], 11, past ? INK2 : O, BOLD));
-        r.addView(date, new LinearLayout.LayoutParams(dp(48), dp(56)));
-        LinearLayout tx = U.col(this);
-        tx.setPadding(dp(12), 0, 0, 0);
-        String dest = StaffData.str(b, "destination");
-        tx.addView(t1(dest.length() > 0 ? shortDest(dest) + " Group Tour" : StaffData.str(b, "title")));
-        long seats = Math.round(StaffData.num(b, "bookedSeats")), total = Math.round(StaffData.num(b, "totalSeats"));
-        List<JSONObject> bk = StaffData.bookingsOf(StaffData.str(b, "_id"));
-        double due = 0;
-        for (JSONObject x : bk) due += StaffData.due(x);
-        tx.addView(t2(seats + " of " + total + " seats · " + bk.size() + " bookings" + (due > 0 ? " · " + amt(due) + " due" : "")));
-        tx.addView(bar(total > 0 ? seats / (double) total : 0, seats >= total ? O : G));
-        r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
-        r.addView(U.icon(this, R.drawable.st_chevron, INK3, 20));
+        r.addView(avatar(StaffData.str(q, "customerName"), 40));
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(12), 0, dp(8), 0);
+        t.addView(one(tx(cap(StaffData.str(q, "customerName")), 15, Px.INK, Px.SEMI)));
+        String city = StaffData.str(q, "fromCity");
+        t.addView(one(s12((city.length() > 0 ? cap(city) + " · " : "") + Math.round(StaffData.num(q, "totalPax")) + " pax · " + shortDest(StaffData.str(q, "destination")))));
+        r.addView(t, w(1));
+        String fu = StaffData.str(q, "followUpDate");
+        long d = fu.length() >= 10 ? daysTo(fu) : 99;
+        if (!openLead(q)) r.addView(pill(StaffData.str(q, "status"), Px.INK2, Px.GREY_SOFT));
+        else if (d < 0) r.addView(pill(-d + "d late", Px.RED, Px.RED_SOFT));
+        else if (d == 0) r.addView(pill("Aaj", Px.OR_TXT, Px.OR_SOFT));
+        else if (d < 99) r.addView(pill(StaffData.nice(fu), Px.INK2, Px.GREY_SOFT));
         c.addView(r);
-        c.setBackground(U.ripple(U.round(Color.WHITE, dp(20)), 0x140B7A3E));
-        c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { batchFilter = "All"; go(batch(StaffData.str(b, "_id"))); } });
+        String note = lastNote(q);
+        if (note.length() > 0) {
+            TextView n = tx("“" + note + "”", 12, Px.INK2, Px.REG);
+            n.setMaxLines(2);
+            n.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            n.setBackground(Px.round(0xFFF7F6F3, dp(10)));
+            n.setPadding(dp(12), dp(8), dp(12), dp(8));
+            c.addView(n, m(0, 8, 0, 0));
+        }
+        final String phone = StaffData.str(q, "customerPhone");
+        TextView call = mini("Call", "phone", Px.INK, 0, true), wa = mini("WhatsApp", "chat", Px.INK, 0, true), fuB = mini("Follow-up", "pencil", Color.WHITE, Px.DARK, false);
+        call.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (phone.length() > 0) U.call(StaffMain.this, phone); } });
+        wa.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (phone.length() > 0) U.whatsapp(StaffMain.this, "91" + StaffData.phone10(phone), ""); } });
+        fuB.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(followForm(q)); } });
+        c.addView(evenRow(call, wa, fuB), m(0, 8, 0, 0));
+        c.setBackground(U.ripple(Px.stroke(Color.WHITE, dp(20), dp(1), Px.LINE), 0x14EF7B10));
+        c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(inquiry(q)); } });
         return c;
     }
 
-    static String shortDest(String d) {
-        int i = d.indexOf('(');
-        return (i > 0 ? d.substring(0, i) : d).trim();
+    static String lastNote(JSONObject q) {
+        JSONArray h = q.optJSONArray("followUpHistory");
+        if (h != null && h.length() > 0) {
+            JSONObject x = h.optJSONObject(h.length() - 1);
+            String t = x == null ? "" : StaffData.str(x, "note").length() > 0 ? StaffData.str(x, "note") : StaffData.str(x, "text");
+            if (t.length() > 0) return t;
+        }
+        return StaffData.str(q, "discussionSummary");
     }
 
-    Runnable tours() {
+    Runnable inquiry(final JSONObject q0) {
         return new Runnable() {
             public void run() {
-                LinearLayout col = scrollPage(true);
-                topBar(col, null, "Tours");
-                // search box
-                LinearLayout sb = U.row(StaffMain.this);
-                sb.setBackground(U.roundStroke(Color.WHITE, dp(14), dp(1), LINE));
-                sb.setPadding(dp(16), 0, dp(8), 0);
-                sb.addView(U.icon(StaffMain.this, R.drawable.st_search, INK2, 18));
-                final EditText q = new EditText(StaffMain.this);
-                q.setHint("Naam, mobile ya booking no.");
-                q.setText(toursQuery);
-                q.setSingleLine(true);
-                q.setTextSize(14);
-                q.setTextColor(INK);
-                q.setHintTextColor(INK3);
-                q.setBackground(null);
-                q.setPadding(dp(8), dp(12), dp(8), dp(12));
-                sb.addView(q, new LinearLayout.LayoutParams(0, -2, 1));
-                col.addView(sb, m(0, 0, 0, 12));
-                final LinearLayout list = U.col(StaffMain.this);
-                col.addView(list);
-                final Runnable fill = new Runnable() { public void run() { fillTours(list); } };
-                q.addTextChangedListener(new TextWatcher() {
-                    public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
-                    public void onTextChanged(CharSequence s, int a, int b, int c) {}
-                    public void afterTextChanged(Editable s) { toursQuery = s.toString().trim(); fill.run(); }
-                });
-                fill.run();
-                if (focusSearch) {
-                    focusSearch = false;
-                    q.requestFocus();
-                    ui.postDelayed(new Runnable() { public void run() {
-                        ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(q, 0);
-                    } }, 200);
-                }
-            }
-        };
-    }
-
-    void fillTours(final LinearLayout list) {
-        list.removeAllViews();
-        if (toursQuery.length() > 0) {
-            String ql = toursQuery.toLowerCase(Locale.US), qd = toursQuery.replaceAll("[^0-9]", "");
-            List<JSONObject> hits = new ArrayList<JSONObject>();
-            for (JSONObject b : StaffData.get("tourBookings")) {
-                String hay = (StaffData.str(b, "customerName") + " " + StaffData.str(b, "bookingNumber") + " " + StaffData.str(b, "city")).toLowerCase(Locale.US);
-                boolean phone = qd.length() >= 4 && StaffData.phone10(StaffData.str(b, "customerPhone")).contains(qd);
-                if (hay.contains(ql) || phone) hits.add(b);
-            }
-            StaffData.sortBy(hits, "tourDate", true);
-            list.addView(t2(hits.size() + " bookings mile"), m(4, 0, 0, 8));
-            if (hits.isEmpty()) { empty(list, "Kuch nahi mila"); return; }
-            LinearLayout c = card();
-            c.setPadding(dp(16), dp(4), dp(16), dp(4));
-            for (int i = 0; i < hits.size() && i < 60; i++) {
-                if (i > 0) c.addView(line());
-                c.addView(bookingRow(hits.get(i), true));
-            }
-            list.addView(c);
-            return;
-        }
-        list.addView(chips(new String[]{"Upcoming", "Past", "All"}, toursFilter, new Pick() {
-            public void pick(String v) { toursFilter = v; fillTours(list); }
-        }));
-        List<JSONObject> all = new ArrayList<JSONObject>(StaffData.get("tourBatches"));
-        String today = StaffData.today();
-        List<JSONObject> shown = new ArrayList<JSONObject>();
-        for (JSONObject b : all) {
-            boolean up = StaffData.str(b, "returnDate").compareTo(today) >= 0 || StaffData.str(b, "departureDate").compareTo(today) >= 0;
-            if ("All".equals(toursFilter) || ("Upcoming".equals(toursFilter) == up)) shown.add(b);
-        }
-        StaffData.sortBy(shown, "departureDate", !"Upcoming".equals(toursFilter));
-        if (shown.isEmpty()) empty(list, StaffData.loadedAt == 0 ? "Data aa raha hai..." : "Koi group nahi");
-        for (JSONObject b : shown) list.addView(batchCard(b), m(0, 0, 0, 12));
-        // bookings without a group
-        int loose = 0;
-        for (JSONObject b : StaffData.get("tourBookings")) if (StaffData.batch(StaffData.str(b, "tourBatchId")) == null) loose++;
-        if (loose > 0 && "All".equals(toursFilter)) {
-            TextView o = soft("Bina group wali bookings (" + loose + ")", INK, Color.WHITE);
-            o.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { batchFilter = "All"; go(batch("")); } });
-            list.addView(o, m(0, 0, 0, 12));
-        }
-    }
-
-    View bookingRow(final JSONObject b, boolean showTour) {
-        LinearLayout r = U.row(this);
-        r.setPadding(0, dp(12), 0, dp(12));
-        double due = StaffData.due(b);
-        boolean cancel = StaffData.cancelled(b);
-        int fg = cancel ? INK2 : due > 0 ? O : G, bg = cancel ? 0x0F14201A : due > 0 ? O_SOFT : G_SOFT;
-        r.addView(avatar(StaffData.str(b, "customerName"), fg, bg));
-        LinearLayout tx = U.col(this);
-        tx.setPadding(dp(12), 0, dp(8), 0);
-        TextView n = t1(StaffData.str(b, "customerName"));
-        n.setSingleLine(true);
-        n.setEllipsize(TextUtils.TruncateAt.END);
-        tx.addView(n);
-        String sub = Math.round(StaffData.num(b, "membersCount")) + " pax · " + classShort(StaffData.str(b, "travelClass"));
-        if (showTour) sub += " · " + StaffData.nice(StaffData.str(b, "tourDate"));
-        else sub += " · " + StaffData.str(b, "bookingNumber");
-        TextView s = t2(sub);
-        s.setSingleLine(true);
-        s.setEllipsize(TextUtils.TruncateAt.END);
-        tx.addView(s);
-        r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
-        LinearLayout a = U.col(this);
-        a.setGravity(Gravity.END);
-        if (cancel) {
-            a.addView(t("Cancelled", 14, INK2, BOLD));
-        } else if (due > 0) {
-            a.addView(t(amt(due), 14, O, BOLD));
-            a.addView(t2("due"));
-        } else {
-            a.addView(t("Paid", 14, G, BOLD));
-            a.addView(t2(amt(StaffData.num(b, "totalAmount"))));
-        }
-        r.addView(a);
-        r.setBackground(U.ripple(new GradientDrawable(), 0x140B7A3E));
-        r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(booking(b)); } });
-        return r;
-    }
-
-    static String classShort(String c) {
-        if (c == null || c.length() == 0) return "";
-        if (c.contains("Sleeper")) return "Sleeper";
-        if (c.contains("3AC") || c.equals("AC Train")) return "AC";
-        return c.replace(" Train", "");
-    }
-
-    Runnable batch(final String id) {
-        return new Runnable() {
-            public void run() {
-                final LinearLayout col = scrollPage(false);
-                JSONObject b = StaffData.batch(id);
-                List<JSONObject> bk;
-                if (b == null) {
-                    backBar(col, "Bina group", "Bookings jinka group set nahi");
-                    bk = new ArrayList<JSONObject>();
-                    for (JSONObject x : StaffData.get("tourBookings")) if (StaffData.batch(StaffData.str(x, "tourBatchId")) == null) bk.add(x);
-                } else {
-                    String dep = StaffData.str(b, "departureDate");
-                    backBar(col, shortDest(StaffData.str(b, "destination")) + " · " + StaffData.nice(dep),
-                            Math.round(StaffData.num(b, "durationDays")) + " days · back " + StaffData.nice(StaffData.str(b, "returnDate")) + " · " + StaffData.str(b, "travelMode"));
-                    bk = StaffData.bookingsOf(id);
-                }
-                double due = 0, total = 0;
-                int pax = 0, dueN = 0, paidN = 0, ticketN = 0;
-                for (JSONObject x : bk) {
-                    if (StaffData.cancelled(x)) continue;
-                    due += StaffData.due(x);
-                    total += StaffData.num(x, "totalAmount");
-                    pax += StaffData.num(x, "membersCount");
-                    if (StaffData.due(x) > 0) dueN++; else paidN++;
-                    if (!"2_WAY".equals(StaffData.str(x, "ticketStatus"))) ticketN++;
-                }
-                if (b != null) {
-                    long seats = Math.round(StaffData.num(b, "bookedSeats")), all = Math.round(StaffData.num(b, "totalSeats"));
-                    LinearLayout sr = statRow(seats + " / " + all, "Seats booked · " + pax + " in list", INK, amt(due), "Still to collect", due > 0 ? O : G);
-                    ((LinearLayout) sr.getChildAt(0)).addView(bar(all > 0 ? seats / (double) all : 0, seats >= all ? O : G));
-                    col.addView(sr);
-                }
-                final List<JSONObject> list = bk;
-                final int fDue = dueN, fPaid = paidN, fTick = ticketN;
-                final LinearLayout holder = U.col(StaffMain.this);
-                final Runnable[] fill = new Runnable[1];
-                fill[0] = new Runnable() {
-                    public void run() {
-                        holder.removeAllViews();
-                        holder.addView(chips(new String[]{"All|All " + list.size(), "Due|Due " + fDue, "Paid|Paid " + fPaid, "Tickets|Ticket pending " + fTick}, batchFilter, new Pick() {
-                            public void pick(String v) { batchFilter = v; fill[0].run(); }
-                        }));
-                        LinearLayout c = card();
-                        c.setPadding(dp(16), dp(4), dp(16), dp(4));
-                        int n = 0;
-                        for (JSONObject x : list) {
-                            boolean ok = "All".equals(batchFilter)
-                                    || ("Due".equals(batchFilter) && StaffData.due(x) > 0)
-                                    || ("Paid".equals(batchFilter) && StaffData.due(x) == 0 && !StaffData.cancelled(x))
-                                    || ("Tickets".equals(batchFilter) && !StaffData.cancelled(x) && !"2_WAY".equals(StaffData.str(x, "ticketStatus")));
-                            if (!ok) continue;
-                            if (n++ > 0) c.addView(line());
-                            c.addView(bookingRow(x, false));
-                        }
-                        if (n == 0) empty(c, "Is list me koi nahi");
-                        holder.addView(c, m(0, 0, 0, 12));
-                    }
-                };
-                fill[0].run();
-                col.addView(holder);
-                if (b != null && total > 0) {
-                    TextView tt = t2("Group total " + amt(total) + " · " + bk.size() + " bookings");
-                    tt.setGravity(Gravity.CENTER);
-                    col.addView(tt, m(0, 4, 0, 0));
-                }
-            }
-        };
-    }
-
-    // ---------------- booking ----------------
-
-    /** Newest copy of a document after a refresh (pages keep the id, not a stale copy). */
-    static JSONObject fresh(String coll, JSONObject old) {
-        String id = StaffData.str(old, "_id");
-        for (JSONObject o : StaffData.get(coll)) if (id.equals(StaffData.str(o, "_id"))) return o;
-        return old;
-    }
-
-    Runnable booking(final JSONObject b0) {
-        return new Runnable() {
-            public void run() {
-                final JSONObject b = fresh("tourBookings", b0);
-                LinearLayout col = scrollPage(false);
-                final String phone = StaffData.str(b, "customerPhone");
-                backBar(col, StaffData.str(b, "customerName"), StaffData.str(b, "bookingNumber") + (phone.length() > 0 ? " · " + phone : ""));
-                double total = StaffData.num(b, "totalAmount"), due = StaffData.due(b), paid = Math.max(0, total - due);
-                boolean cancel = StaffData.cancelled(b);
-
-                LinearLayout c = card();
-                LinearLayout r = U.row(StaffMain.this);
-                r.setGravity(Gravity.TOP);
-                LinearLayout l1 = U.col(StaffMain.this);
-                l1.addView(t2("Total"));
-                l1.addView(t(amt(total), 20, INK, BOLD));
-                r.addView(l1, new LinearLayout.LayoutParams(0, -2, 1));
-                LinearLayout l2 = U.col(StaffMain.this);
-                l2.setGravity(Gravity.END);
-                l2.addView(t2(cancel ? "Status" : "Due"));
-                l2.addView(t(cancel ? "Cancelled" : due > 0 ? amt(due) : "Paid", 20, cancel ? RED : due > 0 ? O : G, BOLD));
-                r.addView(l2);
-                c.addView(r);
-                c.addView(bar(total > 0 ? paid / total : 1, G));
-                TextView pp = t2(amt(paid) + " paid" + (total > 0 ? " · " + Math.round(paid * 100 / total) + "%" : ""));
-                pp.setPadding(0, dp(8), 0, 0);
-                c.addView(pp);
-                if (StaffData.num(b, "discountAmount") > 0)
-                    c.addView(t2(StaffData.str(b, "discountType") + " " + amt(StaffData.num(b, "discountAmount")) + (StaffData.str(b, "discountReason").length() > 0 ? " · " + StaffData.str(b, "discountReason") : "")));
-                col.addView(c, m(0, 0, 0, 12));
-
-                // tour
-                LinearLayout tc = card();
-                tc.addView(t1(StaffData.str(b, "tourTitle").length() > 0 ? StaffData.str(b, "tourTitle") : StaffData.str(b, "destination")));
-                tc.addView(t2(StaffData.nice(StaffData.str(b, "tourDate")) + " · " + StaffData.str(b, "travelClass") + (StaffData.str(b, "city").length() > 0 ? " · " + StaffData.str(b, "city") : "")));
-                LinearLayout pills = U.row(StaffMain.this);
-                pills.setPadding(0, dp(12), 0, 0);
-                String ts = StaffData.str(b, "ticketStatus");
-                pills.addView(pill("2_WAY".equals(ts) ? "Ticket 2-way OK" : "1_WAY".equals(ts) ? "Ticket 1-way" : "Ticket pending", "2_WAY".equals(ts) ? G : O, "2_WAY".equals(ts) ? G_SOFT : O_SOFT));
-                if (StaffData.num(b, "couplesCount") > 0) addPill(pills, pill(Math.round(StaffData.num(b, "couplesCount")) + " couple", O, O_SOFT));
-                if (StaffData.str(b, "packageCategory").length() > 0) addPill(pills, pill(StaffData.str(b, "packageCategory"), G, G_SOFT));
-                tc.addView(pills);
-                col.addView(tc, m(0, 0, 0, 12));
-
-                // travellers
-                JSONArray mem = b.optJSONArray("members");
-                LinearLayout mc = card();
-                mc.addView(t1("Travellers · " + Math.round(StaffData.num(b, "membersCount"))));
-                if (mem != null && mem.length() > 0) {
-                    LinearLayout wrap = U.col(StaffMain.this);
-                    wrap.setPadding(0, dp(8), 0, 0);
-                    for (int i = 0; i < mem.length(); i++) {
-                        JSONObject p = mem.optJSONObject(i);
-                        if (p == null) continue;
-                        LinearLayout pr = U.row(StaffMain.this);
-                        pr.setPadding(0, dp(8), 0, dp(8));
-                        pr.addView(t(StaffData.str(p, "name"), 14, INK, MED), new LinearLayout.LayoutParams(0, -2, 1));
-                        String age = StaffData.str(p, "age"), gen = StaffData.str(p, "gender");
-                        pr.addView(t2((age.length() > 0 ? age + " yrs" : "") + (gen.length() > 0 ? " · " + gen : "")));
-                        if (i > 0) wrap.addView(line());
-                        wrap.addView(pr);
-                    }
-                    mc.addView(wrap);
-                }
-                col.addView(mc, m(0, 0, 0, 12));
-
-                // payments timeline
-                LinearLayout pc = card();
-                pc.addView(t1("Payments"));
-                JSONArray h = b.optJSONArray("paymentHistory");
-                LinearLayout tl = U.col(StaffMain.this);
-                tl.setPadding(0, dp(12), 0, 0);
+                final JSONObject q = fresh("tourInquiries", q0);
+                LinearLayout col = page(false);
+                backRow(col, StaffData.str(q, "inquiryNumber"));
+                final String phone = StaffData.str(q, "customerPhone");
+                LinearLayout hd = U.row(StaffMain.this);
+                hd.addView(avatar(StaffData.str(q, "customerName"), 56));
+                LinearLayout ht = U.col(StaffMain.this);
+                ht.setPadding(dp(16), 0, 0, 0);
+                ht.addView(one(tx(cap(StaffData.str(q, "customerName")), 22, Px.INK, Px.DISPLAY)));
+                ht.addView(one(s12((phone.length() > 0 ? "+91 " + StaffData.phone10(phone) : "") + (StaffData.str(q, "fromCity").length() > 0 ? " · " + cap(StaffData.str(q, "fromCity")) : ""))));
+                hd.addView(ht, w(1));
+                col.addView(hd, m(0, 8, 0, 16));
+                TextView call = mini("Call", "phone", Px.GREEN, Px.GREEN_SOFT, false), wa = mini("WhatsApp", "chat", Px.GREEN, Px.GREEN_SOFT, false);
+                call.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (phone.length() > 0) U.call(StaffMain.this, phone); } });
+                wa.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (phone.length() > 0) U.whatsapp(StaffMain.this, "91" + StaffData.phone10(phone), ""); } });
+                col.addView(evenRow(call, wa), m(0, 0, 0, 16));
+                LinearLayout c = listCard();
+                String[][] kv = {{"Status", StaffData.str(q, "status")}, {"Destination", shortDest(StaffData.str(q, "destination"))},
+                        {"Passengers", Math.round(StaffData.num(q, "paxAdults")) + " adults · " + Math.round(StaffData.num(q, "paxChildren")) + " kids"},
+                        {"Date", StaffData.str(q, "preferredDate")}, {"Travel", (StaffData.str(q, "travelMode") + " " + StaffData.str(q, "travelClass")).trim()},
+                        {"Budget", StaffData.str(q, "budget")}, {"Package", StaffData.str(q, "linkedPackageTitle")}, {"Source", StaffData.str(q, "source")},
+                        {"Staff", StaffData.str(q, "assignedTo")}, {"Follow-up", StaffData.str(q, "followUpDate").length() >= 10 ? StaffData.nice(StaffData.str(q, "followUpDate")) : ""}};
                 int n = 0;
-                for (int i = 0; h != null && i < h.length(); i++) {
-                    JSONObject p = h.optJSONObject(i);
-                    if (p == null) continue;
-                    String mode = StaffData.str(p, "paymentMode");
-                    tl.addView(timelineItem(amt(StaffData.num(p, "amount")) + (mode.length() > 0 ? " · " + mode : ""),
-                            StaffData.nice(StaffData.day(StaffData.str(p, "date"))) + " · " + StaffData.str(p, "walletName")
-                                    + (StaffData.str(p, "receivedBy").length() > 0 ? " · by " + StaffData.str(p, "receivedBy") : ""), G, INK));
-                    n++;
+                for (String[] r : kv) {
+                    if (r[1].trim().length() == 0) continue;
+                    LinearLayout row = U.row(StaffMain.this);
+                    row.setPadding(0, dp(12), 0, dp(12));
+                    row.addView(tx(r[0], 15, Px.INK2, Px.REG), w(1));
+                    TextView v = tx(r[1], 15, Px.INK, Px.MED);
+                    v.setGravity(Gravity.END);
+                    row.addView(v, w(1.5f));
+                    if (n++ > 0) c.addView(line());
+                    c.addView(row);
                 }
-                if (!cancel && due > 0) {
-                    String dd = StaffData.str(b, "dueDate");
-                    tl.addView(timelineItem(amt(due) + " due" + (dd.length() >= 10 ? " by " + StaffData.nice(dd) : ""), "WhatsApp reminder neeche se bhejo", O, O));
-                    n++;
+                col.addView(c, m(0, 0, 0, 16));
+                col.addView(h17("Kya baat hui"), m(0, 0, 0, 8));
+                JSONArray h = q.optJSONArray("followUpHistory");
+                String sum = StaffData.str(q, "discussionSummary");
+                int items = 0;
+                if (sum.length() > 0 && (h == null || h.length() == 0)) { col.addView(timeline(sum, StaffData.nice(StaffData.day(StaffData.str(q, "createdAt"))), Px.GREEN)); items++; }
+                for (int i = h == null ? -1 : h.length() - 1; i >= 0; i--) {
+                    JSONObject x = h.optJSONObject(i);
+                    if (x == null) continue;
+                    String txt = StaffData.str(x, "note").length() > 0 ? StaffData.str(x, "note") : StaffData.str(x, "text");
+                    String when = StaffData.day(StaffData.str(x, "date").length() > 0 ? StaffData.str(x, "date") : StaffData.str(x, "createdAt"));
+                    col.addView(timeline(txt, StaffData.nice(when) + (StaffData.str(x, "loggedBy").length() > 0 ? " · " + StaffData.str(x, "loggedBy") : ""), Px.OR));
+                    items++;
                 }
-                if (n == 0) tl.addView(t2("Koi payment entry nahi"));
-                pc.addView(tl);
-                col.addView(pc, m(0, 0, 0, 12));
-
-                if (cancel && b.optJSONObject("cancellationDetails") != null) {
-                    JSONObject cd = b.optJSONObject("cancellationDetails");
-                    LinearLayout cc = card();
-                    cc.addView(t1("Cancellation"));
-                    cc.addView(t2(StaffData.nice(StaffData.str(cd, "cancelDate")) + " · " + StaffData.str(cd, "policySlab")));
-                    cc.addView(t2("Refund " + amt(StaffData.num(cd, "refundAmount")) + " · Charge " + amt(StaffData.num(cd, "cancellationCharge"))));
-                    if (StaffData.str(cd, "reason").length() > 0) cc.addView(t2(StaffData.str(cd, "reason")));
-                    col.addView(cc, m(0, 0, 0, 12));
-                }
-                String notes = StaffData.str(b, "specialNotes");
-                if (notes.length() > 0) {
-                    LinearLayout nc = card();
-                    nc.addView(t1("Note"));
-                    TextView nt = t(notes, 14, INK2, REG);
-                    nt.setPadding(0, dp(4), 0, 0);
-                    nc.addView(nt);
-                    col.addView(nc, m(0, 0, 0, 12));
-                }
-                TextView by = t2("Booked by " + StaffData.str(b, "bookedBy") + " · " + StaffData.nice(StaffData.day(StaffData.str(b, "createdAt"))));
-                by.setGravity(Gravity.CENTER);
-                col.addView(by, m(0, 0, 0, 12));
-
-                if (!cancel && due > 0) {
-                    TextView rec = primary("Payment receive karo");
-                    rec.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(payForm(b)); } });
-                    col.addView(rec, m(0, 0, 0, 12));
-                }
-                if (phone.length() > 0) {
-                    TextView call = soft("Call", G, G_SOFT);
-                    call.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.call(StaffMain.this, phone); } });
-                    final double fdue = due;
-                    TextView wa = soft(due > 0 && !cancel ? "WhatsApp reminder" : "WhatsApp", O, O_SOFT);
-                    wa.setOnClickListener(new View.OnClickListener() {
-                        public void onClick(View v) {
-                            String msg = fdue > 0 ? reminder(b, fdue) : "";
-                            U.whatsapp(StaffMain.this, "91" + StaffData.phone10(phone), msg);
-                        }
-                    });
-                    col.addView(twoButtons(call, wa));
-                }
+                if (items == 0) empty(col, "Abhi koi note nahi");
+                TextView fu = button("Follow-up note add karo", "pencil", 1);
+                fu.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(followForm(q)); } });
+                bottomButton(fu);
             }
         };
     }
 
-    void addPill(LinearLayout row, TextView p) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.leftMargin = dp(8);
-        row.addView(p, lp);
-    }
-
-    static String reminder(JSONObject b, double due) {
-        String tour = shortDest(StaffData.str(b, "destination"));
-        return "*Sanzari Tourism*\n" + StaffData.str(b, "customerName") + " ji, aapki " + tour + " tour ("
-                + StaffData.nice(StaffData.str(b, "tourDate")) + ", booking " + StaffData.str(b, "bookingNumber") + ") ka *"
-                + StaffData.money(due) + "* baaki hai. Kripya tour se pehle jama kar dein.\nOffice: +91 63551 35992";
-    }
-
-    View timelineItem(String title, String sub, int dot, int titleColor) {
+    View timeline(String title, String sub, int dot) {
         LinearLayout r = U.row(this);
         r.setGravity(Gravity.TOP);
         View d = new View(this);
-        d.setBackground(U.roundStroke(dot, dp(6), dp(2), Color.WHITE));
+        d.setBackground(Px.stroke(dot, dp(6), dp(2), Color.WHITE));
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(dp(12), dp(12));
         dl.topMargin = dp(4);
         r.addView(d, dl);
-        LinearLayout tx = U.col(this);
-        tx.setPadding(dp(12), 0, 0, dp(12));
-        tx.addView(t(title, 14, titleColor, BOLD));
-        tx.addView(t2(sub));
-        r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(12), 0, 0, dp(16));
+        t.addView(tx(title, 15, Px.INK, Px.MED));
+        t.addView(s12(sub));
+        r.addView(t, w(1));
         return r;
+    }
+
+    Runnable followForm(final JSONObject q) {
+        return new Runnable() {
+            String date = plusDays(2), status;
+            public void run() {
+                final LinearLayout col = page(false);
+                backRow(col, cap(StaffData.str(q, "customerName")));
+                col.addView(h28("Follow-up"), m(0, 0, 0, 16));
+                col.addView(sec("Kya baat hui"), m(0, 0, 0, 8));
+                final EditText note = new EditText(StaffMain.this);
+                note.setHint("Customer ne kya kaha");
+                note.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                note.setMinLines(3);
+                note.setGravity(Gravity.TOP);
+                note.setTypeface(Px.REG);
+                note.setTextSize(15);
+                note.setTextColor(Px.INK);
+                note.setHintTextColor(Px.INK3);
+                note.setBackground(Px.stroke(Color.WHITE, dp(14), dp(1), Px.LINE2));
+                note.setPadding(dp(16), dp(14), dp(16), dp(14));
+                col.addView(note, m(0, 0, 0, 16));
+                col.addView(sec("Agla follow-up"), m(0, 0, 0, 8));
+                final String[] dd = {date};
+                final LinearLayout dates = U.col(StaffMain.this);
+                col.addView(dates);
+                final Runnable[] drawD = new Runnable[1];
+                drawD[0] = new Runnable() {
+                    public void run() {
+                        dates.removeAllViews();
+                        String a = plusDays(1), b = plusDays(3), c = plusDays(7);
+                        String cur = dd[0].equals(a) ? "1" : dd[0].equals(b) ? "3" : dd[0].equals(c) ? "7" : "x";
+                        dates.addView(chips(new String[]{"1|Kal", "3|3 din", "7|1 hafta", "x|" + (cur.equals("x") ? StaffData.nice(dd[0]) : "Date chuno")}, cur, new Pick() {
+                            public void pick(String v) {
+                                if (v.equals("x")) {
+                                    java.util.Calendar cl = java.util.Calendar.getInstance();
+                                    new android.app.DatePickerDialog(getActivity(), new android.app.DatePickerDialog.OnDateSetListener() {
+                                        public void onDateSet(android.widget.DatePicker p, int y, int mo, int da) {
+                                            dd[0] = String.format(Locale.US, "%04d-%02d-%02d", y, mo + 1, da);
+                                            drawD[0].run();
+                                        }
+                                    }, cl.get(java.util.Calendar.YEAR), cl.get(java.util.Calendar.MONTH), cl.get(java.util.Calendar.DAY_OF_MONTH)).show();
+                                } else { dd[0] = plusDays(Integer.parseInt(v)); drawD[0].run(); }
+                            }
+                        }), m(0, 0, 0, 16));
+                    }
+                };
+                drawD[0].run();
+                col.addView(sec("Status"), m(0, 0, 0, 8));
+                String cur = StaffData.str(q, "status");
+                final String[] st = {"New".equals(cur) || cur.length() == 0 ? "Follow-up" : cur};
+                final LinearLayout sBox = U.col(StaffMain.this);
+                col.addView(sBox);
+                final Runnable[] drawS = new Runnable[1];
+                drawS[0] = new Runnable() { public void run() {
+                    sBox.removeAllViews();
+                    sBox.addView(chips(StaffWrite.INQUIRY_STATUS, st[0], new Pick() { public void pick(String v) { st[0] = v; drawS[0].run(); } }));
+                } };
+                drawS[0].run();
+                TextView go = button("Save follow-up", "check", 0);
+                go.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        final String n = note.getText().toString();
+                        save("Save ho raha hai...", new Work() {
+                            public void run() throws Exception { StaffWrite.addFollowUp(StaffData.str(q, "_id"), n, dd[0], st[0], who()); }
+                        }, new Runnable() { public void run() { backFresh(); } });
+                    }
+                });
+                bottomButton(go);
+            }
+        };
+    }
+
+    // ---------------- missed calls ----------------
+
+    @Override
+    Runnable missedCalls() { return new Runnable() { public void run() { missedBody(false); } }; }
+
+    void missedBody(boolean asTab) {
+        LinearLayout col = page(true);
+        if (asTab) {
+            titleRow(col, "Leads");
+            col.addView(segment(new String[]{"Inquiries", "Missed calls"}, leadsView, new Pick() { public void pick(String v) { leadsView = v; redraw(); } }), m(0, 0, 0, 12));
+        } else {
+            backRow(col, null);
+            col.addView(h28("Missed calls"), m(0, 0, 0, 12));
+        }
+        int pend = 0, done = 0;
+        for (JSONObject c : StaffData.get("missed_calls")) if ("PENDING".equalsIgnoreCase(StaffData.str(c, "status"))) pend++; else done++;
+        LinearLayout k1 = stat("Pending callback", String.valueOf(pend), Px.RED);
+        k1.setBackground(Px.round(Px.RED_SOFT, dp(16)));
+        k1.setElevation(0);
+        col.addView(evenRow(k1, stat("Done", String.valueOf(done), Px.INK)), m(0, 0, 0, 12));
+        col.addView(chips(new String[]{"Pending", "CALLED BACK|Called back", "CONVERTED|Lead bana", "All"}, callFilter, new Pick() {
+            public void pick(String v) { callFilter = v; redraw(); }
+        }), m(0, 0, 0, 4));
+        List<JSONObject> calls = new ArrayList<JSONObject>();
+        for (JSONObject c : StaffData.get("missed_calls")) {
+            String st = StaffData.str(c, "status");
+            if ("Pending".equals(callFilter) && !"PENDING".equalsIgnoreCase(st)) continue;
+            if (!"Pending".equals(callFilter) && !"All".equals(callFilter) && !callFilter.equalsIgnoreCase(st)) continue;
+            calls.add(c);
+        }
+        Collections.sort(calls, new Comparator<JSONObject>() {
+            public int compare(JSONObject a, JSONObject b) { return Double.compare(StaffData.num(b, "callTimestamp"), StaffData.num(a, "callTimestamp")); }
+        });
+        String last = "";
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        String today = StaffData.today(), yday = plusDays(-1);
+        for (int i = 0; i < calls.size() && i < 150; i++) {
+            JSONObject c = calls.get(i);
+            long ts = (long) StaffData.num(c, "callTimestamp");
+            String d = ts > 0 ? f.format(new java.util.Date(ts)) : "";
+            String grp = d.equals(today) ? "Today" : d.equals(yday) ? "Yesterday" : d.length() > 0 ? StaffData.nice(d) : "Earlier";
+            if (!grp.equals(last)) { col.addView(sec(grp), m(0, 16, 0, 4)); last = grp; }
+            col.addView(callRow(c));
+        }
+        if (calls.isEmpty()) empty(col, "Koi call nahi");
+        TextView hint = s12("Row par tap karo: status badlo (Called back / Lead bana)");
+        hint.setGravity(Gravity.CENTER);
+        col.addView(hint, m(0, 12, 0, 0));
+    }
+
+    View callRow(final JSONObject c) {
+        LinearLayout r = U.row(this);
+        r.setPadding(0, dp(10), 0, dp(10));
+        boolean pend = "PENDING".equalsIgnoreCase(StaffData.str(c, "status"));
+        r.addView(iconTile("missed", pend ? Px.RED : Px.INK2, pend ? Px.RED_SOFT : Px.GREY_SOFT, 40, 20, 18));
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(12), 0, dp(8), 0);
+        String name = StaffData.str(c, "callerName");
+        final String phone = StaffData.str(c, "phoneNumber");
+        String p10 = StaffData.phone10(phone);
+        String shown = name.length() > 0 && !name.toLowerCase(Locale.US).contains("unknown") ? name : (p10.length() == 10 ? "+91 " + p10.substring(0, 5) + " " + p10.substring(5) : phone);
+        t.addView(one(b15(shown)));
+        long cnt = Math.round(StaffData.num(c, "callCount"));
+        t.addView(one(s12(StaffData.str(c, "callTime") + " · " + StaffData.str(c, "employeeName") + "'s phone" + (cnt > 1 ? " · " + cnt + " calls" : "") + (pend ? "" : " · " + cap(StaffData.str(c, "status").toLowerCase(Locale.US))))));
+        r.addView(t, w(1));
+        FrameLayout call = iconTile("phone", Px.GREEN, Px.GREEN_SOFT, 40, 20, 18);
+        call.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.call(StaffMain.this, phone); } });
+        r.addView(call);
+        FrameLayout wa = iconTile("chat", Px.INK, Color.WHITE, 40, 20, 18);
+        wa.setBackground(Px.stroke(Color.WHITE, dp(20), dp(1), Px.LINE));
+        ((LinearLayout.LayoutParams) wa.getLayoutParams()).leftMargin = dp(8);
+        wa.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.whatsapp(StaffMain.this, "91" + StaffData.phone10(phone), ""); } });
+        r.addView(wa);
+        r.setBackground(U.ripple(new GradientDrawable(), 0x14EF7B10));
+        r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { callStatus(c); } });
+        return r;
+    }
+
+    void callStatus(final JSONObject c) {
+        final String[] opts = StaffWrite.CALL_STATUS;
+        new android.app.AlertDialog.Builder(getActivity())
+                .setTitle("Status: " + StaffData.str(c, "phoneNumber"))
+                .setItems(new String[]{"Pending", "Called back", "Lead bana (converted)", "Not interested"}, new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, final int which) {
+                        save("Status save ho raha hai...", new Work() {
+                            public void run() throws Exception { StaffWrite.missedCallStatus(StaffData.str(c, "_id"), opts[which], who()); }
+                        }, null);
+                    }
+                }).setNegativeButton("Band karo", null).show();
     }
 
     // ---------------- money ----------------
 
+    static final int[][] WALLET_GRAD = {{0xFF2B2A26, 0xFF16140F}, {0xFFFF9A3D, 0xFFD9620A}, {0xFF1F6B45, 0xFF0B4F2D}, {0xFF2E4A7A, 0xFF1A2F55}};
+
+    @Override
     Runnable money() {
         return new Runnable() {
             public void run() {
-                LinearLayout col = scrollPage(true);
-                LinearLayout top = topBar(col, null, "Money");
-                top.addView(iconButton(showMoney() ? R.drawable.st_eye : R.drawable.st_eye_off, new View.OnClickListener() {
-                    public void onClick(View v) { prefs.edit().putBoolean("show_money", !showMoney()).apply(); redraw(); }
-                }));
-                col.addView(chips(new String[]{"tourism|Tourism", "dryfruit|Dry fruit", "all|All"}, moneyScope, new Pick() {
-                    public void pick(String v) { moneyScope = v; redraw(); }
-                }));
-                // wallets
+                LinearLayout col = page(true);
+                LinearLayout tr = titleRow(col, "Money");
+                tr.addView(roundBtn(showMoney() ? "eye" : "eyeoff", false, new View.OnClickListener() { public void onClick(View v) { toggleMoney(); } }));
+                tr.addView(roundBtn("chart", false, new View.OnClickListener() { public void onClick(View v) { go(reports()); } }));
                 List<JSONObject> ws = new ArrayList<JSONObject>();
                 for (JSONObject w : StaffData.get("wallets")) {
                     String sc = StaffData.str(w, "scope");
                     if ("all".equals(moneyScope) || moneyScope.equals(sc) || "all".equals(sc)) ws.add(w);
                 }
-                StaffData.sortBy(ws, "name", false);
-                HorizontalScrollView hs = new HorizontalScrollView(StaffMain.this);
-                hs.setHorizontalScrollBarEnabled(false);
-                hs.setClipToPadding(false);
-                LinearLayout wr = U.row(StaffMain.this);
-                wr.setPadding(0, 0, 0, dp(8));
+                Collections.sort(ws, new Comparator<JSONObject>() {
+                    public int compare(JSONObject a, JSONObject b) { return Double.compare(StaffData.num(b, "currentBalance"), StaffData.num(a, "currentBalance")); }
+                });
                 double sum = 0;
                 final List<String> names = new ArrayList<String>();
-                for (int i = 0; i < ws.size(); i++) {
-                    final JSONObject w = ws.get(i);
-                    sum += StaffData.num(w, "currentBalance");
-                    names.add(StaffData.str(w, "name"));
-                    LinearLayout wc = U.col(StaffMain.this);
-                    int c1 = i % 2 == 0 ? G : O, c2 = i % 2 == 0 ? G_DARK : 0xFFC9620A;
-                    GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{c1, c2});
-                    g.setCornerRadius(dp(24));
-                    wc.setBackground(g);
-                    wc.setElevation(dp(4));
-                    wc.setPadding(dp(20), dp(16), dp(20), dp(16));
-                    wc.addView(t(StaffData.str(w, "name"), 12, 0xCCFFFFFF, MED));
-                    wc.addView(t(amt(StaffData.num(w, "currentBalance")), 24, Color.WHITE, BOLD), m(0, 4, 0, 4));
-                    wc.addView(t(scopeName(StaffData.str(w, "scope")) + " wallet", 12, 0xCCFFFFFF, REG));
-                    wc.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(walletPage(StaffData.str(w, "name"))); } });
-                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(220), -2);
-                    lp.rightMargin = dp(12);
-                    wr.addView(wc, lp);
-                }
-                hs.addView(wr);
-                if (ws.isEmpty()) empty(col, "Koi wallet nahi");
-                else {
-                    TextView tot = t2("Total in these wallets: " + amt(sum));
-                    col.addView(tot, m(4, 0, 0, 8));
-                    col.addView(hs);
-                }
-                // this month in/out
+                for (JSONObject w : ws) { sum += StaffData.num(w, "currentBalance"); names.add(StaffData.str(w, "name")); }
+                col.addView(s12("Total balance · " + ws.size() + " wallets"));
+                TextView big = num(amt(sum), 38, Px.INK);
+                col.addView(big);
                 String mon = StaffData.month();
                 double in = 0, out = 0;
                 List<StaffData.Entry> es = new ArrayList<StaffData.Entry>();
@@ -1081,16 +392,76 @@ public class StaffMain extends Screen {
                     es.add(e);
                     if (e.date.startsWith(mon)) { if (e.amount > 0) in += e.amount; else out -= e.amount; }
                 }
-                col.addView(statRow("+" + amt(in), "In · " + StaffData.monthName(mon), G, "−" + amt(out), "Out · " + StaffData.monthName(mon), RED));
-                sectionHead(col, "Latest entries", null, null);
-                LinearLayout c = card();
-                c.setPadding(dp(16), dp(4), dp(16), dp(4));
-                for (int i = 0; i < es.size() && i < 40; i++) {
-                    if (i > 0) c.addView(line());
-                    c.addView(entryRow(es.get(i)));
+                LinearLayout pr = U.row(StaffMain.this);
+                pr.addView(pill("↗ In " + lakh(in), Px.GREEN, Px.GREEN_SOFT));
+                TextView po = pill("↘ Out " + lakh(out), Px.RED, Px.RED_SOFT);
+                LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-2, -2);
+                pl.leftMargin = dp(8);
+                pr.addView(po, pl);
+                pr.addView(tx("  " + StaffData.monthName(mon), 12, Px.INK3, Px.REG));
+                col.addView(pr, m(0, 4, 0, 12));
+                col.addView(chips(new String[]{"tourism|Tourism", "dryfruit|Dry fruit", "all|Sab"}, moneyScope, new Pick() { public void pick(String v) { moneyScope = v; redraw(); } }), m(0, 0, 0, 12));
+
+                // stacked wallet cards: front = biggest balance
+                int shown = Math.min(3, ws.size());
+                if (shown > 0) {
+                    FrameLayout stackF = new FrameLayout(StaffMain.this);
+                    for (int i = shown - 1; i >= 0; i--) {
+                        final JSONObject w = ws.get(i);
+                        LinearLayout wc = U.col(StaffMain.this);
+                        int[] g = WALLET_GRAD[i % WALLET_GRAD.length];
+                        wc.setBackground(Px.grad(g[0], g[1], dp(22)));
+                        Px.lift(wc, 8 - i * 2);
+                        wc.setPadding(dp(18), dp(14), dp(18), dp(16));
+                        LinearLayout h = U.row(StaffMain.this);
+                        h.addView(one(tx(StaffData.str(w, "name"), 15, Color.WHITE, Px.SEMI)), w(1));
+                        h.addView(Px.icon(StaffMain.this, "wallet", i == 0 ? Px.OR_L : 0xCCFFFFFF, 20));
+                        wc.addView(h);
+                        if (i == 0) {
+                            wc.addView(new View(StaffMain.this), new LinearLayout.LayoutParams(-1, 0, 1));
+                            wc.addView(tx("Balance", 12, 0xB3FFFFFF, Px.REG));
+                            wc.addView(num(amt(StaffData.num(w, "currentBalance")), 28, Color.WHITE));
+                        }
+                        wc.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(walletPage(StaffData.str(w, "name"))); } });
+                        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, dp(152));
+                        lp.topMargin = dp((shown - 1 - i) * 0) + dp((2 - Math.min(2, i)) * 0);
+                        lp.topMargin = dp(28 * (shown - 1) - 28 * i);
+                        int inset = dp(10 * i);
+                        lp.leftMargin = inset;
+                        lp.rightMargin = inset;
+                        lp.topMargin = dp(28) * (shown - 1 - i);
+                        stackF.addView(wc, lp);
+                    }
+                    // the stack draws back-to-front: put the front card last so it is on top
+                    col.addView(stackF, new LinearLayout.LayoutParams(-1, dp(152 + 28 * (shown - 1))));
+                    if (ws.size() > 3) {
+                        LinearLayout more = U.row(StaffMain.this);
+                        more.setPadding(0, dp(12), 0, 0);
+                        for (int i = 3; i < ws.size(); i++) {
+                            final JSONObject w = ws.get(i);
+                            TextView c = tx(StaffData.str(w, "name") + "  " + lakh(StaffData.num(w, "currentBalance")), 12, Px.INK, Px.MED);
+                            c.setPadding(dp(12), dp(8), dp(12), dp(8));
+                            c.setBackground(Px.stroke(Color.WHITE, dp(14), dp(1), Px.LINE2));
+                            c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(walletPage(StaffData.str(w, "name"))); } });
+                            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+                            lp.rightMargin = dp(8);
+                            more.addView(c, lp);
+                        }
+                        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(StaffMain.this);
+                        hs.setHorizontalScrollBarEnabled(false);
+                        hs.addView(more);
+                        col.addView(hs);
+                    }
                 }
-                if (es.isEmpty()) empty(c, "Koi entry nahi");
-                col.addView(c);
+                LinearLayout sh = U.row(StaffMain.this);
+                sh.setPadding(0, dp(20), 0, dp(4));
+                sh.addView(h17("Khata"), w(1));
+                col.addView(sh);
+                for (int i = 0; i < es.size() && i < 50; i++) {
+                    if (i > 0) col.addView(line());
+                    col.addView(entryRow(es.get(i)));
+                }
+                if (es.isEmpty()) empty(col, "Koi entry nahi");
             }
         };
     }
@@ -1102,463 +473,736 @@ public class StaffMain extends Screen {
         return "tourism".equals(moneyScope) ? tourKind : !tourKind;
     }
 
-    static String scopeName(String s) {
-        if ("tourism".equals(s)) return "Tourism";
-        if ("dryfruit".equals(s)) return "Dry fruit";
-        return "Common";
-    }
-
-    View entryRow(final StaffData.Entry e) {
-        LinearLayout r = U.row(this);
-        r.setPadding(0, dp(12), 0, dp(12));
-        boolean inc = e.amount >= 0;
-        FrameLayout ic = new FrameLayout(this);
-        ic.setBackground(U.round(inc ? G_SOFT : RED_SOFT, dp(12)));
-        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(18), dp(18));
-        ip.gravity = Gravity.CENTER;
-        ic.addView(U.icon(this, inc ? R.drawable.st_in : R.drawable.st_out, inc ? G : RED, 18), ip);
-        r.addView(ic, new LinearLayout.LayoutParams(dp(40), dp(40)));
-        LinearLayout tx = U.col(this);
-        tx.setPadding(dp(12), 0, dp(8), 0);
-        TextView a = t1(e.title);
-        a.setSingleLine(true);
-        a.setEllipsize(TextUtils.TruncateAt.END);
-        tx.addView(a);
-        TextView s = t2(e.sub + " · " + StaffData.nice(e.date) + (e.wallet.length() > 0 ? " · " + e.wallet : ""));
-        s.setMaxLines(2);
-        s.setEllipsize(TextUtils.TruncateAt.END);
-        tx.addView(s);
-        r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView v = t((inc ? "+" : "−") + amt(Math.abs(e.amount)), 14, inc ? G : RED, BOLD);
-        v.setSingleLine(true);
-        r.addView(v);
-        if (e.booking != null) {
-            r.setBackground(U.ripple(new GradientDrawable(), 0x140B7A3E));
-            r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(booking(e.booking)); } });
-        }
-        return r;
-    }
-
     Runnable walletPage(final String name) {
         return new Runnable() {
             public void run() {
-                LinearLayout col = scrollPage(false);
+                LinearLayout col = page(false);
+                backRow(col, null);
                 JSONObject w = null;
                 for (JSONObject x : StaffData.get("wallets")) if (name.equals(StaffData.str(x, "name"))) w = x;
-                backBar(col, name, w != null ? scopeName(StaffData.str(w, "scope")) + " wallet" : "");
-                if (w != null) col.addView(statRow(amt(StaffData.num(w, "currentBalance")), "Balance now", G, amt(StaffData.num(w, "openingBalance")), "Opening balance", INK));
+                LinearLayout wc = U.col(StaffMain.this);
+                wc.setBackground(Px.grad(0xFF2B2A26, 0xFF16140F, dp(24)));
+                Px.lift(wc, 8);
+                wc.setPadding(dp(20), dp(18), dp(20), dp(20));
+                LinearLayout h = U.row(StaffMain.this);
+                h.addView(tx(name, 17, Color.WHITE, Px.SEMI), w(1));
+                h.addView(Px.icon(StaffMain.this, "wallet", Px.OR_L, 22));
+                wc.addView(h);
+                wc.addView(tx("Balance", 12, 0xB3FFFFFF, Px.REG), m(0, 24, 0, 0));
+                wc.addView(num(w != null ? amt(StaffData.num(w, "currentBalance")) : "-", 32, Color.WHITE));
+                if (w != null) wc.addView(tx("Opening " + amt(StaffData.num(w, "openingBalance")), 12, 0xB3FFFFFF, Px.REG));
+                col.addView(wc, m(0, 0, 0, 16));
                 List<StaffData.Entry> es = new ArrayList<StaffData.Entry>();
-                for (StaffData.Entry e : StaffData.entries()) if (name.equals(e.wallet)) es.add(e);
-                sectionHead(col, es.size() + " entries", null, null);
-                LinearLayout c = card();
-                c.setPadding(dp(16), dp(4), dp(16), dp(4));
-                for (int i = 0; i < es.size() && i < 150; i++) {
-                    if (i > 0) c.addView(line());
-                    c.addView(entryRow(es.get(i)));
+                double in = 0, out = 0;
+                for (StaffData.Entry e : StaffData.entries()) if (name.equals(e.wallet)) { es.add(e); if (e.amount > 0) in += e.amount; else out -= e.amount; }
+                col.addView(evenRow(stat("Total in", lakh(in), Px.GREEN), stat("Total out", lakh(out), Px.RED)), m(0, 0, 0, 12));
+                col.addView(h17(es.size() + " entries"), m(0, 8, 0, 4));
+                for (int i = 0; i < es.size() && i < 200; i++) {
+                    if (i > 0) col.addView(line());
+                    col.addView(entryRow(es.get(i)));
                 }
-                if (es.isEmpty()) empty(c, "Is wallet me koi entry nahi");
-                col.addView(c);
-                TextView nt = t2("Poora statement PDF/Excel: Sanzari Accounts app ya website CRM se.");
-                nt.setGravity(Gravity.CENTER);
-                col.addView(nt, m(0, 12, 0, 0));
+                if (es.isEmpty()) empty(col, "Is wallet me koi entry nahi");
             }
         };
     }
 
-    // ---------------- leads ----------------
+    // ---------------- reports & P&L ----------------
 
-    Runnable leads() {
+    @Override
+    Runnable reports() {
         return new Runnable() {
             public void run() {
-                final LinearLayout col = scrollPage(true);
-                topBar(col, null, "Leads");
-                int fu = 0, mc = 0;
-                String today = StaffData.today();
-                for (JSONObject q : StaffData.get("tourInquiries"))
-                    if (openLead(q) && StaffData.str(q, "followUpDate").length() >= 10 && StaffData.str(q, "followUpDate").compareTo(today) <= 0) fu++;
-                for (JSONObject c : StaffData.get("missed_calls")) if ("PENDING".equalsIgnoreCase(StaffData.str(c, "status"))) mc++;
-                col.addView(chips(new String[]{"Inquiries", "Follow-ups|Follow-ups " + fu, "Missed calls|Missed calls " + mc}, leadsFilter, new Pick() {
-                    public void pick(String v) { leadsFilter = v; redraw(); }
-                }));
-                LinearLayout c = card();
-                c.setPadding(dp(16), dp(4), dp(16), dp(4));
-                int n = 0;
-                if ("Missed calls".equals(leadsFilter)) {
-                    List<JSONObject> calls = new ArrayList<JSONObject>(StaffData.get("missed_calls"));
-                    java.util.Collections.sort(calls, new java.util.Comparator<JSONObject>() {
-                        public int compare(JSONObject a, JSONObject b) {
-                            boolean pa = "PENDING".equalsIgnoreCase(StaffData.str(a, "status")), pb = "PENDING".equalsIgnoreCase(StaffData.str(b, "status"));
-                            if (pa != pb) return pa ? -1 : 1;
-                            return Double.compare(StaffData.num(b, "callTimestamp"), StaffData.num(a, "callTimestamp"));
-                        }
-                    });
-                    for (int i = 0; i < calls.size() && i < 120; i++) {
-                        if (n++ > 0) c.addView(line());
-                        c.addView(callRow(calls.get(i)));
-                    }
-                } else {
-                    List<JSONObject> qs = new ArrayList<JSONObject>();
-                    for (JSONObject q : StaffData.get("tourInquiries")) {
-                        if ("Follow-ups".equals(leadsFilter) && !(openLead(q) && StaffData.str(q, "followUpDate").length() >= 10 && StaffData.str(q, "followUpDate").compareTo(today) <= 0)) continue;
-                        qs.add(q);
-                    }
-                    StaffData.sortBy(qs, "Follow-ups".equals(leadsFilter) ? "followUpDate" : "createdAt", !"Follow-ups".equals(leadsFilter));
-                    for (int i = 0; i < qs.size() && i < 150; i++) {
-                        if (n++ > 0) c.addView(line());
-                        c.addView(leadRow(qs.get(i)));
-                    }
+                LinearLayout col = page(false);
+                backRow(col, null);
+                col.addView(h28("Reports & P&L"), m(0, 0, 0, 12));
+                String mon = StaffData.month(), prevMon = plusMonths(-1);
+                col.addView(chips(new String[]{"All|Sab time", mon + "|" + StaffData.monthName(mon), prevMon + "|" + StaffData.monthName(prevMon)}, plRange, new Pick() {
+                    public void pick(String v) { plRange = v; redraw(); }
+                }), m(0, 0, 0, 12));
+                // by tour date (month = departure month)
+                double rec = 0, exp = 0, due = 0, value = 0;
+                List<JSONObject> bs = new ArrayList<JSONObject>(StaffData.get("tourBatches"));
+                StaffData.sortBy(bs, "departureDate", false);
+                List<double[]> rows = new ArrayList<double[]>();
+                List<String> labels = new ArrayList<String>();
+                for (JSONObject b : bs) {
+                    String dep = StaffData.str(b, "departureDate");
+                    if (!"All".equals(plRange) && !dep.startsWith(plRange)) continue;
+                    String id = StaffData.str(b, "_id");
+                    double[] s = batchSums(id);
+                    double e = 0;
+                    for (JSONObject x : StaffData.get("tourExpenses")) if (id.equals(StaffData.str(x, "tourBatchId"))) e += StaffData.num(x, "amount");
+                    rec += s[2]; due += s[3]; value += s[1]; exp += e;
+                    rows.add(new double[]{s[2], e, s[1]});
+                    String[] dm = StaffData.dayMonth(dep);
+                    labels.add(dm[0] + " " + dm[1]);
                 }
-                if (n == 0) empty(c, "Follow-ups".equals(leadsFilter) ? "Aaj koi follow-up baaki nahi" : "Kuch nahi");
-                col.addView(c);
-            }
-        };
-    }
-
-    int[] statusColor(String s) {
-        String l = s.toLowerCase(Locale.US);
-        if (l.contains("lost") || l.contains("not interested")) return new int[]{INK2, 0x0F14201A};
-        if (l.contains("convert") || l.contains("book") || l.contains("called")) return new int[]{G, G_SOFT};
-        if (l.contains("pending") || l.contains("new")) return new int[]{RED, RED_SOFT};
-        return new int[]{O, O_SOFT};
-    }
-
-    View leadRow(final JSONObject q) {
-        LinearLayout r = U.row(this);
-        r.setPadding(0, dp(12), 0, dp(12));
-        String st = StaffData.str(q, "status");
-        int[] sc = statusColor(st);
-        r.addView(avatar(StaffData.str(q, "customerName"), sc[0], sc[1]));
-        LinearLayout tx = U.col(this);
-        tx.setPadding(dp(12), 0, dp(8), 0);
-        TextView n = t1(StaffData.str(q, "customerName"));
-        n.setSingleLine(true);
-        n.setEllipsize(TextUtils.TruncateAt.END);
-        tx.addView(n);
-        String fu = StaffData.str(q, "followUpDate");
-        TextView s = t2(shortDest(StaffData.str(q, "destination")) + " · " + Math.round(StaffData.num(q, "totalPax")) + " pax"
-                + (fu.length() >= 10 ? " · follow-up " + StaffData.nice(fu) : ""));
-        s.setSingleLine(true);
-        s.setEllipsize(TextUtils.TruncateAt.END);
-        tx.addView(s);
-        r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
-        r.addView(pill(st, sc[0], sc[1]));
-        r.setBackground(U.ripple(new GradientDrawable(), 0x140B7A3E));
-        r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(inquiry(q)); } });
-        return r;
-    }
-
-    View callRow(final JSONObject c) {
-        LinearLayout r = U.row(this);
-        r.setPadding(0, dp(12), 0, dp(12));
-        String st = StaffData.str(c, "status");
-        int[] sc = statusColor(st);
-        FrameLayout ic = new FrameLayout(this);
-        ic.setBackground(U.round(sc[1], dp(12)));
-        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(18), dp(18));
-        ip.gravity = Gravity.CENTER;
-        ic.addView(U.icon(this, R.drawable.st_missed, sc[0], 18), ip);
-        r.addView(ic, new LinearLayout.LayoutParams(dp(40), dp(40)));
-        LinearLayout tx = U.col(this);
-        tx.setPadding(dp(12), 0, dp(8), 0);
-        String name = StaffData.str(c, "callerName");
-        final String phone = StaffData.str(c, "phoneNumber");
-        tx.addView(t1(name.length() > 0 && !name.toLowerCase(Locale.US).contains("unknown") ? name : phone));
-        long cnt = Math.round(StaffData.num(c, "callCount"));
-        tx.addView(t2(StaffData.str(c, "callDate") + " " + StaffData.str(c, "callTime") + " · " + StaffData.str(c, "employeeName") + (cnt > 1 ? " · " + cnt + " calls" : "")));
-        r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView call = t("Call", 12, G, BOLD);
-        call.setBackground(U.ripple(U.round(G_SOFT, dp(10)), 0x220B7A3E));
-        call.setPadding(dp(12), dp(8), dp(12), dp(8));
-        call.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.call(StaffMain.this, phone); } });
-        r.addView(pill(st, sc[0], sc[1]));
-        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2);
-        cl.leftMargin = dp(8);
-        r.addView(call, cl);
-        r.setBackground(U.ripple(new GradientDrawable(), 0x140B7A3E));
-        r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { callStatus(c); } });
-        return r;
-    }
-
-    void callStatus(final JSONObject c) {
-        final String[] opts = StaffWrite.CALL_STATUS;
-        new android.app.AlertDialog.Builder(getActivity())
-                .setTitle("Status: " + StaffData.str(c, "phoneNumber"))
-                .setItems(new String[]{"Pending", "Called back", "Converted", "Not interested"}, new android.content.DialogInterface.OnClickListener() {
-                    public void onClick(android.content.DialogInterface d, final int which) {
-                        save("Status save ho raha hai...", new Work() {
-                            public void run() throws Exception { StaffWrite.missedCallStatus(StaffData.str(c, "_id"), opts[which], who()); }
-                        }, null);
-                    }
-                }).setNegativeButton("Band karo", null).show();
-    }
-
-    interface Work { void run() throws Exception; }
-
-    /** Run a write in the background, then refresh the data and show the page again. */
-    void save(String busy, final Work w, final Runnable after) {
-        final android.app.ProgressDialog pd = android.app.ProgressDialog.show(getActivity(), null, busy, true, false);
-        new Thread(new Runnable() {
-            public void run() {
-                String err = null;
-                try { w.run(); } catch (Throwable t) { err = String.valueOf(t.getMessage()); }
-                if (err == null) { try { StaffData.refresh(StaffMain.this); } catch (Throwable ignored) {} }
-                final String e = err;
-                ui.post(new Runnable() {
-                    public void run() {
-                        try { pd.dismiss(); } catch (Throwable ignored) {}
-                        if (isFinishing()) return;
-                        if (e != null) { toast("Save nahi hua: " + e); return; }
-                        toast("Save ho gaya");
-                        if (after != null) after.run(); else redraw();
-                    }
-                });
-            }
-        }).start();
-    }
-
-    /** Back to the page before this form, drawn again with fresh data. */
-    void backFresh() {
-        if (!stack.isEmpty()) show(stack.remove(stack.size() - 1)); else redraw();
-    }
-
-    TextView label(LinearLayout col, String s) {
-        TextView t = t(s, 12, INK2, BOLD);
-        t.setPadding(dp(4), dp(8), 0, dp(8));
-        col.addView(t);
-        return t;
-    }
-
-    // ---------------- forms (add / update only) ----------------
-
-    Runnable payForm(final JSONObject b) {
-        return new Runnable() {
-            public void run() {
-                final LinearLayout col = scrollPage(false);
-                final double due = StaffData.due(b);
-                backBar(col, "Payment receive", StaffData.str(b, "customerName") + " · due " + StaffData.money(due));
-                label(col, "Amount (₹)");
-                final EditText amt = field(col, "Amount", InputType.TYPE_CLASS_NUMBER);
-                amt.setText(String.valueOf(Math.round(due)));
-                final String[] mode = {"UPI"};
-                label(col, "Kaise mila");
-                final LinearLayout modeBox = U.col(StaffMain.this);
-                col.addView(modeBox);
-                final Runnable[] drawMode = new Runnable[1];
-                drawMode[0] = new Runnable() { public void run() {
-                    modeBox.removeAllViews();
-                    modeBox.addView(chips(new String[]{"UPI|UPI / GPay", "Cash|Cash", "Online|Bank / Online", "Offline|Cheque / Other"}, mode[0], new Pick() {
-                        public void pick(String v) { mode[0] = v; drawMode[0].run(); }
-                    }));
-                } };
-                drawMode[0].run();
-                // tourism wallets
-                List<String> ws = new ArrayList<String>();
-                for (JSONObject w : StaffData.get("wallets")) {
-                    String n = StaffData.str(w, "name");
-                    if ("tourism".equals(StaffData.str(w, "scope")) || n.toLowerCase(Locale.US).contains("(tour)")) ws.add(n);
+                double profit = rec - exp;
+                LinearLayout dc = card();
+                LinearLayout dr = U.row(StaffMain.this);
+                FrameLayout donut = new FrameLayout(StaffMain.this);
+                donut.addView(new Px.Donut(StaffMain.this, new double[]{Math.max(0, profit), exp, due}, new int[]{Px.GREEN, Px.OR, Px.LINE2}), fill());
+                LinearLayout dl = U.col(StaffMain.this);
+                dl.setGravity(Gravity.CENTER);
+                dl.addView(s12("Asli profit"), new LinearLayout.LayoutParams(-2, -2));
+                dl.addView(num(lakh(profit), 16, profit >= 0 ? Px.GREEN : Px.RED), new LinearLayout.LayoutParams(-2, -2));
+                donut.addView(dl, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+                dr.addView(donut, new LinearLayout.LayoutParams(dp(140), dp(140)));
+                LinearLayout leg = U.col(StaffMain.this);
+                leg.setPadding(dp(16), 0, 0, 0);
+                Object[][] lg = {{Px.GREEN, "Profit (haath me)", lakh(profit)}, {Px.OR, "Kharcha", lakh(exp)}, {Px.LINE2, "Abhi aana baaki", lakh(due)}};
+                for (Object[] l : lg) {
+                    LinearLayout r = U.row(StaffMain.this);
+                    View d = new View(StaffMain.this);
+                    d.setBackground(Px.round((Integer) l[0], dp(4)));
+                    r.addView(d, new LinearLayout.LayoutParams(dp(8), dp(8)));
+                    TextView t = s12("  " + l[1]);
+                    r.addView(t);
+                    leg.addView(r, m(0, 4, 0, 0));
+                    TextView v = tx((String) l[2], 15, Px.INK, Px.SEMI);
+                    v.setPadding(dp(16), 0, 0, dp(4));
+                    leg.addView(v);
                 }
-                if (ws.isEmpty()) ws.add("Rizwan (Tour)");
-                String def = ws.get(0);
-                for (String n : ws) if (n.toLowerCase(Locale.US).contains(who().toLowerCase(Locale.US).split(" ")[0])) def = n;
-                final String[] wallet = {def};
-                final String[] wl = ws.toArray(new String[0]);
-                label(col, "Kis wallet me");
-                final LinearLayout wBox = U.col(StaffMain.this);
-                col.addView(wBox);
-                final Runnable[] drawW = new Runnable[1];
-                drawW[0] = new Runnable() { public void run() {
-                    wBox.removeAllViews();
-                    wBox.addView(chips(wl, wallet[0], new Pick() { public void pick(String v) { wallet[0] = v; drawW[0].run(); } }));
-                } };
-                drawW[0].run();
-                label(col, "Note (optional, jaise UTR no.)");
-                final EditText note = field(col, "Note", InputType.TYPE_CLASS_TEXT);
-                TextView go = primary("Save payment");
-                col.addView(go, m(0, 8, 0, 12));
-                TextView info = t2("Booking, wallet balance aur Activity log teeno Sanzari Accounts me update honge. Kuch delete nahi hota.");
-                info.setGravity(Gravity.CENTER);
-                col.addView(info);
-                go.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        final double a;
-                        try { a = Double.parseDouble(amt.getText().toString().trim()); } catch (Exception e) { amt.setError("Amount likho"); return; }
-                        if (a <= 0) { amt.setError("Amount likho"); return; }
-                        if (a > due + 0.5) { amt.setError("Baaki " + StaffData.money(due) + " se zyada hai"); return; }
-                        hideKeyboard();
-                        new android.app.AlertDialog.Builder(getActivity())
-                                .setTitle(StaffData.money(a) + " receive?")
-                                .setMessage(StaffData.str(b, "customerName") + "\n" + mode[0] + " · " + wallet[0])
-                                .setPositiveButton("Haan, save karo", new android.content.DialogInterface.OnClickListener() {
-                                    public void onClick(android.content.DialogInterface d, int w) {
-                                        save("Payment save ho raha hai...", new Work() {
-                                            public void run() throws Exception {
-                                                StaffWrite.receivePayment(StaffData.str(b, "_id"), a, wallet[0], mode[0], note.getText().toString(), who());
-                                            }
-                                        }, new Runnable() { public void run() { backFresh(); } });
-                                    }
-                                }).setNegativeButton("Nahi", null).show();
-                    }
-                });
+                dr.addView(leg, w(1));
+                dc.addView(dr);
+                col.addView(dc, m(0, 0, 0, 8));
+                col.addView(evenRow(stat("Bookings value", lakh(value), Px.INK), stat("Received", lakh(rec), Px.GREEN)), m(0, 0, 0, 16));
+                TextView note = s12("Profit = jo paisa aa chuka hai − kharcha. Jo abhi aana baaki hai woh profit me nahi gina.");
+                col.addView(note, m(0, 0, 0, 16));
+                col.addView(sec("Tour date wise"), m(0, 0, 0, 8));
+                LinearLayout bc = card();
+                double mx = 1;
+                for (double[] r : rows) mx = Math.max(mx, r[0]);
+                LinearLayout bars = U.row(StaffMain.this);
+                bars.setGravity(Gravity.BOTTOM);
+                for (int i = 0; i < rows.size(); i++) {
+                    double[] r = rows.get(i);
+                    LinearLayout b = U.col(StaffMain.this);
+                    b.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
+                    TextView pv = tx(showMoney() ? lakh(r[0] - r[1]).replace("₹", "") : "••", 10, r[0] - r[1] >= 0 ? Px.GREEN : Px.RED, Px.SEMI);
+                    pv.setSingleLine(true);
+                    b.addView(pv);
+                    LinearLayout bar = U.col(StaffMain.this);
+                    bar.setBackground(Px.round(Px.GREEN, dp(8)));
+                    Px.clip(bar, dp(8));
+                    int h = Math.max(dp(8), (int) (dp(120) * r[0] / mx));
+                    View ex = new View(StaffMain.this);
+                    ex.setBackgroundColor(Px.OR);
+                    int eh = r[0] > 0 ? (int) Math.min(h, h * r[1] / r[0]) : 0;
+                    bar.addView(new View(StaffMain.this), new LinearLayout.LayoutParams(-1, h - eh));
+                    bar.addView(ex, new LinearLayout.LayoutParams(-1, eh));
+                    LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, h);
+                    bl.setMargins(dp(3), dp(4), dp(3), dp(4));
+                    b.addView(bar, bl);
+                    TextView lb = tx(labels.get(i), 10, Px.INK2, Px.REG);
+                    lb.setSingleLine(true);
+                    b.addView(lb);
+                    bars.addView(b, new LinearLayout.LayoutParams(0, -2, 1));
+                }
+                if (rows.isEmpty()) empty(bc, "Is range me koi tour date nahi");
+                bc.addView(bars);
+                col.addView(bc, m(0, 0, 0, 8));
+                for (int i = 0; i < rows.size(); i++) {
+                    double[] r = rows.get(i);
+                    LinearLayout row = U.row(StaffMain.this);
+                    row.setPadding(0, dp(12), 0, dp(12));
+                    LinearLayout t = U.col(StaffMain.this);
+                    t.addView(b15(labels.get(i)));
+                    t.addView(s12("Received " + lakh(r[0]) + " · Kharcha " + lakh(r[1]) + " · Value " + lakh(r[2])));
+                    row.addView(t, w(1));
+                    row.addView(tx(lakh(r[0] - r[1]), 15, r[0] - r[1] >= 0 ? Px.GREEN : Px.RED, Px.SEMI));
+                    if (i > 0) col.addView(line());
+                    col.addView(row);
+                }
             }
         };
     }
 
-    Runnable followForm(final JSONObject q) {
-        return new Runnable() {
-            public void run() {
-                LinearLayout col = scrollPage(false);
-                backBar(col, "Follow-up", StaffData.str(q, "customerName"));
-                label(col, "Kya baat hui");
-                final EditText note = field(col, "Customer ne kya kaha", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-                note.setSingleLine(false);
-                note.setMinLines(3);
-                label(col, "Agla follow-up");
-                final String[] date = {plusDays(2)};
-                final TextView d = soft(StaffData.nice(date[0]) + "  (badlo)", INK, Color.WHITE);
-                d.setBackground(U.ripple(U.roundStroke(Color.WHITE, dp(14), dp(1), LINE), 0x220B7A3E));
-                d.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        java.util.Calendar c = java.util.Calendar.getInstance();
-                        try { c.setTime(new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date[0])); } catch (Exception ignored) {}
-                        new android.app.DatePickerDialog(getActivity(), new android.app.DatePickerDialog.OnDateSetListener() {
-                            public void onDateSet(android.widget.DatePicker p, int y, int mo, int da) {
-                                date[0] = String.format(Locale.US, "%04d-%02d-%02d", y, mo + 1, da);
-                                d.setText(StaffData.nice(date[0]) + "  (badlo)");
-                            }
-                        }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH)).show();
-                    }
-                });
-                col.addView(d, m(0, 0, 0, 4));
-                label(col, "Status");
-                String cur = StaffData.str(q, "status");
-                final String[] st = {"New".equals(cur) || cur.length() == 0 ? "Follow-up" : cur};
-                final LinearLayout sBox = U.col(StaffMain.this);
-                col.addView(sBox);
-                final Runnable[] drawS = new Runnable[1];
-                drawS[0] = new Runnable() { public void run() {
-                    sBox.removeAllViews();
-                    sBox.addView(chips(StaffWrite.INQUIRY_STATUS, st[0], new Pick() { public void pick(String v) { st[0] = v; drawS[0].run(); } }));
-                } };
-                drawS[0].run();
-                TextView go = primary("Save follow-up");
-                col.addView(go, m(0, 8, 0, 0));
-                go.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        final String n = note.getText().toString();
-                        save("Save ho raha hai...", new Work() {
-                            public void run() throws Exception { StaffWrite.addFollowUp(StaffData.str(q, "_id"), n, date[0], st[0], who()); }
-                        }, new Runnable() { public void run() { backFresh(); } });
-                    }
-                });
-            }
-        };
-    }
-
-    static String plusDays(int n) {
+    static String plusMonths(int n) {
         java.util.Calendar c = java.util.Calendar.getInstance();
-        c.add(java.util.Calendar.DAY_OF_MONTH, n);
-        return new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(c.getTime());
+        c.add(java.util.Calendar.MONTH, n);
+        return new java.text.SimpleDateFormat("yyyy-MM", Locale.US).format(c.getTime());
     }
 
-    Runnable inquiry(final JSONObject q0) {
+    // ---------------- commission ----------------
+
+    static String bookedBy(JSONObject b) {
+        String by = StaffData.str(b, "bookedBy").trim();
+        if (by.length() > 0) return by;
+        String w = StaffData.str(b, "walletName").toLowerCase(Locale.US), n = StaffData.str(b, "specialNotes").toLowerCase(Locale.US);
+        return w.contains("mustak") || n.contains("mustak") ? "Mustak" : "Rizwan";
+    }
+
+    static int billable(JSONObject b) {
+        JSONArray m = b.optJSONArray("members");
+        if (m == null || m.length() == 0) return Math.max(1, (int) Math.round(StaffData.num(b, "adultsCount") + StaffData.num(b, "kidsCount")));
+        int c = 0;
+        for (int i = 0; i < m.length(); i++) {
+            JSONObject p = m.optJSONObject(i);
+            String a = p == null ? "" : StaffData.str(p, "age").trim();
+            if (a.length() == 0) { c++; continue; }
+            try { if (Double.parseDouble(a) >= 5) c++; } catch (Exception e) { c++; }
+        }
+        return c;
+    }
+
+    boolean isPayout(JSONObject e, String person) {
+        String desc = StaffData.str(e, "description").toLowerCase(Locale.US), to = StaffData.str(e, "paidToPerson").toLowerCase(Locale.US);
+        boolean comm = "Mustak Commission".equals(StaffData.str(e, "category")) || desc.contains("commission") || to.length() > 0;
+        if (!comm) return false;
+        if ("Mustak".equals(person)) return "Mustak Commission".equals(StaffData.str(e, "category")) || to.contains("mustak") || desc.contains("mustak") || !to.contains("rizwan");
+        if ("Rizwan".equals(person)) return to.contains("rizwan") || desc.contains("rizwan");
+        return true;
+    }
+
+    @Override
+    Runnable commission() {
         return new Runnable() {
             public void run() {
-                final JSONObject q = fresh("tourInquiries", q0);
-                LinearLayout col = scrollPage(false);
-                final String phone = StaffData.str(q, "customerPhone");
-                backBar(col, StaffData.str(q, "customerName"), StaffData.str(q, "inquiryNumber") + (phone.length() > 0 ? " · " + phone : ""));
-                String st = StaffData.str(q, "status");
-                int[] sc = statusColor(st);
-                LinearLayout c = card();
-                LinearLayout r = U.row(StaffMain.this);
-                r.addView(t(shortDest(StaffData.str(q, "destination")), 20, INK, BOLD), new LinearLayout.LayoutParams(0, -2, 1));
-                r.addView(pill(st, sc[0], sc[1]));
-                c.addView(r);
-                c.addView(t2(Math.round(StaffData.num(q, "paxAdults")) + " adults · " + Math.round(StaffData.num(q, "paxChildren")) + " kids"
-                        + (StaffData.str(q, "fromCity").length() > 0 ? " · from " + StaffData.str(q, "fromCity") : "")));
-                addKV(c, "Date", StaffData.str(q, "preferredDate"));
-                addKV(c, "Travel", (StaffData.str(q, "travelMode") + " " + StaffData.str(q, "travelClass")).trim());
-                addKV(c, "Budget", StaffData.str(q, "budget"));
-                addKV(c, "Package", StaffData.str(q, "linkedPackageTitle"));
-                addKV(c, "Source", StaffData.str(q, "source"));
-                addKV(c, "Staff", StaffData.str(q, "assignedTo"));
-                addKV(c, "Follow-up", StaffData.str(q, "followUpDate").length() >= 10 ? StaffData.nice(StaffData.str(q, "followUpDate")) : "");
-                col.addView(c, m(0, 0, 0, 12));
-                String sum = StaffData.str(q, "discussionSummary");
-                JSONArray h = q.optJSONArray("followUpHistory");
-                if (sum.length() > 0 || (h != null && h.length() > 0) || StaffData.str(q, "notes").length() > 0) {
-                    LinearLayout tc = card();
-                    tc.addView(t1("Kya baat hui"));
-                    LinearLayout tl = U.col(StaffMain.this);
-                    tl.setPadding(0, dp(12), 0, 0);
-                    if (sum.length() > 0 && (h == null || h.length() == 0)) tl.addView(timelineItem(sum, StaffData.nice(StaffData.day(StaffData.str(q, "createdAt"))), G, INK));
-                    for (int i = 0; h != null && i < h.length(); i++) {
-                        JSONObject x = h.optJSONObject(i);
-                        if (x == null) continue;
-                        String txt = StaffData.str(x, "note").length() > 0 ? StaffData.str(x, "note") : StaffData.str(x, "text");
-                        String when = StaffData.day(StaffData.str(x, "date").length() > 0 ? StaffData.str(x, "date") : StaffData.str(x, "createdAt"));
-                        tl.addView(timelineItem(txt, StaffData.nice(when) + (StaffData.str(x, "loggedBy").length() > 0 ? " · " + StaffData.str(x, "loggedBy") : ""), O, INK));
+                LinearLayout col = page(false);
+                LinearLayout top = backRow(col, null);
+                top.removeViewAt(1);
+                View seg = segment(new String[]{"Mustak", "Rizwan", "All"}, commPerson, new Pick() { public void pick(String v) { commPerson = v; redraw(); } });
+                LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, -2, 1);
+                sl.setMargins(dp(24), 0, dp(24), 0);
+                top.addView(seg, 1, sl);
+                top.addView(new View(StaffMain.this), new LinearLayout.LayoutParams(dp(40), 1));
+                int rate = 200;
+                List<JSONObject> mine = new ArrayList<JSONObject>();
+                for (JSONObject b : StaffData.get("tourBookings")) {
+                    if (StaffData.cancelled(b)) continue;
+                    String by = bookedBy(b).toLowerCase(Locale.US);
+                    if ("Mustak".equals(commPerson) && !by.contains("mustak")) continue;
+                    if ("Rizwan".equals(commPerson) && !by.contains("rizwan")) continue;
+                    mine.add(b);
+                }
+                List<JSONObject> pays = new ArrayList<JSONObject>();
+                for (JSONObject e : StaffData.get("tourExpenses")) if (isPayout(e, commPerson)) pays.add(e);
+                List<JSONObject> bs = new ArrayList<JSONObject>(StaffData.get("tourBatches"));
+                StaffData.sortBy(bs, "departureDate", true);
+                double te = 0, tp = 0;
+                List<Object[]> rows = new ArrayList<Object[]>();
+                for (JSONObject b : bs) {
+                    String id = StaffData.str(b, "_id");
+                    int px = 0, n = 0;
+                    for (JSONObject x : mine) if (id.equals(StaffData.str(x, "tourBatchId"))) { px += billable(x); n++; }
+                    double paid = 0;
+                    for (JSONObject e : pays) if (id.equals(StaffData.str(e, "tourBatchId"))) paid += StaffData.num(e, "amount");
+                    if (n == 0 && paid == 0) continue;
+                    rows.add(new Object[]{cap(StaffData.str(b, "title")), n, px, px * (double) rate, paid});
+                    te += px * rate; tp += paid;
+                }
+                int ppx = 0, pn = 0;
+                for (JSONObject x : mine) {
+                    String bid = StaffData.str(x, "tourBatchId");
+                    if (StaffData.batch(bid) == null || "Private Tour".equals(StaffData.str(x, "tourType")) || "Custom Package".equals(StaffData.str(x, "tourType"))) { ppx += billable(x); pn++; }
+                }
+                double ppaid = 0;
+                for (JSONObject e : pays) {
+                    String bid = StaffData.str(e, "tourBatchId");
+                    if ("ALL_PRIVATE".equals(bid) || bid.startsWith("PRIVATE_") || StaffData.str(e, "tourTitle").toLowerCase(Locale.US).contains("private")) ppaid += StaffData.num(e, "amount");
+                }
+                if (pn > 0 || ppaid > 0) { rows.add(new Object[]{"Private tours", pn, ppx, ppx * (double) rate, ppaid}); te += ppx * rate; tp += ppaid; }
+
+                LinearLayout hc = U.row(StaffMain.this);
+                hc.setBackground(Px.grad(0xFF24211B, Px.DARK, dp(24)));
+                Px.lift(hc, 8);
+                hc.setPadding(dp(20), dp(20), dp(20), dp(20));
+                hc.addView(ring(te > 0 ? tp / te : 0, 96, Px.OR_L, Px.DARK3, 8, te > 0 ? Math.round(tp * 100 / te) + "%" : "0%", Color.WHITE, 17));
+                LinearLayout ht = U.col(StaffMain.this);
+                ht.setPadding(dp(16), 0, 0, 0);
+                ht.addView(tx(("All".equals(commPerson) ? "Sabko" : commPerson + " ko") + " dena baaki", 12, 0xFF8D8A83, Px.REG));
+                ht.addView(num(amt(Math.max(0, te - tp)), 30, 0xFFFFC58A));
+                ht.addView(tx("Earned " + amt(te) + " · Paid " + amt(tp), 12, 0xFFA8A49C, Px.REG), m(0, 4, 0, 0));
+                ht.addView(tx("₹" + rate + " / passenger (5+ yrs)", 12, 0xFF6F6B63, Px.REG));
+                hc.addView(ht, w(1));
+                col.addView(hc, m(0, 8, 0, 16));
+                col.addView(sec("Tour date wise"), m(0, 0, 0, 4));
+                for (int i = 0; i < rows.size(); i++) {
+                    Object[] r = rows.get(i);
+                    double e = (Double) r[3], p = (Double) r[4], d = e - p;
+                    LinearLayout row = U.row(StaffMain.this);
+                    row.setPadding(0, dp(12), 0, dp(12));
+                    row.addView(ring(e > 0 ? p / e : 1, 36, d <= 0 ? Px.GREEN : Px.OR, Px.TRACK, 4, null, 0, 0));
+                    LinearLayout t = U.col(StaffMain.this);
+                    t.setPadding(dp(12), 0, dp(8), 0);
+                    t.addView(one(b15((String) r[0])));
+                    t.addView(one(s12(r[1] + " bookings · " + r[2] + " pax · earned " + amt(e))));
+                    row.addView(t, w(1));
+                    if (d <= 0) row.addView(pill("✓ Paid", Px.GREEN, Px.GREEN_SOFT));
+                    else {
+                        LinearLayout a = U.col(StaffMain.this);
+                        a.setGravity(Gravity.END);
+                        a.addView(tx(amt(d), 15, Px.OR_TXT, Px.SEMI));
+                        a.addView(tx("baaki", 12, Px.INK3, Px.REG));
+                        row.addView(a);
                     }
-                    if (StaffData.str(q, "notes").length() > 0) tl.addView(timelineItem(StaffData.str(q, "notes"), "Note", INK3, INK));
-                    tc.addView(tl);
-                    col.addView(tc, m(0, 0, 0, 12));
+                    if (i > 0) col.addView(line());
+                    col.addView(row);
                 }
-                TextView fu = primary("Follow-up note add karo");
-                fu.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(followForm(q)); } });
-                col.addView(fu, m(0, 0, 0, 12));
-                if (phone.length() > 0) {
-                    TextView call = soft("Call", G, G_SOFT);
-                    call.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.call(StaffMain.this, phone); } });
-                    TextView wa = soft("WhatsApp", O, O_SOFT);
-                    wa.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { U.whatsapp(StaffMain.this, "91" + StaffData.phone10(phone), ""); } });
-                    col.addView(twoButtons(call, wa));
-                }
+                if (rows.isEmpty()) empty(col, "Koi booking nahi");
+                TextView n = s12("Payout entry abhi Sanzari Accounts app se hoti hai. Yahan se kuch delete nahi hota.");
+                n.setGravity(Gravity.CENTER);
+                col.addView(n, m(0, 16, 0, 0));
             }
         };
     }
 
-    void addKV(LinearLayout c, String k, String v) {
-        if (v == null || v.length() == 0) return;
-        LinearLayout r = U.row(this);
-        r.setPadding(0, dp(8), 0, 0);
-        r.addView(t(k, 12, INK2, REG), new LinearLayout.LayoutParams(dp(88), -2));
-        r.addView(t(v, 14, INK, MED), new LinearLayout.LayoutParams(0, -2, 1));
-        c.addView(r);
-    }
+    // ---------------- calculator ----------------
 
-    // ---------------- admin ----------------
+    String calcMode = "AC";
+    int cAd = 2, cKid = 0, cInf = 0;
+    boolean cCouple;
+    double cDisc;
 
-    Runnable admin() {
+    @Override
+    Runnable calculator() {
         return new Runnable() {
             public void run() {
-                LinearLayout col = scrollPage(false);
-                topBar(col, null, "Admin");
-                sectionHead(col, "Customer app", null, null);
-                col.addView(tiles(new String[][]{
-                        {"Home & texts", "Banners, sections, photos"},
-                        {"Notifications", "Send to all customers"},
-                        {"My Trip & tickets", "Trips, ticket PDFs"},
-                        {"Tour updates", "Group updates, pin"}}, new int[]{R.drawable.ic_home, R.drawable.ic_send, R.drawable.ic_ticket, R.drawable.ic_calendar}));
-                sectionHead(col, "Website", null, null);
-                col.addView(tiles(new String[][]{
-                        {"Texts & prices", "Kashmir page, home"},
-                        {"Packages", "Dates, photos, price"}}, new int[]{R.drawable.ic_explore, R.drawable.ic_bag}));
-                TextView open = primary("Open full admin panel");
-                open.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openAdmin(); } });
-                col.addView(open, m(0, 8, 0, 16));
+                LinearLayout col = page(false);
+                backRow(col, "Tour calculator");
+                List<JSONObject> up = upcomingBatches();
+                JSONObject ref = !up.isEmpty() ? up.get(0) : null;
+                final double ac = rate(ref, "priceAcTrain", 16000), non = rate(ref, "priceNonAcTrain", 14000), fl = rate(ref, "priceFlight", 22000);
+                double base = "AC".equals(calcMode) ? ac : "NON".equals(calcMode) ? non : fl;
+                col.addView(sec("Travel"), m(0, 8, 0, 8));
+                col.addView(segment(new String[]{"AC Train", "Non-AC", "Flight"}, "AC".equals(calcMode) ? "AC Train" : "NON".equals(calcMode) ? "Non-AC" : "Flight", new Pick() {
+                    public void pick(String v) { calcMode = v.startsWith("AC") ? "AC" : v.startsWith("Non") ? "NON" : "FL"; redraw(); }
+                }));
+                col.addView(sec("Passengers"), m(0, 20, 0, 4));
+                col.addView(counter("Adults", "12+ yrs · " + StaffData.money(base), cAd, new Pick() { public void pick(String v) { cAd = Math.max(1, cAd + Integer.parseInt(v)); redraw(); } }));
+                col.addView(line());
+                col.addView(counter("Kids", "5–11 yrs · 82%", cKid, new Pick() { public void pick(String v) { cKid = Math.max(0, cKid + Integer.parseInt(v)); redraw(); } }));
+                col.addView(line());
+                col.addView(counter("Infants", "0–4 yrs · free", cInf, new Pick() { public void pick(String v) { cInf = Math.max(0, cInf + Integer.parseInt(v)); redraw(); } }));
+                col.addView(line());
+                LinearLayout cr = U.row(StaffMain.this);
+                cr.setPadding(0, dp(12), 0, dp(12));
+                LinearLayout ct = U.col(StaffMain.this);
+                ct.addView(b15("Couple room"));
+                ct.addView(s12("+₹4,000 per couple"));
+                cr.addView(ct, w(1));
+                FrameLayout sw = new FrameLayout(StaffMain.this);
+                sw.setBackground(Px.round(cCouple ? Px.DARK : Px.LINE2, dp(14)));
+                View knob = new View(StaffMain.this);
+                knob.setBackground(Px.round(Color.WHITE, dp(11)));
+                FrameLayout.LayoutParams kl = new FrameLayout.LayoutParams(dp(22), dp(22), (cCouple ? Gravity.END : Gravity.START) | Gravity.CENTER_VERTICAL);
+                kl.setMargins(dp(3), 0, dp(3), 0);
+                sw.addView(knob, kl);
+                sw.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { cCouple = !cCouple; redraw(); } });
+                cr.addView(sw, new LinearLayout.LayoutParams(dp(48), dp(28)));
+                col.addView(cr);
+                col.addView(line());
+                LinearLayout dr = U.row(StaffMain.this);
+                dr.setPadding(0, dp(12), 0, dp(12));
+                dr.addView(b15("Discount"), w(1));
+                TextView dv = tx(cDisc > 0 ? "−" + StaffData.money(cDisc) : "Add karo", 15, cDisc > 0 ? Px.GREEN : Px.OR_TXT, Px.SEMI);
+                dv.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) { ask("Discount (₹)", "Jaise 2000", cDisc > 0 ? String.valueOf(Math.round(cDisc)) : "", InputType.TYPE_CLASS_NUMBER, new Pick() { public void pick(String v) { cDisc = parse(v); redraw(); } }); }
+                });
+                dr.addView(dv);
+                col.addView(dr);
+                int couples = cCouple ? Math.max(1, cAd / 2) : 0;
+                double adT = cAd * base, kidT = Math.round(cKid * base * 0.82), cpT = couples * 4000.0, tot = adT + kidT + cpT - cDisc;
+                LinearLayout sc = card();
+                sc.addView(calcLine(cAd + " × Adult", StaffData.money(adT)));
+                if (cKid > 0) sc.addView(calcLine(cKid + " × Kid (82%)", StaffData.money(kidT)));
+                if (cInf > 0) sc.addView(calcLine(cInf + " × Infant", "Free"));
+                if (couples > 0) sc.addView(calcLine("Couple room × " + couples, StaffData.money(cpT)));
+                if (cDisc > 0) sc.addView(calcLine("Discount", "−" + StaffData.money(cDisc)));
+                View l = line();
+                sc.addView(l, m(0, 8, 0, 8));
+                LinearLayout tr = U.row(StaffMain.this);
+                tr.addView(h17("Total"), w(1));
+                tr.addView(num(StaffData.money(tot), 28, Px.INK));
+                sc.addView(tr);
+                col.addView(sc, m(0, 16, 0, 0));
+                final String quote = "*Sanzari Tourism · Kashmir quote*\n" + ("AC".equals(calcMode) ? "AC Train" : "NON".equals(calcMode) ? "Non-AC Train" : "Flight") + "\n"
+                        + cAd + " adult × " + StaffData.money(base) + (cKid > 0 ? "\n" + cKid + " kid (5–11 yrs, 82%)" : "") + (cInf > 0 ? "\n" + cInf + " infant (free)" : "")
+                        + (couples > 0 ? "\nCouple room × " + couples + " (+₹4,000)" : "") + (cDisc > 0 ? "\nDiscount −" + StaffData.money(cDisc) : "")
+                        + "\n\n*Total " + StaffData.money(tot) + "*\nOffice: +91 63551 35992";
+                TextView qb = button("Quote WhatsApp / share", "send", 1);
+                qb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { share(quote); } });
+                bottomButton(qb);
+            }
+        };
+    }
 
-                sectionHead(col, "This phone", null, null);
-                LinearLayout c = card();
-                c.setPadding(dp(16), dp(4), dp(16), dp(4));
-                c.addView(settingRow(R.drawable.st_refresh, "Refresh Accounts data", updatedText(), new View.OnClickListener() {
-                    public void onClick(View v) { refresh(true); toast("Refresh ho raha hai..."); }
-                }));
+    static double rate(JSONObject b, String k, double def) { double v = b == null ? 0 : StaffData.num(b, k); return v > 0 ? v : def; }
+
+    View calcLine(String a, String b) {
+        LinearLayout r = U.row(this);
+        r.setPadding(0, dp(4), 0, dp(4));
+        r.addView(tx(a, 15, Px.INK2, Px.REG), w(1));
+        r.addView(tx(b, 15, Px.INK, Px.MED));
+        return r;
+    }
+
+    View counter(String title, String sub, int n, final Pick p) {
+        LinearLayout r = U.row(this);
+        r.setPadding(0, dp(12), 0, dp(12));
+        LinearLayout t = U.col(this);
+        t.addView(b15(title));
+        t.addView(s12(sub));
+        r.addView(t, w(1));
+        FrameLayout minus = iconTile("minus", Px.INK, Color.WHITE, 36, 18, 16);
+        minus.setBackground(Px.stroke(Color.WHITE, dp(18), dp(1), Px.LINE2));
+        minus.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { p.pick("-1"); } });
+        r.addView(minus);
+        TextView c = tx(String.valueOf(n), 17, Px.INK, Px.SEMI);
+        c.setGravity(Gravity.CENTER);
+        r.addView(c, new LinearLayout.LayoutParams(dp(40), -2));
+        FrameLayout plus = iconTile("plus", Color.WHITE, Px.DARK, 36, 18, 16);
+        plus.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { p.pick("1"); } });
+        r.addView(plus);
+        return r;
+    }
+
+    // ---------------- Ask AI (quick answers from the live data, on the phone) ----------------
+
+    final List<String[]> chat = new ArrayList<String[]>();
+
+    @Override
+    Runnable askAi() {
+        return new Runnable() {
+            public void run() {
+                FrameLayout bg = new FrameLayout(StaffMain.this);
+                GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFFFFE9D3, Px.BG, Px.BG});
+                bg.setBackground(g);
+                content.addView(bg, fill());
+                LinearLayout col = page(false);
+                backRow(col, "Sanzari AI");
+                FrameLayout orb = new FrameLayout(StaffMain.this);
+                View o = new View(StaffMain.this);
+                GradientDrawable og = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFFFFD2A3, Px.OR_L, Px.OR_D});
+                og.setShape(GradientDrawable.OVAL);
+                o.setBackground(og);
+                o.setElevation(dp(12));
+                orb.addView(o, new FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER));
+                android.widget.ImageView sp = Px.icon(StaffMain.this, "sparkles", Color.WHITE, 26);
+                sp.setElevation(dp(13));
+                orb.addView(sp, new FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER));
+                col.addView(orb, new LinearLayout.LayoutParams(-1, dp(88)));
+                if (chat.isEmpty()) {
+                    TextView hi = tx("Hinglish me poocho, jawab Accounts ke live data se.", 15, Px.INK2, Px.REG);
+                    hi.setGravity(Gravity.CENTER);
+                    col.addView(hi, m(24, 0, 24, 16));
+                }
+                for (String[] c : chat) {
+                    if ("u".equals(c[0])) {
+                        TextView u = tx(c[1], 15, Color.WHITE, Px.REG);
+                        u.setBackground(Px.round(Px.DARK, dp(20)));
+                        u.setPadding(dp(16), dp(12), dp(16), dp(12));
+                        LinearLayout.LayoutParams ul = new LinearLayout.LayoutParams(-2, -2);
+                        ul.gravity = Gravity.END;
+                        ul.leftMargin = dp(48);
+                        ul.bottomMargin = dp(12);
+                        col.addView(u, ul);
+                    } else {
+                        TextView a = tx(c[1], 15, Px.INK, Px.REG);
+                        a.setBackground(Px.stroke(Color.WHITE, dp(20), dp(1), Px.LINE));
+                        Px.lift(a, 2);
+                        a.setPadding(dp(16), dp(12), dp(16), dp(12));
+                        a.setLineSpacing(0, 1.25f);
+                        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2);
+                        al.rightMargin = dp(24);
+                        al.bottomMargin = dp(12);
+                        col.addView(a, al);
+                    }
+                }
+                col.addView(sec("Try karo"), m(0, 8, 0, 8));
+                String[] sug = {"Is mahine kitna aaya?", "Aaj kisko call karna hai?", "Mustak ka commission kitna baaki?", "Next group me kitna baaki?", "Sabse zyada baaki kiska?", "Total profit kitna?"};
+                LinearLayout wrap = U.col(StaffMain.this);
+                for (final String s : sug) {
+                    TextView c = tx(s, 13, Px.INK, Px.MED);
+                    c.setPadding(dp(14), dp(10), dp(14), dp(10));
+                    c.setBackground(U.ripple(Px.stroke(Color.WHITE, dp(18), dp(1), Px.LINE2), 0x22EF7B10));
+                    c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { askQ(s); } });
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+                    lp.bottomMargin = dp(8);
+                    wrap.addView(c, lp);
+                }
+                col.addView(wrap);
+                // input
+                LinearLayout in = U.row(StaffMain.this);
+                in.setBackground(Px.stroke(Color.WHITE, dp(28), dp(1), Px.LINE));
+                Px.lift(in, 6);
+                in.setPadding(dp(20), 0, dp(6), 0);
+                final EditText e = new EditText(StaffMain.this);
+                e.setHint("Kuch bhi poocho…");
+                e.setSingleLine(true);
+                e.setTypeface(Px.REG);
+                e.setTextSize(15);
+                e.setTextColor(Px.INK);
+                e.setHintTextColor(Px.INK3);
+                e.setBackground(null);
+                in.addView(e, w(1));
+                FrameLayout send = new FrameLayout(StaffMain.this);
+                send.setBackground(Px.orange(dp(22)));
+                send.addView(Px.icon(StaffMain.this, "send", Color.WHITE, 18), new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER));
+                send.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { String s = e.getText().toString().trim(); if (s.length() > 0) askQ(s); } });
+                in.addView(send, new LinearLayout.LayoutParams(dp(44), dp(44)));
+                FrameLayout.LayoutParams il = new FrameLayout.LayoutParams(-1, dp(56), Gravity.BOTTOM);
+                il.setMargins(dp(16), 0, dp(16), dp(20));
+                content.addView(in, il);
+            }
+        };
+    }
+
+    void askQ(String q) {
+        chat.add(new String[]{"u", q});
+        chat.add(new String[]{"a", answer(q)});
+        redraw();
+        ui.post(new Runnable() {
+            public void run() {
+                View v = content.getChildAt(1);
+                if (v instanceof android.widget.ScrollView) ((android.widget.ScrollView) v).fullScroll(View.FOCUS_DOWN);
+            }
+        });
+    }
+
+    String answer(String q) {
+        String s = q.toLowerCase(Locale.US);
+        String today = StaffData.today(), mon = StaffData.month();
+        if (s.contains("commission") || s.contains("comision") || s.contains("comisn")) {
+            String person = s.contains("rizwan") ? "Rizwan" : "Mustak";
+            double e = 0, p = 0;
+            for (JSONObject b : StaffData.get("tourBookings")) if (!StaffData.cancelled(b) && bookedBy(b).toLowerCase(Locale.US).contains(person.toLowerCase(Locale.US))) e += billable(b) * 200.0;
+            for (JSONObject x : StaffData.get("tourExpenses")) if (isPayout(x, person)) p += StaffData.num(x, "amount");
+            return person + " ka commission\n• Earned: " + StaffData.money(e) + "\n• Paid: " + StaffData.money(p) + "\n• Dena baaki: " + StaffData.money(Math.max(0, e - p));
+        }
+        if (s.contains("call") || s.contains("follow")) {
+            int late = 0, mc = 0;
+            StringBuilder sb = new StringBuilder();
+            List<JSONObject> qs = new ArrayList<JSONObject>();
+            for (JSONObject x : StaffData.get("tourInquiries")) { String fu = StaffData.str(x, "followUpDate"); if (openLead(x) && fu.length() >= 10 && fu.compareTo(today) <= 0) { late++; qs.add(x); } }
+            for (JSONObject c : StaffData.get("missed_calls")) if ("PENDING".equalsIgnoreCase(StaffData.str(c, "status"))) mc++;
+            StaffData.sortBy(qs, "followUpDate", true);
+            sb.append("Aaj ").append(late).append(" follow-up aur ").append(mc).append(" missed call pending hain.");
+            for (int i = 0; i < qs.size() && i < 5; i++) sb.append("\n• ").append(cap(StaffData.str(qs.get(i), "customerName"))).append(" (").append(StaffData.phone10(StaffData.str(qs.get(i), "customerPhone"))).append(")");
+            return sb.toString();
+        }
+        if (s.contains("profit") || s.contains("munafa") || s.contains("p&l")) {
+            double rec = 0, exp = 0;
+            for (JSONObject b : StaffData.get("tourBookings")) if (!StaffData.cancelled(b)) rec += StaffData.paid(b);
+            for (JSONObject x : StaffData.get("tourExpenses")) exp += StaffData.num(x, "amount");
+            return "Abhi tak (sab tour dates)\n• Aaya: " + StaffData.money(rec) + "\n• Kharcha: " + StaffData.money(exp) + "\n• Haath me profit: " + StaffData.money(rec - exp) + "\nJo abhi aana baaki hai woh isme nahi gina.";
+        }
+        if (s.contains("sabse") || s.contains("zyada") || s.contains("top")) {
+            List<JSONObject> l = new ArrayList<JSONObject>();
+            for (JSONObject b : StaffData.get("tourBookings")) if (!StaffData.cancelled(b) && StaffData.due(b) > 0) l.add(b);
+            Collections.sort(l, new Comparator<JSONObject>() { public int compare(JSONObject a, JSONObject b) { return Double.compare(StaffData.due(b), StaffData.due(a)); } });
+            StringBuilder sb = new StringBuilder("Sabse zyada baaki:");
+            for (int i = 0; i < l.size() && i < 5; i++) sb.append("\n• ").append(cap(StaffData.str(l.get(i), "customerName"))).append(" · ").append(StaffData.money(StaffData.due(l.get(i)))).append(" (").append(cap(StaffData.str(l.get(i), "tourBatchTitle"))).append(")");
+            return sb.toString();
+        }
+        // a tour date named in the question, or "next"
+        JSONObject hit = null;
+        for (JSONObject b : StaffData.get("tourBatches")) {
+            String t = StaffData.str(b, "title").toLowerCase(Locale.US);
+            String[] p = t.split(" ");
+            if (t.length() > 0 && (s.contains(t) || (p.length >= 2 && s.contains(p[0].replaceFirst("^0", "")) && s.contains(p[1].substring(0, Math.min(3, p[1].length())))))) hit = b;
+        }
+        if (hit == null && (s.contains("next") || s.contains("agla") || s.contains("group"))) { List<JSONObject> up = upcomingBatches(); if (!up.isEmpty()) hit = up.get(0); }
+        if (hit != null) {
+            double[] sm = batchSums(StaffData.str(hit, "_id"));
+            StringBuilder sb = new StringBuilder(cap(StaffData.str(hit, "title")) + " group\n• " + (int) sm[4] + " bookings, " + (int) sm[0] + " passengers\n• Total " + StaffData.money(sm[1]) + "\n• Aaya " + StaffData.money(sm[2]) + "\n• Baaki " + StaffData.money(sm[3]));
+            List<JSONObject> l = new ArrayList<JSONObject>();
+            for (JSONObject b : StaffData.bookingsOf(StaffData.str(hit, "_id"))) if (!StaffData.cancelled(b) && StaffData.due(b) > 0) l.add(b);
+            Collections.sort(l, new Comparator<JSONObject>() { public int compare(JSONObject a, JSONObject b) { return Double.compare(StaffData.due(b), StaffData.due(a)); } });
+            for (int i = 0; i < l.size() && i < 5; i++) sb.append("\n   – ").append(cap(StaffData.str(l.get(i), "customerName"))).append(" ").append(StaffData.money(StaffData.due(l.get(i))));
+            return sb.toString();
+        }
+        if (s.contains("aaya") || s.contains("collect") || s.contains("mila") || s.contains("mahine") || s.contains("month")) {
+            double in = 0; int n = 0;
+            for (StaffData.Entry e : StaffData.entries()) if (e.kind.equals("tour") && e.amount > 0 && e.date.startsWith(mon)) { in += e.amount; n++; }
+            return StaffData.monthName(mon) + " me ab tak " + StaffData.money(in) + " aaya (" + n + " payments).";
+        }
+        if (s.contains("baaki") || s.contains("baki") || s.contains("due")) {
+            double d = 0; int n = 0;
+            for (JSONObject b : StaffData.get("tourBookings")) if (!StaffData.cancelled(b) && StaffData.due(b) > 0) { d += StaffData.due(b); n++; }
+            return "Total baaki " + StaffData.money(d) + " (" + n + " bookings). Kisi date ka naam likho, jaise \"26 december\", to us group ka hisaab dunga.";
+        }
+        return "Ye samjha nahi. Aise poocho: \"26 december me kitna baaki?\", \"Is mahine kitna aaya?\", \"Mustak ka commission?\", \"Aaj kisko call karna hai?\"";
+    }
+
+    // ---------------- activity logs ----------------
+
+    String actFilter = "All";
+
+    @Override
+    Runnable activity() {
+        return new Runnable() {
+            public void run() {
+                final LinearLayout col = page(true);
+                backRow(col, null);
+                col.addView(h28("Activity"), m(0, 0, 0, 0));
+                col.addView(s12("Kisne kab kya badla · Sanzari Accounts log"), m(0, 0, 0, 12));
+                col.addView(chips(new String[]{"All", "PAY|Payments", "BOOK|Bookings", "INQ|Leads", "CALL|Calls"}, actFilter, new Pick() { public void pick(String v) { actFilter = v; redraw(); } }), m(0, 0, 0, 8));
+                if (StaffData.logsAt == 0 || System.currentTimeMillis() - StaffData.logsAt > 120000) {
+                    empty(col, "Log aa raha hai...");
+                    new Thread(new Runnable() {
+                        public void run() {
+                            try { StaffData.fetchLogs(120); } catch (Throwable t) { StaffData.logsAt = System.currentTimeMillis(); }
+                            ui.post(new Runnable() { public void run() { if (!isFinishing() && overlay.getVisibility() != View.VISIBLE) redraw(); } });
+                        }
+                    }).start();
+                    if (StaffData.LOGS.isEmpty()) return;
+                }
+                String last = "";
+                int n = 0;
+                for (JSONObject l : StaffData.LOGS) {
+                    String act = StaffData.str(l, "action");
+                    if (!"All".equals(actFilter)) {
+                        boolean ok = "PAY".equals(actFilter) ? act.contains("PAY") : "BOOK".equals(actFilter) ? act.contains("BOOKING") : "INQ".equals(actFilter) ? act.contains("INQUIR") || act.contains("FOLLOW") : act.contains("CALL");
+                        if (!ok) continue;
+                    }
+                    String ts = StaffData.str(l, "timestamp");
+                    String day = StaffData.day(ts);
+                    String grp = day.equals(StaffData.today()) ? "Today" : day.equals(plusDays(-1)) ? "Yesterday" : StaffData.nice(day);
+                    if (!grp.equals(last)) { col.addView(sec(grp), m(0, 16, 0, 4)); last = grp; }
+                    col.addView(logRow(l));
+                    n++;
+                }
+                if (n == 0) empty(col, "Kuch nahi");
+            }
+        };
+    }
+
+    View logRow(JSONObject l) {
+        String act = StaffData.str(l, "action");
+        String user = StaffData.str(l, "userEmail");
+        if (user.contains("@")) user = user.substring(0, user.indexOf('@'));
+        user = cap(user.replace(" (Staff app)", " · app"));
+        JSONObject nv = null;
+        try { String s = StaffData.str(l, "newValue"); if (s.startsWith("{")) nv = new JSONObject(s); } catch (Throwable ignored) {}
+        String icon, verb, detail = "";
+        int fg, bg;
+        if (act.startsWith("DELETE")) { icon = "x"; verb = act.contains("BOOKING") ? "ne booking delete ki (Accounts app)" : "ne entry delete ki (Accounts app)"; fg = Px.RED; bg = Px.RED_SOFT; }
+        else if (act.contains("DISCOUNT")) { icon = "percent"; verb = "ne discount diya"; fg = Px.OR_TXT; bg = Px.OR_SOFT; }
+        else if (act.contains("PRICING")) { icon = "settings"; verb = "ne tour rates badle"; fg = Px.INK2; bg = Px.GREY_SOFT; }
+        else if (act.contains("PAYMENT_EDITED")) { icon = "pencil"; verb = "ne payment edit ki"; fg = Px.BLUE; bg = Px.BLUE_SOFT; }
+        else if (act.contains("PAY")) { icon = "rupee"; verb = "ne payment li"; fg = Px.GREEN; bg = Px.GREEN_SOFT; }
+        else if (act.startsWith("CREATE") && act.contains("BOOKING")) { icon = "plus"; verb = "ne nayi booking banayi"; fg = Px.GREEN; bg = Px.GREEN_SOFT; }
+        else if (act.contains("BOOKING")) { icon = "pencil"; verb = "ne booking edit ki"; fg = Px.BLUE; bg = Px.BLUE_SOFT; }
+        else if (act.contains("EXPENSE")) { icon = "receipt"; verb = act.startsWith("UPDATE") ? "ne kharcha edit kiya" : "ne kharcha add kiya"; fg = Px.RED; bg = Px.RED_SOFT; }
+        else if (act.contains("INQUIR") || act.contains("FOLLOW")) { icon = "chat"; verb = act.startsWith("CREATE") ? "ne nayi inquiry daali" : "ne follow-up likha"; fg = Px.OR_TXT; bg = Px.OR_SOFT; }
+        else if (act.contains("CALL")) { icon = "phone"; verb = "ne missed call update kiya"; fg = Px.INK2; bg = Px.GREY_SOFT; }
+        else if (act.contains("WALLET")) { icon = "wallet"; verb = "ne wallet update kiya"; fg = Px.BLUE; bg = Px.BLUE_SOFT; }
+        else { icon = "history"; verb = act.toLowerCase(Locale.US).replace('_', ' '); fg = Px.INK2; bg = Px.GREY_SOFT; }
+        if (nv != null) {
+            String nm = StaffData.str(nv, "customerName"), no = StaffData.str(nv, "bookingNumber");
+            double am = StaffData.num(nv, "amount");
+            if (am <= 0) am = StaffData.num(nv, "totalAmount");
+            String desc = StaffData.str(nv, "description");
+            detail = (am > 0 ? amt(am) + " · " : "") + (nm.length() > 0 ? cap(nm) : desc) + (no.length() > 0 ? " · " + no : "");
+            if (StaffData.str(nv, "status").length() > 0 && nm.length() == 0) detail += (detail.length() > 0 ? " · " : "") + StaffData.str(nv, "status");
+        }
+        LinearLayout r = U.row(this);
+        r.setGravity(Gravity.TOP);
+        r.setPadding(0, dp(10), 0, dp(10));
+        r.addView(iconTile(icon, fg, bg, 36, 18, 16));
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(12), 0, dp(8), 0);
+        TextView h = tx("", 15, Px.INK, Px.REG);
+        android.text.SpannableString sp = new android.text.SpannableString(user + " " + verb);
+        sp.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, user.length(), 0);
+        h.setText(sp);
+        t.addView(h);
+        if (detail.length() > 0) t.addView(one(s12(detail)));
+        r.addView(t, w(1));
+        String ts = StaffData.str(l, "timestamp");
+        String time = "";
+        try {
+            java.text.SimpleDateFormat in = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US);
+            in.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            time = new java.text.SimpleDateFormat("h:mm a", Locale.US).format(in.parse(ts.substring(0, 19)));
+        } catch (Throwable ignored) {}
+        r.addView(tx(time, 12, Px.INK3, Px.REG));
+        return r;
+    }
+
+    // ---------------- manifest (all upcoming dates) ----------------
+
+    @Override
+    Runnable manifestAll() {
+        return new Runnable() {
+            public void run() {
+                LinearLayout col = page(false);
+                backRow(col, null);
+                col.addView(h28("Passengers Manifest"), m(0, 0, 0, 4));
+                col.addView(s12("Tour date chuno, list WhatsApp par share karo"), m(0, 0, 0, 16));
+                List<JSONObject> l = new ArrayList<JSONObject>(onTourBatches());
+                l.addAll(upcomingBatches());
+                for (final JSONObject b : l) {
+                    double[] s = batchSums(StaffData.str(b, "_id"));
+                    LinearLayout r = U.row(StaffMain.this);
+                    r.setPadding(0, dp(12), 0, dp(12));
+                    r.addView(iconTile("clipboard", Px.INK, Px.GREY_SOFT, 40, 12, 18));
+                    LinearLayout t = U.col(StaffMain.this);
+                    t.setPadding(dp(12), 0, dp(8), 0);
+                    t.addView(b15(cap(StaffData.str(b, "title"))));
+                    t.addView(s12((int) s[0] + " passengers · " + (int) s[4] + " bookings"));
+                    r.addView(t, w(1));
+                    r.addView(Px.icon(StaffMain.this, "right", Px.INK3, 18));
+                    r.setBackground(U.ripple(new GradientDrawable(), 0x14EF7B10));
+                    r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { batchTab = "Passengers"; go(batch(StaffData.str(b, "_id"))); } });
+                    col.addView(r);
+                    col.addView(line());
+                }
+                if (l.isEmpty()) empty(col, "Koi upcoming date nahi");
+            }
+        };
+    }
+
+    // ---------------- more / admin ----------------
+
+    @Override
+    Runnable more() {
+        return new Runnable() {
+            public void run() {
+                LinearLayout col = page(true);
+                LinearLayout tr = titleRow(col, "More");
+                tr.addView(avatar(who(), 40));
+                // live card
+                FrameLayout f = new FrameLayout(StaffMain.this);
+                Px.clip(f, dp(24));
+                Px.lift(f, 8);
+                f.addView(new Px.PhotoView(StaffMain.this, "pahalgam", 0), fill());
+                LinearLayout fc = U.row(StaffMain.this);
+                fc.setGravity(Gravity.BOTTOM);
+                fc.setPadding(dp(16), dp(16), dp(16), dp(16));
+                LinearLayout ft = U.col(StaffMain.this);
+                ft.addView(tx("Customer app + Website", 12, 0xCCFFFFFF, Px.REG));
+                ft.addView(tx("Admin panel kholo", 17, Color.WHITE, Px.SEMI));
+                fc.addView(ft, w(1));
+                fc.addView(glassPill("● App + Site live"));
+                f.addView(fc, fill());
+                f.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openAdmin(); } });
+                col.addView(f, new LinearLayout.LayoutParams(-1, dp(148)));
+
+                col.addView(sec("Customer app"), m(0, 20, 0, 8));
+                col.addView(tileGrid(new String[][]{{"type", "Texts & content", "Home, My Trip"}, {"image", "Photos", "Banners, packages"}, {"bell", "Notification", "Sab customers ko"}, {"pin", "Group updates", "My Trip me"}},
+                        new int[][]{{Px.OR_TXT, Px.OR_SOFT}, {Px.BLUE, Px.BLUE_SOFT}, {Px.RED, Px.RED_SOFT}, {Px.GREEN, Px.GREEN_SOFT}}, new Runnable[]{null, null, null, null}));
+                col.addView(sec("Website"), m(0, 20, 0, 8));
+                col.addView(tileGrid(new String[][]{{"globe", "Texts & prices", "Kashmir page, home"}, {"star", "Packages", "Dates, rates, photos"}},
+                        new int[][]{{Px.INK, Px.GREY_SOFT}, {Px.INK, Px.GREY_SOFT}}, new Runnable[]{null, null}));
+                col.addView(sec("Office tools"), m(0, 20, 0, 8));
+                col.addView(tileGrid(new String[][]{{"chart", "Reports & P&L", "Profit, kharcha"}, {"percent", "Commission", "Mustak, Rizwan"}, {"clipboard", "Manifest", "Passenger list"},
+                                {"calc", "Calculator", "Quote banao"}, {"sparkles", "Ask AI", "Hinglish me poocho"}, {"history", "Activity", "Kisne kya badla"}},
+                        new int[][]{{Px.GREEN, Px.GREEN_SOFT}, {Px.OR_TXT, Px.OR_SOFT}, {Px.INK, Px.GREY_SOFT}, {Px.BLUE, Px.BLUE_SOFT}, {Px.OR, Px.OR_SOFT}, {Px.INK2, Px.GREY_SOFT}},
+                        new Runnable[]{
+                                new Runnable() { public void run() { go(reports()); } }, new Runnable() { public void run() { go(commission()); } },
+                                new Runnable() { public void run() { go(manifestAll()); } }, new Runnable() { public void run() { go(calculator()); } },
+                                new Runnable() { public void run() { go(askAi()); } }, new Runnable() { public void run() { go(activity()); } }}));
+
+                col.addView(sec("Is phone par"), m(0, 20, 0, 8));
+                LinearLayout c = listCard();
+                c.addView(settingRow("refresh", "Accounts data refresh", updatedText(), new View.OnClickListener() { public void onClick(View v) { refresh(true); toast("Refresh ho raha hai..."); } }));
                 c.addView(line());
-                c.addView(settingRow(showMoney() ? R.drawable.st_eye : R.drawable.st_eye_off, showMoney() ? "Amounts dikh rahe hain" : "Amounts chhupe hain", "Tap to change", new View.OnClickListener() {
-                    public void onClick(View v) { prefs.edit().putBoolean("show_money", !showMoney()).apply(); redraw(); }
-                }));
+                c.addView(settingRow(showMoney() ? "eye" : "eyeoff", showMoney() ? "Amounts dikh rahe hain" : "Amounts chhupe hain", "Tap karke badlo", new View.OnClickListener() { public void onClick(View v) { toggleMoney(); } }));
                 c.addView(line());
-                c.addView(settingRow(R.drawable.st_logout, "Logout (" + who() + ")", "Phone se data hat jayega, server par sab safe", new View.OnClickListener() {
+                c.addView(settingRow("logout", "Logout (" + who() + ")", "Sirf is phone se. Server par sab safe.", new View.OnClickListener() {
                     public void onClick(View v) {
                         prefs.edit().clear().apply();
                         Live.prefs(StaffMain.this).edit().remove("admin_until").apply();
@@ -1573,65 +1217,54 @@ public class StaffMain extends Screen {
                 LinearLayout lk = U.row(StaffMain.this);
                 lk.setGravity(Gravity.CENTER);
                 lk.setPadding(0, dp(16), 0, 0);
-                lk.addView(U.icon(StaffMain.this, R.drawable.st_lock, INK2, 14));
-                lk.addView(t2("  Is app se kuch bhi delete nahi hota · v" + bundleVersion()));
+                lk.addView(Px.icon(StaffMain.this, "lock", Px.INK3, 14));
+                lk.addView(s12("  Is app se kuch bhi delete nahi hota · update " + bundleVersion()));
                 col.addView(lk);
             }
         };
     }
 
-    void openAdmin() {
-        Live.prefs(this).edit().putLong("admin_until", System.currentTimeMillis() + 3650L * 86400000L).apply();
-        startActivity(screenIntent(AdminScreen.class));
-    }
-
-    View tiles(String[][] items, int[] icons) {
+    View tileGrid(String[][] items, int[][] colors, final Runnable[] acts) {
         LinearLayout grid = U.col(this);
         for (int i = 0; i < items.length; i += 2) {
             LinearLayout r = U.row(this);
             r.setGravity(Gravity.TOP);
             for (int j = i; j < i + 2; j++) {
-                if (j > i) r.addView(new View(this), new LinearLayout.LayoutParams(dp(12), 1));
+                if (j > i) r.addView(new View(this), new LinearLayout.LayoutParams(dp(8), 1));
                 if (j >= items.length) { r.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1)); continue; }
                 LinearLayout t = U.col(this);
-                t.setBackground(U.ripple(U.round(Color.WHITE, dp(16)), 0x140B7A3E));
-                t.setElevation(dp(1));
-                t.setPadding(dp(16), dp(16), dp(16), dp(16));
-                boolean g = (j % 2 == 0) == ((j / 2) % 2 == 0);
-                FrameLayout ic = new FrameLayout(this);
-                ic.setBackground(U.round(g ? G_SOFT : O_SOFT, dp(12)));
-                FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(20), dp(20));
-                ip.gravity = Gravity.CENTER;
-                ic.addView(U.icon(this, icons[j], g ? G : O, 20), ip);
-                LinearLayout.LayoutParams icl = new LinearLayout.LayoutParams(dp(40), dp(40));
-                icl.bottomMargin = dp(12);
-                t.addView(ic, icl);
-                t.addView(t1(items[j][0]));
-                t.addView(t2(items[j][1]));
-                t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openAdmin(); } });
-                r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+                t.setBackground(U.ripple(Px.stroke(Color.WHITE, dp(18), dp(1), Px.LINE), 0x14EF7B10));
+                Px.lift(t, 1);
+                t.setPadding(dp(12), dp(12), dp(12), dp(12));
+                t.addView(iconTile(items[j][0], colors[j][0], colors[j][1], 40, 12, 20));
+                t.addView(one(tx(items[j][1], 15, Px.INK, Px.SEMI)), m(0, 12, 0, 0));
+                t.addView(one(s12(items[j][2])));
+                final Runnable a = acts[j];
+                t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (a != null) a.run(); else openAdmin(); } });
+                r.addView(t, w(1));
             }
-            grid.addView(r, m(0, 0, 0, 12));
+            grid.addView(r, m(0, 0, 0, 8));
         }
         return grid;
     }
 
-    View settingRow(int icon, String title, String sub, View.OnClickListener l) {
+    View settingRow(String icon, String title, String sub, View.OnClickListener l) {
         LinearLayout r = U.row(this);
         r.setPadding(0, dp(12), 0, dp(12));
-        FrameLayout ic = new FrameLayout(this);
-        ic.setBackground(U.round(0x0F14201A, dp(12)));
-        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(18), dp(18));
-        ip.gravity = Gravity.CENTER;
-        ic.addView(U.icon(this, icon, INK, 18), ip);
-        r.addView(ic, new LinearLayout.LayoutParams(dp(40), dp(40)));
-        LinearLayout tx = U.col(this);
-        tx.setPadding(dp(12), 0, 0, 0);
-        tx.addView(t1(title));
-        tx.addView(t2(sub));
-        r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
-        r.setBackground(U.ripple(new GradientDrawable(), 0x140B7A3E));
+        r.addView(iconTile(icon, Px.INK, Px.GREY_SOFT, 40, 12, 18));
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(12), 0, 0, 0);
+        t.addView(b15(title));
+        t.addView(s12(sub));
+        r.addView(t, w(1));
+        r.setBackground(U.ripple(new GradientDrawable(), 0x14EF7B10));
         r.setOnClickListener(l);
         return r;
+    }
+
+    @Override
+    void openAdmin() {
+        Live.prefs(this).edit().putLong("admin_until", System.currentTimeMillis() + 3650L * 86400000L).apply();
+        startActivity(screenIntent(AdminScreen.class));
     }
 }
