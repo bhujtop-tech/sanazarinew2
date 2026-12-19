@@ -160,6 +160,7 @@ public final class CallLeads {
                 String madeId = sp.getString("lead_" + k.phone, "");
                 if (lead == null && madeId.length() == 0) {
                     if (customers.contains(k.phone)) continue;              // already a booked customer
+                    if (CallPopup.hidden(c, k.phone)) continue;             // staff said "Lead nahi hai"
                     if (skipContacts(c) && k.name.length() > 0) continue;   // staff chose: saved contacts are not leads
                     if (made >= MAX_NEW) continue;
                     JSONObject st = totals(sp, k.phone, null, k);

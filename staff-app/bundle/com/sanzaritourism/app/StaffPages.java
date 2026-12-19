@@ -50,6 +50,21 @@ abstract class StaffPages extends StaffKit {
         openTab(0);
         checkUpdates(false);
         if (CallLeads.on(this)) { CallLeads.schedule(this); if (CallLeads.hasPerms(this)) syncCalls(false); }
+        openFromPopup();
+    }
+
+    /** Call popup buttons "Payment lo" / "Booking kholo" / "Receipt bhejo" open the app on that booking. */
+    void openFromPopup() {
+        String ob = getIntent().getStringExtra("openBooking");
+        if (ob == null) return;
+        String what = getIntent().getStringExtra("openWhat");
+        for (JSONObject b : StaffData.get("tourBookings")) {
+            if (!ob.equals(StaffData.str(b, "_id"))) continue;
+            go(booking(b));
+            if ("pay".equals(what)) go(payForm(b));
+            else if ("receipt".equals(what)) shareReceipt(b);
+            break;
+        }
     }
 
     @Override

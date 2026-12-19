@@ -1275,6 +1275,8 @@ public class StaffMain extends StaffForms {
                 c.addView(officePhoneRow());
                 if (CallLeads.on(StaffMain.this)) {
                     c.addView(line());
+                    c.addView(popupRow());
+                    c.addView(line());
                     final boolean sk = CallLeads.skipContacts(StaffMain.this);
                     c.addView(settingRow("users", sk ? "Saved contacts lead nahi banenge" : "Saved contacts bhi lead banenge", "Tap karke badlo. Booked customer kabhi lead nahi bante.", new View.OnClickListener() {
                         public void onClick(View v) { CallLeads.setSkipContacts(StaffMain.this, !sk); redraw(); }
@@ -1362,12 +1364,66 @@ public class StaffMain extends StaffForms {
                         .setPositiveButton("Haan, chalu karo", new android.content.DialogInterface.OnClickListener() {
                             public void onClick(android.content.DialogInterface d, int w) {
                                 CallLeads.setOn(StaffMain.this, true);
-                                if (CallLeads.hasPerms(StaffMain.this)) syncCalls(true);
-                                else getActivity().requestPermissions(new String[]{CallLeads.READ_LOG, CallLeads.READ_CONTACTS}, 77);
+                                if (CallLeads.hasPerms(StaffMain.this) && (!CallPopup.shellReady(StaffMain.this) || CallPopup.hasState(StaffMain.this))) syncCalls(true);
+                                else askCallPerms();
                                 redraw();
                             }
                         })
                         .setNegativeButton("Nahi", null).show();
+            }
+        });
+    }
+
+    /** Call log + contacts, and on APK v1.3+ also call state + notifications (for the popup). */
+    void askCallPerms() {
+        java.util.List<String> want = new java.util.ArrayList<String>();
+        want.add(CallLeads.READ_LOG);
+        want.add(CallLeads.READ_CONTACTS);
+        if (CallPopup.shellReady(this)) {
+            want.add(CallPopup.READ_STATE);
+            if (android.os.Build.VERSION.SDK_INT >= 33) want.add(CallPopup.NOTIFY);
+        }
+        getActivity().requestPermissions(want.toArray(new String[0]), 77);
+    }
+
+    /** "Call cut popup": status, permissions, test. */
+    View popupRow() {
+        final boolean ready = CallPopup.shellReady(this);
+        final boolean on = CallPopup.on(this);
+        String sub;
+        if (!ready) sub = "Iske liye naya app v1.3 chahiye";
+        else if (!on) sub = "Band. Tap karke chalu karo";
+        else if (!CallPopup.hasState(this)) sub = "Call ki jaankari ki permission chahiye. Tap karo.";
+        else if (!CallPopup.canOverlay(this)) sub = "\"Doosre apps ke upar dikhao\" chalu karo, warna sirf notification aayega. Tap karo.";
+        else sub = "Chalu · har call ke baad popup aayega";
+        return settingRow("bell", on && ready ? "Call cut popup (chalu)" : "Call cut popup", sub, new View.OnClickListener() {
+            public void onClick(View v) {
+                if (!ready) {
+                    new android.app.AlertDialog.Builder(getActivity()).setTitle("Naya app chahiye")
+                            .setMessage("Call cut hote hi popup ke liye Staff app v1.3 install karo. Office se APK file le lo.")
+                            .setPositiveButton("Theek hai", null).show();
+                    return;
+                }
+                if (on && !CallPopup.hasState(StaffMain.this)) { askCallPerms(); return; }
+                if (on && !CallPopup.canOverlay(StaffMain.this)) {
+                    try {
+                        startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                android.net.Uri.parse("package:" + getPackageName())));
+                        toast("Sanzari Staff ke liye switch chalu karo");
+                    } catch (Throwable t) { toast("Settings nahi khula"); }
+                    return;
+                }
+                String[] o = on ? new String[]{"Test popup dekho", "Popup band karo"} : new String[]{"Popup chalu karo"};
+                choose("Call cut popup", o, new Pick() {
+                    public void pick(String x) {
+                        if (x.startsWith("Test")) {
+                            CallPopup.open(StaffMain.this, "9876501234", "", android.provider.CallLog.Calls.INCOMING_TYPE, 192, System.currentTimeMillis(), true);
+                            return;
+                        }
+                        CallPopup.setOn(StaffMain.this, x.startsWith("Popup chalu"));
+                        redraw();
+                    }
+                });
             }
         });
     }
