@@ -105,6 +105,7 @@ abstract class StaffKit extends Screen {
             content.setTranslationY(dp(14));
             content.animate().alpha(1f).translationY(0).setDuration(240)
                     .setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+            stagger(content);
         }
         int f = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
         if (!darkTop) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
@@ -114,6 +115,99 @@ abstract class StaffKit extends Screen {
         if (top) buildTabs();
         tabBar.bringToFront();
         overlay.bringToFront();
+    }
+
+    /** First rows of the page column slide up one after another (iOS list feel). */
+    void stagger(View root) {
+        ScrollView sv = firstScroll(root);
+        if (sv == null || sv.getChildCount() == 0 || !(sv.getChildAt(0) instanceof ViewGroup)) return;
+        ViewGroup col = (ViewGroup) sv.getChildAt(0);
+        for (int i = 0, n = 0; i < col.getChildCount() && n < 12; i++) {
+            View c = col.getChildAt(i);
+            if (c.getVisibility() != View.VISIBLE) continue;
+            c.setAlpha(0f);
+            c.setTranslationY(dp(16));
+            c.animate().alpha(1f).translationY(0).setStartDelay(40 + n * 28L).setDuration(320).setInterpolator(ease()).start();
+            n++;
+        }
+    }
+
+    static ScrollView firstScroll(View v) {
+        if (v instanceof ScrollView) return (ScrollView) v;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) { ScrollView r = firstScroll(((ViewGroup) v).getChildAt(i)); if (r != null) return r; }
+        return null;
+    }
+
+    // ---------------- success animation after a save ----------------
+
+    /** Animated tick that draws itself. */
+    static class Tick extends View {
+        float t = Px.ANIM ? 0 : 1;
+        final android.graphics.Paint ring = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), mark = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        Tick(android.content.Context c) {
+            super(c);
+            float w = U.dp(c, 3.5f);
+            ring.setStyle(android.graphics.Paint.Style.STROKE); ring.setStrokeWidth(w); ring.setColor(0xFF34C759); ring.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            mark.setStyle(android.graphics.Paint.Style.STROKE); mark.setStrokeWidth(w); mark.setColor(Color.WHITE); mark.setStrokeCap(android.graphics.Paint.Cap.ROUND); mark.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+        }
+        void play() {
+            if (!Px.ANIM) return;
+            android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            a.setDuration(520);
+            a.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f));
+            a.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() { public void onAnimationUpdate(android.animation.ValueAnimator x) { t = (Float) x.getAnimatedValue(); invalidate(); } });
+            a.start();
+        }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), h = getHeight(), pad = ring.getStrokeWidth();
+            android.graphics.RectF r = new android.graphics.RectF(pad, pad, w - pad, h - pad);
+            c.drawArc(r, -90, 360 * Math.min(1f, t * 1.6f), false, ring);
+            float k = Math.max(0f, Math.min(1f, (t - 0.35f) / 0.65f));
+            if (k <= 0) return;
+            float x1 = w * 0.29f, y1 = h * 0.52f, x2 = w * 0.44f, y2 = h * 0.66f, x3 = w * 0.72f, y3 = h * 0.37f;
+            android.graphics.Path p = new android.graphics.Path();
+            p.moveTo(x1, y1);
+            if (k < 0.4f) { float q = k / 0.4f; p.lineTo(x1 + (x2 - x1) * q, y1 + (y2 - y1) * q); }
+            else { float q = (k - 0.4f) / 0.6f; p.lineTo(x2, y2); p.lineTo(x2 + (x3 - x2) * q, y2 + (y3 - y2) * q); }
+            c.drawPath(p, mark);
+        }
+    }
+
+    /** iOS-style "Saved" card: pops in, tick draws itself, fades away. Replaces the plain toast after saves. */
+    void success(String text) {
+        final LinearLayout hud = U.col(this);
+        hud.setGravity(Gravity.CENTER_HORIZONTAL);
+        hud.setPadding(dp(22), dp(22), dp(22), dp(18));
+        hud.setBackground(Px.round(0xF21C1B18, dp(22)));
+        Tick tk = new Tick(this);
+        hud.addView(tk, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        TextView l = tx(text, 15, Color.WHITE, Px.SEMI);
+        l.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2);
+        ll.topMargin = dp(12);
+        hud.addView(l, ll);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(172), -2, Gravity.CENTER);
+        root.addView(hud, lp);
+        hud.bringToFront();
+        try { root.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); } catch (Throwable ignored) {}
+        if (!Px.ANIM) { ui.postDelayed(new Runnable() { public void run() { root.removeView(hud); } }, 1200); return; }
+        hud.setAlpha(0f);
+        hud.setScaleX(0.8f);
+        hud.setScaleY(0.8f);
+        hud.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(new android.view.animation.OvershootInterpolator(1.6f)).start();
+        tk.play();
+        ui.postDelayed(new Runnable() {
+            public void run() {
+                hud.animate().alpha(0f).scaleX(0.92f).scaleY(0.92f).setDuration(220).withEndAction(new Runnable() { public void run() { root.removeView(hud); } }).start();
+            }
+        }, 1150);
+    }
+
+    /** Briefly glows a view (the item that was just added or changed). */
+    void flash(View v) {
+        if (!Px.ANIM || v == null) return;
+        v.setScaleX(0.97f); v.setScaleY(0.97f);
+        v.animate().scaleX(1f).scaleY(1f).setDuration(420).setInterpolator(new android.view.animation.OvershootInterpolator(2f)).start();
     }
 
     /** Every tappable card / button shrinks a little while pressed (micro animation). */
@@ -133,9 +227,9 @@ abstract class StaffKit extends Screen {
         public boolean onTouch(View v, android.view.MotionEvent e) {
             int a = e.getActionMasked();
             float s = v.getWidth() > U.dp(v.getContext(), 200) ? 0.98f : 0.94f;
-            if (a == android.view.MotionEvent.ACTION_DOWN) v.animate().scaleX(s).scaleY(s).setDuration(90).start();
+            if (a == android.view.MotionEvent.ACTION_DOWN) v.animate().scaleX(s).scaleY(s).alpha(0.82f).setDuration(90).setInterpolator(null).start();
             else if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL)
-                v.animate().scaleX(1f).scaleY(1f).setDuration(220).setInterpolator(new android.view.animation.OvershootInterpolator(2.5f)).start();
+                v.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(260).setInterpolator(new android.view.animation.OvershootInterpolator(2.2f)).start();
             return false;
         }
     };
@@ -218,18 +312,65 @@ abstract class StaffKit extends Screen {
 
     // ---------------- overlay (drawer, sheets) ----------------
 
+    /** Drawer parts the open / close animation moves (set by openDrawer, else null). */
+    View ovMenu, ovPeek;
+    ViewGroup ovItems;
+    int overlayGen;
+
+    static android.view.animation.Interpolator ease() { return new android.view.animation.DecelerateInterpolator(2.2f); }
+
     void openOverlay(View v) {
+        overlayGen++;
         overlay.removeAllViews();
         overlay.addView(v, new FrameLayout.LayoutParams(-1, -1));
         overlay.setVisibility(View.VISIBLE);
         overlay.bringToFront();
         tabBar.setVisibility(View.GONE);
+        if (!Px.ANIM) return;
+        pressable(v);
+        // iOS-style: background fades in, menu slides from the left, page card slides and settles, rows come in one by one
+        v.setAlpha(0f);
+        v.animate().alpha(1f).setDuration(200).start();
+        if (ovMenu != null) {
+            ovMenu.setTranslationX(-dp(56));
+            ovMenu.animate().translationX(0).setDuration(380).setInterpolator(ease()).start();
+        }
+        if (ovPeek != null) {
+            ovPeek.setTranslationX(-dp(160));
+            ovPeek.setScaleX(1.12f);
+            ovPeek.setScaleY(1.12f);
+            ovPeek.animate().translationX(0).scaleX(1f).scaleY(1f).setDuration(420).setInterpolator(ease()).start();
+        }
+        if (ovItems != null) {
+            for (int i = 0; i < ovItems.getChildCount(); i++) {
+                View c = ovItems.getChildAt(i);
+                c.setAlpha(0f);
+                c.setTranslationX(-dp(18));
+                c.animate().alpha(1f).translationX(0).setStartDelay(60 + Math.min(i, 14) * 22L).setDuration(300).setInterpolator(ease()).start();
+            }
+        }
     }
 
     void closeOverlay() {
+        if (!Px.ANIM || overlay.getVisibility() != View.VISIBLE || overlay.getChildCount() == 0) { closeOverlayNow(); return; }
+        final int gen = overlayGen;
+        View v = overlay.getChildAt(0);
+        tabBar.setVisibility(stack.isEmpty() && loggedIn() ? View.VISIBLE : View.GONE);
+        if (stack.isEmpty() && loggedIn()) { tabBar.setAlpha(0f); tabBar.animate().alpha(1f).setDuration(220).start(); }
+        if (ovMenu != null) ovMenu.animate().translationX(-dp(56)).setDuration(220).setInterpolator(new android.view.animation.AccelerateInterpolator(1.5f)).start();
+        if (ovPeek != null) ovPeek.animate().translationX(-dp(160)).scaleX(1.12f).scaleY(1.12f).setDuration(240).setInterpolator(new android.view.animation.AccelerateInterpolator(1.5f)).start();
+        overlay.bringToFront();
+        v.animate().alpha(0f).setDuration(240).withEndAction(new Runnable() {
+            public void run() { if (gen == overlayGen) closeOverlayNow(); }
+        }).start();
+    }
+
+    void closeOverlayNow() {
         overlay.removeAllViews();
         overlay.setVisibility(View.GONE);
+        ovMenu = null; ovPeek = null; ovItems = null;
         tabBar.setVisibility(stack.isEmpty() && loggedIn() ? View.VISIBLE : View.GONE);
+        tabBar.setAlpha(1f);
     }
 
     // ---------------- text ----------------
@@ -688,7 +829,7 @@ abstract class StaffKit extends Screen {
     void save(String busy, final Work w, final Runnable after) { save(busy, StaffData.WRITE_COLLS, w, after); }
 
     /** colls = the lists this save changes; only those are read again afterwards (saves Firebase reads). */
-    void save(String busy, final String[] colls, final Work w, final Runnable after) {
+    void save(final String busy, final String[] colls, final Work w, final Runnable after) {
         final android.app.ProgressDialog pd = android.app.ProgressDialog.show(getActivity(), null, busy, true, false);
         new Thread(new Runnable() {
             public void run() {
@@ -701,7 +842,8 @@ abstract class StaffKit extends Screen {
                         try { pd.dismiss(); } catch (Throwable ignored) {}
                         if (isFinishing()) return;
                         if (e != null) { toast("Could not save: " + e); return; }
-                        toast("Saved");
+                        success(busy.startsWith("Saving payment") ? "Payment saved" : busy.startsWith("Saving booking") ? "Booking saved"
+                                : busy.startsWith("Saving inquiry") || busy.startsWith("Saving lead") ? "Lead saved" : "Saved");
                         if (after != null) after.run(); else redraw();
                     }
                 });
@@ -761,6 +903,10 @@ abstract class StaffKit extends Screen {
             w.setGravity(Gravity.BOTTOM);
             w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
             w.setDimAmount(0.5f);
+        }
+        if (Px.ANIM) {
+            pressable(content);
+            if (w != null) w.setWindowAnimations(android.R.style.Animation_InputMethod);   // slides up from the bottom
         }
         d.show();
         return d;

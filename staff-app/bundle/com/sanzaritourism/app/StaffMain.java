@@ -193,6 +193,32 @@ public class StaffMain extends StaffForms {
         dlg[0] = sheet(c);
     }
 
+    /** Lead made today (phone's own date). */
+    static boolean isNewToday(JSONObject q) {
+        String c = StaffData.str(q, "createdAt");
+        if (c.length() < 10) return false;
+        try {
+            java.text.SimpleDateFormat in = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US);
+            in.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            java.util.Date d = c.length() >= 19 ? in.parse(c.substring(0, 19)) : null;
+            String day = d != null ? new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(d) : c.substring(0, 10);
+            return day.equals(StaffData.today());
+        } catch (Exception e) { return c.startsWith(StaffData.today()); }
+    }
+
+    /** Small orange NEW badge that gently pulses once. */
+    View newTag() {
+        TextView p = tx("NEW", 10, Color.WHITE, Px.BOLD);
+        p.setLetterSpacing(0.08f);
+        p.setBackground(Px.orange(dp(8)));
+        p.setPadding(dp(6), dp(2), dp(6), dp(2));
+        if (Px.ANIM) {
+            p.setScaleX(0.4f); p.setScaleY(0.4f); p.setAlpha(0f);
+            p.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(250).setDuration(420).setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start();
+        }
+        return p;
+    }
+
     @Override
     void openCallLeads() { leadsView = "Inquiries"; leadsFilter = "Calls"; openTab(2); }
 
@@ -204,7 +230,15 @@ public class StaffMain extends StaffForms {
         r.addView(avatar(StaffData.str(q, "customerName"), 40));
         LinearLayout t = U.col(this);
         t.setPadding(dp(12), 0, dp(8), 0);
-        t.addView(one(tx(cap(StaffData.str(q, "customerName")), 15, Px.INK, Px.SEMI)));
+        LinearLayout nm = U.row(this);
+        nm.setGravity(Gravity.CENTER_VERTICAL);
+        TextView nmT = tx(cap(StaffData.str(q, "customerName")), 15, Px.INK, Px.SEMI);
+        nmT.setSingleLine(true);
+        nmT.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        if (isNewToday(q)) nmT.setMaxWidth(dp(170));
+        nm.addView(nmT, new LinearLayout.LayoutParams(-2, -2));
+        if (isNewToday(q)) { LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2); tl.leftMargin = dp(6); nm.addView(newTag(), tl); }
+        t.addView(nm);
         String city = StaffData.str(q, "fromCity");
         long pax = Math.round(StaffData.num(q, "totalPax"));
         String dest = shortDest(StaffData.str(q, "destination"));

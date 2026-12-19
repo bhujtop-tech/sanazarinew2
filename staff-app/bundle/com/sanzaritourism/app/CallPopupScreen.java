@@ -306,7 +306,7 @@ public class CallPopupScreen extends StaffMain {
                 }
                 StaffData.saveCache(CallPopupScreen.this);   // the app shows it right away, even if Firebase reads are used up
             }
-        }, new Runnable() { public void run() { finish(); } });
+        }, new Runnable() { public void run() { ui.postDelayed(new Runnable() { public void run() { finish(); } }, 1000); } });
     }
 
     // ---------------- existing lead ----------------
@@ -349,7 +349,7 @@ public class CallPopupScreen extends StaffMain {
                 StaffWrite.addFollowUp(id, nt.length() > 0 ? nt : "Call done (" + typeText().toLowerCase(Locale.US) + ", " + durText() + ")", fu, st, who().length() > 0 ? who() : CallLeads.WHO);
                 try { CallLeads.sync(CallPopupScreen.this); } catch (Throwable ignored) {}
             }
-        }, new Runnable() { public void run() { finish(); } });
+        }, new Runnable() { public void run() { ui.postDelayed(new Runnable() { public void run() { finish(); } }, 1000); } });
     }
 
     // ---------------- booked customer ----------------
