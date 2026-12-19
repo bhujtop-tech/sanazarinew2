@@ -25,7 +25,7 @@ import java.util.TimeZone;
 /**
  * Office phone call log -> Leads (Sanzari Accounts tourInquiries).
  *
- * Only runs on the phone where staff turned on "Ye office phone hai" (needs staff APK v1.2, which
+ * Only runs on the phone where staff turned on "This is the office phone" (needs staff APK v1.2, which
  * asks for call log + contacts permission and wakes CallJob about every 15 minutes).
  * - A number that is not a lead yet and not a booked customer becomes a NEW lead (source "Phone Call").
  * - A number that already is a lead gets its call numbers updated: calls in / out / missed, talk time,
@@ -104,7 +104,8 @@ public final class CallLeads {
         SharedPreferences sp = p(c);
         if (!on(c) || !hasPerms(c)) return -1;
         if (StaffData.loadedAt == 0) StaffData.loadCache(c);
-        if (StaffData.loadedAt == 0) { done(c, "Accounts data abhi phone me nahi hai, isliye ruk gaya"); return -1; }
+        else StaffData.reloadIfNewer(c);   // the app or another job may have saved newer data
+        if (StaffData.loadedAt == 0) { done(c, "Accounts data is not on the phone yet, so it waited"); return -1; }
         long since = sp.getLong("since", 0);
         if (since == 0) since = System.currentTimeMillis() - FIRST_DAYS * 86400000L;
 
@@ -135,12 +136,12 @@ public final class CallLeads {
                 if (cached != null && cached.trim().length() > 0) k.name = cached.trim();
             }
         } catch (Throwable t) {
-            done(c, "Call log nahi padh paya");
+            done(c, "Could not read the call log");
             return -1;
         } finally {
             if (cur != null) try { cur.close(); } catch (Throwable ignored) {}
         }
-        if (got.isEmpty()) { sp.edit().putLong("since", maxDate).apply(); done(c, "Koi naya call nahi"); return 0; }
+        if (got.isEmpty()) { sp.edit().putLong("since", maxDate).apply(); done(c, "No new calls"); return 0; }
 
         // What we already know, from the phone copy of Accounts data (no Firebase reads).
         Set<String> customers = new HashSet<String>();
@@ -160,7 +161,7 @@ public final class CallLeads {
                 String madeId = sp.getString("lead_" + k.phone, "");
                 if (lead == null && madeId.length() == 0) {
                     if (customers.contains(k.phone)) continue;              // already a booked customer
-                    if (CallPopup.hidden(c, k.phone)) continue;             // staff said "Lead nahi hai"
+                    if (CallPopup.hidden(c, k.phone)) continue;             // staff said "Not a lead"
                     if (skipContacts(c) && k.name.length() > 0) continue;   // staff chose: saved contacts are not leads
                     if (made >= MAX_NEW) continue;
                     JSONObject st = totals(sp, k.phone, null, k);
@@ -177,7 +178,7 @@ public final class CallLeads {
                             .put("notes", "")
                             .put("paxAdults", 0).put("paxChildren", 0).put("totalPax", 0)
                             .put("followUpDate", StaffData.today())
-                            .put("discussionSummary", "Office phone par call (" + typeText(k.lastType) + "). Auto lead, baat karke details bharo.")
+                            .put("discussionSummary", "Office phone call (" + typeText(k.lastType) + "). Auto lead: call back and fill in the details.")
                             .put("autoLead", true);
                     putStats(q, st, k.name);
                     String id = StaffWrite.addInquiry(q, WHO);
@@ -205,13 +206,14 @@ public final class CallLeads {
             if (updates.length() > 0) StaffWrite.commit(updates);
         } catch (Throwable t) {
             // Stats stay saved per number; calls are read again next time from the same point.
-            done(c, "Network nahi mila, agli baar phir try karega");
+            done(c, "No network, will try again next time");
             return -1;
         }
+        if (made > 0 || updated > 0) StaffData.saveCache(c);   // so the app shows them at once, even if this ran in the background
         String today = StaffData.today();
         int cnt = (today.equals(sp.getString("newDay", "")) ? sp.getInt("newCount", 0) : 0) + made;
         sp.edit().putLong("since", maxDate).putString("newDay", today).putInt("newCount", cnt).apply();
-        done(c, made + " naye lead, " + updated + " lead me call update");
+        done(c, made + (made == 1 ? " new lead, " : " new leads, ") + updated + " updated");
         return made;
     }
 
@@ -271,7 +273,7 @@ public final class CallLeads {
         return "";
     }
 
-    /** ISO time -> "Aaj 3:10 PM" / "Kal 11:02 AM" / "12 Dec 4:30 PM" in phone time. */
+    /** ISO time -> "Today 3:10 PM" / "Yesterday 11:02 AM" / "12 Dec 4:30 PM" in phone time. */
     public static String when(String iso) {
         try {
             SimpleDateFormat in = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US);
@@ -279,8 +281,8 @@ public final class CallLeads {
             Date d = in.parse(iso.length() > 19 ? iso.substring(0, 19) : iso);
             String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(d);
             String t = new SimpleDateFormat("h:mm a", Locale.US).format(d);
-            if (day.equals(StaffData.today())) return "Aaj " + t;
-            if (day.equals(new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(System.currentTimeMillis() - 86400000L)))) return "Kal " + t;
+            if (day.equals(StaffData.today())) return "Today " + t;
+            if (day.equals(new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(System.currentTimeMillis() - 86400000L)))) return "Yesterday " + t;
             return new SimpleDateFormat("d MMM", Locale.US).format(d) + " " + t;
         } catch (Exception e) { return ""; }
     }

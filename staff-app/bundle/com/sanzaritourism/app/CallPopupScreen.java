@@ -20,6 +20,7 @@ import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -37,7 +38,7 @@ public class CallPopupScreen extends StaffMain {
     LinearLayout sheet;
 
     // form state
-    String fName = "", fDest = "Kashmir", fFu = "Kal", fNote = "", fStatus = "";
+    String fName = "", fDest = "Kashmir", fFu = "Tomorrow", fNote = "", fStatus = "";
     int fAdults = 2, fKids = 0;
 
     @Override
@@ -80,7 +81,7 @@ public class CallPopupScreen extends StaffMain {
 
     boolean missed() { return type == CallLog.Calls.MISSED_TYPE || type == 5; }
 
-    String typeText() { return missed() ? "Missed" : type == CallLog.Calls.OUTGOING_TYPE ? "Kiya" : "Aaya"; }
+    String typeText() { return missed() ? "Missed" : type == CallLog.Calls.OUTGOING_TYPE ? "Outgoing" : "Incoming"; }
 
     String durText() {
         if (dur <= 0) return "0s";
@@ -222,18 +223,18 @@ public class CallPopupScreen extends StaffMain {
 
     void newView() {
         brand(null);
-        headPill(missed() ? "● MISSED CALL · NAYA NUMBER" : "● NAYA NUMBER", missed() ? Px.RED : Px.OR_TXT, missed() ? Px.RED_SOFT : Px.OR_SOFT);
-        big(name.length() > 0 ? name : "+91 " + pretty(phone), (name.length() > 0 ? "+91 " + pretty(phone) + " · " : "") + "Pehli baar call · " + typeText() + " · " + when());
-        stats(new String[][]{{durText(), "Baat"}, {typeText(), "Call"}, {name.length() > 0 ? "Saved" : "Nahi", "Contact"}}, missed() ? 1 : -1);
-        TextView save = cta("+  Lead save karo");
+        headPill(missed() ? "● MISSED CALL · NEW NUMBER" : "● NEW NUMBER", missed() ? Px.RED : Px.OR_TXT, missed() ? Px.RED_SOFT : Px.OR_SOFT);
+        big(name.length() > 0 ? name : "+91 " + pretty(phone), (name.length() > 0 ? "+91 " + pretty(phone) + " · " : "") + "First call · " + typeText() + " · " + when());
+        stats(new String[][]{{durText(), "Talk"}, {typeText(), "Call"}, {name.length() > 0 ? "Saved" : "No", "Contact"}}, missed() ? 1 : -1);
+        TextView save = cta("+  Save as lead");
         save.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { mode = "form"; draw(); } });
         add(save, 0);
-        if (missed()) { TextView cb = ghost("Wapas call karo"); cb.setOnClickListener(callBack()); add(cb, 8); }
-        TextView later = ghost("Baad me"), no = ghost("Lead nahi hai");
+        if (missed()) { TextView cb = ghost("Call back"); cb.setOnClickListener(callBack()); add(cb, 8); }
+        TextView later = ghost("Later"), no = ghost("Not a lead");
         later.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { close(); } });
         no.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { notLead(); } });
         two(later, no);
-        TextView hint = s12("\"Baad me\" dabaya to bhi Leads me Auto lead ban jayega");
+        TextView hint = s12("Even if you tap \"Later\", an Auto lead is added in Leads");
         hint.setGravity(Gravity.CENTER);
         sheet.addView(hint, m(0, 10, 0, 0));
     }
@@ -241,24 +242,24 @@ public class CallPopupScreen extends StaffMain {
     static String pretty(String p10) { return p10.length() == 10 ? p10.substring(0, 5) + " " + p10.substring(5) : p10; }
 
     void form() {
-        brand("Naya lead");
-        label(sheet, "Naam");
-        sheet.addView(field("Customer ka naam", fName, TXT, new Text() { public void set(String s) { fName = s; } }));
-        label(sheet, "Kahan jana hai");
+        brand("New lead");
+        label(sheet, "Name");
+        sheet.addView(field("Customer name", fName, TXT, new Text() { public void set(String s) { fName = s; } }));
+        label(sheet, "Destination");
         sheet.addView(chips(new String[]{"Kashmir", "Kerala", "Goa", "Rajasthan", "Custom"}, fDest, new Pick() { public void pick(String v) { fDest = v; draw(); } }));
         sheet.addView(stepper("Adults", null, fAdults, 1, new Text() { public void set(String s) { fAdults = Integer.parseInt(s); draw(); } }), m(0, 8, 0, 0));
-        sheet.addView(stepper("Bachche", "5-11 saal", fKids, 0, new Text() { public void set(String s) { fKids = Integer.parseInt(s); draw(); } }));
+        sheet.addView(stepper("Kids", "5-11 years", fKids, 0, new Text() { public void set(String s) { fKids = Integer.parseInt(s); draw(); } }));
         label(sheet, "Follow-up");
-        sheet.addView(chips(new String[]{"Aaj", "Kal", "3 din", "7 din"}, fFu, new Pick() { public void pick(String v) { fFu = v; draw(); } }));
-        label(sheet, "Kya baat hui");
+        sheet.addView(chips(new String[]{"Today", "Tomorrow", "3 days", "7 days"}, fFu, new Pick() { public void pick(String v) { fFu = v; draw(); } }));
+        label(sheet, "What was discussed");
         sheet.addView(field("Date, train / flight, budget...", fNote, TXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE, new Text() { public void set(String s) { fNote = s; } }));
-        TextView save = cta("Save karo");
+        TextView save = cta("Save");
         save.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { saveNew(); } });
         add(save, 16);
     }
 
     String fuDate(String label) {
-        int d = "Aaj".equals(label) ? 0 : "Kal".equals(label) ? 1 : "3 din".equals(label) ? 3 : "7 din".equals(label) ? 7 : "Sunday".equals(label) ? daysToSunday() : 1;
+        int d = "Today".equals(label) ? 0 : "Tomorrow".equals(label) ? 1 : "3 days".equals(label) ? 3 : "7 days".equals(label) ? 7 : "Sunday".equals(label) ? daysToSunday() : 1;
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(System.currentTimeMillis() + d * 86400000L));
     }
 
@@ -269,10 +270,10 @@ public class CallPopupScreen extends StaffMain {
     }
 
     void saveNew() {
-        if (test) { toast("Test popup: kuch save nahi hua"); finish(); return; }
+        if (test) { toast("Test popup: nothing was saved"); finish(); return; }
         final String nm = fName.trim(), dest = fDest, fu = fuDate(fFu), nt = fNote.trim();
         final int ad = fAdults, kd = fKids;
-        save("Lead save ho raha hai...", new String[]{"tourInquiries"}, new Work() {
+        save("Saving lead...", new String[]{"tourInquiries"}, new Work() {
             public void run() throws Exception {
                 CallLeads.sync(CallPopupScreen.this);          // makes the auto lead with call numbers, if not there yet
                 String id = CallLeads.p(CallPopupScreen.this).getString("lead_" + phone, "");
@@ -285,9 +286,12 @@ public class CallPopupScreen extends StaffMain {
                 if (id.length() == 0) {
                     f.put("customerPhone", phone).put("status", "New").put("assignedTo", "Office Staff").put("fromCity", "")
                             .put("preferredDate", "").put("budget", "").put("notes", "")
-                            .put("discussionSummary", nt.length() > 0 ? nt : "Office phone par call. Popup se lead.");
+                            .put("discussionSummary", nt.length() > 0 ? nt : "Office phone call. Lead from popup.");
                     id = StaffWrite.addInquiry(f, who().length() > 0 ? who() : CallLeads.WHO);
                     CallLeads.p(CallPopupScreen.this).edit().putString("lead_" + phone, id).apply();
+                    JSONObject local = new JSONObject(f.toString()).put("_id", id).put("createdAt", StaffWrite.isoNow());
+                    List<JSONObject> l = StaffData.DATA.get("tourInquiries");
+                    if (l != null) l.add(0, local);
                 } else {
                     JSONObject typed = new JSONObject();
                     java.util.Iterator<String> it = f.keys();
@@ -295,7 +299,12 @@ public class CallPopupScreen extends StaffMain {
                     typed.put("updatedAt", Fire.s(StaffWrite.isoNow()));
                     StaffWrite.commit(new org.json.JSONArray().put(StaffWrite.update(StaffWrite.PROJECT + "/tourInquiries/" + id, typed, null)));
                     if (nt.length() > 0) StaffWrite.addFollowUp(id, nt, fu, "In Discussion", who().length() > 0 ? who() : CallLeads.WHO);
+                    for (JSONObject q : StaffData.get("tourInquiries")) if (id.equals(StaffData.str(q, "_id"))) {
+                        java.util.Iterator<String> k2 = f.keys();
+                        while (k2.hasNext()) { String k = k2.next(); q.put(k, f.get(k)); }
+                    }
                 }
+                StaffData.saveCache(CallPopupScreen.this);   // the app shows it right away, even if Firebase reads are used up
             }
         }, new Runnable() { public void run() { finish(); } });
     }
@@ -315,29 +324,29 @@ public class CallPopupScreen extends StaffMain {
         if (fu.length() >= 10) meta.append(meta.length() > 0 ? " · " : "").append("Follow-up ").append(StaffData.nice(fu));
         big(cap(StaffData.str(lead, "customerName")), meta.toString());
         String last = lastNote(lead);
-        if (last.length() > 0) { sheet.addView(new View(this), m(0, 10, 0, 0)); note("Pichhli baar: \"" + last + "\""); }
+        if (last.length() > 0) { sheet.addView(new View(this), m(0, 10, 0, 0)); note("Last time: \"" + last + "\""); }
         long calls = Math.round(StaffData.num(lead, "callCount")) + 1;
         long talk = Math.round(StaffData.num(lead, "talkSeconds")) + dur;
-        stats(new String[][]{{String.valueOf(calls), "Calls"}, {CallLeads.talk(talk), "Total baat"}, {missed() ? "Missed" : durText(), "Abhi"}}, missed() ? 2 : -1);
+        stats(new String[][]{{String.valueOf(calls), "Calls"}, {CallLeads.talk(talk), "Total talk"}, {missed() ? "Missed" : durText(), "This call"}}, missed() ? 2 : -1);
         label(sheet, "Status");
         sheet.addView(chips(StaffWrite.INQUIRY_STATUS, fStatus, new Pick() { public void pick(String v) { fStatus = v; draw(); } }));
-        label(sheet, "Kya baat hui");
-        sheet.addView(field("Note likho", fNote, TXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE, new Text() { public void set(String s) { fNote = s; } }));
-        label(sheet, "Agla follow-up");
-        if (fFu.equals("Kal") && fNote.length() == 0) { /* default stays Kal */ }
-        sheet.addView(chips(new String[]{"Aaj", "Kal", "3 din", "Sunday", "7 din"}, fFu, new Pick() { public void pick(String v) { fFu = v; draw(); } }));
-        TextView save = cta("Save karo");
+        label(sheet, "What was discussed");
+        sheet.addView(field("Write a note", fNote, TXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE, new Text() { public void set(String s) { fNote = s; } }));
+        label(sheet, "Next follow-up");
+        if (fFu.equals("Tomorrow") && fNote.length() == 0) { /* default stays Tomorrow */ }
+        sheet.addView(chips(new String[]{"Today", "Tomorrow", "3 days", "Sunday", "7 days"}, fFu, new Pick() { public void pick(String v) { fFu = v; draw(); } }));
+        TextView save = cta("Save");
         save.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { saveLead(); } });
         add(save, 16);
-        if (missed()) { TextView cb = ghost("Wapas call karo"); cb.setOnClickListener(callBack()); add(cb, 8); }
+        if (missed()) { TextView cb = ghost("Call back"); cb.setOnClickListener(callBack()); add(cb, 8); }
     }
 
     void saveLead() {
-        if (test) { toast("Test popup: kuch save nahi hua"); finish(); return; }
+        if (test) { toast("Test popup: nothing was saved"); finish(); return; }
         final String id = StaffData.str(lead, "_id"), nt = fNote.trim(), fu = fuDate(fFu), st = fStatus;
-        save("Save ho raha hai...", new String[]{"tourInquiries"}, new Work() {
+        save("Saving...", new String[]{"tourInquiries"}, new Work() {
             public void run() throws Exception {
-                StaffWrite.addFollowUp(id, nt.length() > 0 ? nt : "Call hua (" + typeText().toLowerCase(Locale.US) + ", " + durText() + ")", fu, st, who().length() > 0 ? who() : CallLeads.WHO);
+                StaffWrite.addFollowUp(id, nt.length() > 0 ? nt : "Call done (" + typeText().toLowerCase(Locale.US) + ", " + durText() + ")", fu, st, who().length() > 0 ? who() : CallLeads.WHO);
                 try { CallLeads.sync(CallPopupScreen.this); } catch (Throwable ignored) {}
             }
         }, new Runnable() { public void run() { finish(); } });
@@ -357,17 +366,17 @@ public class CallPopupScreen extends StaffMain {
         if (tc.length() > 0) meta += " · " + tc;
         big(cap(StaffData.str(booking, "customerName")), meta);
         final double total = StaffData.num(booking, "totalAmount"), due = StaffData.due(booking), got = Math.max(0, total - due);
-        stats(new String[][]{{StaffData.money(total), "Total"}, {StaffData.money(got), "Mila"}, {StaffData.money(due), "Baaki"}}, due > 0 ? 2 : -1);
+        stats(new String[][]{{StaffData.money(total), "Total"}, {StaffData.money(got), "Received"}, {StaffData.money(due), "Due"}}, due > 0 ? 2 : -1);
         if (due > 0 && td.length() >= 10) {
             long d = daysTo(StaffData.day(td));
-            if (d >= 0 && d <= 30) note("Tour " + (d == 0 ? "aaj" : d + " din me") + " hai. Baaki payment ki yaad dilana.");
-        } else if (due <= 0) note("Poora payment mil gaya hai.");
+            if (d >= 0 && d <= 30) note("Tour " + (d == 0 ? "is today" : d == 1 ? "is tomorrow" : "in " + d + " days") + ". Remind them about the due payment.");
+        } else if (due <= 0) note("Full payment received.");
         if (due > 0) {
-            TextView pay = cta("₹  Payment lo");
+            TextView pay = cta("₹  Take payment");
             pay.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMain("pay"); } });
             add(pay, 0);
         }
-        TextView open = ghost("Booking kholo"), rc = ghost(missed() ? "Wapas call karo" : "Receipt bhejo");
+        TextView open = ghost("Open booking"), rc = ghost(missed() ? "Call back" : "Send receipt");
         open.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMain("open"); } });
         rc.setOnClickListener(missed() ? callBack() : new View.OnClickListener() { public void onClick(View v) { openMain("receipt"); } });
         two(open, rc);
@@ -391,11 +400,11 @@ public class CallPopupScreen extends StaffMain {
             final String made = CallLeads.p(this).getString("lead_" + phone, "");
             if (made.length() > 0) {   // an auto lead was already made for it: mark it Lost (never deleted)
                 new Thread(new Runnable() { public void run() {
-                    try { StaffWrite.addFollowUp(made, "Lead nahi hai (office phone)", StaffData.today(), "Lost", CallLeads.WHO); } catch (Throwable ignored) {}
+                    try { StaffWrite.addFollowUp(made, "Not a lead (office phone)", StaffData.today(), "Lost", CallLeads.WHO); } catch (Throwable ignored) {}
                 } }).start();
             }
         }
-        toast("Ye number ab lead nahi banega");
+        toast("This number will not become a lead");
         finish();
     }
 

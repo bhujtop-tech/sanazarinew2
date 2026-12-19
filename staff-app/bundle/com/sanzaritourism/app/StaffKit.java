@@ -58,6 +58,7 @@ abstract class StaffKit extends Screen {
         getActivity().setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         Px.init(this);
         prefs = getSharedPreferences("sanzari_staff", MODE_PRIVATE);
+        try { Fonts.init(this); } catch (Throwable ignored) {}   // Hind Vadodara for Gujarati receipts
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Px.BG));
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Px.BG);
@@ -193,7 +194,7 @@ abstract class StaffKit extends Screen {
     void refresh(final boolean showToast) {
         if (loading) return;
         if (!StaffData.shouldFetch(showToast)) {
-            if (showToast) toast(StaffData.quotaBlocked() ? StaffData.quotaText() : "Data abhi abhi update hua hai");
+            if (showToast) toast(StaffData.quotaBlocked() ? StaffData.quotaText() : "Data just updated");
             return;
         }
         loading = true;
@@ -206,7 +207,7 @@ abstract class StaffKit extends Screen {
                     public void run() {
                         loading = false;
                         if (isFinishing()) return;
-                        if (e != null) { if (showToast || StaffData.quotaBlocked()) toast(StaffData.quotaBlocked() ? StaffData.quotaText() : "Network nahi mila. Purana data dikh raha hai."); }
+                        if (e != null) { if (showToast || StaffData.quotaBlocked()) toast(StaffData.quotaBlocked() ? StaffData.quotaText() : "No network. Showing saved data."); }
                         else if (showToast) toast("Updated");
                         if (overlay.getVisibility() != View.VISIBLE) redraw();
                     }
@@ -699,8 +700,8 @@ abstract class StaffKit extends Screen {
                     public void run() {
                         try { pd.dismiss(); } catch (Throwable ignored) {}
                         if (isFinishing()) return;
-                        if (e != null) { toast("Save nahi hua: " + e); return; }
-                        toast("Save ho gaya");
+                        if (e != null) { toast("Could not save: " + e); return; }
+                        toast("Saved");
                         if (after != null) after.run(); else redraw();
                     }
                 });
@@ -712,10 +713,10 @@ abstract class StaffKit extends Screen {
 
     String updatedText() {
         if (loading) return "Updating...";
-        if (StaffData.quotaBlocked()) return "Firebase limit poori · " + StaffData.resetTime() + " ke baad naya data";
+        if (StaffData.quotaBlocked()) return "Firebase limit reached · fresh data after " + StaffData.resetTime();
         if (StaffData.loadedAt == 0) return "";
         long min = (System.currentTimeMillis() - StaffData.loadedAt) / 60000;
-        return "Sanzari Accounts se · " + (min < 1 ? "abhi update hua" : min < 60 ? min + " min pehle" : (min / 60) + " ghante pehle");
+        return "From Sanzari Accounts · " + (min < 1 ? "just now" : min < 60 ? min + " min ago" : (min / 60) + " h ago");
     }
 
     /** Simple text-input dialog. */
@@ -731,21 +732,88 @@ abstract class StaffKit extends Screen {
         new android.app.AlertDialog.Builder(getActivity()).setTitle(title).setView(f)
                 .setPositiveButton("OK", new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) { done.pick(e.getText().toString().trim()); }
-                }).setNegativeButton("Band karo", null).show();
+                }).setNegativeButton("Cancel", null).show();
     }
 
     void choose(String title, final String[] items, final Pick done) {
         new android.app.AlertDialog.Builder(getActivity()).setTitle(title)
                 .setItems(items, new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int which) { done.pick(items[which]); }
-                }).setNegativeButton("Band karo", null).show();
+                }).setNegativeButton("Cancel", null).show();
+    }
+
+    // ---------------- bottom sheet ----------------
+
+    /** Last sheet built (screenshots in tests). */
+    View lastSheet;
+
+    /** Shows content in a white bottom sheet with a grab handle. */
+    android.app.Dialog sheet(View content) {
+        final android.app.Dialog d = new android.app.Dialog(getActivity());
+        d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        ScrollView sv = new ScrollView(this);
+        sv.addView(sheetBox(content));
+        d.setContentView(sv);
+        android.view.Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+            w.setLayout(-1, -2);
+            w.setGravity(Gravity.BOTTOM);
+            w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            w.setDimAmount(0.5f);
+        }
+        d.show();
+        return d;
+    }
+
+    LinearLayout sheetBox(View content) {
+        LinearLayout box = U.col(this);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(Color.WHITE);
+        float r = dp(24);
+        g.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        box.setBackground(g);
+        box.setPadding(dp(16), dp(8), dp(16), dp(24));
+        View h = new View(this);
+        h.setBackground(Px.round(0xFFDDD9D2, dp(2)));
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(dp(36), dp(4));
+        hl.gravity = Gravity.CENTER_HORIZONTAL;
+        hl.bottomMargin = dp(16);
+        box.addView(h, hl);
+        box.addView(content, new LinearLayout.LayoutParams(-1, -2));
+        lastSheet = box;
+        return box;
+    }
+
+    /** Sheet option: coloured icon tile, title, small line, chevron. */
+    View optionRow(String icon, int fg, int bg, String title, String sub, View.OnClickListener l) {
+        LinearLayout r = U.row(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(dp(4), dp(8), dp(4), dp(8));
+        r.addView(iconTile(icon, fg, bg, 44, 14, 22));
+        LinearLayout t = U.col(this);
+        t.setPadding(dp(12), 0, dp(8), 0);
+        t.addView(tx(title, 15, Px.INK, Px.SEMI));
+        if (sub != null && sub.length() > 0) t.addView(tx(sub, 12, Px.INK3, Px.REG));
+        r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        r.addView(Px.icon(this, "right", Px.INK3, 18), new LinearLayout.LayoutParams(dp(18), dp(18)));
+        r.setBackground(U.ripple(Px.round(Color.WHITE, dp(14)), 0x14000000));
+        r.setClickable(true);
+        r.setOnClickListener(l);
+        return r;
+    }
+
+    /** Small "selected" tick badge for preview pickers. */
+    View tick() {
+        FrameLayout f = iconTile("check", Color.WHITE, Px.OR, 24, 12, 14);
+        return f;
     }
 
     void share(String text) {
         android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
         i.setType("text/plain");
         i.putExtra(android.content.Intent.EXTRA_TEXT, text);
-        try { startActivity(android.content.Intent.createChooser(i, "Share")); } catch (Throwable t) { toast("Share nahi hua"); }
+        try { startActivity(android.content.Intent.createChooser(i, "Share")); } catch (Throwable t) { toast("Could not share"); }
     }
 
     ViewGroup.LayoutParams fill() { return new FrameLayout.LayoutParams(-1, -1); }
@@ -841,16 +909,16 @@ abstract class StaffKit extends Screen {
     }
 
     void checkUpdates(final boolean loud) {
-        if (loud) toast("Update check ho raha hai...");
+        if (loud) toast("Checking for updates...");
         checkBundle(new Runnable() {
             public void run() {
                 if (isFinishing()) return;
-                new android.app.AlertDialog.Builder(getActivity()).setTitle("Naya update aa gaya")
-                        .setMessage("App ek second me naye version ke saath dobara khulega.")
-                        .setPositiveButton("Abhi kholo", new android.content.DialogInterface.OnClickListener() {
+                new android.app.AlertDialog.Builder(getActivity()).setTitle("New update available")
+                        .setMessage("The app will reopen with the new version in a second.")
+                        .setPositiveButton("Open now", new android.content.DialogInterface.OnClickListener() {
                             public void onClick(android.content.DialogInterface d, int w) { restartApp(); }
-                        }).setNegativeButton("Baad me", null).show();
+                        }).setNegativeButton("Later", null).show();
             }
-        }, loud ? new Runnable() { public void run() { toast("Aap latest version par ho (update " + bundleVersion() + ")"); } } : null);
+        }, loud ? new Runnable() { public void run() { toast("You are on the latest version (update " + bundleVersion() + ")"); } } : null);
     }
 }

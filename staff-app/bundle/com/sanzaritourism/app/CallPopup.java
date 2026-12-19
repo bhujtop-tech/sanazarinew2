@@ -30,7 +30,7 @@ public final class CallPopup {
 
     static SharedPreferences p(Context c) { return CallLeads.p(c); }
 
-    /** Popup switch (on by default once "Ye office phone hai" is on). */
+    /** Popup switch (on by default once "This is the office phone" is on). */
     public static boolean on(Context c) { return p(c).getBoolean("popup", true); }
     public static void setOn(Context c, boolean v) { p(c).edit().putBoolean("popup", v).apply(); }
 
@@ -49,7 +49,7 @@ public final class CallPopup {
         try { return Settings.canDrawOverlays(c); } catch (Throwable t) { return false; }
     }
 
-    /** "Lead nahi hai": this number gets no popup and no auto lead on this phone. */
+    /** "Not a lead": this number gets no popup and no auto lead on this phone. */
     public static boolean hidden(Context c, String p10) { return p(c).getBoolean("hide_" + p10, false); }
     public static void hide(Context c, String p10) { p(c).edit().putBoolean("hide_" + p10, true).apply(); }
 
@@ -106,15 +106,15 @@ public final class CallPopup {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (Build.VERSION.SDK_INT >= 26) {
                 Class<?> ch = Class.forName("android.app.NotificationChannel");
-                Object o = ch.getConstructor(String.class, CharSequence.class, int.class).newInstance("calls", "Call ke baad lead", 4 /* IMPORTANCE_HIGH */);
+                Object o = ch.getConstructor(String.class, CharSequence.class, int.class).newInstance("calls", "Lead after call", 4 /* IMPORTANCE_HIGH */);
                 NotificationManager.class.getMethod("createNotificationChannel", ch).invoke(nm, o);
             }
             PendingIntent pi = PendingIntent.getActivity(c, (int) (date % 100000), i, PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000 /* FLAG_IMMUTABLE */);
             String who = name != null && name.length() > 0 ? name : "+91 " + p10;
             Notification.Builder nb = Build.VERSION.SDK_INT >= 26
                     ? Notification.Builder.class.getConstructor(Context.class, String.class).newInstance(c, "calls") : new Notification.Builder(c);
-            nb.setSmallIcon(c.getApplicationInfo().icon).setContentTitle("Call khatam: " + who)
-                    .setContentText("Tap karke lead / note save karo").setContentIntent(pi).setAutoCancel(true)
+            nb.setSmallIcon(c.getApplicationInfo().icon).setContentTitle("Call ended: " + who)
+                    .setContentText("Tap to save a lead or note").setContentIntent(pi).setAutoCancel(true)
                     .setPriority(Notification.PRIORITY_HIGH);
             nm.notify(7100, nb.build());
         } catch (Throwable ignored) {}

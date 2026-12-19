@@ -33,7 +33,7 @@ final class Receipt {
     static final int W = 1080;
 
     /** Names shown in the picker, same order as the style numbers. */
-    static final String[] STYLES = {"1 · Kata hua slip", "2 · Ticket pass (photo)", "3 · Payment timeline", "4 · Orange card"};
+    static final String[] STYLES = {"1 · Cut slip", "2 · Ticket pass (photo)", "3 · Payment timeline", "4 · Orange card"};
 
     static final int GREY = 0xFF8D8A83, GREY_L = 0xFFB0ACA4, LINE = 0xFFE7E3DC, AMBER = 0xFFB4560A, AMBER_SOFT = 0xFFFDF0E3;
 
@@ -67,12 +67,12 @@ final class Receipt {
         try { d.photo = StaffKit.batchPhoto(StaffData.batch(StaffData.str(b, "tourBatchId"))); } catch (Throwable ignored) {}
         JSONArray h = b.optJSONArray("paymentHistory");
         int rows = h == null ? 0 : h.length();
-        if (rows == 0 && d.got > 0) d.pays.add(new String[]{StaffData.nice(StaffData.day(StaffData.str(b, "createdAt"))), "Advance", StaffData.money(d.got)});
+        if (rows == 0 && d.got > 0) d.pays.add(new String[]{StaffData.nice(StaffData.day(StaffData.str(b, "createdAt"))), T("Advance"), StaffData.money(d.got)});
         for (int i = 0; i < rows; i++) {
             JSONObject x = h.optJSONObject(i);
             if (x == null) continue;
             String md = StaffData.str(x, "paymentMode");
-            d.pays.add(new String[]{StaffData.nice(StaffData.day(StaffData.str(x, "date"))), md.length() > 0 ? md : "Payment", StaffData.money(StaffData.num(x, "amount"))});
+            d.pays.add(new String[]{StaffData.nice(StaffData.day(StaffData.str(x, "date"))), md.length() > 0 ? md : T("Payment"), StaffData.money(StaffData.num(x, "amount"))});
         }
         return d;
     }
@@ -96,6 +96,16 @@ final class Receipt {
     static Bitmap draw(JSONObject b) { return draw(b, 0); }
 
     /** Draws the receipt in the chosen design (0-3). Height grows with the number of payments. */
+    /** Language of the receipt texts (en, hi, gu, hl); see StaffLang. */
+    static String LANG = "en";
+    static String T(String en) { return StaffLang.t(LANG, en); }
+
+    static Bitmap draw(JSONObject b, int style, String lang) {
+        String was = LANG;
+        LANG = lang == null ? "en" : lang;
+        try { return draw(b, style); } finally { LANG = was; }
+    }
+
     static Bitmap draw(JSONObject b, int style) {
         D d = data(b);
         switch (style) {
@@ -120,34 +130,34 @@ final class Receipt {
             c.drawBitmap(lg, null, new RectF(cx - lw / 2, y, cx + lw / 2, y + lh), new Paint(Paint.FILTER_BITMAP_FLAG));
             y += lh + 56;
         } else y += 120;
-        c.drawText("PAYMENT RECEIPT", cx, y, sp(GREY, 26, Px.SEMI, 0.28f, Paint.Align.CENTER));
+        c.drawText(T("PAYMENT RECEIPT"), cx, y, sp(GREY, 26, Px.SEMI, 0.28f, Paint.Align.CENTER));
         y += 44;
         c.drawText(d.now, cx, y, p(GREY_L, 26, Px.REG, Paint.Align.CENTER));
         y += 54;
         dots(c, L, R, y);
         y += 96;
-        c.drawText("Total mila", cx, y, p(GREY, 30, Px.MED, Paint.Align.CENTER));
+        c.drawText(T("Total received"), cx, y, p(GREY, 30, Px.MED, Paint.Align.CENTER));
         y += 118;
         Paint big = p(Px.INK, 112, Px.DISPLAY, Paint.Align.CENTER);
         big.setLetterSpacing(-0.03f);
         c.drawText(StaffData.money(d.got), cx, y, big);
         y += 70;
-        String pill = d.paid ? "FULLY PAID" : "BAAKI " + StaffData.money(d.due);
+        String pill = d.paid ? T("FULLY PAID") : T("DUE ") + StaffData.money(d.due);
         pill(c, pill, cx, y, d.paid ? Px.GREEN_SOFT : AMBER_SOFT, d.paid ? Px.GREEN : AMBER, 26);
         y += 86;
         dots(c, L, R, y);
         y += 82;
-        y = kv(c, "Customer", fit(d.name, p(Px.INK, 32, Px.SEMI, null), 470), L, R, y, true);
-        y = kv(c, "Booking no.", d.number, L, R, y, false);
-        y = kv(c, "Tour", d.tour, L, R, y, false);
-        y = kv(c, "Tour date", d.date, L, R, y, false);
-        y = kv(c, "Log", d.pax + " pax" + (d.travel.length() > 0 ? " · " + d.travel : ""), L, R, y, false);
+        y = kv(c, T("Customer"), fit(d.name, p(Px.INK, 32, Px.SEMI, null), 470), L, R, y, true);
+        y = kv(c, T("Booking no."), d.number, L, R, y, false);
+        y = kv(c, T("Tour"), d.tour, L, R, y, false);
+        y = kv(c, T("Tour date"), d.date, L, R, y, false);
+        y = kv(c, T("Passengers"), d.pax + T(" pax") + (d.travel.length() > 0 ? " · " + d.travel : ""), L, R, y, false);
         y -= 16;
         dots(c, L, R, y);
         y += 76;
-        c.drawText("PAYMENTS", L, y, sp(GREY, 24, Px.SEMI, 0.2f, null));
+        c.drawText(T("PAYMENTS"), L, y, sp(GREY, 24, Px.SEMI, 0.2f, null));
         y += 66;
-        if (d.pays.isEmpty()) { c.drawText("Abhi koi payment nahi", L, y, p(GREY, 30, Px.REG, null)); y += 86; }
+        if (d.pays.isEmpty()) { c.drawText(T("No payments yet"), L, y, p(GREY, 30, Px.REG, null)); y += 86; }
         for (String[] r : d.pays) {
             c.drawText(r[0], L, y, p(Px.INK, 32, Px.MED, null));
             c.drawText(r[1], L, y + 40, p(GREY, 26, Px.REG, null));
@@ -157,9 +167,9 @@ final class Receipt {
         y -= 20;
         dots(c, L, R, y);
         y += 76;
-        y = kv(c, "Total", StaffData.money(d.total), L, R, y, false);
-        y = kv(c, "Mila", StaffData.money(d.got), L, R, y, false);
-        c.drawText("Baaki", L, y + 6, p(Px.INK, 36, Px.BOLD, null));
+        y = kv(c, T("Total"), StaffData.money(d.total), L, R, y, false);
+        y = kv(c, T("Received"), StaffData.money(d.got), L, R, y, false);
+        c.drawText(T("Due"), L, y + 6, p(Px.INK, 36, Px.BOLD, null));
         c.drawText(d.due > 0 ? StaffData.money(d.due) : "₹0", R, y + 6, p(d.paid ? Px.GREEN : Px.RED, 44, Px.DISPLAY, Paint.Align.RIGHT));
         y += 60;
         dots(c, L, R, y);
@@ -168,7 +178,7 @@ final class Receipt {
         y += 166;
         c.drawText(d.number.length() > 0 ? d.number : "SANZARI", cx, y, sp(Px.INK2, 26, Px.MED, 0.3f, Paint.Align.CENTER));
         y += 76;
-        c.drawText(d.paid ? "Shukriya! Safar mubarak." : "Tour se pehle baaki clear karein. Shukriya!", cx, y, p(Px.INK, 30, Px.SEMI, Paint.Align.CENTER));
+        c.drawText(d.paid ? T("Thank you! Have a great trip.") : T("Please clear the due amount before the tour. Thank you!"), cx, y, p(Px.INK, 30, Px.SEMI, Paint.Align.CENTER));
         y += 46;
         c.drawText("Sanzari Tourism  ·  sanzaritourism.com", cx, y, p(GREY, 26, Px.REG, Paint.Align.CENTER));
         y += 90;
@@ -240,11 +250,11 @@ final class Receipt {
         topShade.setShader(new LinearGradient(0, top, 0, top + 170, 0x99000000, 0x00000000, Shader.TileMode.CLAMP));
         c.drawRect(pr, topShade);
         c.restore();
-        c.drawText("PAYMENT PASS", L + 48, top + 74, sp(0xE6FFFFFF, 24, Px.SEMI, 0.3f, null));
+        c.drawText(T("PAYMENT PASS"), L + 48, top + 74, sp(0xE6FFFFFF, 24, Px.SEMI, 0.3f, null));
         Paint tt = p(0xFFFFFFFF, 72, Px.DISPLAY, null);
         tt.setLetterSpacing(-0.025f);
         c.drawText(fit(d.tour, tt, R - L - 96), L + 48, top + photoH - 90, tt);
-        c.drawText(d.date + (d.pax > 0 ? "  ·  " + d.pax + " pax" : ""), L + 48, top + photoH - 40, p(0xE6FFFFFF, 30, Px.MED, null));
+        c.drawText(d.date + (d.pax > 0 ? "  ·  " + d.pax + T(" pax") : ""), L + 48, top + photoH - 40, p(0xE6FFFFFF, 30, Px.MED, null));
         float y = top + photoH + 64;
         // logo row
         Bitmap lg = img("staffimg/logo.png");
@@ -252,33 +262,33 @@ final class Receipt {
             float lh = 76, lw = lh * lg.getWidth() / lg.getHeight();
             c.drawBitmap(lg, null, new RectF(in, y - 18, in + lw, y - 18 + lh), new Paint(Paint.FILTER_BITMAP_FLAG));
         }
-        pill(c, d.paid ? "FULLY PAID" : "PART PAID", W - in - 110, y + 20, d.paid ? Px.GREEN_SOFT : AMBER_SOFT, d.paid ? Px.GREEN : AMBER, 24);
+        pill(c, d.paid ? T("FULLY PAID") : T("PART PAID"), W - in - 110, y + 20, d.paid ? Px.GREEN_SOFT : AMBER_SOFT, d.paid ? Px.GREEN : AMBER, 24);
         y += 140;
         // fields grid
         float col2 = cx + 30;
-        field(c, "PASSENGER", fit(d.name, p(Px.INK, 38, Px.SEMI, null), col2 - in - 30), in, y);
-        field(c, "BOOKING NO.", d.number, col2, y);
+        field(c, T("PASSENGER"), fit(d.name, p(Px.INK, 38, Px.SEMI, null), col2 - in - 30), in, y);
+        field(c, T("BOOKING NO."), d.number, col2, y);
         y += 126;
-        field(c, "TOUR DATE", d.date, in, y);
-        field(c, "PAX · CLASS", d.pax + (d.travel.length() > 0 ? " · " + d.travel : ""), col2, y);
+        field(c, T("TOUR DATE"), d.date, in, y);
+        field(c, T("PAX · CLASS"), d.pax + (d.travel.length() > 0 ? " · " + d.travel : ""), col2, y);
         y += 110;
         float perf = y;
         dashes(c, L + 52, R - 52, perf, LINE, 22, 12, 3);
         y += 104;
         // stub: three numbers
         float cw = (R - L - 96) / 3f;
-        stat(c, "TOTAL", StaffData.money(d.total), L + 48, y, Px.INK);
-        stat(c, "MILA", StaffData.money(d.got), L + 48 + cw, y, Px.GREEN);
-        stat(c, "BAAKI", d.due > 0 ? StaffData.money(d.due) : "₹0", L + 48 + cw * 2, y, d.paid ? Px.GREEN : Px.RED);
+        stat(c, T("TOTAL"), StaffData.money(d.total), L + 48, y, Px.INK);
+        stat(c, T("RECEIVED"), StaffData.money(d.got), L + 48 + cw, y, Px.GREEN);
+        stat(c, T("DUE"), d.due > 0 ? StaffData.money(d.due) : "₹0", L + 48 + cw * 2, y, d.paid ? Px.GREEN : Px.RED);
         y += 94;
         float pct = d.total > 0 ? (float) Math.min(1, d.got / d.total) : (d.paid ? 1 : 0);
         bar(c, in, R - 48, y, 14, pct, Px.GREEN, 0xFFEFEDE8);
         y += 50;
-        c.drawText(Math.round(pct * 100) + "% payment ho gaya", in, y, p(GREY, 26, Px.MED, null));
+        c.drawText(Math.round(pct * 100) + T("% paid"), in, y, p(GREY, 26, Px.MED, null));
         y += 80;
-        c.drawText("PAYMENTS", in, y, sp(GREY, 22, Px.SEMI, 0.22f, null));
+        c.drawText(T("PAYMENTS"), in, y, sp(GREY, 22, Px.SEMI, 0.22f, null));
         y += 58;
-        if (d.pays.isEmpty()) { c.drawText("Abhi koi payment nahi", in, y, p(GREY, 30, Px.REG, null)); y += 84; }
+        if (d.pays.isEmpty()) { c.drawText(T("No payments yet"), in, y, p(GREY, 30, Px.REG, null)); y += 84; }
         for (String[] r : d.pays) {
             c.drawText(r[0] + "  ·  " + r[1], in, y, p(Px.INK, 30, Px.MED, null));
             c.drawText(r[2], R - 48, y, p(Px.INK, 32, Px.SEMI, Paint.Align.RIGHT));
@@ -333,7 +343,7 @@ final class Receipt {
         Bitmap layer = Bitmap.createBitmap(W, est, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(layer);
         float y = 196, rr = R - 56;
-        c.drawText("TRIP INVOICE", in, y, sp(GREY, 24, Px.SEMI, 0.28f, null));
+        c.drawText(T("TRIP INVOICE"), in, y, sp(GREY, 24, Px.SEMI, 0.28f, null));
         c.drawText(d.number, rr, y, sp(GREY, 24, Px.MED, 0.1f, Paint.Align.RIGHT));
         y += 34;
         dashes(c, in, rr, y, LINE, 10, 8, 3);
@@ -347,14 +357,14 @@ final class Receipt {
         y += 60;
         // two summary boxes
         float bw = (rr - in - 24) / 2f;
-        box(c, in, y, bw, "Total", StaffData.money(d.total), Px.INK);
-        box(c, in + bw + 24, y, bw, "Per person", d.pax > 0 ? StaffData.money(d.total / d.pax) : "-", Px.INK);
+        box(c, in, y, bw, T("Total"), StaffData.money(d.total), Px.INK);
+        box(c, in + bw + 24, y, bw, T("Per person"), d.pax > 0 ? StaffData.money(d.total / d.pax) : "-", Px.INK);
         y += 230;
         // stepper
-        c.drawText("Payment status", in, y, p(Px.INK, 32, Px.SEMI, null));
-        c.drawText(d.paid ? "PAID" : d.got > 0 ? "PART PAID" : "UNPAID", rr, y, sp(d.paid ? Px.GREEN : AMBER, 24, Px.BOLD, 0.16f, Paint.Align.RIGHT));
+        c.drawText(T("Payment status"), in, y, p(Px.INK, 32, Px.SEMI, null));
+        c.drawText(d.paid ? T("PAID") : d.got > 0 ? T("PART PAID") : T("UNPAID"), rr, y, sp(d.paid ? Px.GREEN : AMBER, 24, Px.BOLD, 0.16f, Paint.Align.RIGHT));
         y += 74;
-        String[] steps = {"Booked", "Advance", "50% paid", "Full paid"};
+        String[] steps = {T("Booked"), T("Advance"), T("50% paid"), T("Full paid")};
         boolean[] done = {true, d.got > 0, d.total > 0 && d.got >= d.total / 2 - 0.5, d.paid};
         float sx = in + 40, ex = rr - 40, gap = (ex - sx) / 3f;
         for (int i = 0; i < 3; i++) c.drawRect(sx + gap * i, y - 3, sx + gap * (i + 1), y + 3, p(done[i + 1] ? Px.GREEN : 0xFFE4E1DA, 0, null, null));
@@ -366,7 +376,7 @@ final class Receipt {
         }
         y += 160;
         // vertical timeline of payments
-        c.drawText("Payments", in, y, p(Px.INK, 32, Px.SEMI, null));
+        c.drawText(T("Payments"), in, y, p(Px.INK, 32, Px.SEMI, null));
         y += 80;
         float nx = in + 24;
         int n = d.pays.size();
@@ -375,7 +385,7 @@ final class Receipt {
             String[] r = d.pays.get(i);
             c.drawText(r[2], nx + 62, y + 10, p(Px.INK, 36, Px.SEMI, null));
             c.drawText(r[0] + "  ·  " + r[1], nx + 62, y + 54, p(GREY, 26, Px.REG, null));
-            pill(c, "Paid", rr - 62, y + 4, Px.GREEN_SOFT, Px.GREEN, 22);
+            pill(c, T("Paid"), rr - 62, y + 4, Px.GREEN_SOFT, Px.GREEN, 22);
             y += 130;
         }
         float lastY = y;
@@ -390,21 +400,21 @@ final class Receipt {
         if (d.paid) {
             c.drawCircle(nx, lastY, 24, p(Px.GREEN, 0, null, null));
             check(c, nx, lastY, 12, 0xFFFFFFFF);
-            c.drawText("Poora payment mil gaya", nx + 62, lastY + 10, p(Px.GREEN, 34, Px.SEMI, null));
-            c.drawText("Shukriya! Safar mubarak.", nx + 62, lastY + 54, p(GREY, 26, Px.REG, null));
+            c.drawText(T("Full payment received"), nx + 62, lastY + 10, p(Px.GREEN, 34, Px.SEMI, null));
+            c.drawText(T("Thank you! Have a great trip."), nx + 62, lastY + 54, p(GREY, 26, Px.REG, null));
         } else {
             c.drawCircle(nx, lastY, 24, p(AMBER, 0, null, null));
             c.drawCircle(nx, lastY, 17, p(0xFFFFFFFF, 0, null, null));
-            c.drawText("Baaki " + StaffData.money(d.due), nx + 62, lastY + 10, p(AMBER, 36, Px.SEMI, null));
-            c.drawText("Tour se pehle clear karein", nx + 62, lastY + 54, p(GREY, 26, Px.REG, null));
-            pill(c, "Unpaid", rr - 80, lastY + 4, AMBER_SOFT, AMBER, 22);
+            c.drawText(T("Due ") + StaffData.money(d.due), nx + 62, lastY + 10, p(AMBER, 36, Px.SEMI, null));
+            c.drawText(T("Please clear before the tour"), nx + 62, lastY + 54, p(GREY, 26, Px.REG, null));
+            pill(c, T("Unpaid"), rr - 80, lastY + 4, AMBER_SOFT, AMBER, 22);
         }
         y = lastY + 130;
         dashes(c, in, rr, y, LINE, 10, 8, 3);
         y += 76;
-        y = kv(c, "Total", StaffData.money(d.total), in, rr, y, false);
-        y = kv(c, "Mila", StaffData.money(d.got), in, rr, y, false);
-        c.drawText("Baaki", in, y + 4, p(Px.INK, 34, Px.BOLD, null));
+        y = kv(c, T("Total"), StaffData.money(d.total), in, rr, y, false);
+        y = kv(c, T("Received"), StaffData.money(d.got), in, rr, y, false);
+        c.drawText(T("Due"), in, y + 4, p(Px.INK, 34, Px.BOLD, null));
         c.drawText(d.due > 0 ? StaffData.money(d.due) : "₹0", rr, y + 4, p(d.paid ? Px.GREEN : Px.RED, 42, Px.DISPLAY, Paint.Align.RIGHT));
         y += 80;
         Bitmap lg = img("staffimg/logo.png");
@@ -474,12 +484,12 @@ final class Receipt {
             c.drawRoundRect(new RectF(L + 44, py, L + 44 + lw + 52, py + lh + 30), 50, 50, p(0xFFFFFFFF, 0, null, null));
             c.drawBitmap(lg, null, new RectF(L + 70, py + 15, L + 70 + lw, py + 15 + lh), new Paint(Paint.FILTER_BITMAP_FLAG));
         }
-        c.drawText("RECEIPT", R - 48, py + 62, sp(0xFFFFFFFF, 24, Px.SEMI, 0.3f, Paint.Align.RIGHT));
+        c.drawText(T("RECEIPT"), R - 48, py + 62, sp(0xFFFFFFFF, 24, Px.SEMI, 0.3f, Paint.Align.RIGHT));
         float y = top + 270;
         c.drawCircle(cx, y, 46, p(0xFFFFFFFF, 0, null, null));
         check(c, cx, y, 22, Px.OR_D);
         y += 112;
-        c.drawText(d.paid ? "Poora payment mil gaya" : "Payment mila", cx, y, p(0xF2FFFFFF, 32, Px.MED, Paint.Align.CENTER));
+        c.drawText(d.paid ? T("Full payment received") : T("Payment received"), cx, y, p(0xF2FFFFFF, 32, Px.MED, Paint.Align.CENTER));
         y += 118;
         Paint big = p(0xFFFFFFFF, 116, Px.DISPLAY, Paint.Align.CENTER);
         big.setLetterSpacing(-0.03f);
@@ -492,7 +502,7 @@ final class Receipt {
         c.drawText(fit(d.name, nm, rr - in), in, y, nm);
         y += 40;
         float chx = in;
-        for (String s : new String[]{d.number, d.pax > 0 ? d.pax + " pax" : "", d.travel}) {
+        for (String s : new String[]{d.number, d.pax > 0 ? d.pax + T(" pax") : "", d.travel}) {
             if (s == null || s.length() == 0) continue;
             chx = chip(c, s, chx, y) + 14;
         }
@@ -500,12 +510,12 @@ final class Receipt {
         // progress
         float pct = d.total > 0 ? (float) Math.min(1, d.got / d.total) : (d.paid ? 1 : 0);
         c.drawText(StaffData.money(d.got) + " / " + StaffData.money(d.total), in, y, p(Px.INK, 30, Px.SEMI, null));
-        c.drawText(Math.round(pct * 100) + "% paid", rr, y, p(Px.OR_TXT, 30, Px.SEMI, Paint.Align.RIGHT));
+        c.drawText(Math.round(pct * 100) + T("% paid"), rr, y, p(Px.OR_TXT, 30, Px.SEMI, Paint.Align.RIGHT));
         y += 30;
         bar(c, in, rr, y, 16, pct, Px.OR, Px.OR_SOFT);
         y += 110;
         // payments
-        if (d.pays.isEmpty()) { c.drawText("Abhi koi payment nahi", in, y, p(GREY, 30, Px.REG, null)); y += 90; }
+        if (d.pays.isEmpty()) { c.drawText(T("No payments yet"), in, y, p(GREY, 30, Px.REG, null)); y += 90; }
         for (String[] r : d.pays) {
             c.drawCircle(in + 34, y - 10, 34, p(Px.OR_SOFT, 0, null, null));
             c.drawText("₹", in + 34, y + 2, p(Px.OR_TXT, 32, Px.BOLD, Paint.Align.CENTER));
@@ -517,8 +527,8 @@ final class Receipt {
         // balance banner
         y += 6;
         c.drawRoundRect(new RectF(in - 14, y, rr + 14, y + 140), 30, 30, p(d.paid ? Px.GREEN_SOFT : AMBER_SOFT, 0, null, null));
-        c.drawText(d.paid ? "Baaki: ₹0" : "Baaki " + StaffData.money(d.due), in + 18, y + 62, p(d.paid ? Px.GREEN : AMBER, 36, Px.BOLD, null));
-        c.drawText(d.paid ? "Sanzari Tourism ke saath safar ke liye shukriya" : "Tour se pehle baaki payment clear karein", in + 18, y + 108, p(d.paid ? 0xFF2E6B47 : 0xFF8A5A2B, 26, Px.REG, null));
+        c.drawText(d.paid ? T("Due: ₹0") : T("Due ") + StaffData.money(d.due), in + 18, y + 62, p(d.paid ? Px.GREEN : AMBER, 36, Px.BOLD, null));
+        c.drawText(d.paid ? T("Thank you for travelling with Sanzari Tourism") : T("Please clear the due payment before the tour"), in + 18, y + 108, p(d.paid ? 0xFF2E6B47 : 0xFF8A5A2B, 26, Px.REG, null));
         y += 210;
         dashes(c, in, rr, y, LINE, 10, 8, 3);
         y += 66;
@@ -569,6 +579,11 @@ final class Receipt {
         p.setColor(color);
         p.setTextSize(size);
         if (tf != null) p.setTypeface(tf);
+        if ("gu".equals(LANG) && Fonts.GU != android.graphics.Typeface.DEFAULT) {
+            // Gujarati receipts use Hind Vadodara (it has Latin too); heavier weights get a light fake bold
+            p.setTypeface(Fonts.GU);
+            if (tf == Px.BOLD || tf == Px.SEMI) p.setFakeBoldText(true);
+        }
         return p;
     }
 
@@ -581,7 +596,7 @@ final class Receipt {
     /** Spaced capitals label. */
     static Paint sp(int color, float size, android.graphics.Typeface tf, float spacing, Paint.Align a) {
         Paint p = p(color, size, tf, a);
-        p.setLetterSpacing(spacing);
+        p.setLetterSpacing("en".equals(LANG) || "hl".equals(LANG) ? spacing : 0);   // spacing breaks Indian scripts
         return p;
     }
 
