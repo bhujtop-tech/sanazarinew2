@@ -665,6 +665,7 @@ abstract class StaffPages extends StaffKit {
         drawerGroup(col, "Money", new Object[][]{{"wallet", "Wallets & Ledger", "", 5}, {"chart", "Reports & P&L", "", 6}, {"percent", "Mustak Commission", "", 7}});
         drawerGroup(col, "Tools", new Object[][]{{"clipboard", "Passengers Manifest", "", 8}, {"calc", "Tour Calculator", "", 9}, {"sparkles", "Ask AI", "", 10}, {"history", "Activity Logs", "", 11}});
         drawerGroup(col, "Admin", new Object[][]{{"smartphone", "Customer App", "", 12}, {"globe", "Website", "", 13}, {"settings", "Settings", "", 14}});
+        ovMenu = sv; ovPeek = peek; ovItems = col;
         openOverlay(f);
         root.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
     }
