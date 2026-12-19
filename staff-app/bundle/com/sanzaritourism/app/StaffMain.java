@@ -82,7 +82,25 @@ public class StaffMain extends StaffForms {
         t.setPadding(dp(12), 0, dp(8), 0);
         t.addView(one(tx(cap(StaffData.str(q, "customerName")), 15, Px.INK, Px.SEMI)));
         String city = StaffData.str(q, "fromCity");
-        t.addView(one(s12((city.length() > 0 ? cap(city) + " · " : "") + Math.round(StaffData.num(q, "totalPax")) + " pax · " + shortDest(StaffData.str(q, "destination")))));
+        long pax = Math.round(StaffData.num(q, "totalPax"));
+        String dest = shortDest(StaffData.str(q, "destination"));
+        StringBuilder sub = new StringBuilder();
+        if (city.length() > 0) sub.append(cap(city));
+        if (pax > 0) sub.append(sub.length() > 0 ? " · " : "").append(pax).append(" pax");
+        if (dest.length() > 0) sub.append(sub.length() > 0 ? " · " : "").append(dest);
+        if (sub.length() == 0) sub.append(q.optBoolean("autoLead") ? "Naya number · details baaki" : "Details baaki");
+        t.addView(one(s12(sub.toString())));
+        long calls = Math.round(StaffData.num(q, "callCount"));
+        if (calls > 0) {
+            LinearLayout cl = U.row(this);
+            cl.setGravity(Gravity.CENTER_VERTICAL);
+            cl.addView(Px.icon(this, "phone", q.optBoolean("autoLead") ? Px.OR : Px.GREEN, 12), new LinearLayout.LayoutParams(dp(12), dp(12)));
+            TextView ct = tx((q.optBoolean("autoLead") ? "Auto · " : "") + calls + (calls == 1 ? " call" : " calls") + " · " + CallLeads.talk(Math.round(StaffData.num(q, "talkSeconds"))) + " baat · " + CallLeads.when(StaffData.str(q, "lastCallAt")), 12, Px.INK2, Px.MED);
+            ct.setSingleLine(true);
+            ct.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            cl.addView(ct, m(4, 0, 0, 0));
+            t.addView(cl, m(0, 2, 0, 0));
+        }
         r.addView(t, w(1));
         String fu = StaffData.str(q, "followUpDate");
         long d = fu.length() >= 10 ? daysTo(fu) : 99;
@@ -109,6 +127,46 @@ public class StaffMain extends StaffForms {
         c.setBackground(U.ripple(Px.stroke(Color.WHITE, dp(20), dp(1), Px.LINE), 0x14EF7B10));
         c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(inquiry(q)); } });
         return c;
+    }
+
+    /** Office phone call numbers of a lead: in / out / missed, talk time, first and last call. */
+    View callCard(JSONObject q) {
+        LinearLayout c = card();
+        c.setPadding(dp(16), dp(16), dp(16), dp(16));
+        LinearLayout hd = U.row(this);
+        hd.setGravity(Gravity.CENTER_VERTICAL);
+        hd.addView(iconTile("phone", Px.GREEN, Px.GREEN_SOFT, 32, 10, 16));
+        TextView ht = b15("Office phone calls");
+        hd.addView(ht, m(12, 0, 0, 0));
+        View sp = new View(this);
+        hd.addView(sp, w(1));
+        if (StaffData.str(q, "contactName").length() > 0) hd.addView(pill(StaffData.str(q, "contactName"), Px.INK2, Px.GREY_SOFT));
+        c.addView(hd);
+        LinearLayout g = U.row(this);
+        String[][] k = {{String.valueOf(Math.round(StaffData.num(q, "callsIn"))), "Aaye"}, {String.valueOf(Math.round(StaffData.num(q, "callsOut"))), "Kiye"},
+                {String.valueOf(Math.round(StaffData.num(q, "callsMissed"))), "Missed"}, {CallLeads.talk(Math.round(StaffData.num(q, "talkSeconds"))), "Baat"}};
+        for (int i = 0; i < k.length; i++) {
+            LinearLayout b = U.col(this);
+            b.setGravity(Gravity.CENTER_HORIZONTAL);
+            b.setPadding(0, dp(10), 0, dp(10));
+            b.setBackground(Px.round(i == 2 && !"0".equals(k[i][0]) ? Px.RED_SOFT : 0xFFF7F6F3, dp(12)));
+            TextView big = tx(k[i][0], 17, i == 2 && !"0".equals(k[i][0]) ? Px.RED : Px.INK, Px.SEMI), lab = s12(k[i][1]);
+            big.setGravity(Gravity.CENTER);
+            lab.setGravity(Gravity.CENTER);
+            b.addView(big, new LinearLayout.LayoutParams(-1, -2));
+            b.addView(lab, new LinearLayout.LayoutParams(-1, -2));
+            g.addView(b, wm(1, i == 0 ? 0 : 6));
+        }
+        c.addView(g, m(0, 12, 0, 8));
+        String first = CallLeads.when(StaffData.str(q, "firstCallAt")), last = CallLeads.when(StaffData.str(q, "lastCallAt"));
+        c.addView(s12("Pehla call " + first + " · Aakhri " + last + (StaffData.str(q, "lastCallType").length() > 0 ? " (" + StaffData.str(q, "lastCallType") + ")" : "")));
+        return c;
+    }
+
+    LinearLayout.LayoutParams wm(float weight, int leftDp) {
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(0, -2, weight);
+        l.leftMargin = dp(leftDp);
+        return l;
     }
 
     static String lastNote(JSONObject q) {
@@ -159,6 +217,7 @@ public class StaffMain extends StaffForms {
                     c.addView(row);
                 }
                 col.addView(c, m(0, 0, 0, 16));
+                if (StaffData.num(q, "callCount") > 0) col.addView(callCard(q), m(0, 0, 0, 16));
                 col.addView(h17("Kya baat hui"), m(0, 0, 0, 8));
                 JSONArray h = q.optJSONArray("followUpHistory");
                 String sum = StaffData.str(q, "discussionSummary");
@@ -1213,6 +1272,15 @@ public class StaffMain extends StaffForms {
                     public void onClick(View v) { choose("Receipt design (WhatsApp image)", rs, new Pick() { public void pick(String v) { for (int i = 0; i < rs.length; i++) if (rs[i].equals(v)) prefs.edit().putInt("receiptStyle", i).apply(); redraw(); toast("Agli receipt is design me banegi"); } }); }
                 }));
                 c.addView(line());
+                c.addView(officePhoneRow());
+                if (CallLeads.on(StaffMain.this)) {
+                    c.addView(line());
+                    final boolean sk = CallLeads.skipContacts(StaffMain.this);
+                    c.addView(settingRow("users", sk ? "Saved contacts lead nahi banenge" : "Saved contacts bhi lead banenge", "Tap karke badlo. Booked customer kabhi lead nahi bante.", new View.OnClickListener() {
+                        public void onClick(View v) { CallLeads.setSkipContacts(StaffMain.this, !sk); redraw(); }
+                    }));
+                }
+                c.addView(line());
                 c.addView(settingRow("logout", "Logout (" + who() + ")", "Sirf is phone se. Server par sab safe.", new View.OnClickListener() {
                     public void onClick(View v) {
                         prefs.edit().clear().apply();
@@ -1258,6 +1326,58 @@ public class StaffMain extends StaffForms {
             grid.addView(r, m(0, 0, 0, 8));
         }
         return grid;
+    }
+
+    /** "Ye office phone hai": only on the office phone, makes leads from its call log. */
+    View officePhoneRow() {
+        final boolean on = CallLeads.on(this);
+        String sub;
+        if (!on) sub = "Band. Sirf office wale phone me chalu karo, phir naye number apne aap lead banenge.";
+        else if (!CallLeads.hasPerms(this)) sub = "Chalu, par call log ki permission nahi mili. Tap karo.";
+        else {
+            long ls = CallLeads.lastSync(this);
+            sub = "Chalu · aaj " + CallLeads.newToday(this) + " naye lead" + (ls > 0 ? " · " + ago(ls) + ": " + CallLeads.lastResult(this) : "");
+        }
+        return settingRow("phone", on ? "Ye office phone hai (chalu)" : "Ye office phone hai", sub, new View.OnClickListener() {
+            public void onClick(View v) {
+                if (!CallLeads.shellReady(StaffMain.this)) {
+                    new android.app.AlertDialog.Builder(getActivity()).setTitle("Naya app chahiye")
+                            .setMessage("Call se lead banane ke liye Staff app ka naya version (v1.2) install karo. Wo call log padhne ki permission maangta hai. Office se APK file le lo.")
+                            .setPositiveButton("Theek hai", null).show();
+                    return;
+                }
+                if (on && CallLeads.hasPerms(StaffMain.this)) {
+                    String[] o = {"Abhi sync karo", "Band karo (is phone par)"};
+                    choose("Office phone", o, new Pick() {
+                        public void pick(String v) {
+                            if (v.startsWith("Abhi")) { syncCalls(true); return; }
+                            CallLeads.setOn(StaffMain.this, false);
+                            redraw();
+                        }
+                    });
+                    return;
+                }
+                new android.app.AlertDialog.Builder(getActivity()).setTitle("Ye office phone hai?")
+                        .setMessage("Is phone ke calls se naye lead apne aap banenge (Leads > Inquiries, source Phone Call). Har lead me kitne call, kitni baat aur contact ka naam dikhega. Pichhle 3 din ke calls se shuru hoga.\n\nSirf office wale phone me chalu karo. App call log aur contacts padhne ki permission maangega.")
+                        .setPositiveButton("Haan, chalu karo", new android.content.DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int w) {
+                                CallLeads.setOn(StaffMain.this, true);
+                                if (CallLeads.hasPerms(StaffMain.this)) syncCalls(true);
+                                else getActivity().requestPermissions(new String[]{CallLeads.READ_LOG, CallLeads.READ_CONTACTS}, 77);
+                                redraw();
+                            }
+                        })
+                        .setNegativeButton("Nahi", null).show();
+            }
+        });
+    }
+
+    static String ago(long ms) {
+        long m = (System.currentTimeMillis() - ms) / 60000L;
+        if (m < 1) return "abhi";
+        if (m < 60) return m + " min pehle";
+        if (m < 1440) return (m / 60) + " ghante pehle";
+        return (m / 1440) + " din pehle";
     }
 
     View settingRow(String icon, String title, String sub, View.OnClickListener l) {

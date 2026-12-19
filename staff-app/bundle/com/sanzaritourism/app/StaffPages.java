@@ -49,11 +49,31 @@ abstract class StaffPages extends StaffKit {
         refresh(false);
         openTab(0);
         checkUpdates(false);
+        if (CallLeads.on(this)) { CallLeads.schedule(this); if (CallLeads.hasPerms(this)) syncCalls(false); }
     }
 
     @Override
     public void onResume() {
         if (loggedIn()) refresh(false); // reads only when the phone copy is older than 30 min
+        if (loggedIn() && CallLeads.on(this) && CallLeads.hasPerms(this)) syncCalls(false);
+    }
+
+    /** Office phone only: turn new calls into leads (no Firebase reads, only writes when there are calls). */
+    void syncCalls(final boolean loud) {
+        if (loud) toast("Calls check ho rahe hain...");
+        new Thread(new Runnable() {
+            public void run() {
+                final int made = CallLeads.sync(StaffPages.this);
+                ui.post(new Runnable() {
+                    public void run() {
+                        if (isFinishing()) return;
+                        if (made > 0) toast(made + " naye lead call se bane");
+                        else if (loud) toast(CallLeads.lastResult(StaffPages.this));
+                        if (made > 0 || loud) redraw();
+                    }
+                });
+            }
+        }).start();
     }
 
     @Override
