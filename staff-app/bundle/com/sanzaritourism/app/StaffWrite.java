@@ -121,7 +121,7 @@ public final class StaffWrite {
      */
     public static double receivePayment(String bookingId, double amount, String walletName, String paymentMode,
                                         String notes, String staff) throws Exception {
-        if (amount <= 0) throw new Exception("Amount sahi daalo");
+        if (amount <= 0) throw new Exception("Enter a valid amount");
         String method = "UPI".equals(paymentMode) || "Online".equals(paymentMode) ? "UPI" : "Cash".equals(paymentMode) ? "Cash" : "Other";
         String payTime = isoNow();
         double newPending = 0;
@@ -138,7 +138,7 @@ public final class StaffWrite {
             newPending = Math.max(0, newTotal - newAdvance);
             String status = newPending == 0 && (newTotal > 0 || oldDiscount > 0) ? "Paid" : newAdvance > 0 ? "Partial" : "Pending";
             if (amount > Math.max(0, rawNum(bf, "balanceDue")) + 0.5 && bf.has("balanceDue"))
-                throw new Exception("Amount baaki (" + StaffData.money(rawNum(bf, "balanceDue")) + ") se zyada hai");
+                throw new Exception("Amount is more than due (" + StaffData.money(rawNum(bf, "balanceDue")) + ")");
 
             // payment history: keep the old entries exactly as stored, add the new one
             JSONArray hist = new JSONArray();
@@ -354,7 +354,7 @@ public final class StaffWrite {
         String id = newId();
         String now = isoNow();
         double total = d.optDouble("totalAmount", 0), adv = d.optDouble("advancePaid", 0);
-        if (total <= 0) throw new Exception("Total amount daalo");
+        if (total <= 0) throw new Exception("Enter total amount");
         double pending = Math.max(0, total - adv);
         String number = "SZ-TOUR-" + (1000 + new java.util.Random().nextInt(9000));
         String mode = d.optString("paymentMode", "Online");

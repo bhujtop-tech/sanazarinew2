@@ -20,7 +20,7 @@ import java.util.Locale;
 
 /**
  * Create screens: new booking (same rules as the Accounts app's Add Booking), new inquiry, and
- * "Payment lo" (pick a booking, then the payment keypad). Only adds data, never deletes.
+ * "Take payment" (pick a booking, then the payment keypad). Only adds data, never deletes.
  */
 abstract class StaffForms extends StaffPages {
 
@@ -129,9 +129,9 @@ abstract class StaffForms extends StaffPages {
                     for (String n : ws) if (who().toLowerCase(Locale.US).contains("sahil") && n.toLowerCase(Locale.US).contains("sahil")) nbWallet = n;
                 }
                 final LinearLayout col = page(false);
-                backRow(col, "Nayi booking");
-                col.addView(h28("Nayi booking"), m(0, 0, 0, 4));
-                col.addView(s12("Sanzari Accounts me turant save hogi"), m(0, 0, 0, 8));
+                backRow(col, "New booking");
+                col.addView(h28("New booking"), m(0, 0, 0, 4));
+                col.addView(s12("Saved to Sanzari Accounts right away"), m(0, 0, 0, 8));
 
                 label(col, "Tour");
                 col.addView(segment(new String[]{"Group Tour", "Private Tour"}, nbType, new Pick() { public void pick(String v) { nbType = v; redraw(); } }));
@@ -140,7 +140,7 @@ abstract class StaffForms extends StaffPages {
                     List<JSONObject> up = upcomingBatches();
                     List<String> keys = new ArrayList<String>();
                     for (JSONObject b : up) keys.add(StaffData.str(b, "_id") + "|" + StaffData.nice(StaffData.str(b, "departureDate")) + " · " + seatsLeft(b));
-                    if (keys.isEmpty()) col.addView(s12("Koi aane wala tour date nahi"));
+                    if (keys.isEmpty()) col.addView(s12("No upcoming tour dates"));
                     else col.addView(chips(keys.toArray(new String[0]), nbBatch, new Pick() {
                         public void pick(String v) {
                             nbBatch = v;
@@ -153,17 +153,17 @@ abstract class StaffForms extends StaffPages {
                     }));
                 } else {
                     label(col, "Destination");
-                    col.addView(field("Jaise Kashmir", nbDest, TXT, new Text() { public void set(String v) { nbDest = v; } }));
+                    col.addView(field("e.g. Kashmir", nbDest, TXT, new Text() { public void set(String v) { nbDest = v; } }));
                     label(col, "Tour date");
-                    TextView d = button(nbDate.length() >= 10 ? StaffData.nice(nbDate.substring(0, 10)) : "Date chuno", "calendar", 2);
+                    TextView d = button(nbDate.length() >= 10 ? StaffData.nice(nbDate.substring(0, 10)) : "Pick a date", "calendar", 2);
                     d.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { pickDate(); } });
                     col.addView(d, new LinearLayout.LayoutParams(-1, dp(48)));
                 }
 
                 label(col, "Customer");
-                col.addView(field("Naam", nbName, TXT, new Text() { public void set(String v) { nbName = v; } }), m(0, 0, 0, 8));
+                col.addView(field("Name", nbName, TXT, new Text() { public void set(String v) { nbName = v; } }), m(0, 0, 0, 8));
                 col.addView(field("Mobile number", nbPhone, PHONE, new Text() { public void set(String v) { nbPhone = v; } }), m(0, 0, 0, 8));
-                col.addView(field("Shehar", nbCity, TXT, new Text() { public void set(String v) { nbCity = v; } }));
+                col.addView(field("City", nbCity, TXT, new Text() { public void set(String v) { nbCity = v; } }));
 
                 label(col, "Travel");
                 col.addView(segment(new String[]{"AC Train", "Sleeper Train"}, nbClass, new Pick() { public void pick(String v) { nbClass = v; redraw(); } }), m(0, 0, 0, 8));
@@ -173,10 +173,10 @@ abstract class StaffForms extends StaffPages {
                 final LinearLayout pl = U.col(StaffForms.this);
                 col.addView(pl);
                 for (int i = 0; i < nbPax.size(); i++) pl.addView(paxRow(i), m(0, 0, 0, 8));
-                TextView add = mini("Passenger add karo", "plus", Px.INK, Color.WHITE, true);
+                TextView add = mini("Add passenger", "plus", Px.INK, Color.WHITE, true);
                 add.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { nbPax.add(new Pax("", "30", "Female")); redraw(); } });
                 col.addView(add, new LinearLayout.LayoutParams(-1, dp(44)));
-                col.addView(stepper("Couple room", "Alag room ka charge", nbCouples, 0, new Text() { public void set(String v) { nbCouples = Integer.parseInt(v); redraw(); } }), m(0, 8, 0, 0));
+                col.addView(stepper("Couple room", "Separate room charge", nbCouples, 0, new Text() { public void set(String v) { nbCouples = Integer.parseInt(v); redraw(); } }), m(0, 8, 0, 0));
 
                 label(col, "Amount");
                 final double auto = autoTotal();
@@ -184,16 +184,16 @@ abstract class StaffForms extends StaffPages {
                 LinearLayout tc = card();
                 LinearLayout tr = U.row(StaffForms.this);
                 LinearLayout tl = U.col(StaffForms.this);
-                tl.addView(s12(nbManual ? "Total (aapne badla)" : "Total (apne aap)"));
+                tl.addView(s12(nbManual ? "Total (edited)" : "Total (auto)"));
                 final TextView tv = num(StaffData.money(parse(nbTotal)), 28, Px.INK);
                 nbTotalView = nbManual ? null : tv;
                 tl.addView(tv);
                 tr.addView(tl, w(1));
-                TextView ch = mini(nbManual ? "Auto" : "Badlo", nbManual ? "refresh" : "pencil", Px.OR_TXT, Px.OR_SOFT, false);
+                TextView ch = mini(nbManual ? "Auto" : "Change", nbManual ? "refresh" : "pencil", Px.OR_TXT, Px.OR_SOFT, false);
                 ch.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         if (nbManual) { nbManual = false; redraw(); return; }
-                        ask("Total amount (₹)", "Jaise 32000", nbTotal, NUM, new Pick() { public void pick(String v) { if (parse(v) > 0) { nbTotal = String.valueOf(Math.round(parse(v))); nbManual = true; } redraw(); } });
+                        ask("Total amount (₹)", "e.g. 32000", nbTotal, NUM, new Pick() { public void pick(String v) { if (parse(v) > 0) { nbTotal = String.valueOf(Math.round(parse(v))); nbManual = true; } redraw(); } });
                     }
                 });
                 tr.addView(ch);
@@ -201,20 +201,20 @@ abstract class StaffForms extends StaffPages {
                 tc.addView(s12(nbPax.size() + " passengers · " + nbClass + (nbCouples > 0 ? " · " + nbCouples + " couple room" : "")), m(0, 4, 0, 0));
                 col.addView(tc);
 
-                label(col, "Advance (abhi mila)");
+                label(col, "Advance (received now)");
                 col.addView(field("₹ 0", nbAdv, NUM, new Text() { public void set(String v) { nbAdv = v; } }), m(0, 0, 0, 8));
                 col.addView(chips(new String[]{"UPI", "Cash", "Online", "Offline"}, nbMode, new Pick() { public void pick(String v) { nbMode = v; redraw(); } }), m(0, 0, 0, 8));
                 TextView wl = button("Wallet: " + nbWallet, "wallet", 2);
                 wl.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) { choose("Kis wallet me?", tourWallets().toArray(new String[0]), new Pick() { public void pick(String v) { nbWallet = v; redraw(); } }); }
+                    public void onClick(View v) { choose("Which wallet?", tourWallets().toArray(new String[0]), new Pick() { public void pick(String v) { nbWallet = v; redraw(); } }); }
                 });
                 col.addView(wl, new LinearLayout.LayoutParams(-1, dp(48)));
 
                 label(col, "Note");
-                col.addView(field("Koi khaas baat (optional)", nbNotes, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE,
+                col.addView(field("Any special note (optional)", nbNotes, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE,
                         new Text() { public void set(String v) { nbNotes = v; } }));
 
-                TextView go = button("Booking save karo", "check", 0);
+                TextView go = button("Save booking", "check", 0);
                 go.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { confirmBooking(); } });
                 bottomButton(go);
             }
@@ -234,7 +234,7 @@ abstract class StaffForms extends StaffPages {
         LinearLayout r = U.row(this);
         EditText n = field(i == 0 ? "Passenger 1 (customer)" : "Passenger " + (i + 1), p.name, TXT, new Text() { public void set(String v) { p.name = v; } });
         r.addView(n, new LinearLayout.LayoutParams(0, -2, 1));
-        EditText a = field("Umar", p.age, NUM, new Text() { public void set(String v) { p.age = v; if (!nbManual && nbTotalView != null) { nbTotal = String.valueOf(Math.round(autoTotal())); nbTotalView.setText(StaffData.money(autoTotal())); } } });
+        EditText a = field("Age", p.age, NUM, new Text() { public void set(String v) { p.age = v; if (!nbManual && nbTotalView != null) { nbTotal = String.valueOf(Math.round(autoTotal())); nbTotalView.setText(StaffData.money(autoTotal())); } } });
         a.setGravity(Gravity.CENTER);
         a.setPadding(dp(4), dp(12), dp(4), dp(12));
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(dp(64), -2);
@@ -271,20 +271,20 @@ abstract class StaffForms extends StaffPages {
 
     void confirmBooking() {
         String err = null;
-        if (nbName.trim().length() == 0) err = "Customer ka naam daalo";
-        else if (nbPhone.replaceAll("[^0-9]", "").length() < 10) err = "Mobile number sahi daalo";
-        else if ("Group Tour".equals(nbType) && nbBatch.length() == 0) err = "Tour date chuno";
-        else if (!"Group Tour".equals(nbType) && (nbDest.trim().length() == 0 || nbDate.length() < 10)) err = "Destination aur date daalo";
-        else if (!nbManual && autoTotal() <= 0 || parse(nbTotal) <= 0) err = "Total amount sahi nahi";
-        else if (parse(nbAdv) > parse(nbTotal)) err = "Advance total se zyada hai";
+        if (nbName.trim().length() == 0) err = "Enter customer name";
+        else if (nbPhone.replaceAll("[^0-9]", "").length() < 10) err = "Enter a valid mobile number";
+        else if ("Group Tour".equals(nbType) && nbBatch.length() == 0) err = "Pick a tour date";
+        else if (!"Group Tour".equals(nbType) && (nbDest.trim().length() == 0 || nbDate.length() < 10)) err = "Enter destination and date";
+        else if (!nbManual && autoTotal() <= 0 || parse(nbTotal) <= 0) err = "Total amount is not valid";
+        else if (parse(nbAdv) > parse(nbTotal)) err = "Advance is more than the total";
         if (err != null) { toast(err); return; }
         final double total = nbManual ? parse(nbTotal) : autoTotal(), adv = parse(nbAdv);
-        new android.app.AlertDialog.Builder(getActivity()).setTitle("Booking save karein?")
+        new android.app.AlertDialog.Builder(getActivity()).setTitle("Save booking?")
                 .setMessage(nbName.trim() + " · " + nbPax.size() + " passengers\nTotal " + StaffData.money(total)
-                        + (adv > 0 ? "\nAdvance " + StaffData.money(adv) + " · " + nbMode + " · " + nbWallet : "\nAdvance nahi"))
-                .setPositiveButton("Haan, save", new android.content.DialogInterface.OnClickListener() {
+                        + (adv > 0 ? "\nAdvance " + StaffData.money(adv) + " · " + nbMode + " · " + nbWallet : "\nNo advance"))
+                .setPositiveButton("Yes, save", new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) { saveBooking(total, adv); }
-                }).setNegativeButton("Ruko", null).show();
+                }).setNegativeButton("Wait", null).show();
     }
 
     void saveBooking(final double total, final double adv) {
@@ -319,8 +319,8 @@ abstract class StaffForms extends StaffPages {
                     .put("totalAmount", total).put("advancePaid", adv)
                     .put("paymentMode", nbMode).put("walletName", nbWallet)
                     .put("bookedBy", who()).put("specialNotes", nbNotes.trim());
-        } catch (Exception e) { toast("Form me galti: " + e.getMessage()); return; }
-        save("Booking save ho rahi hai...", new String[]{"tourBookings", "tourBatches", "wallets"}, new Work() {
+        } catch (Exception e) { toast("Form error: " + e.getMessage()); return; }
+        save("Saving booking...", new String[]{"tourBookings", "tourBatches", "wallets"}, new Work() {
             public void run() throws Exception { newId[0] = StaffWrite.addBooking(d, who()); }
         }, new Runnable() {
             public void run() {
@@ -343,25 +343,25 @@ abstract class StaffForms extends StaffPages {
         return new Runnable() {
             public void run() {
                 final LinearLayout col = page(false);
-                backRow(col, "Nayi inquiry");
-                col.addView(h28("Nayi inquiry"), m(0, 0, 0, 8));
+                backRow(col, "New inquiry");
+                col.addView(h28("New inquiry"), m(0, 0, 0, 8));
                 label(col, "Customer");
-                col.addView(field("Naam", niName, TXT, new Text() { public void set(String v) { niName = v; } }), m(0, 0, 0, 8));
+                col.addView(field("Name", niName, TXT, new Text() { public void set(String v) { niName = v; } }), m(0, 0, 0, 8));
                 col.addView(field("Mobile / WhatsApp", niPhone, PHONE, new Text() { public void set(String v) { niPhone = v; } }), m(0, 0, 0, 8));
-                col.addView(field("Kahan se", niFrom, TXT, new Text() { public void set(String v) { niFrom = v; } }));
-                label(col, "Kahan se aaya");
+                col.addView(field("From", niFrom, TXT, new Text() { public void set(String v) { niFrom = v; } }));
+                label(col, "Lead source");
                 col.addView(chips(new String[]{"Phone Call", "WhatsApp", "Instagram", "Walk-in", "Reference", "Other"}, niSource, new Pick() { public void pick(String v) { niSource = v; redraw(); } }));
                 label(col, "Trip");
                 col.addView(field("Destination", niDest, TXT, new Text() { public void set(String v) { niDest = v; } }), m(0, 0, 0, 4));
                 col.addView(stepper("Adults", "12+ yrs", niAdults, 1, new Text() { public void set(String v) { niAdults = Integer.parseInt(v); redraw(); } }));
                 col.addView(stepper("Kids", "0-11 yrs", niKids, 0, new Text() { public void set(String v) { niKids = Integer.parseInt(v); redraw(); } }));
-                label(col, "Kya baat hui");
-                col.addView(field("Customer ne kya kaha", niNote, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE,
+                label(col, "What was discussed");
+                col.addView(field("What did the customer say", niNote, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE,
                         new Text() { public void set(String v) { niNote = v; } }));
-                label(col, "Follow-up kab");
+                label(col, "Follow-up on");
                 String a = plusDays(1), b = plusDays(3), c = plusDays(7);
                 String cur = niFollow.equals(a) ? a : niFollow.equals(b) ? b : niFollow.equals(c) ? c : niFollow.equals(plusDays(2)) ? plusDays(2) : "x";
-                col.addView(chips(new String[]{a + "|Kal", plusDays(2) + "|2 din", b + "|3 din", c + "|1 hafta", "x|" + ("x".equals(cur) ? StaffData.nice(niFollow) : "Date chuno")}, cur, new Pick() {
+                col.addView(chips(new String[]{a + "|Tomorrow", plusDays(2) + "|2 days", b + "|3 days", c + "|1 week", "x|" + ("x".equals(cur) ? StaffData.nice(niFollow) : "Pick a date")}, cur, new Pick() {
                     public void pick(String v) {
                         if (!"x".equals(v)) { niFollow = v; redraw(); return; }
                         java.util.Calendar cl = java.util.Calendar.getInstance();
@@ -370,11 +370,11 @@ abstract class StaffForms extends StaffPages {
                         }, cl.get(java.util.Calendar.YEAR), cl.get(java.util.Calendar.MONTH), cl.get(java.util.Calendar.DAY_OF_MONTH)).show();
                     }
                 }));
-                TextView go = button("Inquiry save karo", "check", 0);
+                TextView go = button("Save inquiry", "check", 0);
                 go.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
-                        if (niName.trim().length() == 0) { toast("Naam daalo"); return; }
-                        if (niPhone.replaceAll("[^0-9]", "").length() < 10) { toast("Mobile number sahi daalo"); return; }
+                        if (niName.trim().length() == 0) { toast("Enter name"); return; }
+                        if (niPhone.replaceAll("[^0-9]", "").length() < 10) { toast("Enter a valid mobile number"); return; }
                         final JSONObject d = new JSONObject();
                         try {
                             d.put("customerName", niName.trim()).put("customerPhone", niPhone.trim()).put("source", niSource)
@@ -384,7 +384,7 @@ abstract class StaffForms extends StaffPages {
                                     .put("preferredDate", "").put("budget", "").put("packageCategory", "Deluxe").put("notes", "")
                                     .put("status", "New").put("followUpDate", niFollow).put("assignedTo", who());
                         } catch (Exception ignored) {}
-                        save("Inquiry save ho rahi hai...", new String[]{"tourInquiries"}, new Work() {
+                        save("Saving inquiry...", new String[]{"tourInquiries"}, new Work() {
                             public void run() throws Exception { StaffWrite.addInquiry(d, who()); }
                         }, new Runnable() { public void run() { backFresh(); } });
                     }
@@ -403,11 +403,11 @@ abstract class StaffForms extends StaffPages {
         return new Runnable() {
             public void run() {
                 final LinearLayout col = page(false);
-                backRow(col, "Payment lo");
-                col.addView(h28("Kiska payment?"), m(0, 0, 0, 4));
-                col.addView(s12("Jinka paisa baaki hai, sabse pehle aane wale tour"), m(0, 0, 0, 12));
+                backRow(col, "Take payment");
+                col.addView(h28("Whose payment?"), m(0, 0, 0, 4));
+                col.addView(s12("Customers with dues, nearest tour first"), m(0, 0, 0, 12));
                 final LinearLayout list = U.col(StaffForms.this);
-                EditText q = field("Naam, mobile ya booking no.", payQ, InputType.TYPE_CLASS_TEXT, new Text() {
+                EditText q = field("Name, mobile or booking no.", payQ, InputType.TYPE_CLASS_TEXT, new Text() {
                     public void set(String v) { payQ = v; fillPay(list); }
                 });
                 col.addView(q, m(0, 0, 0, 12));
@@ -438,7 +438,7 @@ abstract class StaffForms extends StaffPages {
                 return pa ? db.compareTo(da) : da.compareTo(db);
             }
         });
-        if (due.isEmpty()) { empty(list, "Koi baaki payment nahi mila"); return; }
+        if (due.isEmpty()) { empty(list, "No pending payments"); return; }
         LinearLayout lc = listCard();
         int n = 0;
         for (final JSONObject b : due) {
@@ -455,7 +455,7 @@ abstract class StaffForms extends StaffPages {
             LinearLayout v = U.col(this);
             v.setGravity(Gravity.END);
             v.addView(tx(amt(StaffData.due(b)), 15, Px.RED, Px.SEMI));
-            v.addView(s12("baaki"));
+            v.addView(s12("due"));
             r.addView(v);
             r.setBackground(U.ripple(new android.graphics.drawable.GradientDrawable(), 0x14EF7B10));
             r.setOnClickListener(new View.OnClickListener() {

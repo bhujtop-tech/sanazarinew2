@@ -48,6 +48,7 @@ public final class StaffData {
             JSONObject o = new JSONObject(new String(Img.readAll(in), "UTF-8"));
             for (String k : COLLS) DATA.put(k, list(o.optJSONArray(k)));
             loadedAt = o.optLong("_at");
+            fileStamp = f.lastModified();
             return true;
         } catch (Throwable t) {
             return false;
@@ -64,7 +65,7 @@ public final class StaffData {
     // The Accounts Firebase is on the free plan: a fixed number of document reads per day for the whole office
     // (website, Accounts app and every staff phone together). Every refresh reads every document of every list,
     // so the app refreshes only when needed and stops reading for the day when Firebase says the limit is used up
-    // (HTTP 429 "Quota exceeded"); before this, that showed up as "data load nahi ho raha".
+    // (HTTP 429 "Quota exceeded"); before this, that showed up as "data is not loading".
 
     /** Lists a save can change; after a save only these are read again. */
     static final String[] WRITE_COLLS = {"tourBookings", "tourBatches", "wallets", "tourInquiries", "missed_calls"};
@@ -109,7 +110,7 @@ public final class StaffData {
     }
 
     public static String quotaText() {
-        return "Firebase ki aaj ki free read limit poori ho gayi. Purana data dikh raha hai. " + resetTime() + " ke baad naya data aayega.";
+        return "Today's free Firebase read limit is used up. Showing saved data. Fresh data after " + resetTime() + ".";
     }
 
     /** Should a refresh hit the network now? manual = pull / Refresh button. */
@@ -165,13 +166,45 @@ public final class StaffData {
             if (colls.length == COLLS.length || loadedAt == 0) loadedAt = System.currentTimeMillis();
             cache.put("_at", loadedAt);
         }
+        writeCache(c, cache);
+    }
+
+    /** Time of the phone copy this process last read or wrote. */
+    static long fileStamp;
+
+    static synchronized void writeCache(Context c, JSONObject cache) {
         try {
             File f = cacheFile(c), tmp = new File(f.getPath() + ".tmp");
             FileOutputStream out = new FileOutputStream(tmp);
             out.write(cache.toString().getBytes("UTF-8"));
             out.close();
             tmp.renameTo(f);
+            fileStamp = f.lastModified();
         } catch (Throwable ignored) {}
+    }
+
+    /** Save what is in memory as the phone copy (after a local add, e.g. a lead made from a call). */
+    public static synchronized void saveCache(Context c) {
+        try {
+            JSONObject cache = new JSONObject();
+            for (String k : COLLS) {
+                JSONArray a = new JSONArray();
+                for (JSONObject o : get(k)) a.put(o);
+                cache.put(k, a);
+            }
+            cache.put("_at", loadedAt);
+            writeCache(c, cache);
+        } catch (Throwable ignored) {}
+    }
+
+    /**
+     * The background call job and the call popup can add leads to the phone copy while the app is open.
+     * Re-reads the phone copy when it changed outside this screen. Returns true when it did.
+     */
+    public static synchronized boolean reloadIfNewer(Context c) {
+        File f = cacheFile(c);
+        if (!f.exists() || f.lastModified() == fileStamp) return false;
+        return loadCache(c);
     }
 
     // ---------------- values ----------------
