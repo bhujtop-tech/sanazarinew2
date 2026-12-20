@@ -834,8 +834,14 @@ abstract class StaffKit extends Screen {
         new Thread(new Runnable() {
             public void run() {
                 String err = null;
+                java.util.List<String> touched = new java.util.ArrayList<String>();
+                StaffWrite.TOUCHED.set(touched);
                 try { w.run(); } catch (Throwable t) { err = String.valueOf(t.getMessage()); }
-                if (err == null) { try { StaffData.refresh(StaffKit.this, colls); } catch (Throwable ignored) {} }
+                finally { StaffWrite.TOUCHED.remove(); }
+                // read back only the saved documents; whole lists only if that is not possible
+                if (err == null && !StaffData.refreshDocs(StaffKit.this, touched) && !StaffData.quotaBlocked()) {
+                    try { StaffData.refresh(StaffKit.this, colls); } catch (Throwable ignored) {}
+                }
                 final String e = err;
                 ui.post(new Runnable() {
                     public void run() {

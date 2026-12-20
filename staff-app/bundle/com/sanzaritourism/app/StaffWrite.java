@@ -67,9 +67,19 @@ public final class StaffWrite {
     /** Tests only: record writes instead of sending them. */
     public static java.util.List<String> dryRun = null;
 
+    /** While a save runs on this thread: the documents it wrote, so only those are read back (1 read each). */
+    static final ThreadLocal<java.util.List<String>> TOUCHED = new ThreadLocal<java.util.List<String>>();
+
     static void commit(JSONArray writes) throws Exception {
         if (dryRun != null) { dryRun.add("COMMIT " + writes.toString(1)); return; }
         Fire.send(COMMIT, "POST", new JSONObject().put("writes", writes).toString());
+        java.util.List<String> t = TOUCHED.get();
+        if (t != null) {
+            for (int i = 0; i < writes.length(); i++) {
+                JSONObject u = writes.getJSONObject(i).optJSONObject("update");
+                if (u != null && u.optString("name").length() > 0 && !t.contains(u.optString("name"))) t.add(u.optString("name"));
+            }
+        }
     }
 
     static void audit(String user, String action, String type, String id, JSONObject newValue) {
