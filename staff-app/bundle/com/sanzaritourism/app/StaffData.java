@@ -69,10 +69,11 @@ public final class StaffData {
 
     /** Lists a save can change; after a save only these are read again. */
     static final String[] WRITE_COLLS = {"tourBookings", "tourBatches", "wallets", "tourInquiries", "missed_calls"};
-    /** Automatic refresh (app start / back to app) only when the phone copy is older than this. */
-    static final long AUTO_EVERY = 30 * 60000L;
+    /** Automatic refresh (app start / back to app) only when the phone copy is older than this (was 30 min; one full
+     *  refresh reads every document of 8 lists, so it is now every 3 hours; pull down any time for fresh data). */
+    static final long AUTO_EVERY = 3 * 60 * 60000L;
     /** Pull-to-refresh / Refresh button: not again within this time. */
-    static final long MANUAL_GAP = 45000L;
+    static final long MANUAL_GAP = 3 * 60000L;
     /** While Firebase's daily limit is used up: manual retry at most this often. */
     static final long QUOTA_RETRY = 10 * 60000L;
 
@@ -167,6 +168,50 @@ public final class StaffData {
             cache.put("_at", loadedAt);
         }
         writeCache(c, cache);
+    }
+
+    /**
+     * Read back only the given documents (full Firestore names) after a save and put them into the phone copy.
+     * One read per document instead of every document of every list the save touched. Returns false when it
+     * could not (then the caller reads the lists again).
+     */
+    public static boolean refreshDocs(Context c, List<String> names) {
+        if (names == null || names.isEmpty()) return false;
+        try {
+            JSONArray want = new JSONArray();
+            for (String n : names) want.put(n);
+            String url = "https://firestore.googleapis.com/v1/" + StaffWrite.PROJECT + ":batchGet?key=" + Fire.CRM_KEY;
+            JSONArray res = new JSONArray(Fire.send(url, "POST", new JSONObject().put("documents", want).toString()));
+            synchronized (StaffData.class) {
+                for (int i = 0; i < res.length(); i++) {
+                    JSONObject d = res.getJSONObject(i).optJSONObject("found");
+                    if (d == null) continue;
+                    String name = d.optString("name");
+                    String[] parts = name.substring(StaffWrite.PROJECT.length() + 1).split("/");
+                    if (parts.length != 2) continue;
+                    boolean known = false;
+                    for (String k : COLLS) if (k.equals(parts[0])) known = true;
+                    if (!known) continue;
+                    JSONObject f = Fire.plain(d.optJSONObject("fields"));
+                    f.put("_id", parts[1]);
+                    List<JSONObject> l = DATA.get(parts[0]);
+                    if (l == null) { l = new ArrayList<JSONObject>(); DATA.put(parts[0], l); }
+                    boolean put = false;
+                    for (int j = 0; j < l.size(); j++) {
+                        if (parts[1].equals(l.get(j).optString("_id"))) { l.set(j, f); put = true; break; }
+                    }
+                    if (!put) l.add(0, f);
+                }
+            }
+            saveCache(c);
+            return true;
+        } catch (Throwable t) {
+            if (isQuota(t)) {
+                quotaUntil = nextReset();
+                try { state(c).edit().putLong("quotaUntil", quotaUntil).apply(); } catch (Throwable ignored) {}
+            }
+            return false;
+        }
     }
 
     /** Time of the phone copy this process last read or wrote. */
