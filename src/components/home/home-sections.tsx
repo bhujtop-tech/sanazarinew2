@@ -12,14 +12,14 @@ import { logAnalyticsEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { DEPARTURES, KASHMIR_WHATSAPP, useToday } from '@/components/kashmir-winter-tour';
 import { parseTourDate } from '@/lib/tour-dates';
-import { APP_PAGE_URL, INSTAGRAM_URL } from '@/lib/seo';
+import { APP_PAGE_URL, GOOGLE_BUSINESS_URL, INSTAGRAM_URL } from '@/lib/seo';
 import { SectionHeader } from './section-header';
 import { LOGO_URL } from './home-hero';
 import { useSiteImage, useSiteText } from '@/lib/site-content';
 
 const WHATSAPP = 'https://wa.me/916355135992?text=' + encodeURIComponent('Hi Sanzari Tourism, mane tour vishe mahiti joiye che.');
 const ADDRESS = 'Office 210, Laxmi Chambers, New Station Road, Bhuj, Kutch';
-const MAPS = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Laxmi Chambers, New Station Road, Bhuj');
+const MAPS = GOOGLE_BUSINESS_URL;
 
 const GROUP_PHOTOS = ['/images/hero/kashmir-winter.jpg', '/images/hero/dal-lake.jpg', '/images/hero/sonamarg.jpg', '/images/hero/pahalgam.jpg'];
 
