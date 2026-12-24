@@ -1,6 +1,8 @@
 // Copied word for word from the "Sanzari Tourism - Bhuj" listing on Google Maps.
 // Do not edit a review's words. To update: open the listing, sort by Newest, and add new ones here.
 
+import { GOOGLE_BUSINESS_URL } from './seo';
+
 export type GoogleReview = {
   id: string;
   name: string;
@@ -21,8 +23,8 @@ export const GOOGLE_PLACE = {
   category: 'Tour operator',
   rating: 4.8,
   total: 13,
-  mapsUrl: 'https://www.google.com/maps?cid=5718917710454080771',
-  writeReviewUrl: 'https://www.google.com/maps?cid=5718917710454080771',
+  mapsUrl: GOOGLE_BUSINESS_URL,
+  writeReviewUrl: GOOGLE_BUSINESS_URL,
 };
 
 export const GOOGLE_REVIEWS: GoogleReview[] = [
