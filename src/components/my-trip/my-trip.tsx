@@ -8,6 +8,7 @@ import {
   Ticket as TicketIcon, TrainFront, Utensils, Briefcase, Plane,
 } from 'lucide-react';
 import { I18nProvider, LangToggle, useI18n } from './i18n';
+import { HomeScreenGuide, TripNotifications } from './home-screen';
 import {
   HOTELS, PACKING, PHONE_OFFICE, PHONE_RIZWAN, TIMELINE, WA_OFFICE, WA_RIZWAN,
   addDays, confirmed, directPdf, findTickets, findTrip, findUpdates, parseIso, paxMeta, phone10, pretty, seatSummary,
@@ -190,6 +191,8 @@ function Setup({ onFound }: { onFound: (t: Trip) => void }) {
         ))}
       </div>
 
+      <HomeScreenGuide />
+
       <div className="mx-4 mt-4 rounded-3xl p-5" style={{ background: '#E7F4EC' }}>
         <div className="text-[15px] font-bold" style={{ color: GREEN }}>{t('Booking abhi nahi ki?')}</div>
         <p className="mt-1 text-[14px]" style={{ color: '#374151' }}>{t('WhatsApp pe date aur kitne log hain bata do, hum seat confirm karenge.')}</p>
@@ -198,7 +201,9 @@ function Setup({ onFound }: { onFound: (t: Trip) => void }) {
           <MessageCircle size={18} /> {t('WhatsApp pe book karo')}
         </a>
       </div>
-      <p className="mt-6 text-center text-[12px]" style={{ color: MUTED }}>{t('Android pe ye sab Sanzari Tourism app me bhi milta hai.')}</p>
+      <p className="mt-6 text-center text-[12px]" style={{ color: MUTED }}>
+        <a href="/app/#get-app" className="underline underline-offset-2">{t('Android pe ye sab Sanzari Tourism app me bhi milta hai.')}</a>
+      </p>
     </div>
   );
 }
@@ -353,6 +358,9 @@ function Dashboard({ trip, tickets, onSignOut }: { trip: Trip; tickets: Ticket[]
           </button>
         ))}
       </div>
+
+      <HomeScreenGuide />
+      <TripNotifications phone={trip.phone} />
 
       {/* office updates for this group */}
       <TourUpdates groupDate={trip.tourDate} />
@@ -562,7 +570,16 @@ function Section({ title, sub }: { title: string; sub: string }) {
 
 // ---------------- tickets ----------------
 
-function saveBlob(blob: Blob, name: string) {
+async function saveBlob(blob: Blob, name: string) {
+  // opened from the iPhone Home Screen there is no download manager: use the share sheet (Save to Files, WhatsApp, Print)
+  if ((navigator as { standalone?: boolean }).standalone) {
+    const file = new File([blob], name, { type: 'application/pdf' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) {
+        if ((e as Error).name === 'AbortError') return;
+      }
+    }
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name; a.rel = 'noopener';
@@ -589,7 +606,7 @@ function TicketCard({ t }: { t: Ticket }) {
         try { blob = await (await import('./data')).ticketPdf(t); } catch { blob = null; }
       }
       if (!blob) blob = await (await import('./ticket-pdf')).drawTicket(t);
-      saveBlob(blob, name);
+      await saveBlob(blob, name);
     } catch {
       setErr(tr('PDF nahi ban payi. Office se ticket maango.'));
     }

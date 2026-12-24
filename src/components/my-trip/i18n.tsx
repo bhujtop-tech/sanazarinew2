@@ -9,6 +9,20 @@ const NAMES = ['EN', 'ગુ', 'Hi'];
 
 /** source text -> [English, Gujarati, Hinglish]; null = same as the source text. */
 const M: Record<string, [string | null, string | null, string | null]> = {
+ // iPhone Home Screen and notifications (web only)
+ "iPhone me app jaisa rakho": ["Keep it like an app on your iPhone", "iPhone માં એપની જેમ રાખો", "iPhone me app jaisa rakho"],
+ "My Trip ka icon Home Screen par aayega, aur trip ke notification bhi milenge.": ["My Trip gets its own icon on your Home Screen, with trip notifications.", "My Trip નો આઇકન Home Screen પર આવશે, અને ટ્રિપના નોટિફિકેશન પણ મળશે.", "My Trip ka icon Home Screen par aayega, aur trip ke notification bhi milenge."],
+ "Pehle ye page Safari me kholo: upar ya niche menu me \"Open in Safari\" / \"Open in browser\" dabao.": ["First open this page in Safari: tap \"Open in Safari\" or \"Open in browser\" in the menu.", "પહેલા આ પેજ Safari માં ખોલો: મેનુમાં \"Open in Safari\" અથવા \"Open in browser\" દબાવો.", "Pehle ye page Safari me kholo: upar ya niche menu me \"Open in Safari\" / \"Open in browser\" dabao."],
+ "Share button dabao (naye iPhone me pehle ••• dabao)": ["Tap the Share button (on newer iPhones, tap ••• first)", "Share બટન દબાવો (નવા iPhone માં પહેલા ••• દબાવો)", "Share button dabao (naye iPhone me pehle ••• dabao)"],
+ "\"Add to Home Screen\" chuno, phir \"Add\"": ["Choose \"Add to Home Screen\", then \"Add\"", "\"Add to Home Screen\" પસંદ કરો, પછી \"Add\"", "\"Add to Home Screen\" chuno, phir \"Add\""],
+ "Naye icon se kholo, mobile number daalo aur notification chalu karo": ["Open it from the new icon, enter your mobile number and turn on notifications", "નવા આઇકનથી ખોલો, મોબાઇલ નંબર નાખો અને નોટિફિકેશન ચાલુ કરો", "Naye icon se kholo, mobile number daalo aur notification chalu karo"],
+ "Trip notification": ["Trip notifications", "ટ્રિપ નોટિફિકેશન", "Trip notification"],
+ "Trip notification chalu hai": ["Trip notifications are on", "ટ્રિપ નોટિફિકેશન ચાલુ છે", "Trip notification chalu hai"],
+ "Ticket, seat, time change aur roz ka plan phone par.": ["Tickets, seats, time changes and the daily plan on your phone.", "ટિકિટ, સીટ, સમયના ફેરફાર અને રોજનો પ્લાન ફોન પર.", "Ticket, seat, time change aur roz ka plan phone par."],
+ "iPhone Settings > Notifications > My Trip me jaakar Allow karo.": ["Allow it in iPhone Settings > Notifications > My Trip.", "iPhone Settings > Notifications > My Trip માં જઈને Allow કરો.", "iPhone Settings > Notifications > My Trip me jaakar Allow karo."],
+ "Notification chalu nahi hua. Internet check karke dobara try karo.": ["Could not turn on notifications. Check your internet and try again.", "નોટિફિકેશન ચાલુ ન થયું. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.", "Notification chalu nahi hua. Internet check karke dobara try karo."],
+ "Chalu karo": ["Turn on", "ચાલુ કરો", "Chalu karo"],
+ "Band karo": ["Turn off", "બંધ કરો", "Band karo"],
  "Tour updates": [
   "Tour updates",
   "ટૂર અપડેટ",

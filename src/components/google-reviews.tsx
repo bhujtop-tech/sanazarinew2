@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { ArrowUpRight, CaretLeft, CaretRight, PencilSimpleLine } from '@phosphor-icons/react';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { ArrowUpRight, CaretLeft, CaretRight, PencilSimpleLine, X } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { GOOGLE_PLACE, GOOGLE_REVIEWS, type GoogleReview } from '@/lib/google-reviews';
@@ -79,6 +80,89 @@ function Avatar({ review }: { review: GoogleReview }) {
   );
 }
 
+const photoSrc = (name: string, small = false) => `/images/reviews/photos/${name}${small ? '-s' : ''}.webp`;
+const THUMBS = 4;
+
+/** The guest's own pictures under the review; tap one to see it full screen. */
+function ReviewPhotos({ review }: { review: GoogleReview }) {
+  const images = review.images || [];
+  const [at, setAt] = React.useState<number | null>(null);
+  const touchX = React.useRef<number | null>(null);
+  if (!images.length) return null;
+  const step = (d: number) => setAt((i) => (i === null ? i : (i + d + images.length) % images.length));
+  const round = 'tap absolute flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-black';
+
+  return (
+    <>
+      <div className="mt-4 grid grid-cols-4 gap-1.5">
+        {images.slice(0, THUMBS).map((name, i) => {
+          const more = i === THUMBS - 1 ? images.length - THUMBS : 0;
+          return (
+            <button
+              key={name}
+              type="button"
+              onClick={() => {
+                setAt(i);
+                logAnalyticsEvent('google_review_photo_open', { review: review.id });
+              }}
+              aria-label={`Photo ${i + 1} of ${images.length} from ${review.name}`}
+              className={cn('tap relative aspect-square overflow-hidden rounded-xl bg-black/[0.04]', images.length === 1 && 'col-span-2')}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photoSrc(name, true)} alt="" loading="lazy" className="h-full w-full object-cover" />
+              {more > 0 && (
+                <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-sm font-semibold text-white">+{more}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <DialogPrimitive.Root open={at !== null} onOpenChange={(o) => !o && setAt(null)}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-[90] bg-black/90" />
+          <DialogPrimitive.Content
+            aria-describedby={undefined}
+            className="fixed inset-0 z-[91] flex items-center justify-center outline-none"
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') step(1);
+              if (e.key === 'ArrowLeft') step(-1);
+            }}
+            onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+            onTouchEnd={(e) => {
+              if (touchX.current === null) return;
+              const dx = e.changedTouches[0].clientX - touchX.current;
+              touchX.current = null;
+              if (images.length > 1 && Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+            }}
+            onClick={(e) => e.target === e.currentTarget && setAt(null)}
+          >
+            <DialogPrimitive.Title className="sr-only">Photos from {review.name}</DialogPrimitive.Title>
+            {at !== null && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={photoSrc(images[at])} alt={`Photo from ${review.name}'s Google review`} className="max-h-[82vh] max-w-[94vw] rounded-2xl object-contain" />
+            )}
+            <DialogPrimitive.Close className={cn(round, 'right-4 top-4')} aria-label="Close">
+              <X weight="bold" className="h-5 w-5" />
+            </DialogPrimitive.Close>
+            {images.length > 1 && at !== null && (
+              <>
+                <button type="button" onClick={() => step(-1)} className={cn(round, 'bottom-5 left-[calc(50%-92px)]')} aria-label="Previous photo">
+                  <CaretLeft weight="bold" className="h-5 w-5" />
+                </button>
+                <span className="absolute bottom-[31px] left-1/2 -translate-x-1/2 text-sm font-semibold text-white">{at + 1} / {images.length}</span>
+                <button type="button" onClick={() => step(1)} className={cn(round, 'bottom-5 right-[calc(50%-92px)]')} aria-label="Next photo">
+                  <CaretRight weight="bold" className="h-5 w-5" />
+                </button>
+              </>
+            )}
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+    </>
+  );
+}
+
 function ReviewCard({ review, now }: { review: GoogleReview; now: Date | null }) {
   const [open, setOpen] = React.useState(false);
   const [clipped, setClipped] = React.useState(false);
@@ -105,20 +189,18 @@ function ReviewCard({ review, now }: { review: GoogleReview; now: Date | null })
       </div>
 
       <div className="mt-4 flex-1">
-        {review.text ? (
-          <>
-            <p ref={textRef} className={cn('whitespace-pre-line text-[15px] leading-relaxed text-black/75', !open && 'line-clamp-6')}>
-              {review.text}
-            </p>
-            {clipped && !open && (
-              <button type="button" onClick={() => setOpen(true)} className="tap mt-2 text-sm font-semibold text-primary">
-                Read more
-              </button>
-            )}
-          </>
-        ) : (
-          <p className="text-[15px] leading-relaxed text-black/45">Rated {review.rating} stars on Google, without a written review.</p>
+        <p
+          ref={textRef}
+          className={cn('whitespace-pre-line text-[15px] leading-relaxed text-black/75', !open && (review.images?.length ? 'line-clamp-4' : 'line-clamp-6'))}
+        >
+          {review.text}
+        </p>
+        {clipped && !open && (
+          <button type="button" onClick={() => setOpen(true)} className="tap mt-2 text-sm font-semibold text-primary">
+            Read more
+          </button>
         )}
+        <ReviewPhotos review={review} />
       </div>
 
       <footer className="mt-6 flex items-center gap-3 border-t border-black/[0.06] pt-5 md:mt-4 md:pt-4">
@@ -136,9 +218,9 @@ export function GoogleReviews({ page }: { page: string }) {
   const [now, setNow] = React.useState<Date | null>(null);
   const [active, setActive] = React.useState(0);
   const listRef = React.useRef<HTMLUListElement>(null);
-  // Written reviews first, then star-only ratings; newest first inside each group.
+  // Only reviews with written words, the ones with photos first, then newest first.
   const reviews = React.useMemo(
-    () => [...GOOGLE_REVIEWS].sort((a, b) => Number(!!b.text) - Number(!!a.text) || b.date.localeCompare(a.date)),
+    () => GOOGLE_REVIEWS.filter((r) => r.text).sort((a, b) => Number(!!b.images?.length) - Number(!!a.images?.length) || b.date.localeCompare(a.date)),
     []
   );
 
