@@ -1,23 +1,15 @@
 'use client';
 
 import * as React from 'react';
-import { CaretLeft, CaretRight, MapPin } from '@phosphor-icons/react';
+import { ArrowUpRight, CaretLeft, CaretRight, PencilSimpleLine } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { GOOGLE_PLACE, GOOGLE_REVIEWS, type GoogleReview } from '@/lib/google-reviews';
 
-// Reviews copied word for word from the Sanzari Tourism - Bhuj listing on Google Maps,
-// shown in cards that look like the Maps review list.
+// Real reviews from the Sanzari Tourism - Bhuj listing on Google Maps, in the site's own card style.
 
-const font = { fontFamily: 'Roboto, "Google Sans", Arial, sans-serif' };
-
-// Google's default letter avatars use a fixed palette picked by the name.
-const AVATAR_COLOURS = ['#1a73e8', '#d93025', '#188038', '#e37400', '#9334e6', '#c5221f', '#007b83', '#5f6368', '#b31412', '#1967d2'];
-function avatarColour(name: string) {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return AVATAR_COLOURS[h % AVATAR_COLOURS.length];
-}
+const ease = 'ease-[cubic-bezier(0.22,1,0.36,1)]';
+const card = 'rounded-3xl bg-white ring-1 ring-black/[0.06]';
 
 // "a week ago", "3 months ago": the same wording Google Maps uses, worked out on the visitor's device.
 function timeAgo(when: string, now: Date) {
@@ -33,54 +25,64 @@ function timeAgo(when: string, now: Date) {
   return unit(Math.floor(days / 365), 'year', 'years');
 }
 
-function Stars({ value, size = 14 }: { value: number; size?: number }) {
+const STAR = 'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z';
+
+function Stars({ value, size = 16, className }: { value: number; size?: number; className?: string }) {
   return (
-    <span className="inline-flex items-center gap-[1px]" role="img" aria-label={`${value} stars`}>
+    <span className={cn('inline-flex items-center gap-0.5', className)} role="img" aria-label={`${value} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((i) => {
         const fill = Math.max(0, Math.min(1, value - i + 1));
         return (
-          <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-            <defs>
-              <linearGradient id={`g-star-${i}-${Math.round(fill * 100)}`}>
-                <stop offset={`${fill * 100}%`} stopColor="#fbbc04" />
-                <stop offset={`${fill * 100}%`} stopColor="#dadce0" />
-              </linearGradient>
-            </defs>
-            <path
-              fill={`url(#g-star-${i}-${Math.round(fill * 100)})`}
-              d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
-            />
-          </svg>
+          <span key={i} className="relative inline-block" style={{ width: size, height: size }} aria-hidden="true">
+            <svg width={size} height={size} viewBox="0 0 24 24" className="absolute inset-0">
+              <path d={STAR} fill="#e4e4e0" />
+            </svg>
+            <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+              <svg width={size} height={size} viewBox="0 0 24 24">
+                <path d={STAR} fill="#fbbc04" />
+              </svg>
+            </span>
+          </span>
         );
       })}
     </span>
   );
 }
 
-function GoogleWordmark({ className }: { className?: string }) {
-  const letters: [string, string][] = [
-    ['G', '#4285f4'],
-    ['o', '#ea4335'],
-    ['o', '#fbbc05'],
-    ['g', '#4285f4'],
-    ['l', '#34a853'],
-    ['e', '#ea4335'],
-  ];
+// The four-colour Google "G".
+function GoogleG({ className }: { className?: string }) {
   return (
-    <span className={cn('font-medium tracking-tight', className)} style={{ fontFamily: '"Product Sans", "Google Sans", Arial, sans-serif' }} aria-label="Google">
-      {letters.map(([l, c], i) => (
-        <span key={i} style={{ color: c }} aria-hidden="true">
-          {l}
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
+
+function Avatar({ review }: { review: GoogleReview }) {
+  return (
+    <span className="relative shrink-0">
+      {review.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={review.photo} alt="" width={44} height={44} loading="lazy" className="h-11 w-11 rounded-full object-cover ring-2 ring-white" />
+      ) : (
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-base font-semibold text-white" aria-hidden="true">
+          {review.name.trim().charAt(0).toUpperCase()}
         </span>
-      ))}
+      )}
+      <span className="absolute -bottom-0.5 -right-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/[0.06]">
+        <GoogleG className="h-3 w-3" />
+      </span>
     </span>
   );
 }
 
 function ReviewCard({ review, now }: { review: GoogleReview; now: Date | null }) {
   const [open, setOpen] = React.useState(false);
-  const textRef = React.useRef<HTMLParagraphElement>(null);
   const [clipped, setClipped] = React.useState(false);
+  const textRef = React.useRef<HTMLParagraphElement>(null);
 
   React.useEffect(() => {
     const el = textRef.current;
@@ -88,55 +90,44 @@ function ReviewCard({ review, now }: { review: GoogleReview; now: Date | null })
   }, []);
 
   return (
-    <article className="flex h-full flex-col rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(60,64,67,0.3),0_1px_3px_1px_rgba(60,64,67,0.15)]" style={font}>
-      <header className="flex items-center gap-3">
-        {review.photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={review.photo} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover" referrerPolicy="no-referrer" loading="lazy" />
-        ) : (
-          <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-medium text-white"
-            style={{ background: avatarColour(review.name) }}
-            aria-hidden="true"
-          >
-            {review.name.trim().charAt(0).toUpperCase()}
-          </span>
-        )}
-        <div className="min-w-0">
-          <p className="truncate text-[15px] font-medium text-[#202124]">{review.name}</p>
-          {review.meta && <p className="truncate text-xs text-[#70757a]">{review.meta}</p>}
-        </div>
-      </header>
-
-      <div className="mt-3 flex items-center gap-2">
-        <Stars value={review.rating} />
-        <span className="text-xs text-[#70757a]" suppressHydrationWarning>
+    <article
+      className={cn(
+        card,
+        'group flex h-full flex-col p-6 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.25)]',
+        ease
+      )}
+    >
+      <div className="flex items-center justify-between">
+        <Stars value={review.rating} size={17} />
+        <span className="text-xs text-black/40" suppressHydrationWarning>
           {now ? timeAgo(review.date, now) : ''}
         </span>
       </div>
 
-      {review.text ? (
-        <div className="mt-2 flex-1">
-          {review.translated && <p className="mb-1 text-xs text-[#70757a]">(Translated by Google)</p>}
-          <p ref={textRef} className={cn('whitespace-pre-line text-sm leading-[1.45rem] text-[#3c4043]', !open && 'line-clamp-5')}>
-            {review.text}
-          </p>
-          {clipped && !open && (
-            <button type="button" onClick={() => setOpen(true)} className="tap mt-1 text-sm font-medium text-[#1a73e8]">
-              More
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="flex-1" />
-      )}
+      <div className="mt-4 flex-1">
+        {review.text ? (
+          <>
+            <p ref={textRef} className={cn('whitespace-pre-line text-[15px] leading-relaxed text-black/75', !open && 'line-clamp-6')}>
+              {review.text}
+            </p>
+            {clipped && !open && (
+              <button type="button" onClick={() => setOpen(true)} className="tap mt-2 text-sm font-semibold text-primary">
+                Read more
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="text-[15px] leading-relaxed text-black/45">Rated {review.rating} stars on Google, without a written review.</p>
+        )}
+      </div>
 
-      {review.reply && (
-        <div className="mt-3 rounded-lg bg-[#f1f3f4] p-3">
-          <p className="text-xs font-medium text-[#202124]">Response from the owner</p>
-          <p className="mt-1 line-clamp-4 whitespace-pre-line text-[13px] leading-5 text-[#3c4043]">{review.reply}</p>
+      <footer className="mt-6 flex items-center gap-3 border-t border-black/[0.06] pt-5">
+        <Avatar review={review} />
+        <div className="min-w-0">
+          <p className="truncate text-[15px] font-semibold text-black">{review.name}</p>
+          <p className="truncate text-xs text-black/45">{review.meta || 'Google review'}</p>
         </div>
-      )}
+      </footer>
     </article>
   );
 }
@@ -145,7 +136,7 @@ export function GoogleReviews({ page }: { page: string }) {
   const [now, setNow] = React.useState<Date | null>(null);
   const [active, setActive] = React.useState(0);
   const listRef = React.useRef<HTMLUListElement>(null);
-  // Cards with words first, then star-only ratings, newest first inside each group (Maps "Newest" order).
+  // Written reviews first, then star-only ratings; newest first inside each group.
   const reviews = React.useMemo(
     () => [...GOOGLE_REVIEWS].sort((a, b) => Number(!!b.text) - Number(!!a.text) || b.date.localeCompare(a.date)),
     []
@@ -188,79 +179,83 @@ export function GoogleReviews({ page }: { page: string }) {
 
   if (!reviews.length) return null;
 
-  const arrow =
-    'tap flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#3c4043] shadow-[0_1px_2px_rgba(60,64,67,0.3),0_1px_3px_1px_rgba(60,64,67,0.15)] transition-opacity duration-300 disabled:opacity-30';
   const track = (action: string) => logAnalyticsEvent('google_reviews_click', { page, action });
+  const arrow = 'tap flex h-11 w-11 items-center justify-center rounded-full bg-white ring-1 ring-black/[0.08] transition-opacity duration-300 disabled:opacity-30';
 
   return (
-    <div className="mx-auto max-w-6xl" aria-labelledby="google-reviews-title" role="region">
-      {/* Place header, laid out like the top of the Maps panel. */}
-      <div className="mx-4 flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-[0_1px_2px_rgba(60,64,67,0.3),0_2px_6px_2px_rgba(60,64,67,0.15)] md:mx-8 md:flex-row md:items-center md:justify-between md:p-6" style={font}>
-        <div className="flex items-center gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#ea4335] text-white shadow-md">
-            <MapPin weight="fill" className="h-6 w-6" />
-          </span>
-          <div className="min-w-0">
-            <p className="flex items-center gap-2 text-sm text-[#70757a]">
-              <GoogleWordmark className="text-base" /> <span>reviews</span>
+    <div role="region" aria-labelledby="google-reviews-title">
+      <div className="mx-auto max-w-6xl px-4 md:px-8">
+        <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+          <div className="max-w-[680px]">
+            <p className="flex items-center gap-2 text-sm font-semibold text-primary">
+              <GoogleG className="h-4 w-4" /> Google reviews
             </p>
-            <h3 id="google-reviews-title" className="text-lg font-medium leading-tight text-[#202124] md:text-xl">
-              {GOOGLE_PLACE.name}
-            </h3>
-            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-[#70757a]">
-              <span className="font-medium text-[#202124]">{GOOGLE_PLACE.rating.toFixed(1)}</span>
-              <Stars value={GOOGLE_PLACE.rating} size={15} />
-              <span>({GOOGLE_PLACE.total})</span>
-              <span aria-hidden="true">·</span>
-              <span>{GOOGLE_PLACE.category}</span>
+            <h2 id="google-reviews-title" className="mt-2 text-3xl font-bold tracking-tight md:text-5xl">
+              Loved by our travellers
+            </h2>
+            <p lang="gu" className="mt-2 text-lg text-black/70">
+              ગૂગલ પર અમારા મહેમાનોના રિવ્યુ
             </p>
           </div>
-        </div>
-        <div className="flex gap-2">
-          <a
-            href={GOOGLE_PLACE.writeReviewUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => track('write_review')}
-            className="tap flex-1 rounded-full bg-[#1a73e8] px-4 py-2.5 text-center text-sm font-medium text-white md:flex-none"
-          >
-            Write a review
-          </a>
-          <a
-            href={GOOGLE_PLACE.mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => track('see_all')}
-            className="tap flex-1 rounded-full px-4 py-2.5 text-center text-sm font-medium text-[#1a73e8] ring-1 ring-[#dadce0] md:flex-none"
-          >
-            See all on Maps
-          </a>
+
+          {/* Rating summary, like the top of the Maps panel. */}
+          <div className={cn(card, 'flex items-center gap-4 p-5 md:gap-5 md:p-6')}>
+            <div className="text-center">
+              <p className="text-4xl font-bold leading-none tracking-tight md:text-5xl">{GOOGLE_PLACE.rating.toFixed(1)}</p>
+              <Stars value={GOOGLE_PLACE.rating} size={15} className="mt-2" />
+            </div>
+            <div className="min-w-0 border-l border-black/[0.08] pl-4 md:pl-5">
+              <p className="text-sm font-semibold">{GOOGLE_PLACE.name}</p>
+              <p className="mt-0.5 text-xs text-black/50">{GOOGLE_PLACE.total} reviews on Google Maps</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a
+                  href={GOOGLE_PLACE.writeReviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => track('write_review')}
+                  className="tap inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground md:px-3.5"
+                >
+                  <PencilSimpleLine weight="bold" className="h-3.5 w-3.5" /> Write a review
+                </a>
+                <a
+                  href={GOOGLE_PLACE.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => track('see_all')}
+                  className="tap inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs font-semibold text-black md:px-3.5 ring-1 ring-black/[0.1]"
+                >
+                  See all <ArrowUpRight weight="bold" className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="relative mt-4">
-        <ul
-          ref={listRef}
-          className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 py-2 md:scroll-px-8 md:px-8"
-          aria-label="Google reviews"
-        >
-          {reviews.map((r) => (
-            <li key={r.id} className="w-[82%] shrink-0 snap-start sm:w-[calc(50%-6px)] lg:w-[calc(33.333%-8px)]">
-              <ReviewCard review={r} now={now} />
-            </li>
+      <ul
+        ref={listRef}
+        className="no-scrollbar mx-auto mt-10 flex max-w-6xl snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-4 pt-1 md:scroll-px-8 md:px-8"
+        aria-label="Google reviews"
+      >
+        {reviews.map((r) => (
+          <li key={r.id} className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)]">
+            <ReviewCard review={r} now={now} />
+          </li>
+        ))}
+      </ul>
+
+      <div className="mx-auto mt-4 flex max-w-6xl items-center justify-center gap-4 px-4 md:px-8">
+        <button type="button" className={arrow} onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous review">
+          <CaretLeft weight="bold" className="h-5 w-5" />
+        </button>
+        <div className="flex gap-1.5" aria-hidden="true">
+          {reviews.map((r, i) => (
+            <span key={r.id} className={cn('block h-1.5 rounded-full transition-all duration-300', ease, active === i ? 'w-5 bg-black' : 'w-1.5 bg-black/20')} />
           ))}
-        </ul>
-        <div className="mt-3 flex items-center justify-center gap-3 px-4">
-          <button type="button" className={arrow} onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous review">
-            <CaretLeft weight="bold" className="h-4 w-4" />
-          </button>
-          <span className="min-w-[3.5rem] text-center text-xs text-[#70757a]" style={font}>
-            {active + 1} / {reviews.length}
-          </span>
-          <button type="button" className={arrow} onClick={() => go(active + 1)} disabled={active >= reviews.length - 1} aria-label="Next review">
-            <CaretRight weight="bold" className="h-4 w-4" />
-          </button>
         </div>
+        <button type="button" className={arrow} onClick={() => go(active + 1)} disabled={active >= reviews.length - 1} aria-label="Next review">
+          <CaretRight weight="bold" className="h-5 w-5" />
+        </button>
       </div>
     </div>
   );
