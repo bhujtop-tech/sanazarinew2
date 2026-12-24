@@ -40,8 +40,8 @@ export const PHONE_RIZWAN = '+917874635992';
 export const WA_OFFICE = '916355135992';
 export const WA_RIZWAN = '917874635992';
 
-const SITE_DB = 'https://firestore.googleapis.com/v1/projects/studio-8549149181-bd755/databases/(default)/documents';
-const SITE_KEY = 'AIzaSyAMRtmmNzSGLN3Hf7qFef4L1P8iDFOJEbo';
+export const SITE_DB = 'https://firestore.googleapis.com/v1/projects/studio-8549149181-bd755/databases/(default)/documents';
+export const SITE_KEY = 'AIzaSyAMRtmmNzSGLN3Hf7qFef4L1P8iDFOJEbo';
 // The office CRM is a separate Firebase project: tour bookings, read only.
 const CRM_QUERY = 'https://firestore.googleapis.com/v1/projects/gen-lang-client-0782309990/databases/(default)/documents:runQuery?key=AIzaSyBFBpg8UBk3Tfzj0cvEIjn34nP6Fn9StPc';
 
@@ -89,14 +89,14 @@ const eq = (collection: string, field: string, v: string) => ({
   },
 });
 
-async function runQuery(url: string, body: object): Promise<Record<string, any>[]> {
+export async function runQuery(url: string, body: object): Promise<Record<string, any>[]> {
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const res = await r.json();
   return (res || []).filter((x: any) => x.document).map((x: any) => plain(x.document.fields));
 }
 
-async function getDoc(path: string): Promise<Record<string, any> | null> {
+export async function getDoc(path: string): Promise<Record<string, any> | null> {
   const r = await fetch(`${SITE_DB}/${path}?key=${SITE_KEY}`);
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -181,6 +181,8 @@ export async function findTickets(phone: string): Promise<Ticket[]> {
 
 export type TourUpdate = {
   id: string; type: string; title: string; body: string; oldTime: string; newTime: string; place: string; pin: boolean; time: number;
+  /** The office wants a phone notification for it. */
+  push: boolean;
 };
 
 /** The office's group updates for one departure date (Firestore tourUpdates, written from the app admin), newest first. */
@@ -197,7 +199,7 @@ export async function findUpdates(groupDate: string): Promise<TourUpdate[]> {
     const name = String(x.document.name || '');
     out.push({
       id: name.slice(name.lastIndexOf('/') + 1), type: f.type || 'general', title: f.title || '', body: f.body || '',
-      oldTime: f.oldTime || '', newTime: f.newTime || '', place: f.place || '', pin: f.pin !== false,
+      oldTime: f.oldTime || '', newTime: f.newTime || '', place: f.place || '', pin: f.pin !== false, push: f.push !== false,
       time: Date.parse(f.createdAt || x.document.createTime || '') || 0,
     });
   }

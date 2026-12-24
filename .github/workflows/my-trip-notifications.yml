@@ -1,0 +1,13 @@
+# iPhone My Trip notifications: every hour, ask the website to send the ones that are due (api/push-run.ts).
+name: My Trip notifications
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: curl -fsSL --retry 2 --retry-delay 30 --max-time 300 https://www.sanzaritourism.com/api/push-run/

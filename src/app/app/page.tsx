@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import GetApp from '@/components/get-app';
 import AppHeader from '@/components/app-header';
 import AppBottomNavigation from '@/components/app-bottom-navigation';
 import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
@@ -304,7 +305,9 @@ export default function AppHomePage() {
       <AppHeader />
 
       <main className="flex-1 p-4 md:p-6 space-y-6">
-        
+
+        <GetApp />
+
         <div>
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-lg font-bold">Quick Actions</h2>
