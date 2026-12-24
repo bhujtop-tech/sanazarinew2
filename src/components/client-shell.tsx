@@ -19,7 +19,7 @@ export default function ClientShell({ children }: { children: React.ReactNode })
   const pathname = usePathname();
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 700);
+    const timer = setTimeout(() => setLoading(false), 1900);
     return () => clearTimeout(timer);
   }, []);
 
