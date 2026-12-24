@@ -12,7 +12,7 @@ import { logAnalyticsEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { DEPARTURES, KASHMIR_WHATSAPP, useToday } from '@/components/kashmir-winter-tour';
 import { parseTourDate } from '@/lib/tour-dates';
-import { APP_ANDROID_URL, GOOGLE_BUSINESS_URL, INSTAGRAM_URL } from '@/lib/seo';
+import { APP_PAGE_URL, GOOGLE_BUSINESS_URL, INSTAGRAM_URL } from '@/lib/seo';
 import { SectionHeader } from './section-header';
 import { LOGO_URL } from './home-hero';
 import { useSiteImage, useSiteText } from '@/lib/site-content';
@@ -168,14 +168,16 @@ export function AppSection() {
       <div className="md:mx-auto md:max-w-6xl md:px-8">
         <div className="flex flex-col gap-5 rounded-3xl bg-card p-5 ring-1 ring-black/[0.05] dark:ring-white/10 md:flex-row md:items-center md:justify-between md:p-6">
           <div className="flex items-center gap-4">
-            <Image src="/icon-192.png" alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl ring-1 ring-black/[0.06]" />
+            <span className="flex h-16 shrink-0 items-center rounded-2xl bg-white px-2.5 ring-1 ring-black/[0.06] md:h-20 md:px-3.5">
+              <Image src="/images/sanzari-logo.png" alt="Sanzari Tourism" width={111} height={52} className="h-10 w-auto md:h-[52px]" />
+            </span>
             <div className="min-w-0">
               <h2 id="app-title" className="text-xl font-bold tracking-tight">{st('home.app.title')}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{st('home.app.sub')}</p>
             </div>
           </div>
           <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-            <a href={APP_ANDROID_URL} onClick={() => logAnalyticsEvent('app_download_click', { from: 'home' })} className={cn(button, 'bg-primary text-primary-foreground')}>
+            <a href={APP_PAGE_URL} onClick={() => logAnalyticsEvent('app_download_click', { from: 'home' })} className={cn(button, 'bg-primary text-primary-foreground')}>
               <AndroidLogo weight="fill" className="h-5 w-5" /> {st('home.app.android')}
             </a>
             <a href="/MyTrip/" onClick={() => logAnalyticsEvent('app_iphone_click', { from: 'home' })} className={cn(button, 'bg-muted text-foreground')}>
@@ -198,7 +200,7 @@ export function HomeFooter({ settings }: { settings?: HomePageSettings['footer']
     { label: 'Kashmir Group Tour from Bhuj', href: '/kashmirgrouptour/' },
     { label: 'Kashmir Private Package', href: '/kashmir-private-package/' },
     { label: 'Kashmir travel blog', href: '/blog/' },
-    { label: 'Sanzari Android app', href: APP_ANDROID_URL },
+    { label: 'Sanzari Android app', href: APP_PAGE_URL },
   ];
 
   return (
@@ -276,7 +278,7 @@ export function HomeFooter({ settings }: { settings?: HomePageSettings['footer']
                 >
                   <Youtube className="h-5 w-5" />
                 </a>
-                <span className="[&_button]:h-11 [&_button]:rounded-full [&_button]:border-white/20 [&_button]:bg-white/10 [&_button]:text-white">
+                <span className="[&_a]:h-11 [&_a]:rounded-full [&_a]:border-white/20 [&_a]:bg-white/10 [&_a]:text-white">
                   <InstallButton variant="outline" />
                 </span>
               </div>

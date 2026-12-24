@@ -8,6 +8,12 @@ export const INSTAGRAM_URL = 'https://www.instagram.com/sanzaritourism/';
 export const GOOGLE_BUSINESS_URL = 'https://www.google.com/maps?cid=5718917710454080771';
 // Swap for the Play Store link once the app is public there.
 export const APP_ANDROID_URL = '/downloads/sanzari-tourism.apk';
+/** "Get the app" options on the /app page. */
+export const APP_PAGE_URL = '/app/#get-app';
+// Play Store testing: join the group, become a tester, then the store page opens.
+export const APP_TESTER_GROUP_URL = 'https://groups.google.com/g/sanzari-app-testers';
+export const APP_TESTER_JOIN_URL = 'https://play.google.com/apps/testing/com.sanzaritourism.app';
+export const APP_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.sanzaritourism.app';
 export const LOGO = `${SITE_URL}/images/sanzari-logo.png`;
 export const DEFAULT_OG = `${SITE_URL}/images/hero/kashmir-winter.jpg`;
 
