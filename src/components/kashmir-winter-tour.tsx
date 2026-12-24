@@ -48,7 +48,7 @@ export const REEL_POSTER = '/videos/kashmir-winter-2026-poster.jpg';
 
 const toDate = (iso: string) => new Date(`${iso}T00:00:00`);
 
-function useToday() {
+export function useToday() {
   // Computed after mount so the static HTML and the browser agree.
   const [today, setToday] = React.useState<Date | null>(null);
   React.useEffect(() => {
@@ -222,7 +222,7 @@ function Prices() {
   ];
   return (
     <div className="px-4 md:px-0">
-      <div className={cn(surface, 'divide-y divide-border/70 px-4')}>
+      <div className={cn(surface, 'divide-y divide-border/70 px-4 md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0 md:px-6')}>
         {rows.map((r) => (
           <div key={r.label} className="flex items-center justify-between py-4">
             <span className="flex items-center gap-3 text-sm">
@@ -235,7 +235,7 @@ function Prices() {
             </span>
           </div>
         ))}
-        <p className="py-3 text-sm text-muted-foreground">
+        <p className="py-3 text-sm text-muted-foreground md:col-span-2 md:border-t md:border-border/70">
           Private couple room: <span className="font-semibold text-foreground">+₹4,000</span> per couple
         </p>
       </div>
@@ -278,17 +278,18 @@ function RouteTimeline() {
   return (
     <div>
       <SectionHeader title="Your route" sub="15 places, from Bhuj and back" className="[&_h2]:text-lg md:[&_h2]:text-2xl" />
-      <ol ref={listRef} className="mt-4 px-4 md:px-0">
+      {/* Two columns on PC: read down the first, then the second. */}
+      <ol ref={listRef} className="mt-4 px-4 md:grid md:grid-flow-col md:grid-cols-2 md:grid-rows-5 md:gap-x-6 md:px-0">
         {ROUTE.map((stop, i) => {
           const reached = position > i + 0.15;
           const fill = Math.min(1, Math.max(0, position - i - 0.15));
           const isLast = i === steps - 1;
           const Icon = stop.icon;
           return (
-            <li key={stop.title} className="relative flex gap-4 pb-3">
+            <li key={stop.title} className="relative flex gap-4 pb-3 md:gap-3">
               {/* connector to the next stop: grey track with a green fill */}
               {!isLast && (
-                <span className="absolute left-[17px] top-[54px] h-[calc(100%-36px)] w-[2px] overflow-hidden rounded-full bg-border" aria-hidden="true">
+                <span className={cn('absolute left-[17px] top-[54px] h-[calc(100%-36px)] w-[2px] overflow-hidden rounded-full bg-border', i === 4 && 'md:hidden')} aria-hidden="true">
                   <span className="block h-full w-full origin-top bg-primary" style={{ transform: `scaleY(${fill})` }} />
                 </span>
               )}
@@ -348,12 +349,12 @@ function BookCard() {
     <div id="book-kashmir" className="scroll-mt-6 px-4 md:px-0">
       <div className="relative overflow-hidden rounded-3xl bg-[#0f2a20] text-white">
         {/* photo strip */}
-        <div className="relative h-32 md:h-40">
+        <div className="relative h-32 md:h-28">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-[#0f2a20]/40" />
           {next && (
-            <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#0f2a20] backdrop-blur md:left-8 md:top-8">
+            <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#0f2a20] backdrop-blur md:left-6 md:top-6">
               <span className="h-2 w-2 rounded-full bg-[#25D366]" /> Next group leaves {next}
             </span>
           )}
@@ -500,7 +501,7 @@ export default function KashmirWinterTour() {
             </div>
           </aside>
 
-          <div className="min-w-0 space-y-10">
+          <div className="min-w-0 space-y-10 md:space-y-8">
             <DateChips />
             <Prices />
             <RouteTimeline />

@@ -17,7 +17,7 @@ import { SITE_URL, breadcrumbLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Kashmir Private Package, 5 Nights 6 Days from ₹13,499',
-  description: 'Private Kashmir tour package by Sanzari Tourism, Bhuj: 5 nights / 6 days from ₹13,499. Srinagar, Sonamarg, Gulmarg and Pahalgam with private cab and hotels. Your own dates, your own car.',
+  description: 'Private Kashmir tour package by Sanzari Tourism, Bhuj: 5 nights, 6 days from ₹13,499. Srinagar, Sonamarg, Gulmarg and Pahalgam, private cab, your dates.',
   alternates: { canonical: '/kashmir-private-package/' },
   openGraph: {
     url: '/kashmir-private-package/',

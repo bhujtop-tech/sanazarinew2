@@ -35,6 +35,7 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { useSound } from '@/context/SoundProvider';
+import { openTours } from '@/lib/tour-dates';
 import UpcomingTourCard from '@/components/upcoming-tour-card';
 import {
   Carousel,
@@ -260,7 +261,7 @@ export default function AppHomePage() {
   }, []);
 
   const liveTrips = trips.filter(t => t.status === 'live');
-  const upcomingTours = trips.filter(t => t.status === 'upcoming');
+  const upcomingTours = openTours(trips);
 
   const handleQuickActionClick = (eventName: string) => {
     playClickSound();

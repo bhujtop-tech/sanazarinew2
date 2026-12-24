@@ -155,11 +155,11 @@ function NextGroupCard({ className }: { className?: string }) {
   );
 }
 
-export default function HomeHero({ settings }: { settings: HomePageSettings['hero'] }) {
+export default function HomeHero({ settings }: { settings?: HomePageSettings['hero'] }) {
   const y = useScrollY();
   const st = useSiteText();
   const heroImage = useSiteImage('home.hero.image');
-  const title = st('home.hero.title') || (settings.title ? `${settings.title} ${settings.titleGradient || ''}`.trim() : 'Discover Incredible India');
+  const title = st('home.hero.title') || (settings?.title ? `${settings.title} ${settings.titleGradient || ''}`.trim() : 'Discover Incredible India');
   const words = title.split(/s+/);
   const [line1, line2] = words.length > 2 ? [words.slice(0, -2).join(' '), words.slice(-2).join(' ')] : [title, ''];
 
@@ -170,6 +170,7 @@ export default function HomeHero({ settings }: { settings: HomePageSettings['her
         <img
           src={heroImage || HERO_IMAGE}
           alt="Sonamarg valley, Kashmir"
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover will-change-transform"
           style={{ transform: `translateY(${y * 0.3}px) scale(${1.04 + y / 5000})` }}
         />

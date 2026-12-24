@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import { House as Home, Mountains as Mountain, Package as PackageIcon, Phone, MapPin, Envelope as Mail, InstagramLogo as Instagram, YoutubeLogo as Youtube, ArrowUpRight, WhatsappLogo } from '@phosphor-icons/react';
+import { AndroidLogo, AppleLogo, House as Home, Mountains as Mountain, Package as PackageIcon, Phone, MapPin, Envelope as Mail, InstagramLogo as Instagram, YoutubeLogo as Youtube, ArrowUpRight, WhatsappLogo } from '@phosphor-icons/react';
 import UpcomingTourCard from '@/components/upcoming-tour-card';
 import InstallButton from '@/components/install-button';
 import type { Trip } from '@/lib/firebase/trips';
@@ -10,6 +10,9 @@ import type { HomePageSettings } from '@/lib/firebase/settings';
 import { heroPhotos } from '@/components/hero-section';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
+import { DEPARTURES, KASHMIR_WHATSAPP, useToday } from '@/components/kashmir-winter-tour';
+import { parseTourDate } from '@/lib/tour-dates';
+import { APP_ANDROID_URL, INSTAGRAM_URL } from '@/lib/seo';
 import { SectionHeader } from './section-header';
 import { LOGO_URL } from './home-hero';
 import { useSiteImage, useSiteText } from '@/lib/site-content';
@@ -18,17 +21,74 @@ const WHATSAPP = 'https://wa.me/916355135992?text=' + encodeURIComponent('Hi San
 const ADDRESS = 'Office 210, Laxmi Chambers, New Station Road, Bhuj, Kutch';
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Laxmi Chambers, New Station Road, Bhuj');
 
+const GROUP_PHOTOS = ['/images/hero/kashmir-winter.jpg', '/images/hero/dal-lake.jpg', '/images/hero/sonamarg.jpg', '/images/hero/pahalgam.jpg'];
+
+// One Kashmir departure, in the same card style as the tours added from the admin panel.
+function KashmirGroupCard({ iso, today, photo }: { iso: string; today: Date | null; photo: string }) {
+  const st = useSiteText();
+  const date = parseTourDate(iso)!;
+  const label = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const days = today ? Math.round((date.getTime() - today.getTime()) / 86400000) : null;
+  return (
+    <div className="flex h-full flex-col gap-4 rounded-2xl border bg-card p-4 shadow-lg">
+      <div className="flex items-center gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+        <div className="min-w-0">
+          <h3 className="text-base font-bold">{st('home.kw.title')}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">From Bhuj, 9 days</p>
+        </div>
+      </div>
+      <div className="flex items-end justify-between gap-2">
+        <div>
+          <p className="text-lg font-bold">{label}</p>
+          <p className="text-sm text-muted-foreground">
+            {days === null ? date.toLocaleDateString('en-IN', { weekday: 'long' }) : days === 1 ? 'Leaves tomorrow' : `Leaves in ${days} days`}
+          </p>
+        </div>
+        <p className="text-right">
+          <span className="block text-xs text-muted-foreground">from</span>
+          <span className="font-bold">{st('price.sleeper')}</span>
+        </p>
+      </div>
+      <a
+        href={`${KASHMIR_WHATSAPP}${encodeURIComponent(` Date: ${label}`)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => logAnalyticsEvent('kashmir_tour_whatsapp', { from: 'home_groups', date: iso })}
+        aria-label={`Ask for seats on ${label} on WhatsApp`}
+        className="tap mt-auto flex h-10 items-center justify-center gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground"
+      >
+        <WhatsappLogo weight="fill" className="h-4 w-4" /> Ask for seats
+      </a>
+    </div>
+  );
+}
+
+// Tours added in the admin panel plus the Kashmir departures. Both drop off by themselves once they leave.
 export function UpcomingTours({ tours }: { tours: Trip[] }) {
   const st = useSiteText();
-  if (tours.length === 0) return null;
+  const today = useToday();
+  const taken = new Set(tours.map((t) => parseTourDate(t.startDate)?.getTime()));
+  const items = [
+    ...tours.map((tour) => ({ key: tour.id, time: parseTourDate(tour.startDate)?.getTime() ?? Infinity, node: <UpcomingTourCard tour={tour} /> })),
+    ...DEPARTURES.map((iso, i) => ({ iso, i, time: parseTourDate(iso)!.getTime() }))
+      .filter(({ time }) => !taken.has(time) && (!today || time > today.getTime()))
+      .map(({ iso, i, time }) => ({
+        key: iso,
+        time,
+        node: <KashmirGroupCard iso={iso} today={today} photo={GROUP_PHOTOS[i % GROUP_PHOTOS.length]} />,
+      })),
+  ].sort((a, b) => (a.time === b.time ? 0 : a.time - b.time));
+  if (items.length === 0) return null;
   return (
     <section id="upcoming-tours" className="scroll-mt-6 py-10 md:scroll-mt-24 md:py-10">
       <div className="md:mx-auto md:max-w-6xl md:px-8">
         <SectionHeader title={st('home.groups.title')} sub={st('home.groups.sub')} />
-        <div className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 md:mt-6 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
-          {tours.map((tour) => (
-            <div key={tour.id} className="w-[85%] shrink-0 snap-start md:w-auto">
-              <UpcomingTourCard tour={tour} />
+        <div className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 md:mt-6 md:grid md:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] md:gap-4 md:overflow-visible md:px-0">
+          {items.map((item) => (
+            <div key={item.key} className="w-[75%] shrink-0 snap-start md:w-auto md:max-w-[360px]">
+              {item.node}
             </div>
           ))}
         </div>
@@ -99,6 +159,35 @@ export function AboutSection() {
   );
 }
 
+// The customer app: APK for Android; iPhones use the My Trip page.
+export function AppSection() {
+  const st = useSiteText();
+  const button = 'tap inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold';
+  return (
+    <section id="app" aria-labelledby="app-title" className="scroll-mt-24 px-4 py-6 md:px-0">
+      <div className="md:mx-auto md:max-w-6xl md:px-8">
+        <div className="flex flex-col gap-5 rounded-3xl bg-card p-5 ring-1 ring-black/[0.05] dark:ring-white/10 md:flex-row md:items-center md:justify-between md:p-6">
+          <div className="flex items-center gap-4">
+            <Image src="/icon-192.png" alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl ring-1 ring-black/[0.06]" />
+            <div className="min-w-0">
+              <h2 id="app-title" className="text-xl font-bold tracking-tight">{st('home.app.title')}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{st('home.app.sub')}</p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+            <a href={APP_ANDROID_URL} onClick={() => logAnalyticsEvent('app_download_click', { from: 'home' })} className={cn(button, 'bg-primary text-primary-foreground')}>
+              <AndroidLogo weight="fill" className="h-5 w-5" /> {st('home.app.android')}
+            </a>
+            <a href="/MyTrip/" onClick={() => logAnalyticsEvent('app_iphone_click', { from: 'home' })} className={cn(button, 'bg-muted text-foreground')}>
+              <AppleLogo weight="fill" className="h-5 w-5" /> {st('home.app.iphone')}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function HomeFooter({ settings }: { settings?: HomePageSettings['footer'] | null }) {
   const st = useSiteText();
   const email = settings?.email || 'info@sanzaritourism.com';
@@ -109,6 +198,7 @@ export function HomeFooter({ settings }: { settings?: HomePageSettings['footer']
     { label: 'Kashmir Group Tour from Bhuj', href: '/kashmirgrouptour/' },
     { label: 'Kashmir Private Package', href: '/kashmir-private-package/' },
     { label: 'Kashmir travel blog', href: '/blog/' },
+    { label: 'Sanzari Android app', href: APP_ANDROID_URL },
   ];
 
   return (
@@ -167,7 +257,7 @@ export function HomeFooter({ settings }: { settings?: HomePageSettings['footer']
               </ul>
               <div className="mt-6 flex items-center gap-2">
                 <a
-                  href="https://www.instagram.com/rizvan_khalifa"
+                  href={INSTAGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => logAnalyticsEvent('social_instagram_footer')}

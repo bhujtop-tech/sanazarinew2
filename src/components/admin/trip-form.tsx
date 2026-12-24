@@ -1,6 +1,7 @@
 
 'use client';
 
+import { parseTourDate } from '@/lib/tour-dates';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -68,6 +69,13 @@ interface TripFormProps {
     onTripSaved: () => void;
 }
 
+// The date box only accepts YYYY-MM-DD, so older entries like "25 July" are converted.
+function toDateInput(raw?: string) {
+  const d = parseTourDate(raw);
+  if (!d) return '';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -85,7 +93,7 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
       participants: initialData?.participants || 1,
       totalSeats: initialData?.totalSeats || 20,
       bookedSeats: initialData?.bookedSeats || 0,
-      startDate: initialData?.startDate || '',
+      startDate: toDateInput(initialData?.startDate),
       subtitle: initialData?.subtitle || '',
     };
   
@@ -299,7 +307,7 @@ export default function TripForm({ initialData, onTripSaved }: TripFormProps) {
                     <FormItem>
                         <FormLabel>Start Date</FormLabel>
                         <FormControl>
-                        <Input placeholder="e.g., 2024-09-15 or 15 September" {...field} />
+                        <Input type="date" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>

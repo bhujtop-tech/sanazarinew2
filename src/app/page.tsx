@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import { getStaticPackages } from '@/lib/packages-static';
 import HomePage from '@/components/home/home-page';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
 
-export default function Page() {
-  return <HomePage />;
+export default async function Page() {
+  return <HomePage initialPackages={await getStaticPackages()} />;
 }
