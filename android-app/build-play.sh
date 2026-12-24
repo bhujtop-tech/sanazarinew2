@@ -10,8 +10,8 @@ BT=/usr/lib/android-sdk/build-tools/debian
 AJ=/usr/lib/android-sdk/platforms/android-23/android.jar
 TARGET=${TARGET_SDK:-36}
 MIN=${MIN_SDK:-24}   # Play automatic protection needs 24+
-VC=${VERSION_CODE:-110}
-VN=${VERSION_NAME:-5.8}
+VC=${VERSION_CODE:-111}
+VN=${VERSION_NAME:-5.9}
 O=build-play
 rm -rf $O && mkdir -p $O/res $O/gen $O/classes $O/dex $O/assets $O/root/busdata $O/aab/base/manifest $O/aab/base/dex $O/aab/base/root
 # manifest without the self-update permission and installer provider
@@ -54,6 +54,7 @@ test -f $O/classes/com/sanzaritourism/shell/PlayUpdate.class
 for j in $JARS; do (cd $O/classes && unzip -qo ../../$j -x 'META-INF/*'); done
 test -f $O/classes/com/sanzaritourism/app/MainScreen.class
 test ! -e $O/classes/com/sanzaritourism/shell/ApkProvider.class
+test ! -e $O/classes/com/sanzaritourism/app/AdminScreen.class   # no admin in the customer app (staff app only)
 $BT/dx --dex --min-sdk-version=$MIN --output=$O/dex/classes.dex $O/classes
 # java resources the screens read with getResourceAsStream
 cp ../public/bus/kutch.json $O/root/busdata/ && cp -r bundle-res/* $O/root/
