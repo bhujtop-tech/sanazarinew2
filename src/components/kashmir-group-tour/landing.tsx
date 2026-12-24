@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { logAnalyticsEvent } from '@/lib/analytics';
 import { Reveal } from '@/components/home/reveal';
 import JourneyMap from './journey-map';
+import { GoogleReviews } from '@/components/google-reviews';
 import { Snowfall } from './snowfall';
 import { LOGO_URL } from '@/components/home/home-hero';
 import { useImageSrc, useSiteL, useSiteText } from '@/lib/site-content';
@@ -1176,7 +1177,11 @@ export function Feedback({ page = 'kashmirgrouptour' }: { page?: string } = {}) 
 
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-24 py-16 md:py-24">
-      <div className="mx-auto max-w-6xl px-4 md:px-8">
+      {/* Real Google Maps reviews sit above the video clips. */}
+      <Reveal>
+        <GoogleReviews page={page} />
+      </Reveal>
+      <div className="mx-auto mt-14 max-w-6xl px-4 md:mt-20 md:px-8">
         <Reveal className="flex items-end justify-between gap-6">
           <Heading
             id="reviews-title"
