@@ -3,5 +3,11 @@
   "versionName": "6.0",
   "apkUrl": "/downloads/sanzari-tourism.apk",
   "force": false,
-  "notes": "My Trip notifications: tour countdown, ticket ready, office ke group updates (time change, hotel, weather) ab phone pe aayenge. Ek baar update karo."
+  "notes": "My Trip notifications: tour countdown, ticket ready, office ke group updates (time change, hotel, weather) ab phone pe aayenge. Ek baar update karo.",
+  "play": {
+    "versionCode": 110,
+    "versionName": "5.8",
+    "force": false,
+    "notes": "Trip notifications: tour countdown, ticket ready, office group updates\nWhere is my train: live train location\nPNR Check: new clean result page"
+  }
 }

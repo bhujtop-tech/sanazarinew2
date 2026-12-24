@@ -188,8 +188,8 @@ public final class Live {
 
     public static void checkForUpdate(final Screen a, final boolean userAsked) {
         if (disabled) return;
-        if (U.play()) { // Google Play installs update through the Play Store
-            if (userAsked) openPlayStore(a);
+        if (U.play()) { // Google Play build: Play itself tells us about a newer version, Play installs it
+            PlayCheck.run(a, userAsked);
             return;
         }
         new Thread(new Runnable() {

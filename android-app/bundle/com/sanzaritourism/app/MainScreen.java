@@ -142,6 +142,7 @@ public class MainScreen extends Screen {
         ui.post(tick);
         if (current >= 0) Ga.screen(this, TAB_LABELS[current]);
         refreshBell();
+        if (U.play()) Live.checkForUpdate(this, false); // Play build: keep reminding old versions to update (throttled inside)
         if (System.currentTimeMillis() - lastRefresh > 60000) {
             lastRefresh = System.currentTimeMillis();
             Live.refresh(this, new Runnable() { public void run() { rebuildPages(); } });
