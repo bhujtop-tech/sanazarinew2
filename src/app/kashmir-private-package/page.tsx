@@ -12,16 +12,43 @@ import FAQ from '@/components/kashmir-landing/FAQ';
 import FinalCTA from '@/components/kashmir-landing/FinalCTA';
 import Footer from '@/components/kashmir-landing/Footer';
 import FloatingNav from '@/components/kashmir-landing/FloatingNav';
+import JsonLd from '@/components/seo/json-ld';
+import { SITE_URL, breadcrumbLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: "Kashmir Private Package — Paradise on Earth | Kashmir Travels",
-  description: "5 Nights / 6 Days Private Kashmir tour package starting at ₹13,499. Includes Srinagar, Sonmarg, Gulmarg, Pahalgam. Private cab and hotels included.",
-  viewport: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0",
+  title: 'Kashmir Private Package, 5 Nights 6 Days from ₹13,499',
+  description: 'Private Kashmir tour package by Sanzari Tourism, Bhuj: 5 nights / 6 days from ₹13,499. Srinagar, Sonamarg, Gulmarg and Pahalgam with private cab and hotels. Your own dates, your own car.',
+  alternates: { canonical: '/kashmir-private-package/' },
+  openGraph: {
+    url: '/kashmir-private-package/',
+    title: 'Kashmir Private Package, 5N/6D from ₹13,499 | Sanzari Tourism',
+    description: 'Srinagar, Sonamarg, Gulmarg and Pahalgam with private cab and hotels.',
+    images: [{ url: '/images/hero/dal-lake.jpg', width: 1280, height: 799, alt: 'Dal Lake, Srinagar' }],
+  },
 };
+
+const privateLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TouristTrip',
+    name: 'Kashmir Private Package (5 nights / 6 days)',
+    description: 'Private Kashmir tour: Srinagar, Sonamarg, Gulmarg and Pahalgam with private cab and hotels.',
+    url: `${SITE_URL}/kashmir-private-package/`,
+    image: `${SITE_URL}/images/hero/dal-lake.jpg`,
+    touristType: ['Families', 'Couples'],
+    provider: { '@id': `${SITE_URL}/#organization` },
+    offers: { '@type': 'Offer', price: 13499, priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: `${SITE_URL}/kashmir-private-package/` },
+  },
+  breadcrumbLd([
+    { name: 'Home', path: '/' },
+    { name: 'Kashmir Private Package', path: '/kashmir-private-package/' },
+  ]),
+];
 
 const KashmirLandingPage = () => {
   return (
     <main className="min-h-screen bg-[#FAFAF8] selection:bg-[#F0C060] selection:text-[#1A1A2E]">
+      <JsonLd data={privateLd} />
       {/* Google Fonts Preconnect & Styles */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

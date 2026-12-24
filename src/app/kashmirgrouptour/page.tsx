@@ -1,18 +1,26 @@
 import type { Metadata } from 'next';
 import KashmirGroupTourLanding from '@/components/kashmir-group-tour/landing';
+import JsonLd from '@/components/seo/json-ld';
+import { kashmirTourLd } from '@/lib/seo-kashmir';
 
 export const metadata: Metadata = {
-  title: 'Kashmir Group Tour 2026 from Bhuj, ₹14,000 | Sanzari Tourism',
+  title: { absolute: 'Kashmir Group Tour from Bhuj 2026-27, 9 Days ₹14,000 | Sanzari Tourism' },
   description:
-    'Kashmir Winter Tour 2026 from Bhuj: 9 days, 15 places, 5 nights in 2 star hotels, breakfast and dinner, private car in Kashmir. From ₹14,000 per person. Departures Nov 2026 to Jan 2027.',
+    'Kashmir group tour from Bhuj, Kutch: 9 days, 15 places, Gulmarg, Sonamarg, Pahalgam, Dal Lake. 2 star hotels, breakfast and dinner, private car. ₹14,000 (sleeper) or ₹16,000 (3AC). Dates Dec 2026 to Jan 2027.',
+  alternates: { canonical: '/kashmirgrouptour/' },
   openGraph: {
-    title: 'Kashmir Group Tour 2026 from Bhuj | Sanzari Tourism',
-    description: '9 days, 15 places, from ₹14,000 per person. Departures 26 Nov 2026 to 28 Jan 2027.',
-    images: ['/videos/kashmir-winter-2026-poster.jpg'],
-    url: 'https://www.sanzaritourism.com/kashmirgrouptour',
+    title: 'Kashmir Group Tour from Bhuj, 9 days from ₹14,000',
+    description: '9 days, 15 places, hotels, breakfast, dinner and private car in Kashmir. Group departures till 28 Jan 2027.',
+    images: [{ url: '/images/hero/kashmir-winter.jpg', width: 1280, height: 853, alt: 'Kashmir in winter' }],
+    url: '/kashmirgrouptour/',
   },
 };
 
 export default function KashmirGroupTourPage() {
-  return <KashmirGroupTourLanding />;
+  return (
+    <>
+      <JsonLd data={kashmirTourLd()} />
+      <KashmirGroupTourLanding />
+    </>
+  );
 }
