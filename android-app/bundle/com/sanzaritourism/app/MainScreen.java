@@ -95,7 +95,6 @@ public class MainScreen extends Screen {
         show(start);
 
         // live content + update check
-        adminChip = Live.prefs(this).getLong("admin_until", 0) > System.currentTimeMillis();
         Live.refresh(this, new Runnable() { public void run() { rebuildPages(); } });
         Live.checkForUpdate(this, false);
         checkBundle(new Runnable() { public void run() { askRestart(); } }, null);
@@ -136,16 +135,12 @@ public class MainScreen extends Screen {
 
     @Override public void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); out.putInt("tab", current); }
     long lastRefresh = System.currentTimeMillis();
-    boolean adminChip;
 
     @Override public void onResume() {
         super.onResume();
         ui.removeCallbacks(tick);
         ui.post(tick);
         if (current >= 0) Ga.screen(this, TAB_LABELS[current]);
-        // back from the admin panel or the background: show admin edits and the Admin chip
-        boolean admin = Live.prefs(this).getLong("admin_until", 0) > System.currentTimeMillis();
-        if (admin != adminChip) { adminChip = admin; rebuildPages(); }
         refreshBell();
         if (System.currentTimeMillis() - lastRefresh > 60000) {
             lastRefresh = System.currentTimeMillis();
@@ -332,21 +327,6 @@ public class MainScreen extends Screen {
         lgp.leftMargin = dp(8);
         lgp.rightMargin = dp(6);
         top.addView(logo, lgp);
-        // hidden office entry: hold the logo for 5 seconds
-        final Runnable openAdmin = new Runnable() {
-            public void run() {
-                logo.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
-                startActivity(screenIntent(AdminScreen.class));
-            }
-        };
-        logo.setOnTouchListener(new View.OnTouchListener() {
-            public boolean onTouch(View v, android.view.MotionEvent e) {
-                int a = e.getActionMasked();
-                if (a == android.view.MotionEvent.ACTION_DOWN) { ui.postDelayed(openAdmin, 5000); return true; }
-                if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL) ui.removeCallbacks(openAdmin);
-                return true;
-            }
-        });
         top.addView(languageToggle());
         top.addView(new View(this), new LinearLayout.LayoutParams(dp(6), 1));
         top.addView(circleAction(R.drawable.ic_call, U.GREEN_LIGHT, U.GREEN, new View.OnClickListener() {
@@ -361,15 +341,6 @@ public class MainScreen extends Screen {
         bellBtn = bell();
         top.addView(bellBtn);
         c.addView(top);
-        if (Live.prefs(this).getLong("admin_until", 0) > System.currentTimeMillis()) {
-            TextView adm = U.chip(this, "🛡  Admin panel  →", U.GOLD_LIGHT, 0xFF92400E);
-            adm.setTypeface(U.BOLD);
-            adm.setPadding(dp(14), dp(7), dp(14), dp(7));
-            adm.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) { startActivity(screenIntent(AdminScreen.class)); }
-            });
-            c.addView(adm, U.lpm(this, -2, -2, 20, 6, 0, 0));
-        }
         TextView big = U.h1(this, "Kahan ghoomne chalein?");
         big.setTextSize(26);
         big.setPadding(dp(20), dp(10), dp(20), dp(14));
