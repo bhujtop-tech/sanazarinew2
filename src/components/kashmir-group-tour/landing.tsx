@@ -369,7 +369,7 @@ function HeroDates() {
         ];
 
   return (
-    <div className="kgt-rise rounded-3xl bg-black/25 p-4 ring-1 ring-white/15 backdrop-blur-xl md:p-6" style={delay(750)}>
+    <div className="kgt-rise rounded-3xl bg-black/25 p-4 ring-1 ring-white/15 backdrop-blur-xl md:p-5" style={delay(750)}>
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-sm font-semibold text-white/80">{t({ en: 'Next group leaves in', gu: 'આગળનું ગ્રુપ નીકળશે' })}</p>
         {next && <p className="text-sm text-white/60">{toDate(next).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}</p>}
@@ -455,10 +455,10 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
   const slide = useSlideshow(HERO_SLIDES.length);
 
   return (
-    <section id="top" className="relative px-2 pt-24 md:px-4 md:pt-28">
+    <section id="top" className="relative px-2 pt-24 md:px-4 md:pt-24">
       <div id="top-sentinel" className="absolute inset-x-0 top-0 h-8" aria-hidden="true" />
 
-      <div className="relative mx-auto flex min-h-[calc(100svh-104px)] max-w-[1400px] flex-col overflow-hidden rounded-3xl bg-[#0f2a20] md:min-h-[720px]">
+      <div className="relative mx-auto flex min-h-[calc(100svh-104px)] max-w-[1400px] flex-col overflow-hidden rounded-3xl bg-[#0f2a20] md:min-h-[clamp(460px,64svh,620px)]">
         <div ref={parallaxRef} className="absolute inset-0 will-change-transform">
           {/* Kashmir photos that slowly change, each with a gentle zoom. The tour reel stays in its card below. */}
           <div className="absolute inset-0" aria-hidden="true">
@@ -470,13 +470,13 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/20" aria-hidden="true" />
         <Snowfall density={1.4} />
 
-        <div className="relative mt-auto grid gap-6 p-4 pb-4 text-white md:p-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-end lg:gap-12 lg:p-16">
+        <div className="relative mt-auto grid gap-6 p-4 pb-4 text-white md:p-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end lg:gap-10 lg:p-10">
           <div>
           <p className="kgt-rise inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium backdrop-blur-md" style={delay(100)}>
             <span className="h-2 w-2 rounded-full bg-[#25D366]" aria-hidden="true" />
             {t({ en: 'Group tour from Bhuj, since 1990', gu: 'ભુજથી ગ્રુપ ટૂર, 1990થી' })}
           </p>
-          <h1 key={lang} className="mt-4 max-w-[680px] text-4xl font-bold tracking-tight md:mt-6 md:text-6xl">
+          <h1 key={lang} className="mt-4 max-w-[680px] text-4xl font-bold tracking-tight md:text-5xl">
             {lines.map((line, i) => (
               <span key={line} className="block overflow-hidden pb-1">
                 <span className="kgt-line block" style={delay(200 + i * 120)}>
@@ -485,11 +485,11 @@ function Hero({ onOpenReel }: { onOpenReel: () => void }) {
               </span>
             ))}
           </h1>
-          <p lang="gu" className="kgt-rise mt-3 text-lg font-medium text-white/85 md:text-2xl" style={delay(480)}>
+          <p lang="gu" className="kgt-rise mt-3 text-lg font-medium text-white/85 md:mt-2 md:text-xl" style={delay(480)}>
             {st('kgt.hero.gu')}
           </p>
 
-          <div className="kgt-rise mt-6 flex flex-col gap-4 sm:flex-row sm:items-center md:mt-8" style={delay(600)}>
+          <div className="kgt-rise mt-6 flex flex-col gap-4 sm:flex-row sm:items-center md:mt-6" style={delay(600)}>
             <a
               href={waLink()}
               target="_blank"
@@ -548,12 +548,12 @@ function Facts() {
   return (
     <ul aria-label={t({ en: 'Tour at a glance', gu: 'ટૂર એક નજરે' })} className={cn(card, 'grid grid-cols-2 gap-2 p-2 md:grid-cols-4')}>
       {FACTS.map(({ icon: Icon, value, label, tint }, i) => (
-        <Reveal as="li" key={value.en} delay={i * 60} className="flex items-center gap-3 rounded-2xl bg-black/[0.025] p-3 md:flex-col md:items-start md:gap-4 md:p-5">
-          <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl md:h-12 md:w-12', tint)}>
+        <Reveal as="li" key={value.en} delay={i * 60} className="flex items-center gap-3 rounded-2xl bg-black/[0.025] p-3 md:flex-col md:items-start md:gap-3 md:p-4">
+          <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl md:h-10 md:w-10', tint)}>
             <Icon weight="duotone" className="h-6 w-6" />
           </span>
           <span className="min-w-0">
-            <span className="block text-base font-bold leading-tight md:text-xl">{t(value)}</span>
+            <span className="block text-base font-bold leading-tight md:text-lg">{t(value)}</span>
             <span className="mt-1 block text-xs text-black/50 md:text-sm">{t(label)}</span>
           </span>
         </Reveal>
@@ -570,15 +570,15 @@ function Heading({ eyebrow, title, sub, gu, id }: { eyebrow: L; title: L; sub?: 
   return (
     <div className="max-w-[680px]">
       <p className="text-sm font-semibold text-primary">{t(eyebrow)}</p>
-      <h2 id={id} className="mt-2 text-3xl font-bold tracking-tight md:text-5xl">
+      <h2 id={id} className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
         {t(title)}
       </h2>
       {gu && lang === 'en' && (
-        <p lang="gu" className="mt-2 text-lg text-black/70">
+        <p lang="gu" className="mt-2 text-lg text-black/70 md:mt-1 md:text-base">
           {gu}
         </p>
       )}
-      {sub && <p className="mt-4 text-base text-black/60 md:text-lg">{sub}</p>}
+      {sub && <p className="mt-4 text-base text-black/60 md:mt-2">{sub}</p>}
     </div>
   );
 }
@@ -611,7 +611,7 @@ function Dates() {
           });
 
   return (
-    <section id="dates" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
+    <section id="dates" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-12">
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <Heading
@@ -623,7 +623,7 @@ function Dates() {
         </Reveal>
 
         {/* Upcoming groups as big tickets; groups that already left sit in one quiet line. */}
-        <ul className="mt-10 grid gap-3 md:grid-cols-3 md:gap-4">
+        <ul className={cn('mt-10 grid gap-3 md:mt-6 md:gap-4', upcoming.length % 3 === 1 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3')}>
           {upcoming.map((iso, i) => {
             const d = toDate(iso);
             const isNext = iso === next;
@@ -641,13 +641,13 @@ function Dates() {
                     isNext ? 'bg-primary text-primary-foreground ring-primary' : 'bg-white ring-black/[0.06]'
                   )}
                 >
-                  <span className={cn('flex w-24 shrink-0 flex-col items-center justify-center py-5 md:w-28', isNext ? 'bg-black/15' : 'bg-primary/[0.06] text-primary')}>
-                    <span className="text-4xl font-bold leading-none md:text-5xl">{d.getDate()}</span>
+                  <span className={cn('flex w-24 shrink-0 flex-col items-center justify-center py-5 md:w-20 md:py-4', isNext ? 'bg-black/15' : 'bg-primary/[0.06] text-primary')}>
+                    <span className="text-4xl font-bold leading-none md:text-3xl">{d.getDate()}</span>
                     <span className="mt-1 text-sm font-semibold uppercase tracking-wide">{d.toLocaleDateString(locale, { month: 'short' })}</span>
                   </span>
-                  <span className={cn('flex min-w-0 flex-1 flex-col justify-center gap-1 border-l border-dashed p-4 md:p-5', isNext ? 'border-white/30' : 'border-black/10')}>
+                  <span className={cn('flex min-w-0 flex-1 flex-col justify-center gap-1 border-l border-dashed p-4', isNext ? 'border-white/30' : 'border-black/10')}>
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className={cn('text-base font-bold md:text-lg')}>{d.toLocaleDateString(locale, { weekday: 'long' })}</span>
+                      <span className={cn('text-base font-bold')}>{d.toLocaleDateString(locale, { weekday: 'long' })}</span>
                       {isNext && (
                         <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-primary">{t({ en: 'Next group', gu: 'આગળનું ગ્રુપ' })}</span>
                       )}
@@ -728,8 +728,8 @@ function Tagline() {
   }, [words.length]);
 
   return (
-    <section className="px-4 py-16 md:px-8 md:py-24" aria-label={t({ en: 'Why this tour', gu: 'આ ટૂર કેમ' })}>
-      <p ref={ref} className="mx-auto max-w-[680px] text-4xl font-semibold tracking-tight md:text-5xl">
+    <section className="px-4 py-16 md:px-8 md:py-12" aria-label={t({ en: 'Why this tour', gu: 'આ ટૂર કેમ' })}>
+      <p ref={ref} className="mx-auto max-w-[680px] text-4xl font-semibold tracking-tight md:text-3xl">
         {words.map((word, i) => (
           <span key={`${text}-${i}`} className={cn('transition-opacity duration-500', ease, i < lit ? 'opacity-100' : 'opacity-30')}>
             {word}{' '}
@@ -794,7 +794,7 @@ const DAYS: { title: L; text: L; night: L }[] = [
 function DayByDay() {
   const { t } = useLang();
   return (
-    <section id="days" aria-labelledby="days-title" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
+    <section id="days" aria-labelledby="days-title" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-12">
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <Heading
@@ -807,7 +807,7 @@ function DayByDay() {
             })}
           />
         </Reveal>
-        <ol className="mt-10 grid gap-3 md:grid-cols-3 md:gap-4">
+        <ol className="mt-10 md:mt-6 grid gap-3 md:grid-cols-3 md:gap-4">
           {DAYS.map((d, i) => (
             <Reveal as="li" key={d.title.en} delay={(i % 3) * 60} className={cn(card, 'flex gap-4 p-4 md:p-5')}>
               <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground">
@@ -840,7 +840,7 @@ const STAYS: { nights: L; place: L; note: L; image: string }[] = [
 function Stays() {
   const { t } = useLang();
   return (
-    <section aria-labelledby="stays-title" className="px-4 py-16 md:px-8 md:py-24">
+    <section aria-labelledby="stays-title" className="px-4 py-16 md:px-8 md:py-12">
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <Heading
@@ -853,13 +853,13 @@ function Stays() {
             })}
           />
         </Reveal>
-        <ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3">
+        <ul className="mt-10 md:mt-6 grid grid-cols-2 gap-4 md:grid-cols-3">
           {STAYS.map((s, i) => (
             <Reveal as="li" key={s.place.en} delay={i * 60}>
               <TiltCard className={cn(card, 'h-full overflow-hidden p-2')}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={big(s.image)} alt={t(s.place)} loading="lazy" className="aspect-[4/3] w-full rounded-2xl bg-black/[0.04] object-cover" />
-              <div className="p-2 pt-4 md:p-4">
+              <img src={big(s.image)} alt={t(s.place)} loading="lazy" className="aspect-[4/3] w-full rounded-2xl md:aspect-[16/9] bg-black/[0.04] object-cover" />
+              <div className="p-2 pt-4 md:p-3">
                 <p className="text-xs font-semibold text-primary">{t(s.nights)}</p>
                 <p className="mt-1 text-base font-bold md:text-lg">{t(s.place)}</p>
                 <p className="mt-2 text-xs text-black/50 md:text-sm">{t(s.note)}</p>
@@ -893,7 +893,7 @@ const PACKING: { img: string; name: L }[] = [
 function Packing() {
   const { t } = useLang();
   return (
-    <section id="packing" aria-labelledby="packing-title" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
+    <section id="packing" aria-labelledby="packing-title" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-12">
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <Heading
@@ -906,7 +906,7 @@ function Packing() {
             })}
           />
         </Reveal>
-        <ul className="mt-10 grid grid-cols-3 gap-3 md:grid-cols-6 md:gap-4">
+        <ul className="mt-10 md:mt-6 grid grid-cols-3 gap-3 md:grid-cols-6 md:gap-4">
           {PACKING.map((p, i) => (
             <Reveal as="li" key={p.img} delay={(i % 6) * 50}>
               <div className={cn(card, 'flex h-full flex-col items-center p-3 text-center md:p-4')}>
@@ -940,7 +940,7 @@ const ROUTE_PLACES_GU = [
 function Places() {
   const { t, lang } = useLang();
   return (
-    <section id="route" className="scroll-mt-24 bg-white py-16 md:py-24">
+    <section id="route" className="scroll-mt-24 bg-white py-16 md:py-12">
       <div className="mx-auto max-w-6xl px-4 md:px-8">
         <Reveal>
           <Heading
@@ -954,14 +954,14 @@ function Places() {
           />
         </Reveal>
       </div>
-      <ol className="no-scrollbar mt-10 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 md:mx-auto md:grid md:max-w-6xl md:grid-cols-3 md:overflow-visible md:px-8">
+      <ol className="no-scrollbar mt-10 md:mt-6 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 md:mx-auto md:grid md:max-w-6xl md:grid-cols-3 md:overflow-visible md:px-8">
         {ROUTE.map((stop, i) => (
           <li key={stop.title} className="w-[72%] shrink-0 snap-start sm:w-[45%] md:w-auto">
             <Reveal delay={(i % 3) * 60} className="h-full">
               <TiltCard className="h-full overflow-hidden rounded-3xl bg-[hsl(var(--home-bg))] p-2">
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={big(stop.image)} alt={stop.title} loading="lazy" className="aspect-[4/3] w-full rounded-2xl bg-black/[0.04] object-cover" />
+                <img src={big(stop.image)} alt={stop.title} loading="lazy" className="aspect-[4/3] w-full rounded-2xl md:aspect-[16/9] bg-black/[0.04] object-cover" />
                 <span className="absolute left-2 top-2 flex h-8 min-w-8 items-center justify-center rounded-xl bg-white px-2 text-sm font-bold">
                   {i + 1}
                 </span>
@@ -971,7 +971,7 @@ function Places() {
                   </span>
                 )}
               </div>
-              <div className="p-2 pt-4 md:p-4">
+              <div className="p-2 pt-4 md:p-3">
                 <p className="text-lg font-bold">{lang === 'gu' ? stop.gu : stop.title}</p>
                 {lang === 'en' && (
                   <p lang="gu" className="text-sm text-black/60">
@@ -1087,10 +1087,10 @@ function FeedbackCard({
 
   return (
     <article className={cn(card, 'flex h-full flex-col overflow-hidden p-2')}>
-      <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-black">
+      <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-black lg:aspect-[3/4]">
         <video
           ref={videoRef}
-          className="h-full w-full object-cover"
+          className={cn('h-full w-full object-cover', playing && 'lg:object-contain')}
           src={`/videos/feedback/${item.id}.mp4`}
           poster={`/videos/feedback/${item.id}-poster.jpg`}
           playsInline
@@ -1176,12 +1176,12 @@ export function Feedback({ page = 'kashmirgrouptour' }: { page?: string } = {}) 
   const arrow = 'tap flex h-11 w-11 items-center justify-center rounded-full bg-white ring-1 ring-black/[0.08] transition-opacity duration-300 disabled:opacity-30';
 
   return (
-    <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-24 py-16 md:py-24">
+    <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-24 py-16 md:py-12">
       {/* Real Google Maps reviews sit above the video clips. */}
       <Reveal>
         <GoogleReviews page={page} />
       </Reveal>
-      <div className="mx-auto mt-14 max-w-6xl px-4 md:mt-20 md:px-8">
+      <div className="mx-auto mt-14 max-w-6xl px-4 md:mt-12 md:px-8">
         <Reveal className="flex items-end justify-between gap-6">
           <Heading
             id="reviews-title"
@@ -1206,7 +1206,7 @@ export function Feedback({ page = 'kashmirgrouptour' }: { page?: string } = {}) 
 
       <ul
         ref={listRef}
-        className="no-scrollbar mx-auto mt-10 flex max-w-6xl snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 md:scroll-px-8 md:px-8"
+        className="no-scrollbar mx-auto mt-10 md:mt-6 flex max-w-6xl snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 md:scroll-px-8 md:px-8"
         aria-label={t({ en: 'Guest feedback videos', gu: 'મહેમાનોના વિડિયો' })}
       >
         {FEEDBACK.map((item, i) => (
@@ -1249,7 +1249,7 @@ function Price() {
   const st = useSiteText();
   const plans = PLANS.map((p, i) => ({ ...p, price: st(i === 0 ? 'price.sleeper' : 'price.3ac') }));
   return (
-    <section id="price" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
+    <section id="price" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-12">
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <Heading
@@ -1260,18 +1260,18 @@ function Price() {
           />
         </Reveal>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
+        <div className="mt-10 md:mt-6 grid gap-4 md:grid-cols-2">
           {plans.map((p, i) => (
-            <Reveal key={p.name.en} delay={i * 80} className={cn(card, 'flex flex-col p-6 md:p-8')}>
+            <Reveal key={p.name.en} delay={i * 80} className={cn(card, 'flex flex-col p-6')}>
               <div className="flex items-center gap-2 text-sm font-semibold text-black/60">
                 <Train className="h-5 w-5 text-primary" /> {t(p.name)}
               </div>
               <p className="mt-4">
-                <span className="text-5xl font-bold tracking-tight">{p.price}</span>
+                <span className="text-5xl font-bold tracking-tight md:text-4xl">{p.price}</span>
                 <span className="ml-2 text-sm text-black/50">{t(PER_PERSON)}</span>
               </p>
               <p className="mt-2 text-sm text-black/60">{t(p.train)}</p>
-              <ul className="mt-6 space-y-3 border-t border-black/[0.06] pt-6 text-sm md:text-base">
+              <ul className="mt-6 space-y-3 border-t border-black/[0.06] pt-6 text-sm md:mt-4 md:space-y-2 md:pt-4">
                 {INCLUDED.map((item) => (
                   <li key={item.en} className="flex items-start gap-3">
                     <Check weight="bold" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -1285,7 +1285,7 @@ function Price() {
                 rel="noopener noreferrer"
                 onClick={() => track('kashmir_tour_whatsapp', { from: 'price', plan: p.name.en })}
                 className={cn(
-                  'tap mt-8 flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold',
+                  'tap mt-8 flex items-center justify-center gap-2 rounded-full px-6 py-3 md:mt-5 text-base font-semibold',
                   i === 0 ? 'bg-primary text-primary-foreground' : 'bg-black/[0.05] text-black hover:bg-black/[0.08]'
                 )}
               >
@@ -1388,8 +1388,8 @@ const FAQS: { q: L; a: L }[] = [
 function Faq() {
   const { t } = useLang();
   return (
-    <section id="faq" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
-      <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1fr_1.5fr] md:gap-16">
+    <section id="faq" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-12">
+      <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1fr_1.5fr] md:gap-12">
         <Reveal>
           <Heading
             eyebrow={{ en: 'Questions', gu: 'પ્રશ્નો' }}
@@ -1424,13 +1424,13 @@ function Faq() {
 function Book() {
   const { t, lang } = useLang();
   return (
-    <section id="book" className="scroll-mt-24 px-4 pb-16 md:px-8 md:pb-24">
-      <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-[#0f2a20] p-6 text-white md:p-16">
+    <section id="book" className="scroll-mt-24 px-4 pb-16 md:px-8 md:pb-12">
+      <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-[#0f2a20] p-6 text-white md:p-10">
         <Snowfall density={0.8} />
         <div className="relative grid gap-10 md:grid-cols-[1.2fr_1fr] md:items-end">
           <div>
             <p className="text-sm font-semibold text-white/60">{t({ en: 'Kashmir Winter Tour 2026', gu: 'કાશ્મીર વિન્ટર ટૂર 2026' })}</p>
-            <h2 className="mt-2 max-w-[680px] text-3xl font-bold tracking-tight md:text-5xl">
+            <h2 className="mt-2 max-w-[680px] text-3xl font-bold tracking-tight md:text-4xl">
               {lang === 'en' ? (
                 <>
                   Book your seat

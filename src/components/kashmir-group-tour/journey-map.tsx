@@ -213,12 +213,12 @@ export default function JourneyMap({ lang }: { lang: Lang }) {
   const TravellerIcon = leaving.icon;
 
   return (
-    <section ref={sectionRef} id="journey" className="relative h-[460vh] md:h-[520vh]" aria-labelledby="journey-title">
-      <div className="sticky top-0 flex h-[100svh] flex-col px-2 pb-2 pt-20 md:px-4 md:pb-4 md:pt-28">
-        <div className="mx-auto flex w-full max-w-[1400px] items-end justify-between gap-4 px-2 pb-3 md:px-4 md:pb-6">
+    <section ref={sectionRef} id="journey" className="relative h-[460vh] md:h-[300vh]" aria-labelledby="journey-title">
+      <div className="sticky top-0 flex h-[100svh] flex-col px-2 pb-2 pt-20 md:px-0 md:pb-4 md:pt-24">
+        <div className="mx-auto flex w-full max-w-[1400px] md:max-w-[clamp(1088px,145svh,1400px)] items-end justify-between gap-4 px-2 pb-3 md:px-0 md:pb-4">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-primary">{t({ en: 'The journey', gu: 'સફર' })}</p>
-            <h2 id="journey-title" className="mt-1 text-2xl font-bold tracking-tight md:text-5xl">
+            <h2 id="journey-title" className="mt-1 text-2xl font-bold tracking-tight md:text-4xl">
               {t({ en: 'Bhuj to Kashmir, stop by stop', gu: 'ભુજથી કાશ્મીર, એક એક સ્ટોપ' })}
             </h2>
           </div>
@@ -228,7 +228,7 @@ export default function JourneyMap({ lang }: { lang: Lang }) {
         {/* The 3D map card */}
         <div
           ref={viewRef}
-          className="relative mx-auto min-h-[300px] w-full max-w-[1400px] flex-1 overflow-hidden rounded-3xl bg-[#dfe7ea] shadow-xl shadow-black/10 ring-1 ring-black/[0.06] [perspective:1100px]"
+          className="relative mx-auto min-h-[300px] w-full max-w-[1400px] md:max-w-[clamp(1088px,145svh,1400px)] flex-1 overflow-hidden rounded-3xl bg-[#dfe7ea] shadow-xl shadow-black/10 ring-1 ring-black/[0.06] [perspective:1100px]"
         >
           <div ref={planeRef} className="absolute -bottom-[15%] -left-1/4 -right-1/4 -top-[45%] [transform-origin:50%_55%]">
             <svg ref={svgRef} className="block h-full w-full" style={{ ['--z' as string]: 1 } as React.CSSProperties} role="img" aria-label={t({ en: 'Map of India showing the route from Bhuj to Kashmir', gu: 'ભુજથી કાશ્મીર સુધીનો રૂટ બતાવતો ભારતનો નકશો' })}>
@@ -363,7 +363,7 @@ export default function JourneyMap({ lang }: { lang: Lang }) {
         </div>
 
         {/* stops strip */}
-        <ol className="no-scrollbar mx-auto mt-2 flex w-full max-w-[1400px] items-center gap-1 overflow-x-auto md:mt-4" aria-label={t({ en: 'Stops', gu: 'સ્ટોપ' })}>
+        <ol className="no-scrollbar mx-auto mt-2 flex w-full max-w-[1400px] md:max-w-[clamp(1088px,145svh,1400px)] items-center gap-1 overflow-x-auto md:mt-4" aria-label={t({ en: 'Stops', gu: 'સ્ટોપ' })}>
           {STOPS.map((s, i) => (
             <li key={i} className="flex shrink-0 items-center gap-1">
               <span

@@ -62,7 +62,7 @@ function HomeSkeleton() {
   const block = 'animate-pulse bg-black/[0.06] dark:bg-white/10';
   return (
     <div className="home-ui flex min-h-screen flex-col bg-[hsl(var(--home-bg))] font-manrope md:px-4 md:pt-4" aria-busy="true" aria-label="Loading">
-      <div className={`h-[600px] rounded-b-3xl md:h-[calc(100svh-2rem)] md:rounded-3xl ${block}`} />
+      <div className={`h-[600px] rounded-b-3xl md:h-[clamp(460px,66svh,620px)] md:rounded-3xl ${block}`} />
       <div className="relative -mt-16 px-4 md:hidden">
         <div className="h-28 rounded-3xl bg-card p-3 ring-1 ring-black/[0.05]">
           <div className="flex h-full gap-4">
@@ -77,7 +77,7 @@ function HomeSkeleton() {
       </div>
       <div className="mx-auto mt-12 w-full max-w-6xl px-4 md:px-8">
         <div className={`h-6 w-48 rounded-full ${block}`} />
-        <div className={`mt-4 h-[430px] rounded-3xl md:h-[540px] ${block}`} />
+        <div className={`mt-4 h-[430px] rounded-3xl md:h-[400px] ${block}`} />
       </div>
     </div>
   );

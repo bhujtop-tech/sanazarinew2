@@ -22,10 +22,10 @@ export function UpcomingTours({ tours }: { tours: Trip[] }) {
   const st = useSiteText();
   if (tours.length === 0) return null;
   return (
-    <section id="upcoming-tours" className="scroll-mt-6 py-10 md:scroll-mt-24 md:py-20">
+    <section id="upcoming-tours" className="scroll-mt-6 py-10 md:scroll-mt-24 md:py-10">
       <div className="md:mx-auto md:max-w-6xl md:px-8">
         <SectionHeader title={st('home.groups.title')} sub={st('home.groups.sub')} />
-        <div className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 md:mt-8 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
+        <div className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 md:mt-6 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
           {tours.map((tour) => (
             <div key={tour.id} className="w-[85%] shrink-0 snap-start md:w-auto">
               <UpcomingTourCard tour={tour} />
@@ -51,14 +51,14 @@ function AboutPhoto({ index, fallback, alt, className }: { index: number; fallba
 export function AboutSection() {
   const st = useSiteText();
   return (
-    <section className="py-10 md:py-20">
+    <section className="py-10 md:pb-16 md:pt-10">
       <div className="md:mx-auto md:max-w-6xl md:px-8">
-        <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-center md:gap-16">
+        <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-center md:gap-12">
           <div className="px-4 md:px-0">
-            <h2 className="text-3xl font-semibold tracking-tight md:text-5xl">
+            <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
               {st('home.about.title')}
             </h2>
-            <p className="mt-4 max-w-md text-muted-foreground md:text-lg">
+            <p className="mt-4 max-w-md text-muted-foreground md:text-base">
               {st('home.about.text')}
             </p>
             <a
@@ -113,14 +113,14 @@ export function HomeFooter({ settings }: { settings?: HomePageSettings['footer']
 
   return (
     <footer id="contact" className="scroll-mt-6 px-3 pb-3 md:px-4 md:pb-4">
-      <div className="rounded-3xl bg-[#0f2a20] px-4 pb-6 pt-8 text-white md:rounded-3xl md:px-12 md:pb-8 md:pt-16">
+      <div className="rounded-3xl bg-[#0f2a20] px-4 pb-6 pt-8 text-white md:rounded-3xl md:px-10 md:pb-6 md:pt-10">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 md:grid-cols-[1.3fr_1fr_1fr]">
             <div>
               <span className="inline-flex h-11 items-center overflow-hidden rounded-full bg-white px-4">
                 <Image src={LOGO_URL} alt="Sanzari Tourism" width={86} height={40} className="h-8 w-auto" />
               </span>
-              <p className="mt-4 max-w-sm text-2xl md:text-3xl">{st('home.footer.title')}</p>
+              <p className="mt-4 max-w-sm text-2xl">{st('home.footer.title')}</p>
               <a
                 href={WHATSAPP}
                 target="_blank"

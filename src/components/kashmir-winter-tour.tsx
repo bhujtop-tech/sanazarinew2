@@ -359,10 +359,10 @@ function BookCard() {
           )}
         </div>
 
-        <div className="p-4 md:p-8">
+        <div className="p-4 md:p-6">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-2xl font-bold md:text-3xl">{st('home.kw.book')}</p>
+              <p className="text-2xl font-bold">{st('home.kw.book')}</p>
               <p className="mt-1 text-sm text-white/65">{st('home.kw.bookSub')}</p>
             </div>
             <p className="shrink-0 text-right">
@@ -426,7 +426,7 @@ export default function KashmirWinterTour() {
   const photo = useSiteImage('home.kw.image');
 
   return (
-    <section id="kashmir-tour" className="scroll-mt-6 pb-4 pt-10 md:scroll-mt-24 md:pb-10 md:pt-24">
+    <section id="kashmir-tour" className="scroll-mt-6 pb-4 pt-10 md:scroll-mt-24 md:pb-6 md:pt-12">
       <div className="md:mx-auto md:max-w-6xl md:px-8">
         {/* Cover */}
         <div className="px-4 md:px-0">
@@ -435,11 +435,11 @@ export default function KashmirWinterTour() {
             <img src={photo} alt="Snow covered meadow and frozen pond in Kashmir at sunset" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-black/30" />
             <span className="absolute right-4 top-4 rounded-full bg-black/30 px-2 py-0.5 text-xs text-white/70 backdrop-blur">Photo: Rajarshi Mitra, CC BY 2.0</span>
-            <div className="relative flex min-h-[430px] flex-col justify-end p-4 md:min-h-[540px] md:flex-row md:items-end md:justify-between md:gap-10 md:p-10">
+            <div className="relative flex min-h-[430px] flex-col justify-end p-4 md:min-h-[400px] md:flex-row md:items-end md:justify-between md:gap-8 md:p-8">
               <div>
                 <p className="text-sm text-white/80">{st('home.kw.kicker')}</p>
-                <h2 className="mt-2 text-4xl font-semibold md:text-7xl">{st('home.kw.title')}</h2>
-                <p lang="gu" className="mt-2 text-lg text-white/85 md:text-2xl">{st('home.kw.gu')}</p>
+                <h2 className="mt-2 text-4xl font-semibold md:text-5xl">{st('home.kw.title')}</h2>
+                <p lang="gu" className="mt-2 text-lg text-white/85 md:text-xl">{st('home.kw.gu')}</p>
               </div>
               <div className="mt-6 flex items-center justify-between gap-3 rounded-full bg-white/15 p-2 pl-4 backdrop-blur-xl md:mt-0 md:shrink-0">
                 <p className="whitespace-nowrap">
@@ -477,7 +477,7 @@ export default function KashmirWinterTour() {
           </ul>
         </div>
 
-        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:mt-16 md:grid-cols-[320px_minmax(0,1fr)] md:gap-16 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:mt-8 md:grid-cols-[280px_minmax(0,1fr)] md:gap-10 lg:grid-cols-[300px_minmax(0,1fr)]">
           {/* Reel: a compact card on phones, sticky beside the route on desktop */}
           <aside className="px-4 md:sticky md:top-24 md:self-start md:px-0">
             <div className="relative md:rounded-3xl md:bg-card md:p-3 md:ring-1 md:ring-black/[0.05] md:dark:ring-white/10">

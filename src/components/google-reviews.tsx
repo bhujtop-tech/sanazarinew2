@@ -93,7 +93,7 @@ function ReviewCard({ review, now }: { review: GoogleReview; now: Date | null })
     <article
       className={cn(
         card,
-        'group flex h-full flex-col p-6 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.25)]',
+        'group flex h-full flex-col p-6 md:p-5 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.25)]',
         ease
       )}
     >
@@ -121,7 +121,7 @@ function ReviewCard({ review, now }: { review: GoogleReview; now: Date | null })
         )}
       </div>
 
-      <footer className="mt-6 flex items-center gap-3 border-t border-black/[0.06] pt-5">
+      <footer className="mt-6 flex items-center gap-3 border-t border-black/[0.06] pt-5 md:mt-4 md:pt-4">
         <Avatar review={review} />
         <div className="min-w-0">
           <p className="truncate text-[15px] font-semibold text-black">{review.name}</p>
@@ -190,18 +190,18 @@ export function GoogleReviews({ page }: { page: string }) {
             <p className="flex items-center gap-2 text-sm font-semibold text-primary">
               <GoogleG className="h-4 w-4" /> Google reviews
             </p>
-            <h2 id="google-reviews-title" className="mt-2 text-3xl font-bold tracking-tight md:text-5xl">
+            <h2 id="google-reviews-title" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
               Loved by our travellers
             </h2>
-            <p lang="gu" className="mt-2 text-lg text-black/70">
+            <p lang="gu" className="mt-2 text-lg text-black/70 md:mt-1 md:text-base">
               ગૂગલ પર અમારા મહેમાનોના રિવ્યુ
             </p>
           </div>
 
           {/* Rating summary, like the top of the Maps panel. */}
-          <div className={cn(card, 'flex items-center gap-4 p-5 md:gap-5 md:p-6')}>
+          <div className={cn(card, 'flex items-center gap-4 p-5 md:gap-5 md:p-5')}>
             <div className="text-center">
-              <p className="text-4xl font-bold leading-none tracking-tight md:text-5xl">{GOOGLE_PLACE.rating.toFixed(1)}</p>
+              <p className="text-4xl font-bold leading-none tracking-tight md:text-4xl">{GOOGLE_PLACE.rating.toFixed(1)}</p>
               <Stars value={GOOGLE_PLACE.rating} size={15} className="mt-2" />
             </div>
             <div className="min-w-0 border-l border-black/[0.08] pl-4 md:pl-5">
@@ -234,7 +234,7 @@ export function GoogleReviews({ page }: { page: string }) {
 
       <ul
         ref={listRef}
-        className="no-scrollbar mx-auto mt-10 flex max-w-6xl snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-4 pt-1 md:scroll-px-8 md:px-8"
+        className="no-scrollbar mx-auto mt-10 flex md:mt-6 max-w-6xl snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-4 pt-1 md:scroll-px-8 md:px-8"
         aria-label="Google reviews"
       >
         {reviews.map((r) => (
