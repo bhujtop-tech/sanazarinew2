@@ -10,8 +10,8 @@ BT=/usr/lib/android-sdk/build-tools/debian
 AJ=/usr/lib/android-sdk/platforms/android-23/android.jar
 TARGET=${TARGET_SDK:-36}
 MIN=${MIN_SDK:-24}   # Play automatic protection needs 24+
-VC=${VERSION_CODE:-102}
-VN=${VERSION_NAME:-5.1}
+VC=${VERSION_CODE:-111}
+VN=${VERSION_NAME:-5.9}
 O=build-play
 rm -rf $O && mkdir -p $O/res $O/gen $O/classes $O/dex $O/assets $O/root/busdata $O/aab/base/manifest $O/aab/base/dex $O/aab/base/root
 # manifest without the self-update permission and installer provider
@@ -29,11 +29,32 @@ link() { # $1 = extra flags, $2 = output
 }
 link "--proto-format" $O/proto.apk
 link "" $O/unsigned.apk
-# all code in one dex: Play shell (play/) + shared shell + every screen
+# Google Play In-App Updates library (the "new version" popup asks Play itself). Official Google jars from
+# Google Maven, checked by sha256, cached in play-libs/ (not in git). Only these classes go in, no other code downloads.
+LIBS=play-libs; mkdir -p $LIBS
+GM=https://dl.google.com/dl/android/maven2
+lib() { # $1 maven path without extension, $2 sha256 of the .aar
+  local n=$(basename $1)
+  if [ ! -f $LIBS/$n.jar ]; then
+    curl -sfL -o $LIBS/$n.aar $GM/$1.aar
+    echo "$2  $LIBS/$n.aar" | sha256sum -c --quiet
+    unzip -p $LIBS/$n.aar classes.jar > $LIBS/$n.jar && rm $LIBS/$n.aar
+  fi
+  echo $LIBS/$n.jar
+}
+JARS="$(lib com/google/android/play/app-update/2.1.0/app-update-2.1.0 1565e9ef014f7cb7193f0462e4d817480aff4b333fc7f7e0052bb932cc28820d)"
+JARS="$JARS $(lib com/google/android/play/core-common/2.0.3/core-common-2.0.3 4303255f152c59b954919bb471d14ee5fed2df783565dea8528b08083ba7342b)"
+JARS="$JARS $(lib com/google/android/gms/play-services-tasks/18.0.2/play-services-tasks-18.0.2 03465cf53680da23d3d4a3995c0329b7f73b211d38791ecb36e591febb896664)"
+JARS="$JARS $(lib com/google/android/gms/play-services-basement/18.1.0/play-services-basement-18.1.0 03ba15f386cf260bde72fc4010fb89a820c47d51ce63bc09297eabe6cce09bdd)"
+CP=$AJ:$(echo $JARS | tr ' ' ':')
+# all code in one dex: Play shell (play/) + shared shell + every screen + the Play update library
 SRC=$(find shell -name '*.java' ! -name Boot.java ! -name Flavor.java ! -name ApkProvider.java; find play bundle $O/gen -name '*.java')
-javac -nowarn -Xlint:none -source 8 -target 8 -bootclasspath $AJ -classpath $AJ -d $O/classes $SRC 2>&1 | grep -v "^warning\|^Note:" || true
+javac -nowarn -Xlint:none -source 8 -target 8 -bootclasspath $AJ -classpath $CP -d $O/classes $SRC 2>&1 | grep -v "^warning\|^Note:" || true
+test -f $O/classes/com/sanzaritourism/shell/PlayUpdate.class
+for j in $JARS; do (cd $O/classes && unzip -qo ../../$j -x 'META-INF/*'); done
 test -f $O/classes/com/sanzaritourism/app/MainScreen.class
 test ! -e $O/classes/com/sanzaritourism/shell/ApkProvider.class
+test ! -e $O/classes/com/sanzaritourism/app/AdminScreen.class   # no admin in the customer app (staff app only)
 $BT/dx --dex --min-sdk-version=$MIN --output=$O/dex/classes.dex $O/classes
 # java resources the screens read with getResourceAsStream
 cp ../public/bus/kutch.json $O/root/busdata/ && cp -r bundle-res/* $O/root/

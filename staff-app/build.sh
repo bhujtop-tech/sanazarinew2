@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds the Sanzari Staff APK and a signed OTA bundle (hosted at sanzaritourism.com/staff-bundle/).
 # The staff bundle = staff screens (staff-app/bundle) + the customer app's screens (android-app/bundle),
-# so the customer app + website admin (AdminScreen) is always the same code in both apps.
+# so the customer screens are always the same code in both apps. AdminScreen (app + website admin)
+# lives only here in staff-app/bundle; the customer app has no admin.
 #   KS, KS_PASS        APK signing keystore + password (same Sanzari release key)
 #   BUNDLE_KEY         RSA private key (PEM) that signs OTA bundles
 #   BUNDLE_VERSION     staff bundle version (raise for every OTA release)
