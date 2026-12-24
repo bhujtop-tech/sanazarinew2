@@ -3,6 +3,9 @@ export const SITE_URL = 'https://www.sanzaritourism.com';
 export const SITE_NAME = 'Sanzari Tourism';
 export const PHONE = '+91-63551-35992';
 export const PHONE_2 = '+91-78746-35992';
+export const INSTAGRAM_URL = 'https://www.instagram.com/sanzaritourism/';
+// Swap for the Play Store link once the app is public there.
+export const APP_ANDROID_URL = '/downloads/sanzari-tourism.apk';
 export const LOGO = `${SITE_URL}/images/sanzari-logo.png`;
 export const DEFAULT_OG = `${SITE_URL}/images/hero/kashmir-winter.jpg`;
 
@@ -32,7 +35,7 @@ export const organizationLd = {
   address: ADDRESS,
   areaServed: ['Kutch', 'Gujarat', 'India'],
   priceRange: '₹₹',
-  sameAs: ['https://www.youtube.com/@RizwanKhalifavlog'],
+  sameAs: [INSTAGRAM_URL, 'https://www.youtube.com/@RizwanKhalifavlog'],
   contactPoint: [
     { '@type': 'ContactPoint', telephone: PHONE, contactType: 'customer service', areaServed: 'IN', availableLanguage: ['Gujarati', 'Hindi', 'English'] },
     { '@type': 'ContactPoint', telephone: PHONE_2, contactType: 'reservations', areaServed: 'IN', availableLanguage: ['Gujarati', 'Hindi', 'English'] },

@@ -5,7 +5,7 @@ import JsonLd from '@/components/seo/json-ld';
 import { DEFAULT_OG, SITE_NAME, SITE_URL, organizationLd, websiteLd } from '@/lib/seo';
 
 const DESCRIPTION =
-  'Sanzari Tourism, Bhuj (Kutch): group and family tours since 1990. Kashmir group tour from Bhuj, 9 days from ₹14,000 with hotels, breakfast, dinner and private car. Private Kashmir packages and Ladakh too.';
+  'Sanzari Tourism, Bhuj (Kutch): group and family tours since 1990. Kashmir group tour from Bhuj, 9 days from ₹14,000 with hotels, meals and private car.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -53,8 +53,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: 'cover',
   themeColor: '#035E43',
 };

@@ -80,6 +80,25 @@ const sections = [
     ],
   },
   {
+    id: 'home-reels',
+    title: 'Home page: Instagram reels',
+    items: [
+      T('home.reels.title', 'Heading', 'Our Kashmir reels'),
+      T('home.reels.sub', 'Heading ke niche', 'Straight from our tours, on Instagram @sanzaritourism.'),
+      T('home.reels.follow', 'Button', 'Follow on Instagram'),
+    ],
+  },
+  {
+    id: 'home-app',
+    title: 'Home page: app ka link',
+    items: [
+      T('home.app.title', 'Heading', 'Get the Sanzari app'),
+      T('home.app.sub', 'Heading ke niche', 'Your train tickets, day by day plan and tour updates on your phone.'),
+      T('home.app.android', 'Android button', 'Android app'),
+      T('home.app.iphone', 'iPhone button', 'iPhone: open My Trip'),
+    ],
+  },
+  {
     id: 'home-about',
     title: 'Home page: about aur office',
     items: [

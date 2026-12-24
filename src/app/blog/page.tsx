@@ -8,7 +8,7 @@ import { SITE_URL, breadcrumbLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Kashmir Travel Blog: Tips, Plans and Packing Lists',
   description:
-    'Honest Kashmir travel guides from the Sanzari Tourism team in Bhuj: 9 day group tour plan and cost, Kashmir in winter, Gulmarg vs Sonamarg vs Pahalgam, packing list and first-trip tips.',
+    'Honest Kashmir travel guides from the Sanzari Tourism team in Bhuj: 9 day tour plan and cost, winter weather, Gulmarg vs Sonamarg, packing and first-trip tips.',
   alternates: { canonical: '/blog/' },
   openGraph: { url: '/blog/', type: 'website', title: 'Kashmir Travel Blog | Sanzari Tourism', images: ['/images/hero/sonamarg.jpg'] },
 };

@@ -155,11 +155,11 @@ function NextGroupCard({ className }: { className?: string }) {
   );
 }
 
-export default function HomeHero({ settings }: { settings: HomePageSettings['hero'] }) {
+export default function HomeHero({ settings }: { settings?: HomePageSettings['hero'] }) {
   const y = useScrollY();
   const st = useSiteText();
   const heroImage = useSiteImage('home.hero.image');
-  const title = st('home.hero.title') || (settings.title ? `${settings.title} ${settings.titleGradient || ''}`.trim() : 'Discover Incredible India');
+  const title = st('home.hero.title') || (settings?.title ? `${settings.title} ${settings.titleGradient || ''}`.trim() : 'Discover Incredible India');
   const words = title.split(/s+/);
   const [line1, line2] = words.length > 2 ? [words.slice(0, -2).join(' '), words.slice(-2).join(' ')] : [title, ''];
 
@@ -170,12 +170,13 @@ export default function HomeHero({ settings }: { settings: HomePageSettings['her
         <img
           src={heroImage || HERO_IMAGE}
           alt="Sonamarg valley, Kashmir"
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover will-change-transform"
           style={{ transform: `translateY(${y * 0.3}px) scale(${1.04 + y / 5000})` }}
         />
         <div className="absolute inset-0 bg-black/40" />
 
-        <div className="relative flex min-h-[600px] flex-col px-4 pb-24 pt-[calc(env(safe-area-inset-top,0px)+1rem)] md:min-h-[calc(100svh-2rem)] md:px-12 md:pb-12 md:pt-24 lg:px-16">
+        <div className="relative flex min-h-[600px] flex-col px-4 pb-24 pt-[calc(env(safe-area-inset-top,0px)+1rem)] md:min-h-[clamp(460px,66svh,620px)] md:px-10 md:pb-9 md:pt-24 lg:px-12">
           {/* Phone top bar */}
           <div className="flex items-center justify-between md:hidden">
             <span className="flex h-11 items-center overflow-hidden rounded-full bg-white px-4">
@@ -193,13 +194,13 @@ export default function HomeHero({ settings }: { settings: HomePageSettings['her
 
           <div className="mt-auto flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <div className="max-w-[680px]">
-              <p lang="gu" className="text-lg text-white/85 md:text-xl">{st('home.hero.greet')}</p>
-              <h1 className="mt-1 max-w-[680px] bg-gradient-to-r from-white to-[#9B9B9B] bg-clip-text pb-1 text-4xl font-semibold tracking-tight text-transparent sm:text-5xl md:text-7xl lg:text-8xl">
+              <p lang="gu" className="text-lg text-white/85">{st('home.hero.greet')}</p>
+              <h1 className="mt-1 max-w-[680px] bg-gradient-to-r from-white to-[#9B9B9B] bg-clip-text pb-1 text-4xl font-semibold tracking-tight text-transparent sm:text-5xl md:text-5xl lg:text-6xl">
                 {line1}
                 {line2 && <br />}
                 {line2}
               </h1>
-              <p className="mt-4 max-w-[680px] text-base text-white/80 md:text-lg">
+              <p className="mt-4 max-w-[680px] text-base text-white/80 md:mt-2">
                 {st('home.hero.sub')}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">

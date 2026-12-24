@@ -26,13 +26,13 @@ const Hero = () => {
 
         {/* Cinematic Heading */}
         <div className="text-center mb-16">
-          <h1 className="text-5xl md:text-8xl font-serif font-black text-white leading-[0.9] tracking-tighter mb-8">
+          <p className="text-5xl md:text-8xl font-serif font-black text-white leading-[0.9] tracking-tighter mb-8">
             <span className="block animate-in slide-in-from-bottom-20 duration-1000 fill-mode-both">BEYOND THE</span>
             <span className="block italic text-transparent bg-clip-text bg-gradient-to-r from-[#F0C060] via-white to-[#D4860A] animate-text-gradient bg-[length:200%_auto] animate-in slide-in-from-bottom-20 duration-1000 delay-200 fill-mode-both">HORIZON</span>
-          </h1>
-          <p className="text-white/50 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed animate-in fade-in duration-1000 delay-500 fill-mode-both">
-            A masterfully curated 6-day private journey through the soul of the Himalayas.
           </p>
+          <h1 className="text-white/50 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed animate-in fade-in duration-1000 delay-500 fill-mode-both">
+            Kashmir private package from Bhuj: a 6-day private journey through the soul of the Himalayas.
+          </h1>
         </div>
 
         {/* The Featured Video Container - Micro-detailed Frame */}

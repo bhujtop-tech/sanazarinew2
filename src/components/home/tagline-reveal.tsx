@@ -42,8 +42,8 @@ export default function TaglineReveal() {
   }, [words.length]);
 
   return (
-    <section className="px-4 py-20 md:px-8 md:py-24" aria-label="Why travel with Sanzari">
-      <p ref={ref} className="mx-auto max-w-[680px] text-4xl font-semibold tracking-tight md:text-5xl">
+    <section className="px-4 py-20 md:px-8 md:py-10" aria-label="Why travel with Sanzari">
+      <p ref={ref} className="mx-auto max-w-[680px] text-4xl font-semibold tracking-tight md:text-3xl">
         {words.map((word, i) => (
           <span
             key={i}

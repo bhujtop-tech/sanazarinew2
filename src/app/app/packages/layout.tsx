@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
+import { breadcrumbLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Tour Packages from Bhuj',
@@ -7,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Tour Packages', path: '/app/packages/' }])} />
+      {children}
+    </>
+  );
 }

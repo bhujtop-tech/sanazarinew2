@@ -174,6 +174,53 @@
    ]
   },
   {
+   "id": "home-reels",
+   "title": "Home page: Instagram reels",
+   "items": [
+    {
+     "k": "home.reels.title",
+     "label": "Heading",
+     "en": "Our Kashmir reels"
+    },
+    {
+     "k": "home.reels.sub",
+     "label": "Heading ke niche",
+     "en": "Straight from our tours, on Instagram @sanzaritourism."
+    },
+    {
+     "k": "home.reels.follow",
+     "label": "Button",
+     "en": "Follow on Instagram"
+    }
+   ]
+  },
+  {
+   "id": "home-app",
+   "title": "Home page: app ka link",
+   "items": [
+    {
+     "k": "home.app.title",
+     "label": "Heading",
+     "en": "Get the Sanzari app"
+    },
+    {
+     "k": "home.app.sub",
+     "label": "Heading ke niche",
+     "en": "Your train tickets, day by day plan and tour updates on your phone."
+    },
+    {
+     "k": "home.app.android",
+     "label": "Android button",
+     "en": "Android app"
+    },
+    {
+     "k": "home.app.iphone",
+     "label": "iPhone button",
+     "en": "iPhone: open My Trip"
+    }
+   ]
+  },
+  {
    "id": "home-about",
    "title": "Home page: about aur office",
    "items": [
@@ -501,6 +548,12 @@
      "label": "Book a seat on WhatsApp",
      "en": "Book a seat on WhatsApp",
      "gu": "WhatsApp પર સીટ બુક કરો"
+    },
+    {
+     "k": "kgt:Itinerary PDF",
+     "label": "Itinerary PDF",
+     "en": "Itinerary PDF",
+     "gu": "પ્રવાસ યોજના PDF"
     }
    ]
   },

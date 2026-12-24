@@ -10,7 +10,7 @@ import { SiteContentProvider } from '@/lib/site-content';
 
 // Landing pages designed for light mode only.
 const LIGHT_ONLY = ['/kashmirgrouptour', '/MyTrip', '/MyTrip/'];
-// App-like and reading pages that open straight away, without the 2 second preloader.
+// App-like and reading pages that open straight away, without the preloader.
 const NO_PRELOADER = ['/MyTrip', '/MyTrip/'];
 const isBlog = (p: string | null) => !!p && p.startsWith('/blog');
 
@@ -19,7 +19,7 @@ export default function ClientShell({ children }: { children: React.ReactNode })
   const pathname = usePathname();
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 2000);
+    const timer = setTimeout(() => setLoading(false), 700);
     return () => clearTimeout(timer);
   }, []);
 
