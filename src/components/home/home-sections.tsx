@@ -106,6 +106,9 @@ export function HomeFooter({ settings }: { settings?: HomePageSettings['footer']
     { label: 'Kashmir Winter Tour 2026', href: '#kashmir-tour' },
     { label: 'Tour packages', href: '#packages' },
     { label: 'Group departures', href: '#upcoming-tours' },
+    { label: 'Kashmir Group Tour from Bhuj', href: '/kashmirgrouptour/' },
+    { label: 'Kashmir Private Package', href: '/kashmir-private-package/' },
+    { label: 'Kashmir travel blog', href: '/blog/' },
   ];
 
   return (

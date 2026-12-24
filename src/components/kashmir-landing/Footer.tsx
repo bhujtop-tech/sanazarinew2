@@ -11,7 +11,7 @@ const Footer = () => {
           {/* Logo & Tagline */}
           <div className="text-center md:text-left max-w-xs">
             <span className="text-2xl font-bold text-[#1A1A2E] font-serif block mb-4">
-              Kashmir Travels
+              Sanzari Tourism
             </span>
             <p className="text-[#2C2C2A]/60 text-sm leading-relaxed">
               Turning your Kashmir dream into reality with private, premium and personalized tour experiences.
@@ -46,7 +46,7 @@ const Footer = () => {
 
         <div className="mt-16 pt-8 border-t border-gray-100 text-center">
           <p className="text-[#2C2C2A]/40 text-xs">
-            © {new Date().getFullYear()} Kashmir Travels. All rights reserved. Managed by Sanazari Tourism.
+            © {new Date().getFullYear()} Sanzari Tourism, Bhuj. All rights reserved.
           </p>
         </div>
       </div>
