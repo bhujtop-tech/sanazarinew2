@@ -11,7 +11,7 @@ import { GOOGLE_PLACE, GOOGLE_REVIEWS } from '@/lib/google-reviews';
  * - 'letters': letters rise one by one, arch drops in last
  */
 type LogoAnim = 'blur' | 'sunrise' | 'zdrop' | 'letters';
-const LOGO_ANIM: LogoAnim = 'blur';
+const LOGO_ANIM: LogoAnim = 'zdrop';
 
 const LOGO = '/images/sanzari-logo.png';
 
