@@ -1,4 +1,5 @@
-# iPhone My Trip notifications: every hour, ask the website to send the ones that are due (api/push-run.ts).
+# Backup for the Vercel crons in vercel.json, which ask api/push-run.ts to send the iPhone My Trip notifications.
+# GitHub starts scheduled runs hours late or skips them, so this alone is not enough.
 name: My Trip notifications
 on:
   schedule:
