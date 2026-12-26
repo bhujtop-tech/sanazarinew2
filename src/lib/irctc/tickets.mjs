@@ -88,6 +88,7 @@ export function parsePdfText(text) {
   const row = /Booked From.*\n\s*(.+?)\s{2,}(.+?)\s{2,}(.+?)\s*$/m.exec(t) || [];
   const dep = /Departure\*?\s*(\d\d:\d\d)\s+(\d\d-\w{3}-\d{4})/.exec(t);
   const arr = /Arrival\*?\s*(\d\d:\d\d)\s+(\d\d-\w{3}-\d{4})/.exec(t);
+  const startM = /Start Date\s+(\d\d-\w{3}-\d{4})/.exec(t);
   const pax = [];
   const re = /^\s*(\d{1,2})\.\s+(.+?)\s{2,}(\d{1,3})\s+(MALE|FEMALE|TRANSGENDER)\s+(.+?)\s{2,}(.+?)\s*$/gim;
   let m;
@@ -110,7 +111,8 @@ export function parsePdfText(text) {
     from,
     to,
     boarding: '',
-    journeyDate: dep ? isoDate(dep[2]) : '',
+    // far-off journeys show "Departure* N.A" (timetable not out yet): fall back to the ERS "Start Date"
+    journeyDate: dep ? isoDate(dep[2]) : (startM ? isoDate(startM[1]) : ''),
     dep: dep ? `${isoDate(dep[2])} ${dep[1]}` : '',
     arr: arr ? `${isoDate(arr[2])} ${arr[1]}` : '',
     pax,

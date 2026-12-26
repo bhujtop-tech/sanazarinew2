@@ -73,10 +73,14 @@ def parse(f):
     cls = tr.group(3); clsc = re.search(r'\((\w+)\)', cls).group(1); clsn = re.sub(r'\s*\(.*', '', cls).title().replace('Ac ', 'AC ')
     tn = tr.group(2).strip().split(); tname = f'{tn[0]} – {tn[1]} Express' if len(tn) >= 3 else tr.group(2).title()
     fn, fc = st(row.group(2)); tnm, tc = st(row.group(3))
-    D0 = datetime.datetime.strptime(dep.group(2) + ' ' + dep.group(1), '%d-%b-%Y %H:%M'); A0 = datetime.datetime.strptime(arr.group(2) + ' ' + arr.group(1), '%d-%b-%Y %H:%M')
-    mins = int((A0 - D0).total_seconds() // 60)
+    na = not (dep and arr)  # far-off journeys: "Departure* N.A" (timetable not out yet) -> use the ERS Start Date, times shown as N.A
+    if na:
+        D0 = A0 = datetime.datetime.strptime(re.search(r'Start Date\s+(\d\d-\w{3}-\d{4})', t).group(1), '%d-%b-%Y'); dur = 'Time N.A'
+    else:
+        D0 = datetime.datetime.strptime(dep.group(2) + ' ' + dep.group(1), '%d-%b-%Y %H:%M'); A0 = datetime.datetime.strptime(arr.group(2) + ' ' + arr.group(1), '%d-%b-%Y %H:%M')
+        mins = int((A0 - D0).total_seconds() // 60); dur = f'{mins // 60}h {mins % 60:02d}m'
     return dict(f=f, pnr=pnr, tno=tr.group(1), tname=tname, cls=clsn, clsc=clsc, coach=coach, fn=fn, fc=fc, tn=tnm, tc=tc, D0=D0, A0=A0,
-                dur=f'{mins // 60}h {mins % 60:02d}m', km=f'{km} km', pax=pax, ju=False, upd=upd)
+                dur=dur, km=f'{km} km', pax=pax, ju=False, upd=upd, na=na)
 
 def coachmap(K, A):
     mine = {p['seat'] for p in K['pax'] if p['seat']}
@@ -101,12 +105,13 @@ def build(K):
     sub = (f'{len(seats)} berths' if seats else '') + (f' · {len(wait)} {wait[0]["st"].split()[0]}' if wait else '')
     sub = sub.strip(' ·')
     sub = sub + (f' · {len(kids)} child' if len(kids) == 1 else f' · {len(kids)} children' if kids else '')
-    dd = K['D0'].strftime('%a, %d %b'); ad = K['A0'].strftime('%a, %d %b'); day = K['D0'].strftime('%d %b %Y')
-    reach = (K['D0'] - datetime.timedelta(minutes=45)).strftime('%H:%M')
-    QR = qr(f'PNR {K["pnr"]} | Train {K["tno"]} {K["fc"]}-{K["tc"]} | {day} {K["D0"]:%H:%M} | Coach {K["coach"]} | {n} Pax')
+    dd = K['D0'].strftime('%a, %d %b'); ad = '' if K.get('na') else K['A0'].strftime('%a, %d %b'); day = K['D0'].strftime('%d %b %Y')
+    reach = 'N.A' if K.get('na') else (K['D0'] - datetime.timedelta(minutes=45)).strftime('%H:%M')
+    dt = 'N.A' if K.get('na') else f'{K["D0"]:%H:%M}'; at = 'N.A' if K.get('na') else f'{K["A0"]:%H:%M}'
+    QR = qr(f'PNR {K["pnr"]} | Train {K["tno"]} {K["fc"]}-{K["tc"]} | {day} {dt} | Coach {K["coach"]} | {n} Pax')
     mini = ''.join(f'''<div class="mp{" ns" if not p["seat"] else ""}"><div class="ml"><span class="eb">Passenger {i+1:02d}</span><b>{html.escape(p["name"])}</b><small>{p["age"]} yrs · {"Male" if p["g"]=="M" else "Female"}</small></div>
 <div class="mr"><span class="eb">{"Coach · Berth" if p["seat"] else "Berth"}</span><b>{(K["coach"] + " · " + str(p["seat"])) if p["seat"] else (p["st"] if p["st"] != "NOSEAT" else "No seat")}</b><small>{BERTH.get(p["berth"], "Child · with family" if p["st"] == "NOSEAT" else "Confirmed" if p["seat"] else "Chart ke baad milega")}</small></div></div>''' for i, p in enumerate(P))
-    notes = [('clock', f'<b>{reach} tak</b> {K["fn"] + " station" if K["ju"] else "station"} pahunchein'), ('id', '<b>Original photo ID</b> saath rakhein')]
+    notes = [('clock', '<b>Train time</b> abhi IRCTC par N.A hai, baad mein update hoga' if K.get('na') else f'<b>{reach} tak</b> {K["fn"] + " station" if K["ju"] else "station"} pahunchein'), ('id', '<b>Original photo ID</b> saath rakhein')]
     if kids: notes.append(('kid', '<b>' + ', '.join(f'{html.escape(p["name"])} ({p["age"]})' for p in kids) + '</b>: berth nahi, family ke saath'))
     elif wait: notes.append(('kid', f'<b>{wait[0]["st"].split()[0]}</b> ticket hai, chart ke baad berth check karein'))
     else: notes.append(('kid', f'Coach <b>{K["coach"]}</b> mein berth <b>{rng}</b>'))
@@ -116,7 +121,7 @@ def build(K):
     top = f'<div class="top"><img src="logo.png"><div class="tg"><div class="eb">{("Status updated · " + K["upd"]) if K.get("upd") else "Rail E-Ticket · Boarding Pass"}</div><b>Train {K["tno"]} · {day}</b></div></div>'
     body = top + f'''<div class="pass"><span class="n1"></span><span class="n2"></span><div class="mn"><div class="h"><span class="eb">Train {K["tno"]} · {K["tname"]}</span><span class="cl">{K["cls"]} · {K["clsc"]}</span></div>
 <div class="rt"><div class="s"><b>{K["fc"]}</b><span>{K["fn"]}</span></div><div class="m"><div class="loco">{LOCO}</div><div class="track"><i></i></div><small>{K["dur"]} · {K["km"]}</small></div><div class="s r"><b>{K["tc"]}</b><span>{K["tn"]}</span></div></div>
-<div class="tm"><div><span class="eb">Departure{'<span class="bdg">From ' + K["fc"] + '</span>' if K["ju"] else ''}</span><b>{K["D0"]:%H:%M}</b><span>{dd}</span></div><div><span class="eb">Arrival</span><b>{K["A0"]:%H:%M}</b><span>{ad}</span></div><div><span class="eb">Coach</span><b>{K["coach"]}</b><span>{K["cls"]}</span></div><div><span class="eb">Passengers</span><b>{n}</b><span>{sub}</span></div></div></div>
+<div class="tm"><div><span class="eb">Departure{'<span class="bdg">From ' + K["fc"] + '</span>' if K["ju"] else ''}</span><b>{dt}</b><span>{dd}</span></div><div><span class="eb">Arrival</span><b>{at}</b><span>{ad}</span></div><div><span class="eb">Coach</span><b>{K["coach"]}</b><span>{K["cls"]}</span></div><div><span class="eb">Passengers</span><b>{n}</b><span>{sub}</span></div></div></div>
 <div class="stub"><span class="eb">PNR</span><div class="pn">{K["pnr"]}</div><div class="q">{QR}</div><div class="cb"><b>{K["coach"]}</b><span>Berths<br><strong>{rng}</strong></span></div></div></div>
 <div class="body"><div class="mps">{mini}</div>{coachmap(K, A)}<div class="row2"><div class="nb"><div class="eb" style="margin-bottom:4px">Yaad rakhein</div>{nh}</div>{prev}</div><div class="sp"></div></div>
 <div class="next"><div class="ni">{PAGEIC}</div><div class="tx"><b>Original IRCTC E-Ticket agle page par hai</b><span>{"Usme booking ke time ka status hai; nayi seat upar wali hai. " if K.get("upd") else ""}Station par TT ko Page 2 wala ticket aur photo ID dikhayein.</span></div><div class="na">Page 2 <i>{DOWN}</i></div></div>
